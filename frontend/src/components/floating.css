@@ -1,0 +1,71 @@
+#floating-notices {
+  position: fixed;
+  inset: max(18px, env(safe-area-inset-top)) 0 auto;
+  margin: auto;
+  z-index: 100000;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.table-float {
+  pointer-events: auto;
+  width: fit-content;
+  max-width: 94vw;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: 0 10px 28px var(--shadow);
+  border-radius: 12px;
+  font-size: 14px;
+  transition:
+    opacity 0.16s var(--ease-out, ease-out),
+    transform 0.16s var(--ease-out, ease-out);
+}
+.table-float.is-closing {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .table-float {
+    transition: none;
+  }
+}
+.table-float span {
+  overflow-wrap: anywhere;
+  max-height: 25vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.table-float button {
+  background: none;
+  color: var(--gold);
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex;
+  padding: 5px;
+}
+.table-spin {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid var(--border);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .table-spin {
+    animation: table-spin 0.85s linear infinite;
+  }
+}
+@keyframes table-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

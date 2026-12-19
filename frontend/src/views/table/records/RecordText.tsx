@@ -1,0 +1,318 @@
+import { LuBookMarked, LuBookOpen, LuDrama, LuFileText } from 'react-icons/lu'
+
+const FOOT_LINE = /^(?:出处|翻译|旧版兼容|来源)/
+const ACTION_HEADER = /^[^\s，。；：！？,.!?（）()【】]{1,14}$/
+const ATTACK_LEAD = /^(近战\/远程(?:武器|法术)攻击：|近战(?:武器|法术)攻击：|远程(?:武器|法术)攻击：)/
+
+const STAT_KEYS =
+  /^(护甲等级|生命值|速度|豁免|技能|伤害易伤|伤害抗性|伤害免疫|状态免疫|感官|语言|挑战等级|熟练加值)\s*[：:]\s*(.+)$/
+const ABILITY_PAIR = /(力量|敏捷|体质|智力|感知|魅力)\s*(\d+)\s*[（(]\s*([+-]?\d+)\s*[）)]/g
+
+function renderRichLine(line: string, key: number) {
+  const lead = line.match(ATTACK_LEAD)
+  if (!lead) {
+    const named = line.match(/^([^：:，。]{1,18})[：:]\s*(.+)$/)
+    if (!named) return <p key={key}>{line}</p>
+    const parts = named[2].split(/(命中[：:]\s*[+-]?\d+|伤害[：:]\s*[^。；]+|DC\s*\d+)/)
+    return (
+      <p key={key}>
+        <strong className="record-stat-name">{named[1]}：</strong>
+        {parts.map((seg, i) =>
+          /^(命中[：:]|伤害[：:]|DC\s*\d+)/.test(seg) ? (
+            <strong key={i} className="record-ref-hit">
+              {seg}
+            </strong>
+          ) : (
+            <span key={i}>{seg}</span>
+          )
+        )}
+      </p>
+    )
+  }
+  const rest = line.slice(lead[0].length)
+  const hitParts = rest.split(/(命中[：:]\s*[^\s，。；,]+)/)
+  return (
+    <p key={key}>
+      <span className="record-ref-lead">{lead[0]}</span>
+      {hitParts.map((seg, i) =>
+        /^命中[：:]/.test(seg) ? (
+          <strong key={i} className="record-ref-hit">
+            {seg}
+          </strong>
+        ) : (
+          <span key={i}>{seg}</span>
+        )
+      )}
+    </p>
+  )
+}
+
+function isStatBlock(body: string): boolean {
+  return /(?:^|\n)护甲等级\s*[：:]/.test(body) && /(?:^|\n)生命值\s*[：:]/.test(body)
+}
+
+function StatBlockBody({ content }: { content: string }) {
+  const lines = content
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+  const subtitle: string[] = []
+  const vitals: [string, string][] = []
+  const props: [string, string][] = []
+  let abilities: { label: string; score: string; mod: string }[] = []
+  const rest: string[] = []
+  let inRest = false
+
+  for (const line of lines) {
+    if (!inRest) {
+      const abil = [...line.matchAll(ABILITY_PAIR)]
+      if (abil.length === 6) {
+        abilities = abil.map((m) => ({ label: m[1], score: m[2], mod: m[3] }))
+        continue
+      }
+      const stat = line.match(STAT_KEYS)
+      if (stat) {
+        if (['护甲等级', '生命值', '速度'].includes(stat[1])) vitals.push([stat[1], stat[2]])
+        else props.push([stat[1], stat[2]])
+        continue
+      }
+      if (!vitals.length && !abilities.length && !props.length) {
+        subtitle.push(line)
+        continue
+      }
+      inRest = true
+    }
+    rest.push(line)
+  }
+
+  return (
+    <div className="record-statblock">
+      {!!subtitle.length && <p className="record-stat-sub">{subtitle.join(' ')}</p>}
+      {!!vitals.length && (
+        <div className="record-stat-vitals">
+          {vitals.map(([k, v]) => (
+            <div key={k}>
+              <span>{k}</span>
+              <strong>{v}</strong>
+            </div>
+          ))}
+        </div>
+      )}
+      {!!abilities.length && (
+        <div className="record-stat-abilities">
+          {abilities.map((a) => (
+            <div key={a.label}>
+              <span>{a.label}</span>
+              <strong>{a.score}</strong>
+              <em>{a.mod}</em>
+            </div>
+          ))}
+        </div>
+      )}
+      {!!props.length && (
+        <dl className="record-stat-props">
+          {props.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {!!rest.length && (
+        <div className="record-stat-rest">{rest.map((line, i) => renderRichLine(line, i))}</div>
+      )}
+    </div>
+  )
+}
+
+function renderRefLine(line: string, key: number) {
+  return renderRichLine(line, key)
+}
+
+function ReferenceBody({ content }: { content: string }) {
+  const rawLines = content
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+  const bodyLines: string[] = []
+  const footLines: string[] = []
+  for (const line of rawLines) {
+    if (FOOT_LINE.test(line)) footLines.push(line)
+    else bodyLines.push(line)
+  }
+  const hasMeta =
+    bodyLines.length > 0 &&
+    bodyLines[0].includes(' · ') &&
+    /(?:稀有度|价格|伤害|AC|施法时间|射程|戏法|\d+环)/.test(bodyLines[0])
+  const metaChips = hasMeta ? bodyLines.shift()!.split(' · ').filter(Boolean) : []
+
+  const nodes: React.ReactNode[] = []
+  for (let i = 0; i < bodyLines.length; i++) {
+    const line = bodyLines[i]
+    const next = bodyLines[i + 1]
+    if (ACTION_HEADER.test(line) && next && !ACTION_HEADER.test(next)) {
+      nodes.push(
+        <div key={i} className="record-ref-entry">
+          <div className="record-ref-action">{line}</div>
+          {renderRefLine(next, i + 0.5)}
+        </div>
+      )
+      i++
+    } else if (/^【[^】\n]+】$/.test(line)) {
+      nodes.push(
+        <div key={i} className="record-ref-section">
+          {line.slice(1, -1)}
+        </div>
+      )
+    } else {
+      nodes.push(renderRefLine(line, i))
+    }
+  }
+
+  return (
+    <div className="record-ref-body">
+      {!!metaChips.length && (
+        <div className="record-ref-meta">
+          {metaChips.map((chip, i) => (
+            <span key={i}>{chip}</span>
+          ))}
+        </div>
+      )}
+      <div className="record-ref-content">{nodes}</div>
+      {!!footLines.length && (
+        <footer className="record-ref-foot">
+          {footLines.map((line, i) => (
+            <span key={i}>{line}</span>
+          ))}
+        </footer>
+      )}
+    </div>
+  )
+}
+
+function parseTableRow(line: string): string[] | null {
+  const t = line.trim()
+  if (!t.startsWith('|') || !t.endsWith('|') || t.length < 3) return null
+  return t
+    .slice(1, -1)
+    .split('|')
+    .map((c) => c.trim())
+}
+
+function isSeparatorRow(cells: string[]): boolean {
+  return cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c))
+}
+
+function renderTextOrTables(text: string) {
+  const lines = text.split(/\r?\n/)
+  const out: React.ReactNode[] = []
+  let prose: string[] = []
+  let tableRows: string[][] = []
+
+  const flushProse = (key: string) => {
+    const joined = prose.join('\n').trim()
+    if (joined) {
+      out.push(
+        <p key={key} className="record-copy">
+          {joined}
+        </p>
+      )
+    }
+    prose = []
+  }
+
+  const flushTable = (key: string) => {
+    if (tableRows.length < 2) {
+      for (const r of tableRows) prose.push('| ' + r.join(' | ') + ' |')
+      tableRows = []
+      return
+    }
+    const [head, ...rest] = tableRows
+    const rows = rest.filter((r) => !isSeparatorRow(r))
+    out.push(
+      <div key={key} className="record-table-wrap">
+        <table className="record-table">
+          <thead>
+            <tr>
+              {head.map((cell, ci) => (
+                <th key={ci}>{cell}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, ri) => (
+              <tr key={ri}>
+                {head.map((_, ci) => (
+                  <td key={ci}>{row[ci] ?? ''}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+    tableRows = []
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const cells = parseTableRow(lines[i])
+    if (cells) {
+      flushProse('p' + i)
+      tableRows.push(cells)
+    } else {
+      if (tableRows.length) flushTable('t' + i)
+      prose.push(lines[i])
+    }
+  }
+  if (tableRows.length) flushTable('tend')
+  flushProse('pend')
+  return out
+}
+
+export function RecordText({ text }: { text: string }) {
+  if (!text) return null
+  return text.split(/\r?\n(?=【[^】\n]{1,80}】)/).map((part, i) => {
+    const heading = part.match(/^【([^】\n]{1,80})】\s*(?=\S)/)
+    const label = heading?.[1]
+    const ref = label?.match(/^图鉴参考(?:\s*[·•]\s*(.+))?$/)
+    const page = label?.match(/^第\s*(\d+)\s*页$/)
+    const body = part.slice(heading?.[0].length ?? 0)
+    if (ref) {
+      return (
+        <div key={i} className="record-block record-ref">
+          <div className="record-ref-head">
+            <LuBookMarked />
+            <strong>图鉴参考</strong>
+            {ref[1] && <span className="record-ref-source">{ref[1]}</span>}
+          </div>
+          <ReferenceBody content={body} />
+        </div>
+      )
+    }
+    const Icon = page ? LuBookOpen : label === '扮演参考' ? LuDrama : LuFileText
+    return (
+      <div key={i} className="record-block">
+        {label && (
+          <div className="record-heading">
+            <Icon />
+            {page ? '第 ' + page[1] + ' 页' : label}
+          </div>
+        )}
+        {!label && isStatBlock(body) ? (
+          <StatBlockBody content={body} />
+        ) : /^(特性|动作|附赠动作|反应|传奇动作|巢穴动作)$/.test(label ?? '') ? (
+          <div className="record-stat-rest">
+            {body
+              .split(/\r?\n/)
+              .map((l) => l.trim())
+              .filter(Boolean)
+              .map((line, idx) => renderRichLine(line, idx))}
+          </div>
+        ) : (
+          renderTextOrTables(body)
+        )}
+      </div>
+    )
+  })
+}

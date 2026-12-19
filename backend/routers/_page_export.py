@@ -1,0 +1,164 @@
+"""Shared glue for exporting pages and cut-outs (issue #207).
+
+Books and PDF maps both offer export, from the same reader components, so the
+request models and the work of turning a request into a response live here
+once. Each router only resolves its record, checks access, and hands over the
+file path and a title to name the output after.
+"""
+import io
+import os
+from typing import Literal
+
+from fastapi import HTTPException
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+
+from ..http_headers import content_disposition
+from ..config import logger
+from ..render import pool as render_pool
+from ..services import library_fs as fs
+from ..services import page_export as pe
+from ._render_errors import render_errors
+
+# Mirrors the file manager's mapping, so a save into the library fails with the
+# same status a plain upload into that folder would.
+_FS_STATUS = {
+    "forbidden": 403,
+    "not_found": 404,
+    "conflict": 409,
+    "read_only": 409,
+    "too_large": 413,
+    "io_error": 500,
+}
+
+
+class ExportRegionIn(BaseModel):
+    pages: list[int] = Field(min_length=1, max_length=2)
+    shape: Literal["rect", "ellipse"] = "rect"
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+    w: float = Field(gt=0, le=1)
+    h: float = Field(gt=0, le=1)
+    name: str = Field("", max_length=200)
+
+
+class ExportRequest(BaseModel):
+    kind: Literal["pages", "regions"]
+    format: Literal["pdf", "png", "jpeg", "webp"] = "pdf"
+    dpi: int = Field(150, ge=pe.MIN_DPI, le=pe.MAX_DPI)
+    # kind=pages: a page list like "12-15, 20".
+    pages: str = ""
+    # kind=pages, image formats: join facing pages into one image each, paired
+    # the way the reader pairs them (spread_offset 1 pairs the cover with page 2).
+    join_spreads: bool = False
+    spread_offset: Literal[0, 1] = 0
+    # kind=regions: the areas to cut out.
+    regions: list[ExportRegionIn] = Field(default_factory=list, max_length=pe.MAX_REGIONS)
+
+
+class SaveExportRequest(ExportRequest):
+    destination: str = Field(..., min_length=1)
+
+
+class SavedFile(BaseModel):
+    path: str
+    name: str
+    size: int
+
+
+class SaveExportResponse(BaseModel):
+    folder: str
+    saved: list[SavedFile]
+
+
+class PageSizeResponse(BaseModel):
+    width: float
+    height: float
+
+
+class DetectedShape(BaseModel):
+    shape: Literal["rect", "ellipse"]
+    x: float
+    y: float
+    w: float
+    h: float
+
+
+class DetectShapesResponse(BaseModel):
+    shapes: list[DetectedShape]
+
+
+def _produce(filepath: str, title: str, req: ExportRequest) -> tuple[list[pe.ExportFile], str]:
+    """Run an export, returning its files and the name a zip of them would take.
+
+    It runs in a process of its own (see ``render.pool.export``), so a file
+    that crashes MuPDF fails this export rather than the server.
+    """
+    spec = req.model_dump(include=set(ExportRequest.model_fields))
+    try:
+        with render_errors("This export could not be made"):
+            return render_pool.export(filepath, title, spec)
+    except pe.ExportError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+def export_response(filepath: str, title: str, req: ExportRequest) -> Response:
+    """Stream the export: the single file, or a zip when there are several."""
+    files, zip_stem = _produce(filepath, title, req)
+    out = pe.bundle_files(files, zip_stem)
+    return Response(
+        content=out.data,
+        media_type=out.media_type,
+        headers={"Content-Disposition": content_disposition(out.name)},
+    )
+
+
+def save_export(filepath: str, title: str, req: SaveExportRequest) -> SaveExportResponse:
+    """Write each exported file into a library folder, never overwriting.
+
+    Goes through the same path as an upload, so the destination is validated
+    against the library root, refused on a read-only mount, and checked against
+    the file types that part of the library indexes - a PDF saved into Tokens is
+    an error the user sees now, not a file the scanner silently ignores later.
+    Files are written one by one and kept separate: a zip in the library is an
+    archive to unpack, not twelve tokens.
+    """
+    files, _ = _produce(filepath, title, req)
+    saved: list[SavedFile] = []
+    for f in files:
+        try:
+            result = fs.save_upload(req.destination, f.name, io.BytesIO(f.data), on_conflict="rename")
+        except fs.LibraryFSError as e:
+            if saved:
+                # Report what did land, so a failure partway is not mistaken
+                # for nothing having been written.
+                logger.warning(
+                    "Export save stopped after %d of %d files: %s", len(saved), len(files), e
+                )
+                raise HTTPException(
+                    _FS_STATUS.get(e.code, 400),
+                    f"Saved {len(saved)} of {len(files)} files, then: {e.message}",
+                ) from e
+            raise HTTPException(_FS_STATUS.get(e.code, 400), e.message) from e
+        saved.append(SavedFile(path=result["path"], name=result["name"], size=result["size"]))
+    return SaveExportResponse(folder=req.destination, saved=saved)
+
+
+def _require_file(filepath: str) -> None:
+    if not os.path.exists(filepath):
+        raise HTTPException(404, "File not found on disk")
+
+
+def page_size(filepath: str, page_num: int) -> PageSizeResponse:
+    """A page's size in PDF points, for showing what a resolution will produce."""
+    _require_file(filepath)
+    with render_errors("This page could not be read"):
+        return PageSizeResponse(**render_pool.export_page_size(filepath, page_num))
+
+
+def detect_page_shapes(filepath: str, page_num: int) -> DetectShapesResponse:
+    """Suggested cut-outs for one page, as fractions of the page."""
+    _require_file(filepath)
+    with render_errors("Shapes could not be found on this page"):
+        found = render_pool.detect_shapes(filepath, page_num)
+    return DetectShapesResponse(shapes=[DetectedShape(**shape) for shape in found])

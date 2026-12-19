@@ -1,0 +1,133 @@
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest'
+import { renderHook, act, waitFor } from '@testing-library/react'
+import type { ChangeEvent } from 'react'
+import useSystemSearch, { type SystemSearch } from './useSystemSearch'
+import api from '../api'
+
+vi.mock('../api', () => ({ default: { get: vi.fn() } }))
+
+// The raw transport is generic over the URL; the tests only need its mock.
+const mockGet = vi.mocked(api.get) as unknown as Mock
+
+const RESULTS = { books: [{ id: 'b1' }] }
+
+const typeInto = (result: { current: SystemSearch }, value: string) =>
+  act(() => {
+    result.current.handleSearchInput({ target: { value } } as ChangeEvent<HTMLInputElement>)
+  })
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.useFakeTimers()
+  sessionStorage.clear()
+  mockGet.mockResolvedValue(RESULTS)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('useSystemSearch', () => {
+  it('starts empty and searches nothing', () => {
+    const { result } = renderHook(() => useSystemSearch('sys1', false))
+    expect(result.current.searchQuery).toBe('')
+    expect(result.current.searchResults).toBe(null)
+    expect(api.get).not.toHaveBeenCalled()
+  })
+
+  it('debounces the request rather than firing per keystroke', async () => {
+    const { result } = renderHook(() => useSystemSearch('sys1', false))
+    typeInto(result, 'dr')
+    typeInto(result, 'dra')
+    typeInto(result, 'drag')
+    expect(api.get).not.toHaveBeenCalled()
+
+    act(() => vi.advanceTimersByTime(350))
+    expect(api.get).toHaveBeenCalledTimes(1)
+    expect(api.get).toHaveBeenCalledWith('/search?q=drag&system_id=sys1')
+  })
+
+  it('stores the results and clears the searching flag', async () => {
+    vi.useRealTimers()
+    const { result } = renderHook(() => useSystemSearch('sys1', false))
+    typeInto(result, 'drag')
+    await waitFor(() => expect(result.current.searchResults).toEqual(RESULTS))
+    expect(result.current.searching).toBe(false)
+  })
+
+  // A single stray character should not cost a request.
+  it('clears results instead of searching for a one-character query', () => {
+    const { result } = renderHook(() => useSystemSearch('sys1', false))
+    typeInto(result, 'd')
+    act(() => vi.advanceTimersByTime(350))
+    expect(api.get).not.toHaveBeenCalled()
+    expect(result.current.searchResults).toBe(null)
+  })
+
+  it('url-encodes the query', () => {
+    const { result } = renderHook(() => useSystemSearch('sys1', false))
+    typeInto(result, 'a&b c')
+    act(() => vi.advanceTimersByTime(350))
+    expect(api.get).toHaveBeenCalledWith('/search?q=a%26b%20c&system_id=sys1')
+  })
+
+  it('keeps searching false when the request fails', async () => {
+    vi.useRealTimers()
+    mockGet.mockRejectedValue(new Error('boom'))
+    const { result } = renderHook(() => useSystemSearch('sys1', false))
+    typeInto(result, 'drag')
+    await waitFor(() => expect(api.get).toHaveBeenCalled())
+    await waitFor(() => expect(result.current.searching).toBe(false))
+    expect(result.current.searchResults).toBe(null)
+  })
+
+  it('clearSearch empties the box, the results, and any pending request', () => {
+    const { result } = renderHook(() => useSystemSearch('sys1', false))
+    typeInto(result, 'drag')
+    act(() => {
+      result.current.clearSearch()
+    })
+    act(() => vi.advanceTimersByTime(350))
+    expect(result.current.searchQuery).toBe('')
+    expect(result.current.searchResults).toBe(null)
+    expect(api.get).not.toHaveBeenCalled()
+  })
+
+  it('re-runs a restored query on mount when returning to the view', async () => {
+    vi.useRealTimers()
+    sessionStorage.setItem('grimoire:system:sys1:search-query', JSON.stringify('drag'))
+    renderHook(() => useSystemSearch('sys1', true))
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/search?q=drag&system_id=sys1'))
+  })
+
+  it('does not re-run a stored query on a fresh visit', () => {
+    sessionStorage.setItem('grimoire:system:sys1:search-query', JSON.stringify('drag'))
+    renderHook(() => useSystemSearch('sys1', false))
+    expect(api.get).not.toHaveBeenCalled()
+  })
+
+  // Search, open a result, leave for the library, come back to the system
+  // fresh, open a book off the shelf, press back: the old search came back,
+  // because the fresh visit never replaced it in storage.
+  it('returns to the latest visit, not a search from an earlier one', () => {
+    const first = renderHook(() => useSystemSearch('sys1', false))
+    typeInto(first.result, 'drag')
+    first.unmount() // into the reader, then away to the library
+
+    renderHook(() => useSystemSearch('sys1', false)).unmount() // fresh visit, box untouched
+
+    const back = renderHook(() => useSystemSearch('sys1', true)) // back from the reader
+    expect(back.result.current.searchQuery).toBe('')
+    act(() => vi.advanceTimersByTime(350))
+    expect(api.get).not.toHaveBeenCalled()
+  })
+
+  // Leaving the view mid-debounce must not fire a stray request.
+  it('drops a pending search when the view unmounts', () => {
+    const { result, unmount } = renderHook(() => useSystemSearch('sys1', false))
+    typeInto(result, 'drag')
+    unmount()
+    act(() => vi.advanceTimersByTime(350))
+    expect(api.get).not.toHaveBeenCalled()
+  })
+})

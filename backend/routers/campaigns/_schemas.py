@@ -1,0 +1,374 @@
+"""Pydantic request schemas for the campaigns package."""
+
+import re
+from typing import Optional, List
+from pydantic import BaseModel, Field, field_validator
+from pydantic.json_schema import JsonDict
+
+from .._link_urls import require_http_url
+from .._names import Name, OptionalId
+from ...services.bulk_service import MAX_BULK_ITEMS
+
+# Who a private resource is shared with: a campaign's own members.
+MAX_SHARED_USERS = 500
+
+# Icon tint accepted from clients: a preset palette token (resolved to a themed
+# CSS variable in the UI) or a "#rrggbb" literal. "" clears the tint.
+ICON_COLOR_PRESETS = frozenset(
+    {"red", "orange", "gold", "green", "teal", "blue", "purple", "pink", "brown", "gray"}
+)
+_HEX_COLOR_RE = re.compile(r"^#[0-9a-f]{6}$")
+
+
+def clean_icon_color(v: Optional[str]) -> Optional[str]:
+    """Normalize/validate an icon tint; ``None``/``""`` mean "no tint"."""
+    if v is None:
+        return v
+    v = v.strip().lower()
+    if not v:
+        return ""
+    if v in ICON_COLOR_PRESETS or _HEX_COLOR_RE.match(v):
+        return v
+    raise ValueError("icon_color must be a preset name or a #rrggbb hex colour")
+
+
+class CampaignResourceInput(BaseModel):
+    resource_type: str  # book | map | token | audio | file
+    resource_id: str
+    visibility: str = "gm"  # public | private | gm
+    shared_user_ids: Optional[List[str]] = Field(default=None, max_length=MAX_SHARED_USERS)  # for private visibility
+
+
+class CampaignCreate(BaseModel):
+    name: Name
+    description: str = ""
+    is_gm_campaign: bool = False
+    gm_title: str = "Game Master"
+    parent_campaign_id: OptionalId = None
+    system_id: OptionalId = None
+    system_name: Optional[str] = None  # free text for a system not in the library
+    # Explicit resources chosen in the create wizard. When omitted (None), no
+    # resources are linked. An empty list also links nothing.
+    resources: Optional[List[CampaignResourceInput]] = Field(default=None, max_length=MAX_BULK_ITEMS)
+
+
+class CampaignUpdate(BaseModel):
+    name: Optional[Name] = None
+    description: Optional[str] = None
+    gm_title: Optional[str] = None
+    system_id: Optional[str] = None
+    system_name: Optional[str] = None  # "" clears it
+    parent_campaign_id: Optional[str] = None
+
+
+class CampaignConvert(BaseModel):
+    """Promote a personal campaign to a GM-run (group) one.
+
+    One-way by design: the reverse would strand members, guests, and the
+    schedule, none of which a personal campaign can hold. ``gm_title`` is
+    optional and defaults to the campaign's existing title.
+    """
+
+    gm_title: Optional[str] = None
+
+
+class CampaignArchive(BaseModel):
+    archived: bool
+
+
+class InvitePayload(BaseModel):
+    user_id: str
+
+
+class GuestCreate(BaseModel):
+    nickname: str = ""
+
+
+class MemberStatusUpdate(BaseModel):
+    status: Optional[str] = None  # accepted | declined
+    character_name: Optional[str] = None
+    character_sheet_url: Optional[str] = None  # "" clears it
+
+    _http_sheet_url = field_validator("character_sheet_url")(require_http_url)
+
+
+class ResourceAdd(BaseModel):
+    resource_type: str  # book | map | token | audio | file
+    resource_id: str
+    visibility: str = "gm"  # public | private | gm
+    shared_user_ids: Optional[List[str]] = Field(default=None, max_length=MAX_SHARED_USERS)  # for private visibility
+    category_id: Optional[str] = None
+
+
+class ResourceUpdate(BaseModel):
+    visibility: Optional[str] = None  # public | private | gm
+    shared_user_ids: Optional[List[str]] = Field(default=None, max_length=MAX_SHARED_USERS)
+    # Use the sentinel "" to clear the category (move back to the built-in type group).
+    category_id: Optional[str] = None
+
+
+class ResourceBulkAdd(BaseModel):
+    resources: List[ResourceAdd] = Field(..., max_length=MAX_BULK_ITEMS)
+
+
+class ResourceReorder(BaseModel):
+    ordered_ids: List[str]
+
+
+class CategoryCreate(BaseModel):
+    name: str
+    kind: str  # note | resource
+    icon: Optional[str] = None  # curated Lucide key or an emoji
+    icon_color: Optional[str] = None  # preset token or "#rrggbb"
+
+    _check_icon_color = field_validator("icon_color")(clean_icon_color)
+
+
+class CategoryUpdate(BaseModel):
+    name: Optional[str] = None
+    icon: Optional[str] = None  # "" clears it
+    icon_color: Optional[str] = None  # "" clears it
+
+    _check_icon_color = field_validator("icon_color")(clean_icon_color)
+
+
+class CategoryReorder(BaseModel):
+    # Ordered list of category ids defining the new sort order.
+    ordered_ids: List[str]
+
+
+class ResourceGroupOrder(BaseModel):
+    # Ordered list of group keys ("type:book"/"type:map"/"type:token"/"type:audio"/"type:file"
+    # and "cat:<category_id>") defining the resource panel's group display order.
+    ordered_keys: List[str]
+
+
+class SessionNoteCreate(BaseModel):
+    session_date: str  # YYYY-MM-DD
+    title: str = ""
+
+
+class SessionNoteUpdate(BaseModel):
+    title: Optional[str] = None
+
+
+class PlayerNoteUpdate(BaseModel):
+    content: str
+
+
+class GMNoteUpdate(BaseModel):
+    internal_content: Optional[str] = None
+    external_content: Optional[str] = None
+
+
+class ScheduleUpsert(BaseModel):
+    days: List[int] = []  # weekday indices (0=Mon … 6=Sun), local; empty for custom
+    frequency: str = "weekly"  # weekly | biweekly | monthly | rotation | custom
+    # "HH:MM" in the *local* zone named by `timezone`. Both halves of the pair are
+    # local, so an evening session can no longer disagree with its own weekday:
+    # storing a UTC clock beside a local weekday is what published Sunday-night
+    # games as Saturday, because 19:30 America/Los_Angeles is 02:30 UTC the
+    # *following* day and only the clock survived the conversion.
+    time_local: Optional[str] = None
+    # Legacy alias. Older frontends still post a UTC clock; accepted so a cached
+    # bundle keeps working mid-deploy, then converted on write.
+    time_utc: Optional[str] = None
+    # IANA zone the weekdays and time are expressed in (e.g. "America/Los_Angeles").
+    timezone: Optional[str] = None
+    biweekly_reference: Optional[str] = None  # YYYY-MM-DD anchor for biweekly
+    monthly_week: Optional[int] = None  # 1-4 or -1 (last) for monthly
+    # rotation: the weekdays of each week in a 2-4 week cycle, e.g. [[4], [5]]
+    # for Friday one week and Saturday the next; a week may be empty (off).
+    rotation: Optional[List[List[int]]] = None
+    rotation_reference: Optional[str] = None  # YYYY-MM-DD in the cycle's first week
+    custom_dates: Optional[List[str]] = None  # ["YYYY-MM-DD", ...] for custom
+    enabled: bool = True  # when False the definition is kept but inactive
+
+
+class AvailabilityUpdate(BaseModel):
+    status: str  # available | tentative | unavailable
+    is_cancelled: Optional[bool] = None  # GM only
+    user_id: Optional[str] = None  # GM/admin only — set another member's availability
+
+
+# The longest wiki page body accepted, in characters. Far beyond any real note
+# (a long session log runs to tens of thousands), but it keeps each save, and
+# the link and heading parsing done on it, a bounded amount of work.
+WIKI_BODY_MAX_LENGTH = 1_000_000
+
+
+def check_wiki_body_length(v: Optional[str]) -> Optional[str]:
+    """Refuse a page or template body over ``WIKI_BODY_MAX_LENGTH`` characters.
+
+    A validator rather than ``max_length`` so the editor, which shows the
+    message as it is, can say what was too long.
+    """
+    if v is not None and len(v) > WIKI_BODY_MAX_LENGTH:
+        raise ValueError(
+            f"Too long: a page holds at most {WIKI_BODY_MAX_LENGTH:,} characters"
+        )
+    return v
+
+
+# Documents the cap in the OpenAPI schema, where the validator above is not seen.
+_BODY_SCHEMA: JsonDict = {"maxLength": WIKI_BODY_MAX_LENGTH}
+
+
+class WikiPageCreate(BaseModel):
+    title: str = ""
+    body: str = Field("", json_schema_extra=_BODY_SCHEMA)
+    # gm = author only ("GM only" / "Self only" depending who wrote it),
+    # group = public, members = private to an explicit share list.
+    visibility: str = "gm"
+    page_type: str = "note"  # note | session | map
+    session_date: Optional[str] = None  # YYYY-MM-DD for session pages
+    # A map page's picture: a library map linked to the campaign, or one of the
+    # campaign's own image files. Ignored on any other page type.
+    map_id: Optional[str] = None
+    map_file_id: Optional[str] = None
+    shared_user_ids: Optional[List[str]] = Field(default=None, max_length=MAX_SHARED_USERS)  # read access, members visibility
+    # Subset of the share list that also gets write. Listing a user here alone is
+    # enough — write implies read, so the server adds the read grant.
+    shared_write_user_ids: Optional[List[str]] = None
+    parent_id: Optional[str] = None  # nest under another page; null/"" = top level
+    icon: Optional[str] = None  # curated Lucide key or an emoji
+    icon_color: Optional[str] = None  # preset token or "#rrggbb"
+
+    _check_icon_color = field_validator("icon_color")(clean_icon_color)
+    _check_body = field_validator("body")(check_wiki_body_length)
+
+
+class WikiPageUpdate(BaseModel):
+    title: Optional[str] = None
+    body: Optional[str] = Field(None, json_schema_extra=_BODY_SCHEMA)
+    visibility: Optional[str] = None
+    page_type: Optional[str] = None
+    session_date: Optional[str] = None
+    shared_user_ids: Optional[List[str]] = Field(default=None, max_length=MAX_SHARED_USERS)
+    shared_write_user_ids: Optional[List[str]] = None
+    # Use the sentinel "" to move the page back to the top level (no parent).
+    parent_id: Optional[str] = None
+    icon: Optional[str] = None  # "" clears it
+    icon_color: Optional[str] = None  # "" clears it
+    # Setting one clears the other: a map page shows one picture. "" clears it.
+    map_id: Optional[str] = None
+    map_file_id: Optional[str] = None
+
+    _check_icon_color = field_validator("icon_color")(clean_icon_color)
+    _check_body = field_validator("body")(check_wiki_body_length)
+
+
+class WikiReorder(BaseModel):
+    ordered_ids: List[str]
+
+
+# Pins on a map page (issue #578). `x`/`y` are fractions of the picture.
+class WikiMapPinCreate(BaseModel):
+    x: float = Field(..., ge=0, le=1)
+    y: float = Field(..., ge=0, le=1)
+    label: str = Field("", max_length=255)
+    # The page the pin opens, by id. Or by title: one that names no page yet
+    # creates a stub, the way a [[Page Title]] link does. Neither = no link.
+    target_page_id: Optional[str] = None
+    target_title: Optional[str] = Field(None, max_length=255)
+    icon: Optional[str] = Field(None, max_length=50)
+    icon_color: Optional[str] = None
+    # page = follows the map page and target page; gm = the GM's alone.
+    visibility: str = "page"
+
+    _check_icon_color = field_validator("icon_color")(clean_icon_color)
+
+
+class WikiMapPinUpdate(BaseModel):
+    x: Optional[float] = Field(None, ge=0, le=1)
+    y: Optional[float] = Field(None, ge=0, le=1)
+    label: Optional[str] = Field(None, max_length=255)
+    # "" unlinks the pin.
+    target_page_id: Optional[str] = None
+    target_title: Optional[str] = Field(None, max_length=255)
+    icon: Optional[str] = Field(None, max_length=50)  # "" clears it
+    icon_color: Optional[str] = None  # "" clears it
+    visibility: Optional[str] = None
+
+    _check_icon_color = field_validator("icon_color")(clean_icon_color)
+
+
+# Note templates. `name` and `body` are the substance; system/category are free
+# text mirroring the community manifest, so a downloaded template and one
+# written by hand carry the same shape.
+# The page defaults a template seeds a new page with. Stored as a frontmatter
+# block on the body, but exchanged with the client as fields — the editor shows
+# them as an icon picker and a dropdown, not raw YAML.
+class WikiTemplateDefaults(BaseModel):
+    # The page's starting name, distinct from the template's own name: a
+    # template called "NPC" might create pages titled "New NPC".
+    title: str = ""
+    icon: str = ""
+    icon_color: str = ""
+    visibility: str = "gm"
+    page_type: str = "note"
+
+    _check_icon_color = field_validator("icon_color")(clean_icon_color)
+
+
+class WikiTemplateInput(BaseModel):
+    name: str
+    # No `system`: a hand-written template isn't for a game system, and the
+    # server marks it as authored rather than taking one from the client.
+    category: str = ""
+    description: str = ""
+    body: str = Field("", json_schema_extra=_BODY_SCHEMA)
+    defaults: Optional[WikiTemplateDefaults] = None
+
+    _check_body = field_validator("body")(check_wiki_body_length)
+
+    @field_validator("name")
+    @classmethod
+    def name_required(cls, v: str) -> str:
+        if not (v or "").strip():
+            raise ValueError("name cannot be empty")
+        return v
+
+
+class WikiTemplateUpdate(BaseModel):
+    name: Optional[str] = None
+    category: Optional[str] = None
+    description: Optional[str] = None
+    body: Optional[str] = Field(None, json_schema_extra=_BODY_SCHEMA)
+    defaults: Optional[WikiTemplateDefaults] = None
+
+    _check_body = field_validator("body")(check_wiki_body_length)
+
+
+
+class BannerSourceIn(BaseModel):
+    """Set the banner from an image Grimoire already holds (issue #286).
+
+    `source_type` is one of the kinds `services.image_source.SOURCE_TYPES`
+    accepts; `campaign_file` resolves against this campaign's own uploads.
+    """
+
+    source_type: str
+    source_id: str
+
+    @field_validator("source_type")
+    @classmethod
+    def known_source(cls, v: str) -> str:
+        from ...services.image_source import SOURCE_TYPES
+
+        if v not in SOURCE_TYPES:
+            raise ValueError(f"source_type must be one of {', '.join(SOURCE_TYPES)}")
+        return v
+
+
+class BannerFocusIn(BaseModel):
+    """Vertical focal point of the banner in the 2:1 hero: 0 (top) to 100 (bottom)."""
+
+    focus_y: int
+
+    @field_validator("focus_y")
+    @classmethod
+    def in_range(cls, v: int) -> int:
+        if not 0 <= v <= 100:
+            raise ValueError("focus_y must be between 0 and 100")
+        return v

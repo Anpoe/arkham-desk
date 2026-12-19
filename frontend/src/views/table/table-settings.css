@@ -1,0 +1,253 @@
+.ts-page :is(button, a, select, input) {
+  font-size: 14px;
+  min-height: 36px;
+  max-width: 100%;
+}
+.ts-page button,
+.ts-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-dim);
+  background: var(--bg-card);
+  text-decoration: none;
+}
+.ts-page button:hover {
+  color: var(--gold);
+  background: var(--bg-card-hover);
+}
+.ts-page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ts-page svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.ts-row,
+.ts-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ts-page .ts-scope {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.ts-scope select {
+  width: 100%;
+}
+.ts-nav {
+  display: grid;
+  gap: 4px;
+}
+.ts-nav button.settings-nav-link {
+  justify-content: flex-start;
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  font-size: 15px;
+}
+.ts-nav button[aria-current='page'] {
+  color: var(--gold);
+  background: var(--bg-card);
+  font-weight: 600;
+}
+.ts-page .ts-links {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+.ts-presets {
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  margin-bottom: 26px;
+}
+.ts-presets .ts-row {
+  color: var(--gold);
+  font-weight: 600;
+}
+.ts-presets select {
+  margin-left: auto;
+}
+.ts-sample {
+  margin-top: 14px;
+  border-left: 2px solid var(--gold-dim);
+  padding-left: 14px;
+  color: var(--text-dim);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 160px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ts-page h2 {
+  font-size: 18px;
+}
+.ts-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 12px 18px;
+}
+.ts-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px 24px;
+}
+.ts-options label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  gap: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ts-list p {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+  gap: 8px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ts-options select {
+  width: 54%;
+  min-width: 120px;
+  padding-block: 6px;
+}
+.ts-inputs label {
+  display: grid;
+  font-size: 15px;
+  margin-bottom: 18px;
+  gap: 4px;
+}
+.ts-inputs textarea {
+  line-height: 1.7;
+  resize: vertical;
+  width: 100%;
+}
+.ts-list strong {
+  display: inline-block;
+  min-width: 112px;
+  color: var(--gold);
+}
+.ts-actions {
+  margin-top: 24px;
+}
+.ts-page [role='status'] {
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+@media (max-width: 900px) {
+  .ts-page .ts-links {
+    display: none;
+  }
+  .ts-nav {
+    display: flex;
+    overflow: auto;
+  overscroll-behavior: contain;
+  }
+  .ts-nav button.settings-nav-link {
+    flex: none;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .ts-page .settings-header {
+    margin-bottom: 18px;
+  }
+  .ts-scope {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .ts-presets {
+    padding: 14px;
+  }
+  .ts-presets select {
+    max-width: 60%;
+  }
+}
+
+@media (max-width: 600px) {
+  .ts-page .ts-nav {
+    display: flex;
+    overflow-x: auto;
+  overscroll-behavior: contain;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .ts-page .ts-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .ts-page .ts-nav button.settings-nav-link {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+}
+.ts-features {
+  margin-bottom: 20px;
+}
+.ts-page button[aria-pressed='true'] {
+  color: var(--gold);
+  background: var(--bg-card-hover);
+}
+.ts-model {
+  border: 0;
+  padding: 0;
+  margin: 18px 0;
+  min-width: 0;
+}
+.ts-model > label,
+.ts-model-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 22%) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 14px;
+}
+.ts-model :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px;
+}
+.ts-model > button {
+  margin-top: 10px;
+}
+
+.ts-model-picker {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.ts-model-picker button {
+  flex: none;
+  padding: 0 9px;
+}

@@ -1,0 +1,410 @@
+import { useId } from 'react'
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { LuRotateCcw, LuLink } from 'react-icons/lu'
+import { fieldInput, fieldLabel, iconBtn } from './characterStyles'
+import OverridableValue from './OverridableValue'
+import CompactNumber from './CompactNumber'
+import ListField from './ListField'
+import MultiSelectField from './MultiSelectField'
+import ContentRefField from './ContentRefField'
+import SpellList from './SpellList'
+import ContentListField from './ContentListField'
+import ImageField from './ImageField'
+import AutoSizeTextarea from './AutoSizeTextarea'
+import type { ContentTypeDefinition } from './ContentEntryDetail'
+
+/** One option of a select or multiselect: a bare value, or a value with its label. */
+export type Option = string | number | { value: string | number; label?: string }
+
+/** A field definition from a schema - the keys this renderer reads. */
+export interface FieldDefinition {
+  type?: string
+  label?: string
+  min?: number
+  max?: number
+  rows?: number
+  placeholder?: string
+  options?: Option[]
+  content_type?: string
+  // A definition carries more than this renderer reads - columns, on_pick,
+  // per-entry fields - which the delegated renderers use.
+  [key: string]: unknown
+}
+
+interface Props {
+  name: string
+  definition?: FieldDefinition
+  value?: unknown
+  // `meta` rides along from a content picker - the picked entry itself.
+  onChange?: (value: unknown, meta?: unknown) => void
+  readOnly?: boolean
+  hideLabel?: boolean
+  autoFocus?: boolean
+  entries?: Record<string, unknown>
+  schemaId?: string
+  contentTypes?: Record<string, unknown>
+  derived?: boolean
+  onReset?: () => void
+  onOverride?: (value: unknown) => void
+  overridden?: boolean
+  variant?: string
+  derivedValue?: unknown
+}
+
+/**
+ * Renders one field from its schema definition and value.
+ *
+ * This is the single renderer the whole character system draws with. Phase 3
+ * points it at content-catalog entries and Phase 4 at ruleset forms, so it
+ * takes a field *definition* rather than anything sheet-specific, and it never
+ * reaches for the character it belongs to.
+ *
+ * `readOnly` is a real mode, not a disabled input: a computed value and a
+ * content-browser preview both render as text rather than as a greyed-out box
+ * you can focus but not change.
+ *
+ * A field with `default_from` is still an ordinary editable field. `derived`
+ * says the value shown was worked out from the player's choices; `onReset`,
+ * once they have typed over it, hands it back to that automatic value. Neither
+ * is set for a plain field, which renders exactly as it always did.
+ */
+export default function FieldRenderer({
+  name,
+  definition = {},
+  value,
+  onChange,
+  readOnly = false,
+  hideLabel = false,
+  autoFocus = false,
+  // Catalog context, supplied by the sheet. Only the content fields use it, but
+  // it rides on every field so a layout does not have to know which is which.
+  entries = {},
+  schemaId,
+  contentTypes = {},
+  derived = false,
+  onReset,
+  // For a read-only computed value: lets the player overrule it anyway.
+  onOverride,
+  overridden = false,
+  // `compact` draws a number without its spinner, for tight boxes.
+  variant,
+  // The value as the sheet reads it. Only a list uses it: its rows with their
+  // `default_from` cells worked out, shown in the cells the player left empty.
+  derivedValue,
+}: Props) {
+  const { t } = useTranslation()
+  const inputId = useId()
+  const type = definition.type || 'text'
+  const label = definition.label || name
+  const contentType = String(definition.content_type || '')
+
+  if ((schemaId === 'dnd-5e-2014' || schemaId === 'dnd-5e-2024') && name === 'treasure' && type === 'textarea') return null
+
+  // These two render their own label and structure, so they are delegated to
+  // whole rather than wrapped in the scalar field chrome below.
+  if (type === 'list') {
+    return (
+      <ListField
+        schemaId={schemaId}
+        name={name}
+        definition={definition}
+        value={value}
+        onChange={onChange}
+        readOnly={readOnly}
+        hideLabel={hideLabel}
+        derivedRows={derivedValue}
+      />
+    )
+  }
+  if (type === 'multiselect') {
+    return (
+      <MultiSelectField
+        name={name}
+        definition={definition}
+        value={value}
+        onChange={onChange}
+        readOnly={readOnly}
+        hideLabel={hideLabel}
+      />
+    )
+  }
+  if (type === 'content_ref') {
+    return (
+      <ContentRefField
+        name={name}
+        definition={definition}
+        value={value}
+        entries={entries}
+        schemaId={schemaId}
+        typeDefinition={(contentTypes[contentType] || {}) as ContentTypeDefinition}
+        onChange={onChange}
+        readOnly={readOnly}
+        hideLabel={hideLabel}
+      />
+    )
+  }
+  if (type === 'content_list') {
+    const List =
+      name === 'spells' &&
+      contentType === 'spell' &&
+      (schemaId === 'dnd-5e-2014' || schemaId === 'dnd-5e-2024')
+        ? SpellList
+        : ContentListField
+    return (
+      <List
+        name={name}
+        definition={definition}
+        value={value}
+        entries={entries}
+        schemaId={schemaId}
+        typeDefinition={(contentTypes[contentType] || {}) as ContentTypeDefinition}
+        onChange={onChange}
+        readOnly={readOnly}
+        hideLabel={hideLabel}
+      />
+    )
+  }
+
+  if (type === 'image') {
+    // Uploads against the character rather than through `onChange`: its value
+    // names a file only the server writes.
+    return (
+      <ImageField
+        name={name}
+        label={label}
+        value={value}
+        readOnly={readOnly}
+        hideLabel={hideLabel}
+      />
+    )
+  }
+
+  const label_el = hideLabel ? null : (
+    <label htmlFor={inputId} style={fieldLabel}>
+      {label}
+    </label>
+  )
+
+  if (readOnly) {
+    return (
+      <div className="gc-field gc-field-readonly">
+        {label_el}
+        <div
+          id={inputId}
+          style={{
+            padding: '6px 8px',
+            border: '1px solid transparent',
+            fontSize: 14,
+            color: 'var(--text)',
+            minHeight: 20,
+          }}
+        >
+          {onOverride ? (
+            <OverridableValue
+              label={label}
+              display={formatDisplay(type, value, definition)}
+              raw={value}
+              overridden={overridden}
+              onOverride={onOverride}
+            />
+          ) : (
+            formatDisplay(type, value, definition)
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  const control = renderControl({
+    inputId,
+    type,
+    definition,
+    value,
+    onChange,
+    autoFocus,
+    label,
+    variant,
+  })
+  if (!derived && !onReset) {
+    return (
+      <div className="gc-field">
+        {label_el}
+        {control}
+      </div>
+    )
+  }
+
+  // Beside the control rather than in the label, so it survives a layout that
+  // hides labels - the HTML sheets mostly do.
+  // A small linked-chain icon rather than a word: on a sheet with a dozen
+  // derived values, "AUTO" beside each one - every saving throw box - was more
+  // prominent than the values themselves. The meaning is in the tooltip and
+  // the accessible name.
+  const marker = derived ? (
+    <span
+      role="img"
+      title={t('characters.autoValueHint')}
+      aria-label={t('characters.autoValueHint')}
+      style={{ display: 'inline-flex', color: 'var(--text-muted)', opacity: 0.55, flexShrink: 0 }}
+    >
+      <LuLink size={11} />
+    </span>
+  ) : (
+    <button
+      type="button"
+      onClick={onReset}
+      aria-label={t('characters.resetToAuto')}
+      title={t('characters.resetToAuto')}
+      style={{ ...iconBtn, padding: 2 }}
+    >
+      <LuRotateCcw size={12} />
+    </button>
+  )
+
+  return (
+    <div className="gc-field">
+      {label_el}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>{control}</div>
+        {marker}
+      </div>
+    </div>
+  )
+}
+
+interface ControlArgs {
+  inputId: string
+  type: string
+  definition: FieldDefinition
+  value: unknown
+  onChange?: (value: unknown) => void
+  autoFocus: boolean
+  label: string
+  variant?: string
+}
+
+function renderControl({
+  inputId,
+  type,
+  definition,
+  value,
+  onChange,
+  autoFocus,
+  label,
+  variant,
+}: ControlArgs): ReactNode {
+  // A control shows what it was given; anything that is not text or a number
+  // shows as empty rather than "[object Object]".
+  const shown = typeof value === 'string' || typeof value === 'number' ? value : ''
+  const commonStyle = fieldInput
+
+  switch (type) {
+    case 'number':
+      if (variant === 'compact') {
+        return (
+          <CompactNumber
+            id={inputId}
+            value={value as number | string | null | undefined}
+            min={definition.min}
+            max={definition.max}
+            autoFocus={autoFocus}
+            onChange={onChange}
+            style={commonStyle}
+          />
+        )
+      }
+      return (
+        <input
+          id={inputId}
+          type="number"
+          value={shown}
+          min={definition.min}
+          max={definition.max}
+          autoFocus={autoFocus}
+          onChange={(e) => onChange?.(e.target.value === '' ? null : Number(e.target.value))}
+          style={{ ...commonStyle, textAlign: 'center' }}
+        />
+      )
+
+    case 'checkbox':
+      return (
+        <input
+          id={inputId}
+          type="checkbox"
+          checked={!!value}
+          autoFocus={autoFocus}
+          onChange={(e) => onChange?.(e.target.checked)}
+          aria-label={label}
+          style={{ width: 16, height: 16, accentColor: 'var(--gold)' }}
+        />
+      )
+
+    case 'textarea': {
+      const Textarea = definition.auto_height ? AutoSizeTextarea : 'textarea'
+      return (
+        <Textarea
+          id={inputId}
+          value={shown}
+          rows={definition.rows || 4}
+          placeholder={definition.placeholder || ''}
+          autoFocus={autoFocus}
+          onChange={(e) => onChange?.(e.target.value)}
+          style={{ ...commonStyle, resize: 'vertical', fontFamily: 'inherit' }}
+        />
+      )
+    }
+
+    case 'select':
+      return (
+        <select
+          id={inputId}
+          value={shown}
+          autoFocus={autoFocus}
+          onChange={(e) => onChange?.(e.target.value)}
+          style={commonStyle}
+        >
+          <option value="">—</option>
+          {(definition.options || []).map((option) => {
+            const optionValue = optionValueOf(option)
+            const optionLabel = typeof option === 'object' ? option.label || option.value : option
+            return (
+              <option key={optionValue} value={optionValue}>
+                {optionLabel}
+              </option>
+            )
+          })}
+        </select>
+      )
+
+    default:
+      return (
+        <input
+          id={inputId}
+          type="text"
+          value={shown}
+          placeholder={definition.placeholder || ''}
+          autoFocus={autoFocus}
+          onChange={(e) => onChange?.(e.target.value)}
+          style={commonStyle}
+        />
+      )
+  }
+}
+
+// Read-only display. A checkbox reads as a tick rather than "true", and a select
+// shows its option's label rather than the stored value — the value is an
+// identifier, and showing it would leak a detail the player never chose.
+function optionValueOf(option: Option) {
+  return typeof option === 'object' ? option.value : option
+}
+
+function formatDisplay(type: string, value: unknown, definition: FieldDefinition) {
+  if (type === 'checkbox') return value ? '✓' : '—'
+  if (type === 'select') {
+    const match = (definition.options || []).find((option) => optionValueOf(option) === value)
+    if (match !== undefined) return typeof match === 'object' ? match.label || match.value : match
+  }
+  if (value === null || value === undefined || value === '') return '—'
+  return String(value)
+}

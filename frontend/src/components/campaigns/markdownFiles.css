@@ -1,0 +1,121 @@
+.gallery-upload,
+.md-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gallery-upload {
+  flex: 1;
+}
+.md-action:hover,
+.gallery-upload:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.md-destination {
+  margin: auto;
+  box-sizing: border-box;
+  background: var(--bg-panel);
+  color: var(--text);
+  width: min(460px, 92vw);
+  max-height: 90dvh;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.md-destination::backdrop {
+  background: var(--scrim-strong);
+}
+.md-destination h3 {
+  font-size: 18px;
+  margin: 0;
+}
+.md-file-name {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 6px 0 18px;
+}
+.md-destination fieldset {
+  padding: 0;
+  border: none;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.md-destination label {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.md-destination :is(input, select),
+.md-field {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 36px;
+  background: var(--bg-deep);
+  color: var(--text);
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+.md-destination footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.md-destination footer {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.md-destination footer button {
+  height: 34px;
+}
+.md-destination [role='alert'] {
+  color: var(--danger);
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
+  gap: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+}
+.gallery-grid button {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 0 8px 8px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.gallery-grid button:not(:has(img)) {
+  padding-top: 8px;
+}
+.gallery-grid img {
+  background: var(--bg-deep);
+  width: calc(100% + 16px);
+  height: 120px;
+  object-fit: contain;
+  display: block;
+  margin: 0 -8px 8px;
+}
+.gallery-grid button:hover {
+  border-color: var(--gold);
+}

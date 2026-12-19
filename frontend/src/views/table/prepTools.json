@@ -1,0 +1,195 @@
+{
+  "概览": {
+    "focus": "world",
+    "purpose": "选团信息、时代、人数与要求",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "真相": {
+    "focus": "world",
+    "purpose": "幕后事实及原文明示的因果",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "导入": {
+    "focus": "world",
+    "purpose": "仅原文允许玩家得知的背景与建卡说明",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "人物": {
+    "focus": "world",
+    "purpose": "含次要人物。身份外貌、背景性格、扮演参考、所知、个人看法、目标、行为反应、属性能力与后续分别记录",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "disclosure",
+      "identity",
+      "appearance",
+      "goal"
+    ],
+    "gated": true
+  },
+  "组织": {
+    "focus": "world",
+    "purpose": "背景、成员、职责、立场、资源、目标与行动",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "地点": {
+    "focus": "world",
+    "purpose": "环境布局、出入口、区域、物品、可发现信息与特殊机制",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "disclosure"
+    ],
+    "gated": true
+  },
+  "事件": {
+    "focus": "world",
+    "purpose": "一个时间节点一项，when用原文时间，order按原文排序，关联参与者和地点；注明是否有条件",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "when",
+      "order"
+    ],
+    "gated": false
+  },
+  "物品": {
+    "focus": "mechanics",
+    "purpose": "外观、来历、位置、持有者、状态、用途、条件和效果，不同实物副本分开",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "disclosure"
+    ],
+    "gated": true
+  },
+  "规则": {
+    "focus": "mechanics",
+    "purpose": "原文机制、完整表格、数值、阈值和例外",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "遭遇": {
+    "focus": "mechanics",
+    "purpose": "触发、参与单位、数值、能力、环境、作者给出的战术、结束条件与奖励",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "结局": {
+    "focus": "mechanics",
+    "purpose": "原文的达成条件、结果、奖励与后日谈",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "线索": {
+    "focus": "play",
+    "purpose": "独立证据、获取途径、检定、不同结果与指向",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "disclosure"
+    ],
+    "gated": true
+  },
+  "场景": {
+    "focus": "play",
+    "purpose": "描述、在场对象、互动条件、变化及结果，关联地点、人物、证据与规则；branches仅记录作者写明的跳转",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "disclosure",
+      "branches"
+    ],
+    "gated": true
+  }
+}

@@ -1,0 +1,1518 @@
+/* ---------------------------------------------------------------------------
+   Theme tokens
+   ---------------------------------------------------------------------------
+   Two layers, deliberately:
+
+   1. A *palette* layer (`--p-*`) holding the raw colours for one mode. This is
+      the only layer that changes between light, dark, and an installed theme.
+   2. A *semantic* layer (`--bg-card`, `--text`, `--gold`, …) that aliases the
+      palette. The app references only these names.
+
+   The split exists because the semantic names are used in ~40 component files
+   and several are literal (`--gold` means nothing in a light theme). Aliasing
+   lets a theme redefine what "gold" resolves to without a rename touching every
+   file, and gives installed themes a small, fixed set of keys to override.
+
+   Mode lives in `data-theme` on <html>, stamped by utils/theme.tsx as the first
+   statement of the entry bundle. It is not an inline <script> in index.html
+   because the CSP is `script-src 'self'`, which would block one.
+   --------------------------------------------------------------------------- */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --p-bg-deep: #0d0b0a;
+  --p-bg-panel: #1a1614;
+  --p-bg-card: #231f1b;
+  --p-bg-card-hover: #2d2721;
+  --p-bg-input: #151210;
+  --p-border: #3a322a;
+  --p-border-light: #4a4038;
+  /* The edge of a control - a text field, a checkbox, a switch - which has
+     to reach 3:1 against every surface it sits on to be seen as one (WCAG
+     1.4.11). --border and --border-light are decoration and stay quiet. */
+  --p-border-control: #807367;
+  --p-accent: #c9a84c;
+  --p-accent-dim: #a88e44;
+  --p-accent-bright: #e8c95a;
+  --p-accent-alt: #d4913a;
+  /* Text that sits *on* an accent fill. Dark by design — the accent is light in
+     both modes. Previously hardcoded as #1a1209 in ~18 places. */
+  --p-on-accent: #1a1209;
+  --p-text: #e8e0d4;
+  --p-text-dim: #b8ab9b;
+  /* Nudged up from #968879, which sat at 4.28:1 on a hovered card. */
+  --p-text-muted: #9d8f80;
+  /* Nudged up from #d96050 / #4a7a9a, which sat at 4.47:1 and 4.25:1 against
+     the card and page backgrounds — just under AA. Green likewise from
+     #5a9a5a (4.36:1 on a hovered card). */
+  --p-red: #df6a5a;
+  --p-green: #62a362;
+  --p-blue: #5a8fb2;
+  --p-danger: #e07070;
+  /* A filled destructive button: a solid red plate with light text on it. The
+     text is near-white in both modes, so --on-danger does not invert the way
+     --on-accent does. */
+  --p-danger-fill: #a83a2e;
+  --p-on-danger: #fdf6f4;
+  /* Controls layered over artwork (audio art, banners, media badges) sit on
+     their own dark scrim, so they stay light in *both* modes — the page theme
+     says nothing about what a user's cover image looks like underneath. */
+  --p-on-media: #ffffff;
+  --p-on-media-border: rgba(255, 255, 255, 0.15);
+  --p-warning: #d98324;
+  --p-success: #5a9a5a;
+  --p-tag-bg: #2a2420;
+  --p-tag-border: #4a3e34;
+  --p-mark-bg: rgba(201, 168, 76, 0.3);
+  --p-invite-bg: rgba(201, 168, 76, 0.14);
+  --p-overlay: rgba(0, 0, 0, 0.6);
+  --p-shadow: rgba(0, 0, 0, 0.4);
+  /* Scrims behind controls that sit on artwork. Dark in *both* modes — they
+     exist to make --on-media readable over an arbitrary image, so they must not
+     lighten when the page theme does. */
+  --p-scrim: rgba(0, 0, 0, 0.55);
+  --p-scrim-strong: rgba(0, 0, 0, 0.7);
+
+  /* Categorical hues identifying a content type (book, map, token, …) rather
+     than a state. They must stay distinguishable from each other, so a theme
+     overriding them should keep them mutually distinct, not merely on-brand. */
+  --p-type-book: #a78bfa;
+  --p-type-map: #60a5fa;
+  --p-type-token: #34d399;
+  --p-type-audio: #f0a868;
+  --p-type-model: #c084fc;
+  --p-type-file: #e0b341;
+  /* Variant grouping badge (issues #304, #306): an entry that collapses
+     several versions of one thing. Deliberately outside the --p-type-*
+     family, since it describes a relationship, not a kind of file. */
+  --p-variant: #4fd1c5;
+}
+
+/* Light mode. Not an inversion of the dark palette — the accents are darkened
+   so they keep AA contrast against light surfaces, where the dark theme's
+   brighter gold would wash out. */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --p-bg-deep: #f4f0e8;
+  --p-bg-panel: #fbf8f2;
+  --p-bg-card: #ffffff;
+  --p-bg-card-hover: #f2ece0;
+  --p-bg-input: #ffffff;
+  --p-border: #d8cdb8;
+  --p-border-light: #c2b499;
+  --p-border-control: #908270;
+  /* Headings use the accent on --bg-deep, the lightest surface pairing in the
+     theme, so these are tuned against *that* rather than against white: a
+     lighter gold looks right on a card but drops under 4.5:1 on the page
+     background. --accent-bright is the hover/emphasis end, so it stays a step
+     lighter while still clearing AA. */
+  --p-accent: #7a5f18;
+  --p-accent-dim: #634d13;
+  --p-accent-bright: #806419;
+  --p-accent-alt: #8a5716;
+  --p-on-accent: #fdfaf3;
+  --p-text: #2a2420;
+  --p-text-dim: #554b41;
+  --p-text-muted: #6e6155;
+  --p-red: #a32b1c;
+  --p-green: #2f6b32;
+  --p-blue: #1f5878;
+  --p-danger: #a32b1c;
+  --p-danger-fill: #a32b1c;
+  --p-on-danger: #fdf6f4;
+  --p-on-media: #ffffff;
+  --p-on-media-border: rgba(255, 255, 255, 0.15);
+  --p-warning: #8a4b06;
+  --p-success: #2f6b32;
+  --p-tag-bg: #efe7d7;
+  --p-tag-border: #cfc0a4;
+  --p-mark-bg: rgba(180, 140, 40, 0.28);
+  --p-invite-bg: rgba(160, 125, 35, 0.12);
+  --p-overlay: rgba(40, 34, 28, 0.45);
+  --p-shadow: rgba(60, 50, 38, 0.18);
+  /* Unchanged from the dark theme by design: see the note there. */
+  --p-scrim: rgba(0, 0, 0, 0.55);
+  --p-scrim-strong: rgba(0, 0, 0, 0.7);
+
+  /* Darkened counterparts of the dark theme's pastels, which sit at 1.9–2.7:1
+     on a white card and would be unreadable. Hues are preserved so a book stays
+     violet and a map stays blue across both modes. */
+  --p-type-book: #6d3fd4;
+  --p-type-map: #1667b8;
+  --p-type-token: #0f7a52;
+  --p-type-audio: #9a5410;
+  --p-type-model: #6b21a8;
+  --p-type-file: #8a6510;
+  /* Variant grouping badge (issues #304, #306): an entry that collapses
+     several versions of one thing. Deliberately outside the --p-type-*
+     family, since it describes a relationship, not a kind of file. */
+  --p-variant: #0d7f76;
+}
+
+/* ---------------------------------------------------------------------------
+   Codex — a built-in theme, picked in Settings → Appearance like any other.
+
+   Selected with `data-app-mode` on <html>, orthogonal to the light/dark
+   `data-theme`. Grimoire is the default; Codex suits a library that leans to
+   wargames, but nothing selects it automatically.
+
+   Palette derived from the Codex logo (frontend/static/codex-logo.svg): gunmetal
+   ink #14171B, steel #9AA4AE, crimson #B22B33. Steel is the accent and crimson
+   the second accent; Codex Red, in the community themes, swaps them. The accent
+   tokens are still named for Grimoire's gold — they carry the *role*, not the
+   hue — so every component reskins without a single change.
+
+   The reference mockup was not contrast-checked: its crimson sat at 2.54:1 on
+   the dark surfaces, with three more tokens under AA. These keep the hues and
+   lift the luminance until every pairing clears 4.5:1.
+   --------------------------------------------------------------------------- */
+:root[data-app-mode='codex'],
+:root[data-app-mode='codex'][data-theme='dark'] {
+  color-scheme: dark;
+
+  --p-bg-deep: #0b0d10;
+  --p-bg-panel: #14171b;
+  --p-bg-card: #1c2127;
+  --p-bg-card-hover: #262c34;
+  --p-bg-input: #0f1215;
+  --p-border: #2b323b;
+  --p-border-light: #3c4551;
+  --p-border-control: #717a85;
+
+  --p-accent: #9aa4ae;
+  --p-accent-dim: #8b95a0;
+  --p-accent-bright: #c3ccd4;
+  --p-accent-alt: #e86e76;
+  --p-on-accent: #0b0d10;
+
+  --p-text: #dfe4ea;
+  --p-text-dim: #aeb6bf;
+  --p-text-muted: #949ea8;
+
+  --p-red: #e86e76;
+  --p-green: #63ab88;
+  --p-blue: #6ba3c7;
+
+  --p-danger: #e86e76;
+  --p-danger-fill: #9e2129;
+  --p-on-danger: #fdf6f4;
+  --p-on-media: #ffffff;
+  --p-on-media-border: rgba(255, 255, 255, 0.15);
+  --p-warning: #d8a15c;
+  --p-success: #63ab88;
+
+  --p-tag-bg: #1f252c;
+  --p-tag-border: #39424d;
+  --p-mark-bg: rgba(178, 43, 51, 0.4);
+  --p-invite-bg: rgba(154, 164, 174, 0.12);
+
+  --p-overlay: rgba(0, 0, 0, 0.65);
+  --p-shadow: rgba(0, 0, 0, 0.5);
+  --p-scrim: rgba(0, 0, 0, 0.55);
+  --p-scrim-strong: rgba(0, 0, 0, 0.7);
+
+  --p-type-book: #b9a7f0;
+  --p-type-map: #6ba3c7;
+  --p-type-token: #63ab88;
+  --p-type-audio: #d8a15c;
+  --p-type-model: #b18ae0;
+  --p-type-file: #c3ccd4;
+  /* Variant grouping badge (issues #304, #306): an entry that collapses
+     several versions of one thing. Deliberately outside the --p-type-*
+     family, since it describes a relationship, not a kind of file. */
+  --p-variant: #7fd4cc;
+}
+
+/* Codex, light. Steel darkens to hold contrast on pale surfaces; crimson can
+   stay the logo's exact #b22b33 here, where it reads at 5.6:1. */
+:root[data-app-mode='codex'][data-theme='light'] {
+  color-scheme: light;
+
+  --p-bg-deep: #eef1f4;
+  --p-bg-panel: #f7f9fb;
+  --p-bg-card: #ffffff;
+  --p-bg-card-hover: #e7ebef;
+  --p-bg-input: #ffffff;
+  --p-border: #ccd3da;
+  --p-border-light: #aab3bd;
+  --p-border-control: #7b8590;
+
+  --p-accent: #4a5661;
+  --p-accent-dim: #39434d;
+  --p-accent-bright: #5d6975;
+  --p-accent-alt: #b22b33;
+  --p-on-accent: #f7f9fb;
+
+  --p-text: #141a20;
+  --p-text-dim: #3f4954;
+  --p-text-muted: #5b6672;
+
+  --p-red: #b22b33;
+  --p-green: #1f6b4d;
+  --p-blue: #1f5878;
+
+  --p-danger: #9e2129;
+  --p-danger-fill: #9e2129;
+  --p-on-danger: #fdf6f4;
+  --p-on-media: #ffffff;
+  --p-on-media-border: rgba(255, 255, 255, 0.15);
+  --p-warning: #8a4b06;
+  --p-success: #1f6b4d;
+
+  --p-tag-bg: #e7ebef;
+  --p-tag-border: #b9c2cb;
+  --p-mark-bg: rgba(178, 43, 51, 0.25);
+  --p-invite-bg: rgba(74, 86, 97, 0.1);
+
+  --p-overlay: rgba(20, 26, 32, 0.45);
+  --p-shadow: rgba(20, 26, 32, 0.18);
+  --p-scrim: rgba(0, 0, 0, 0.55);
+  --p-scrim-strong: rgba(0, 0, 0, 0.7);
+
+  --p-type-book: #5b3fb8;
+  --p-type-map: #1f5878;
+  --p-type-token: #1f6b4d;
+  --p-type-audio: #8a4b06;
+  --p-type-model: #5b1d92;
+  --p-type-file: #4a5661;
+  /* Variant grouping badge (issues #304, #306): an entry that collapses
+     several versions of one thing. Deliberately outside the --p-type-*
+     family, since it describes a relationship, not a kind of file. */
+  --p-variant: #0f6f68;
+}
+
+/* The semantic layer the app actually consumes. Stable names, theme-driven
+   values — an installed theme overrides the `--p-*` inputs above. */
+:root {
+  --bg-deep: var(--p-bg-deep);
+  --bg-panel: var(--p-bg-panel);
+  --bg-card: var(--p-bg-card);
+  --bg-card-hover: var(--p-bg-card-hover);
+  --bg-input: var(--p-bg-input);
+  --border: var(--p-border);
+  --border-light: var(--p-border-light);
+  --border-control: var(--p-border-control);
+  --gold: var(--p-accent);
+  --gold-dim: var(--p-accent-dim);
+  --gold-bright: var(--p-accent-bright);
+  --amber: var(--p-accent-alt);
+  --on-accent: var(--p-on-accent);
+  --text: var(--p-text);
+  --text-dim: var(--p-text-dim);
+  --text-muted: var(--p-text-muted);
+  --red: var(--p-red);
+  --green: var(--p-green);
+  --blue: var(--p-blue);
+  /* Status roles. These were already referenced across the app as
+     `var(--danger, #c0392b)` and friends, but were never defined here — so every
+     one of those silently resolved to its hardcoded fallback and ignored the
+     theme. Defining them makes those call sites themeable. */
+  --danger: var(--p-danger);
+  --danger-fill: var(--p-danger-fill);
+  --on-danger: var(--p-on-danger);
+  --on-media: var(--p-on-media);
+  --on-media-border: var(--p-on-media-border);
+  --warning: var(--p-warning);
+  --success: var(--p-success);
+  --tag-bg: var(--p-tag-bg);
+  --tag-border: var(--p-tag-border);
+  --mark-bg: var(--p-mark-bg);
+  /* Attention banners (e.g. pending campaign invites): a warm gold wash that
+     stands out against the dark panels without shouting like an error. */
+  --invite-bg: var(--p-invite-bg);
+  --invite-border: var(--gold);
+  /* Scrims and drop shadows. Previously hardcoded rgba(0,0,0,…), which reads as
+     a heavy black wash on a light surface. */
+  --overlay: var(--p-overlay);
+  --shadow: var(--p-shadow);
+  --scrim: var(--p-scrim);
+  --scrim-strong: var(--p-scrim-strong);
+  --type-book: var(--p-type-book);
+  --type-map: var(--p-type-map);
+  --type-token: var(--p-type-token);
+  --type-audio: var(--p-type-audio);
+  --type-model: var(--p-type-model);
+  --type-file: var(--p-type-file);
+  --variant: var(--p-variant);
+  /* Shared motion tokens (Emil / Better Motion): crisp ease-out for enters, exits and feedback. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --img-outline: oklch(1 0 0 / 0.1);
+  accent-color: var(--gold);
+}
+
+:root[data-theme='light'] {
+  --img-outline: oklch(0 0 0 / 0.1);
+}
+
+/* Suppress color transitions during an explicit theme switch so surfaces snap cleanly without smearing. */
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition-duration: 0ms !important;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  max-width: 100%;
+  /* Safety net: nothing should ever push a page-level horizontal scrollbar.
+     Too-wide content must wrap, truncate, or scroll within its own container. */
+  overflow-x: hidden;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family:
+    'Alegreya Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Chinese UI: prevent synthetic oblique slanting on italic-styled English subtitles. */
+html[lang^='zh'] {
+  font-synthesis-style: none;
+}
+
+/* Long unbroken strings (URLs, file paths) wrap instead of overflowing. */
+body {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: 'Cinzel', 'Noto Serif SC', 'Songti SC', serif;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+
+mark {
+  background: var(--mark-bg);
+  color: var(--gold-bright);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-light);
+}
+
+.character-management > :is(select, .campaign-placement-trigger) {
+  height: 22px;
+}
+
+input,
+textarea,
+select {
+  font-family: 'Alegreya Sans', sans-serif;
+  background: var(--bg-input);
+  border: 1px solid var(--border-control);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+/* Quiet resting outlines for text controls, including inline component
+   styles. Keep standalone checkboxes, focus and high contrast unchanged. */
+@media (prefers-contrast: no-preference) {
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):not(
+    :focus,
+    :disabled,
+    [aria-invalid='true']
+  ) {
+    --border-control: color-mix(in srgb, var(--p-border-control) 30%, var(--border));
+  }
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):hover:not(
+      :focus,
+      :disabled,
+      [aria-invalid='true']
+    ) {
+    --border-control: color-mix(in srgb, var(--p-border-control) 62%, var(--border));
+  }
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+
+button {
+  font-family:
+    'Alegreya Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  /* Without this, a button that sets no colour of its own falls back to the UA
+     default `buttontext` (black) and disappears against the dark panels — the
+     search-result book titles in issue #264. Inheriting keeps such a button
+     readable on whatever surface it sits on, in any theme. */
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    color 0.15s ease-out,
+    opacity 0.15s ease-out,
+    transform 0.14s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled, .stretched-control, .detail-term):active {
+    transform: scale(0.97);
+  }
+}
+
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--gold);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--gold-bright);
+}
+a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/* Anything else made focusable by hand (a role="button" row, a tabIndex
+   container) gets the same ring as a real button. */
+[tabindex]:not([tabindex='-1']):focus-visible,
+[role='button']:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+/* Focus moved here by script (the route change lands on <main>) is a reading
+   position, not a control, so it draws no ring. */
+.focus-target:focus {
+  outline: none;
+}
+/* A control stretched over a card (CardLink, a select-mode toggle) sits inside
+   an `overflow: hidden` card, which clips an outside ring - draw it inside. */
+.stretched-control:focus-visible {
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+/* A hover-revealed control must show itself while it has keyboard focus. */
+.reveal-on-focus:focus-visible {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+/* ToggleSwitch hides its checkbox, so the ring goes on the switch's label. */
+.toggle-switch:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Read by screen readers, not drawn. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The first stop on Tab: hidden until focused, then pinned top-left. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10000;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--bg-panel);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* A <ul> laid out as a card grid or list. role="list" goes on the element too:
+   Safari drops list semantics from an unstyled list. Each item is a grid so
+   the card inside stretches to the row's height, as it did as a direct child. */
+.card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.card-list > li {
+  display: grid;
+  min-width: 0;
+}
+
+/* ---- Thumb index: the letter rail beside a long list ----------------------
+   The list and the rail sit side by side; the rail sticks below the sticky
+   sort/filter bar (RAIL_TOP in ThumbIndex.tsx) for as long as the list runs. */
+.indexed-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.indexed-layout__list {
+  flex: 1;
+  min-width: 0;
+}
+/* The first row of each run is what the rail jumps to: it lands clear of the
+   sticky sort/filter bar. */
+.indexed-layout__list [data-index-key] {
+  scroll-margin-top: 80px;
+}
+.thumb-index {
+  position: sticky;
+  top: 72px;
+  flex-shrink: 0;
+  z-index: 20;
+}
+.thumb-index__list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  min-width: 34px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-radius: 17px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  /* A finger drags along the rail to scrub rather than scrolling the page. */
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.thumb-index__tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 13px;
+  font:
+    700 12px/1 'Cinzel',
+    serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-dim);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.thumb-index__tab:hover {
+  color: var(--gold-bright);
+  background: var(--bg-card-hover);
+}
+/* The letter the reader is in: a filled disc, not just a colour change. */
+.thumb-index__tab[aria-current='location'] {
+  background: var(--gold);
+  color: var(--on-accent);
+}
+.thumb-index__tab:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 1px;
+  border-radius: 13px;
+}
+.thumb-index__peek {
+  position: absolute;
+  right: calc(100% + 10px);
+  width: 240px;
+  transform: translateY(-24px);
+  padding: 10px 14px 12px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--gold-dim);
+  box-shadow: 0 10px 26px var(--shadow);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.thumb-index__peek-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font:
+    700 16px 'Cinzel',
+    serif;
+  color: var(--gold-bright);
+}
+.thumb-index__peek-title span {
+  font:
+    400 13px 'Alegreya Sans',
+    sans-serif;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.thumb-index__peek ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.thumb-index__peek li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.thumb-index__peek-more,
+.thumb-index__peek-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.thumb-index__peek-hint {
+  margin: 6px 0 0;
+}
+/* A keyboard shortcut means nothing on a touch screen or phone viewport. */
+@media (hover: none) and (pointer: coarse) {
+  .media-action-card > .reveal-on-focus {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  .search-shortcut-hint {
+    display: none !important;
+  }
+}
+@media (max-width: 640px) {
+  .search-shortcut-hint {
+    display: none !important;
+  }
+}
+/* Dragging a finger along the rail: the letter under it, large, clear of the
+   thumb. */
+.thumb-index__bubble {
+  position: absolute;
+  right: calc(100% + 18px);
+  width: 64px;
+  height: 64px;
+  transform: translateY(-32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--on-accent);
+  font:
+    700 26px 'Cinzel',
+    serif;
+  box-shadow: 0 8px 20px var(--shadow);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* Root layout: sidebar(s) + main, exactly as tall as the visible viewport.
+   On mobile, `100vh` is the height with the browser toolbar *hidden*, so while
+   the toolbar shows the bottom of the layout sits under the fixed nav bar and
+   the reader page is cropped (issue #520). `100dvh` tracks the toolbar; the
+   `100vh` line is the fallback for browsers without dynamic viewport units. */
+.app-shell {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* SystemDetailView — responsive header panel */
+.system-btn-row {
+  justify-content: flex-end;
+  /* Let the toolbar buttons wrap onto multiple lines instead of forcing the
+     panel wider than the viewport on narrow screens. */
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .system-header-panel {
+    width: 100%;
+  }
+  .system-btn-row {
+    justify-content: flex-start;
+  }
+}
+
+/* BookRow's list layout: cover, then the title over its details, then the
+   actions, all on one line. */
+.book-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+}
+.book-row__main {
+  flex: 1;
+  min-width: 0;
+}
+.book-row__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On a phone held upright the actions alone took a third of the row, leaving
+   the title a few characters (issue #805). There they share the title's line,
+   the title wraps to two lines, and the details run the full width beneath
+   both. __main dissolves so the title and details become grid items; margins
+   rather than a column gap, so a row without the bulk checkbox has no empty
+   column to space around. */
+@media (max-width: 640px) {
+  .book-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'check cover title end'
+      'check cover meta meta';
+    align-items: start;
+    gap: 0;
+    padding: 10px 12px;
+  }
+  .book-row__check {
+    grid-area: check;
+    align-self: center;
+    margin-right: 10px;
+  }
+  .book-row__cover {
+    grid-area: cover;
+    margin-right: 10px;
+  }
+  .book-row__main {
+    display: contents;
+  }
+  .book-row__title {
+    grid-area: title;
+    align-self: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .book-row__meta {
+    grid-area: meta;
+  }
+  .book-row__end {
+    grid-area: end;
+    margin-left: 4px;
+  }
+  /* The whole row opens the book; the arrow only takes room here. */
+  .book-row__chevron {
+    display: none;
+  }
+}
+
+/* TagsView — two-column (list + detail) layout that stacks on narrow screens. */
+.tags-layout {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+.tags-list-panel {
+  flex: 0 0 300px;
+  min-width: 240px;
+}
+.tags-detail-panel {
+  flex: 1;
+}
+
+@media (max-width: 720px) {
+  /* Stacked: the whole column scrolls as one, so the panels give up their own
+     scrollbars and size to their content. */
+  .tags-layout {
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+  }
+  .tags-list-panel {
+    flex: 0 0 auto;
+    min-width: 0;
+    max-height: 45vh;
+  }
+  .tags-detail-panel {
+    flex: 1 1 auto;
+    overflow-y: visible;
+  }
+}
+
+/* Campaign wiki / notes markdown. The global `* { margin: 0; padding: 0 }`
+   reset strips list indentation, so restore it here rather than globally —
+   the app's own <ul>s are unstyled layout lists that must stay flush. */
+.wiki-markdown ul,
+.wiki-markdown ol {
+  padding-left: 1.75em;
+  margin: 8px 0;
+}
+.wiki-markdown ul {
+  list-style: disc;
+}
+.wiki-markdown ol {
+  list-style: decimal;
+}
+/* Nested lists alternate markers and indent under their parent item without
+   the extra vertical gap a top-level list gets. */
+.wiki-markdown ul ul {
+  list-style: circle;
+}
+.wiki-markdown ul ul ul {
+  list-style: square;
+}
+.wiki-markdown ol ol {
+  list-style: lower-alpha;
+}
+.wiki-markdown ol ol ol {
+  list-style: lower-roman;
+}
+.wiki-markdown li > ul,
+.wiki-markdown li > ol {
+  margin: 4px 0;
+}
+.wiki-markdown li {
+  margin: 2px 0;
+}
+/* GFM task lists render their own checkbox, so no bullet. mdast-util-to-hast
+   tags those items with .task-list-item. */
+.wiki-markdown li.task-list-item {
+  list-style: none;
+}
+.wiki-markdown li > input[type='checkbox'] {
+  margin-right: 6px;
+}
+/* The global reset also zeroes paragraph margins, which runs a note's
+   paragraphs together; space them, minus the last so a GM-secret block
+   doesn't gain a gap at its foot. */
+.wiki-markdown p:not(:last-child) {
+  margin-bottom: 0.75em;
+}
+/* Loose lists wrap each item's content in <p>; keep those tight. */
+.wiki-markdown li > p {
+  margin: 0;
+}
+
+/* Character sheets: the portrait a layout places with <g-portrait>, and an
+   `image` field's picture. Single-class selectors on purpose - a sheet's own
+   stylesheet is scoped under .gc-sheet, so it outranks these and sets the
+   size the printed sheet's box has. */
+.gc-portrait {
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-deep);
+}
+.gc-portrait-open,
+.gc-portrait-add,
+.gc-image-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.gc-portrait-open {
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.gc-portrait-empty {
+  border-style: dashed;
+}
+.gc-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 120px;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-deep);
+  overflow: hidden;
+}
+.gc-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gc-image-empty {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+/* Character sheets on a phone - the same breakpoint that picks a sheet's
+   mobile layout - get touch-friendly defaults, so a sheet does not have to
+   repeat them. A sheet's own stylesheet, scoped under .gc-sheet and attached
+   later, still outranks every rule here bar the font size. */
+@media (max-width: 640px) {
+  /* A sheet with many pages scrolls its tab strip sideways rather than
+     squeezing six tabs into 360px or pushing the page wider. */
+  .gc-tablist {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+  .gc-tablist > [role='tab'] {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  /* Checkboxes and pips at least 24px, a fingertip's target. Minimums, so
+     they win over the renderer's inline width and height. */
+  .gc-sheet input[type='checkbox'] {
+    min-width: 24px;
+    min-height: 24px;
+  }
+  /* Below 16px iOS zooms the page on focus. The renderer sets a smaller size
+     inline, which only !important outranks. */
+  .gc-sheet input:not([type='checkbox']),
+  .gc-sheet select,
+  .gc-sheet textarea {
+    font-size: 16px !important;
+  }
+}
+@media print {
+  /* A picture prints; the buttons around it do not. */
+  .gc-image-field button,
+  .gc-portrait-empty {
+    display: none;
+  }
+  .gc-portrait,
+  .gc-image {
+    break-inside: avoid;
+  }
+}
+
+.character-more {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .character-page {
+    padding: 6px 12px 24px !important;
+  }
+
+  .character-banner {
+    position: relative;
+    --portrait-size: 38px;
+    gap: 6px !important;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px !important;
+  }
+
+  .character-banner > button,
+  .character-actions > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 44px;
+    padding: 0 !important;
+    flex-shrink: 0;
+  }
+
+  .character-banner .character-more {
+    display: inline-flex !important;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .character-banner .character-identity {
+    display: contents;
+  }
+
+  .character-identity > :is(input, h1) {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 18px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .character-banner > [role='status'] {
+    min-width: 0 !important;
+    max-width: 24%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 12px !important;
+  }
+
+  .character-banner .portrait-remove {
+    display: none !important;
+  }
+
+  .character-more[aria-expanded='true'] {
+    background: var(--bg-card) !important;
+    color: var(--gold) !important;
+  }
+
+  .character-menu {
+    position: absolute;
+    z-index: 50;
+    top: 100%;
+    right: 0;
+    width: min(292px, 100%);
+    max-height: calc(100dvh - 140px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-control);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px var(--shadow);
+  }
+
+  .character-management > span:first-child {
+    width: 100%;
+    margin-bottom: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .character-management > :is(select, .campaign-placement-trigger) {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100% !important;
+    height: 42px;
+    font-size: 14px !important;
+    color: var(--text) !important;
+  }
+
+  .character-management > .campaign-placement-trigger {
+    flex-grow: 1.6;
+  }
+
+  .character-management > select:nth-of-type(n + 3) {
+    flex-basis: 100%;
+  }
+
+  .character-tools {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .character-tools > button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .character-tools svg {
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .character-page .gc-sheet .gc-tabs {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .character-page .gc-sheet .gc-tablist {
+    flex-wrap: nowrap !important;
+    scrollbar-width: none;
+    gap: 0 !important;
+  }
+
+  .character-page .gc-sheet .gc-tablist::-webkit-scrollbar {
+    display: none;
+  }
+
+  .character-page .gc-sheet .gc-tablist > [role='tab'] {
+    flex: 0 0 auto;
+    padding-inline: clamp(5px, calc(7vw - 18px), 10px) !important;
+    white-space: nowrap !important;
+  }
+}
+
+.detail-term {
+  display: inline;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--gold);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.detail-term:hover,
+.detail-term:focus-visible {
+  text-decoration-style: solid;
+}
+.detail-term-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.5em;
+  padding: 0;
+  list-style: none;
+  overflow: clip;
+}
+.detail-term-list > li {
+  position: relative;
+  max-width: 100%;
+}
+/* Separators sit in the gap, outside the clip edge at each new row. */
+.detail-term-list > li::before {
+  content: '·';
+  position: absolute;
+  inset-inline-end: 100%;
+  width: 1.5em;
+  text-align: center;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.detail-term-list .detail-term {
+  max-width: 100%;
+  min-height: 24px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  outline-offset: -1px;
+}
+.detail-term-list .detail-term:not(:hover, :focus-visible) {
+  text-decoration: none;
+}
+.term-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(600px, 92vw);
+  max-height: 82dvh;
+  background: var(--bg-deep);
+  color: var(--text);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  text-align: left;
+}
+.term-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.detail-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 0.55em;
+}
+.detail-table-scroll:first-child {
+  margin-top: 0;
+}
+.detail-table-scroll:last-child {
+  margin-bottom: 0;
+}
+table.detail-table {
+  width: auto;
+  border-collapse: collapse;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  white-space: normal;
+  text-align: left;
+}
+.detail-table :is(th, td) {
+  padding: 0.32em 0.85em;
+  border-bottom: 1px solid var(--border);
+  text-align: inherit;
+  vertical-align: top;
+  min-width: 4em;
+}
+.detail-table th {
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  white-space: nowrap;
+}
+.detail-table.compact {
+  text-align: center;
+}
+.detail-table.compact :is(th, td) {
+  padding-inline: 1.25em;
+}
+.detail-table:not(.compact) :is(th, td):first-child {
+  min-width: 5.5em;
+}
+.detail-table tbody tr:hover {
+  background: color-mix(in srgb, var(--gold) 4%, transparent);
+}
+
+/* Spanning detail rows use the column widths established by the summary rows. */
+.gc-expanded-entry > div {
+  contain: inline-size;
+  min-width: 0;
+}
+.embedded-art .embedded-kind {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.embedded-art:focus-visible .embedded-kind {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .embedded-art:hover .embedded-kind {
+    opacity: 1;
+  }
+}
+
+/* Unified toolbar button touch height on mobile (matches SortFilterBar 38px) */
+@media (max-width: 640px) {
+  .grimoire-toolbar-btn {
+    min-height: 38px !important;
+    min-width: 38px !important;
+  }
+}
+
+/* Global dialog polish: every [role="dialog"] across all routes gets scroll containment
+   and a crisp ease-out entrance unless it manages its own panel class. */
+[role='dialog'] {
+  overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [role='dialog']:not(.grimoire-dialog-panel) {
+    animation: grimoirePanelIn 0.2s var(--ease-out) both;
+  }
+}
+
+/* Sidebar slim scrollbar & navigation hover polish */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.sidebar-scroll:hover {
+  scrollbar-color: var(--border) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+}
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: var(--border);
+}
+
+/* Origin-aware popover enter animation (menus, saved filters, dropdowns) */
+.grimoire-popover {
+  transform-origin: top right;
+  overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grimoire-popover {
+    animation: grimoirePopoverIn 0.16s var(--ease-out) both;
+  }
+}
+@keyframes grimoirePopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Sidebar navigation hover & active polish */
+.sidebar-nav-link {
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+@media (hover: hover) {
+  .sidebar-nav-link:not([aria-current='page']):hover {
+    background: var(--bg-card-hover) !important;
+    color: var(--text) !important;
+  }
+  .sidebar-icon-btn:hover {
+    color: var(--gold) !important;
+    border-color: var(--border-light) !important;
+    background: var(--bg-card-hover) !important;
+  }
+  .character-card-delete:hover {
+    color: var(--danger) !important;
+    background: color-mix(in srgb, var(--danger) 12%, transparent) !important;
+  }
+}
+
+/* Subtle inset border on content portraits so light/dark artwork sits cleanly on cards. */
+.character-portrait-frame {
+  position: relative;
+}
+.character-portrait-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px var(--img-outline);
+  pointer-events: none;
+}
+
+/* Mobile "More" drawer scrim & enter transition */
+.mobile-more-scrim {
+  background: var(--overlay);
+}
+.mobile-more-drawer {
+  overscroll-behavior: contain;
+  box-shadow: 0 -10px 28px var(--shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-more-scrim {
+    animation: grimoireScrimIn 0.16s var(--ease-out) both;
+  }
+  .mobile-more-drawer {
+    animation: mobileDrawerIn 0.22s var(--ease-out) both;
+  }
+}
+@keyframes mobileDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grimoire-dialog-scrim {
+    animation: grimoireScrimIn 0.18s var(--ease-out) both;
+    transition: opacity 0.15s var(--ease-out);
+  }
+  .grimoire-dialog-scrim.is-closing {
+    opacity: 0;
+  }
+  .grimoire-dialog-panel {
+    animation: grimoirePanelIn 0.2s var(--ease-out) both;
+    transition:
+      opacity 0.15s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .grimoire-dialog-panel.is-closing {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+@keyframes grimoireScrimIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes grimoirePanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+:is(.wiki-markdown,.sheet-markdown) em {font-style:italic;font-synthesis-style:auto}
+:is(.wiki-markdown,.sheet-markdown) :is(h1,h2,h3,h4,h5,h6) {font-weight:700;line-height:1.3;margin:.85em 0 .4em}
+:is(.wiki-markdown,.sheet-markdown) h1 {font-size:1.65em}
+:is(.wiki-markdown,.sheet-markdown) h2 {font-size:1.42em}
+:is(.wiki-markdown,.sheet-markdown) h3 {font-size:1.23em}
+:is(.wiki-markdown,.sheet-markdown) h4 {font-size:1.12em}
+:is(.wiki-markdown,.sheet-markdown) h5 {font-size:1.02em}
+:is(.wiki-markdown,.sheet-markdown) h6 {font-size:.95em;color:var(--text-dim)}
+:is(.wiki-markdown,.sheet-markdown) blockquote {border-left:3px solid var(--gold);padding-left:1em;margin:.6em 0}
+:is(.wiki-markdown,.sheet-markdown) pre {overflow:auto;max-width:100%}

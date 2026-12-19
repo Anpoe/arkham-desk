@@ -1,0 +1,289 @@
+.trp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: var(--scrim-strong);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.trp-dialog {
+  width: min(940px, calc(100vw - 32px));
+  height: min(770px, 88dvh);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  color: var(--text);
+}
+.trp-dialog :is(header, footer),
+.trp-dialog h2,
+.trp-picked > div,
+.trp-dialog button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.trp-dialog :is(header, footer) {
+  padding: 16px 22px;
+  justify-content: space-between;
+}
+.trp-dialog header {
+  border-bottom: 1px solid var(--border);
+}
+.trp-dialog h2 {
+  font-size: 19px;
+  color: var(--gold);
+  margin: 0;
+}
+.trp-dialog button {
+  background: transparent;
+  border: 0;
+  color: var(--text-dim);
+  cursor: pointer;
+  font: inherit;
+}
+.trp-dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.trp-dialog button:hover {
+  color: var(--gold);
+}
+.trp-dialog header button,
+.trp-picked button {
+  padding: 6px;
+  margin-left: auto;
+}
+.trp-body {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+.trp-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  min-height: 0;
+  min-width: 0;
+}
+.trp-main > select,
+.trp-main input {
+  min-width: 0;
+  width: 100%;
+}
+.trp-search {
+  position: relative;
+}
+.trp-search input {
+  padding-left: 38px;
+}
+.trp-search svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+}
+.trp-results,
+.trp-basket {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.trp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  padding: 3px;
+  gap: 10px;
+}
+.trp-dialog .trp-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  overflow: hidden;
+  text-align: left;
+  padding: 0;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.trp-item:hover,
+.trp-item[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--bg-card-hover);
+}
+.trp-item > span:nth-child(2) {
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 0 10px;
+  margin: 9px 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.trp-thumb {
+  display: grid;
+  place-items: center;
+  height: 110px;
+  background: var(--bg-deep);
+  color: var(--gold-dim);
+}
+.trp-thumb img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+.trp-check {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  background: var(--gold);
+  color: var(--on-accent);
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  padding: 3px;
+}
+.trp-basket {
+  padding: 20px 14px;
+  background: var(--bg-deep);
+  border-left: 1px solid var(--border);
+}
+.trp-basket h3 {
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+.trp-picked {
+  font-size: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.trp-picked .trp-thumb {
+  flex: none;
+  width: 36px;
+  height: 42px;
+}
+.trp-pages,
+.trp-empty {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.trp-pages {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.trp-pages input {
+  width: 62px;
+  padding: 5px;
+  font-size: 13px;
+}
+.trp-empty {
+  text-align: center;
+  padding: 30px 0;
+}
+.trp-dialog footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.trp-dialog [role='alert'] {
+  padding: 8px 20px;
+  color: var(--gold);
+}
+.trp-dialog .trp-review {
+  display: none;
+}
+@media (max-width: 760px) {
+  .trp-overlay {
+    padding: 6px;
+  }
+  .trp-dialog {
+    width: calc(100vw - 12px);
+    height: 94dvh;
+  }
+  .trp-dialog :is(header, footer),
+  .trp-main {
+    padding: 12px;
+  }
+  .trp-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trp-main[data-review='true'],
+  .trp-basket[data-review='false'] {
+    display: none;
+  }
+  .trp-dialog .trp-review {
+    display: flex;
+    margin-right: auto;
+    font-size: 13px;
+    color: var(--gold);
+  }
+  .trp-dialog footer button {
+    padding: 8px !important;
+  }
+  .trp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trp-dialog.fade-in {
+    animation: none;
+  }
+  .trp-dialog .trp-item {
+    transition: none;
+  }
+}
+.trp-main > [role='group'] {
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.trp-main > [role='group'] button {
+  justify-content: center;
+}
+
+/* Only the results should absorb changes in the number of matches. */
+.trp-body {
+  grid-template-rows: minmax(0, 1fr);
+}
+.trp-main > :not(.trp-results),
+.trp-dialog > :is(header, footer) {
+  flex: none;
+}
+.trp-main > [role='group'] {
+  overflow-y: hidden;
+}
+.trp-main > [role='group'] button {
+  line-height: 20px;
+}
+.trp-results {
+  flex: 1 1 0;
+  min-height: 0;
+}
+@media (max-height: 480px) {
+  .trp-main {
+    overflow-y: auto;
+  overscroll-behavior: contain;
+  }
+  .trp-results {
+    min-height: 110px;
+  }
+}

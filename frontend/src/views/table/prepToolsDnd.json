@@ -1,0 +1,238 @@
+{
+  "概览": {
+    "focus": "world",
+    "purpose": "模组名称、推荐等级区间、预计人数、风格基调、预计时长、核心主题与选团须知",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "导入": {
+    "focus": "world",
+    "purpose": "仅原文允许玩家得知的背景、建卡说明、冒险钩子与开场设定",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "真相": {
+    "focus": "world",
+    "purpose": "反派阴谋、幕后事实、关键秘密及原文明示的因果",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "任务": {
+    "focus": "world",
+    "purpose": "独立任务或支线：发布者、目标、阶段、可选分支、完成奖励（金币、经验、里程碑、声望）与失败后果",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "goal"
+    ],
+    "gated": false
+  },
+  "人物": {
+    "focus": "world",
+    "purpose": "含次要 NPC。身份外貌、初始态度（友善/中立/敌对）、性格/理想/牵绊/缺陷、所知信息、可提供的服务/交易、扮演参考与检定 DC",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "disclosure",
+      "identity",
+      "appearance",
+      "goal"
+    ],
+    "gated": true
+  },
+  "派系": {
+    "focus": "world",
+    "purpose": "组织/势力/教团：背景、成员、职责、立场、敌对派系、声望与回报、资源及正在推进的计划",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "地点": {
+    "focus": "world",
+    "purpose": "区域、地下城与房间：布局、出入口与上锁 DC、光照/掩体/地形、陷阱与机关（触发、察觉/解除 DC、豁免与伤害、重置）、常驻怪物与宝藏关联；disclosure 区分朗读文本与暗门/隐藏信息",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "disclosure"
+    ],
+    "gated": true
+  },
+  "事件": {
+    "focus": "world",
+    "purpose": "时间节点、触发条件与动态进度；when 用原文时间，order 按原文排序，关联参与者和地点，注明是否推进反派或派系计划",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "when",
+      "order"
+    ],
+    "gated": false
+  },
+  "怪物": {
+    "focus": "mechanics",
+    "purpose": "可复用敌方数据块：CR、AC、HP、速度、属性与豁免、抗性/免疫/易伤、感官、动作/传奇动作、法术、战术倾向与士气/逃跑条件",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "宝藏与物品": {
+    "focus": "mechanics",
+    "purpose": "外观、来历、位置、持有者、效果与条件；用 tags 区分魔法物品、金币宝藏、普通道具、消耗品、任务物品。魔法物品保留稀有度、同调、充能、诅咒与鉴定方式",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "disclosure"
+    ],
+    "gated": true
+  },
+  "规则": {
+    "focus": "mechanics",
+    "purpose": "模组专属机制、通用陷阱与环境危害、诅咒、疾病、特殊法术/仪式、休息与旅行规则、完整表格、DC 与例外",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "遭遇": {
+    "focus": "mechanics",
+    "purpose": "战斗/危机编排：触发条件、地形利用、参与单位（关联怪物或人物）、增援与波次、CR/难度参考、非战斗解法（谈判/潜行/绕行）、结束条件与奖励",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "结局": {
+    "focus": "mechanics",
+    "purpose": "原文的达成条件、胜负/不同路线结果、奖励结算与后续钩子",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  },
+  "传闻与线索": {
+    "focus": "play",
+    "purpose": "传闻与调查线索：真伪标注、获取途径、检定与 DC、不同结果与指向；disclosure 区分玩家可见与真相",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "disclosure"
+    ],
+    "gated": true
+  },
+  "场景": {
+    "focus": "play",
+    "purpose": "关键演出/剧情节点：开场描述、在场对象、互动条件与结果；disclosure 区分朗读文本与隐藏条件，branches 仅记录作者写明的流程跳转",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "disclosure",
+      "branches"
+    ],
+    "gated": true
+  },
+  "随机表": {
+    "focus": "play",
+    "purpose": "漫游怪物表、旅途/天气遭遇表、传闻表、小战利品表等；完整保留骰子表达式、掷骰范围与对应条目",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
+  }
+}

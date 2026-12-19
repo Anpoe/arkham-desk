@@ -1,0 +1,223 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import FieldRenderer from './FieldRenderer'
+
+describe('FieldRenderer', () => {
+  describe('editable mode', () => {
+    it('renders a text field and reports changes', async () => {
+      const onChange = vi.fn()
+      render(
+        <FieldRenderer
+          name="hero"
+          definition={{ type: 'text', label: 'Hero' }}
+          value=""
+          onChange={onChange}
+        />
+      )
+      await userEvent.type(screen.getByLabelText('Hero'), 'A')
+      expect(onChange).toHaveBeenCalledWith('A')
+    })
+
+    it('renders a number field that reports numbers, not strings', async () => {
+      const onChange = vi.fn()
+      render(
+        <FieldRenderer
+          name="str"
+          definition={{ type: 'number', label: 'Strength' }}
+          value={null}
+          onChange={onChange}
+        />
+      )
+      await userEvent.type(screen.getByLabelText('Strength'), '7')
+      expect(onChange).toHaveBeenCalledWith(7)
+    })
+
+    it('reports an emptied number as null rather than 0', async () => {
+      const onChange = vi.fn()
+      render(
+        <FieldRenderer
+          name="str"
+          definition={{ type: 'number', label: 'Strength' }}
+          value={5}
+          onChange={onChange}
+        />
+      )
+      await userEvent.clear(screen.getByLabelText('Strength'))
+      expect(onChange).toHaveBeenCalledWith(null)
+    })
+
+    it('renders a checkbox', async () => {
+      const onChange = vi.fn()
+      render(
+        <FieldRenderer
+          name="inspired"
+          definition={{ type: 'checkbox', label: 'Inspired' }}
+          value={false}
+          onChange={onChange}
+        />
+      )
+      await userEvent.click(screen.getByLabelText('Inspired'))
+      expect(onChange).toHaveBeenCalledWith(true)
+    })
+
+    it('renders a textarea', async () => {
+      const onChange = vi.fn()
+      render(
+        <FieldRenderer
+          name="notes"
+          definition={{ type: 'textarea', label: 'Notes' }}
+          value=""
+          onChange={onChange}
+        />
+      )
+      await userEvent.type(screen.getByLabelText('Notes'), 'x')
+      expect(onChange).toHaveBeenCalledWith('x')
+    })
+
+    it('renders a select with its options', async () => {
+      const onChange = vi.fn()
+      render(
+        <FieldRenderer
+          name="class_name"
+          definition={{
+            type: 'select',
+            label: 'Class',
+            options: [
+              { value: 'fighter', label: 'Fighter' },
+              { value: 'wizard', label: 'Wizard' },
+            ],
+          }}
+          value=""
+          onChange={onChange}
+        />
+      )
+      await userEvent.selectOptions(screen.getByLabelText('Class'), 'wizard')
+      expect(onChange).toHaveBeenCalledWith('wizard')
+    })
+
+    it('accepts plain-string select options', () => {
+      render(
+        <FieldRenderer
+          name="size"
+          definition={{ type: 'select', label: 'Size', options: ['small', 'large'] }}
+          value="large"
+        />
+      )
+      expect(screen.getByLabelText('Size')).toHaveValue('large')
+    })
+
+    it('falls back to the field name when no label is given', () => {
+      render(<FieldRenderer name="hit_points" definition={{ type: 'text' }} value="" />)
+      expect(screen.getByLabelText('hit_points')).toBeInTheDocument()
+    })
+  })
+
+  describe('read-only mode', () => {
+    it('renders text rather than an input', () => {
+      render(
+        <FieldRenderer
+          name="str"
+          definition={{ type: 'number', label: 'Strength' }}
+          value={16}
+          readOnly
+        />
+      )
+      expect(screen.getByText('16')).toBeInTheDocument()
+      expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
+    })
+
+    it('shows a tick for a checked checkbox and a dash for an empty value', () => {
+      const { unmount } = render(
+        <FieldRenderer name="a" definition={{ type: 'checkbox' }} value readOnly />
+      )
+      expect(screen.getByText('✓')).toBeInTheDocument()
+      unmount()
+
+      render(<FieldRenderer name="b" definition={{ type: 'text' }} value="" readOnly />)
+      expect(screen.getByText('—')).toBeInTheDocument()
+    })
+
+    it("shows a select option's label rather than its stored value", () => {
+      render(
+        <FieldRenderer
+          name="class_name"
+          definition={{
+            type: 'select',
+            options: [{ value: 'fighter', label: 'Fighter' }],
+          }}
+          value="fighter"
+          readOnly
+        />
+      )
+      expect(screen.getByText('Fighter')).toBeInTheDocument()
+      expect(screen.queryByText('fighter')).not.toBeInTheDocument()
+    })
+  })
+})
+
+describe('FieldRenderer — derived values', () => {
+  it('marks a value worked out from the player’s choices', () => {
+    render(
+      <FieldRenderer
+        name="speed"
+        definition={{ type: 'number' }}
+        value={25}
+        derived
+        onChange={vi.fn()}
+      />
+    )
+    // A quiet icon rather than a word, named for assistive technology.
+    expect(screen.getByRole('img', { name: /Set from your choices/ })).toBeInTheDocument()
+    // Still an ordinary editable field.
+    expect(screen.getByRole('spinbutton')).not.toBeDisabled()
+  })
+
+  it('offers a way back once the player has typed over it', async () => {
+    const onReset = vi.fn()
+    render(
+      <FieldRenderer
+        name="speed"
+        definition={{ type: 'number' }}
+        value={40}
+        onReset={onReset}
+        onChange={vi.fn()}
+      />
+    )
+    await userEvent.click(screen.getByLabelText('Use the automatic value'))
+    expect(onReset).toHaveBeenCalled()
+  })
+
+  it('draws a plain field exactly as before', () => {
+    render(<FieldRenderer name="hp" definition={{ type: 'number' }} value={7} onChange={vi.fn()} />)
+    expect(screen.queryByRole('img', { name: /Set from your choices/ })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Use the automatic value')).not.toBeInTheDocument()
+  })
+
+  describe('image fields', () => {
+    it('draws an image field, unavailable outside a character', () => {
+      render(
+        <FieldRenderer
+          name="arms"
+          definition={{ type: 'image', label: 'Arms' }}
+          value="arms-0123456789abcdef.png"
+          onChange={vi.fn()}
+        />
+      )
+      expect(screen.getByRole('group', { name: 'Arms' })).toBeInTheDocument()
+      expect(screen.getByText('No image')).toBeInTheDocument()
+    })
+  })
+
+  it('shows a value that is not text or a number as empty in a control', () => {
+    render(
+      <FieldRenderer
+        name="hero"
+        definition={{ type: 'text', label: 'Hero' }}
+        value={{ odd: true }}
+        onChange={vi.fn()}
+      />
+    )
+    expect(screen.getByLabelText('Hero')).toHaveValue('')
+  })
+})

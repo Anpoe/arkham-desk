@@ -1,0 +1,14 @@
+.media-leading {
+  display: flex;
+  flex: 1 0 auto;
+  min-width: 0;
+  align-items: center;
+}
+@container media-controls (max-width: 449px) {
+  .media-leading {
+    flex-basis: 100%;
+  }
+  .media-leading + * {
+    margin-right: auto;
+  }
+}

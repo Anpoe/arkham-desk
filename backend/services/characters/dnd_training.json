@@ -1,0 +1,1493 @@
+{
+  "5et-cn-fed3cccbe5817645380f873e": {
+    "weapon_proficiencies": "简易",
+    "tool_proficiencies": "盗贼工具、修补工具、自选 1 项（工匠工具）",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-de2be229aeaa6229488b9977": {
+    "weapon_proficiencies": "简易",
+    "tool_proficiencies": "盗贼工具、修补工具、自选 1 项（工匠工具）",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-f60c16747a62ec53ae884763": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-cd59ed0fee73d729493ac5c6": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-fd056c184a40396f58d03eda": {
+    "weapon_proficiencies": "简易、手弩、长剑、刺剑、短剑",
+    "tool_proficiencies": "自选 3 项（乐器）",
+    "armor_training": [
+      "Light"
+    ]
+  },
+  "5et-cn-a0430491e1d6f3e46e2683ca": {
+    "weapon_proficiencies": "简易",
+    "tool_proficiencies": "自选 3 项（乐器）",
+    "armor_training": [
+      "Light"
+    ]
+  },
+  "5et-cn-64e4b920458539e3b7880c6e": {
+    "weapon_proficiencies": "简易",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-678a4c5f21cd20b6f93e13cf": {
+    "weapon_proficiencies": "简易",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-c87052a861c15f61df326ac9": {
+    "weapon_proficiencies": "短棒、匕首、飞镖、标枪、硬头锤、长棍、弯刀、镰刀、投石索、三叉枪",
+    "tool_proficiencies": "草药工具",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-3fc4afc202662aa164a4e17d": {
+    "weapon_proficiencies": "简易",
+    "tool_proficiencies": "草药工具",
+    "armor_training": [
+      "Light",
+      "Shields"
+    ]
+  },
+  "5et-cn-c2dab34a56f8055bf166239d": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Heavy",
+      "Shields"
+    ]
+  },
+  "5et-cn-dd5fdc56b5ac8043ce79e6da": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Heavy",
+      "Shields"
+    ]
+  },
+  "5et-cn-e8371512897c2a5026cbe08f": {
+    "weapon_proficiencies": "简易、短剑",
+    "tool_proficiencies": "自选 1 项（工匠工具／乐器）"
+  },
+  "5et-cn-97b20be8495345de30840b0f": {
+    "weapon_proficiencies": "简易、具有轻型属性的军用武器",
+    "tool_proficiencies": "自选 1 项（工匠工具／乐器）"
+  },
+  "5et-cn-15641f5a52288acff6bc8745": {
+    "weapon_proficiencies": "简易",
+    "armor_training": [
+      "Light"
+    ]
+  },
+  "5et-cn-374020c472cf7d76654f9342": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Heavy",
+      "Shields"
+    ]
+  },
+  "5et-cn-dd073c0ca680a2e2fa71e153": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Heavy",
+      "Shields"
+    ]
+  },
+  "5et-cn-7a9574682816564d5d57301c": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-85e231b44bb90a25c7f6853d": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-2e76147df22380cb20e7e6ad": {
+    "weapon_proficiencies": "简易、手弩、长剑、刺剑、短剑",
+    "tool_proficiencies": "盗贼工具",
+    "armor_training": [
+      "Light"
+    ]
+  },
+  "5et-cn-938c99977378494cd9422a1d": {
+    "weapon_proficiencies": "简易、具有灵巧或轻型属性的军用武器",
+    "tool_proficiencies": "盗贼工具",
+    "armor_training": [
+      "Light"
+    ]
+  },
+  "5et-cn-e649a906cffd582f87158fe5": {
+    "weapon_proficiencies": "匕首、飞镖、投石索、长棍、轻弩"
+  },
+  "5et-cn-d95e7421077c8b82031b8633": {
+    "weapon_proficiencies": "简易"
+  },
+  "5et-cn-b280c932b55ce7e3b49b2d19": {
+    "weapon_proficiencies": "简易",
+    "armor_training": [
+      "Light"
+    ]
+  },
+  "5et-cn-5c3d9099c60625bdf3877cf3": {
+    "weapon_proficiencies": "简易",
+    "armor_training": [
+      "Light"
+    ]
+  },
+  "5et-cn-6a5be059c7065b1c8b96ec50": {
+    "weapon_proficiencies": "匕首、飞镖、投石索、长棍、轻弩"
+  },
+  "5et-cn-b4bc854aa35320505cd2a397": {
+    "weapon_proficiencies": "简易"
+  },
+  "5et-cn-b377efaaac4dd80a5d76edbc": {
+    "tool_proficiencies": "易容工具"
+  },
+  "5et-cn-ec6db9e36a670b40a28d5dc9": {
+    "language_choices": 2
+  },
+  "5et-cn-a2d1ba67c10a98ff5e084a61": {
+    "tool_proficiencies": "书法工具"
+  },
+  "5et-cn-1e7f5d41fcc5c0036742c1d7": {
+    "tool_proficiencies": "盗贼工具"
+  },
+  "5et-cn-634f2a345cc714fd8e246b8d": {
+    "language_choices": 2
+  },
+  "5et-cn-79a6f5d3de4f3b4add04f55e": {
+    "tool_proficiencies": "制图工具"
+  },
+  "5et-cn-0aa77ac4efc91f1d5fea6f64": {
+    "tool_proficiencies": "自选 1 项",
+    "language_choices": 1
+  },
+  "5et-cn-535907737535a2357e28e2f3": {
+    "tool_proficiencies": "自选 1 项（工匠工具）"
+  },
+  "5et-cn-228ec332e89a89bae38fca2a": {
+    "language_choices": 2
+  },
+  "5et-cn-f0d9768fcaa4071847a692a1": {
+    "tool_proficiencies": "vehicles (land)",
+    "language_choices": 1
+  },
+  "5et-cn-e28005e9aba655f1e6193115": {
+    "language_choices": 2
+  },
+  "5et-cn-932f48c923b155d1688c6fcc": {
+    "tool_proficiencies": "易容工具"
+  },
+  "5et-cn-702d43f1114b9eb2302a5b5c": {
+    "tool_proficiencies": "自选 1 项（游戏套组）",
+    "language_choices": 1
+  },
+  "5et-cn-b0cb8d3bbd96ebbab0fe16c0": {
+    "tool_proficiencies": "gaming set"
+  },
+  "5et-cn-e6fbeae10eb2cc3033f793fd": {
+    "tool_proficiencies": "易容工具",
+    "language_choices": 2
+  },
+  "5et-cn-bb306c1cc8a418a21bd91bff": {
+    "tool_proficiencies": "易容工具、文书伪造工具"
+  },
+  "5et-cn-6ea1c1b85475ca08a9057b11": {
+    "tool_proficiencies": "文书伪造工具"
+  },
+  "5et-cn-6f200020c7e65848550fe02f": {
+    "tool_proficiencies": "织布工具"
+  },
+  "5et-cn-cc2edc26d87ff425d0752ae8": {
+    "language_choices": 2
+  },
+  "5et-cn-4c4a14a80a3cf4c3de1a8a72": {
+    "tool_proficiencies": "自选 1 项（工匠工具）"
+  },
+  "5et-cn-5dba70064a3292b4985be8c9": {
+    "language_choices": 2
+  },
+  "5et-cn-6e9d99db8523c909a1fdffab": {
+    "tool_proficiencies": "自选 1 项（工匠工具）"
+  },
+  "5et-cn-7c51323690dfc8b367a28fe1": {
+    "language_choices": 2
+  },
+  "5et-cn-eb6fa149aa36a21c90890889": {
+    "tool_proficiencies": "草药工具"
+  },
+  "5et-cn-68a65db27dafdfe4f5daa5ab": {
+    "tool_proficiencies": "盗贼工具、自选 1 项（游戏套组）"
+  },
+  "5et-cn-dd6db0a39b6065f115a7cf25": {
+    "tool_proficiencies": "盗贼工具"
+  },
+  "5et-cn-2d38e95ca735b99e06d641ec": {
+    "tool_proficiencies": "玻璃匠工具"
+  },
+  "5et-cn-e96b4ce6bd87b491d2c50042": {
+    "language_choices": 2
+  },
+  "5et-cn-45fc350453e1741d40523a55": {
+    "tool_proficiencies": "皮匠工具"
+  },
+  "5et-cn-5f9bf4970001316c600ebeff": {
+    "tool_proficiencies": "易容工具",
+    "language_choices": 1
+  },
+  "5et-cn-58a9e088494b55dae1be575f": {
+    "tool_proficiencies": "书法工具"
+  },
+  "5et-cn-d787126c248460161ec1e760": {
+    "tool_proficiencies": "草药工具"
+  },
+  "5et-cn-9a14e48a77927b969e4a1340": {
+    "tool_proficiencies": "易容工具、自选 1 项（乐器）"
+  },
+  "5et-cn-3a9815d3adf90ff568a80f39": {
+    "tool_proficiencies": "自选 1 项（乐器）"
+  },
+  "5et-cn-93b7b64c4a312bed5511110f": {
+    "tool_proficiencies": "易容工具",
+    "language_choices": 1
+  },
+  "5et-cn-b43eb963c3e0bbb63d90c051": {
+    "language_choices": 2
+  },
+  "5et-cn-d869a51dd0ba6f6ba4a68321": {
+    "tool_proficiencies": "自选 1 项（工匠工具）",
+    "language_choices": 1
+  },
+  "5et-cn-05cd08205454abae3f8363b0": {
+    "tool_proficiencies": "自选 1 项（游戏套组）"
+  },
+  "5et-cn-f68502bba9a8ca24f679a877": {
+    "tool_proficiencies": "自选 1 项",
+    "language_choices": 1
+  },
+  "5et-cn-602b4940f673343f3dabb8b2": {
+    "tool_proficiencies": "木匠工具"
+  },
+  "5et-cn-66b5fa1a2b2e100d348c58fe": {
+    "tool_proficiencies": "自选 1 项（乐器）",
+    "language_choices": 2
+  },
+  "5et-cn-d3641a159bbe16eb1471780a": {
+    "language_choices": 1
+  },
+  "5et-cn-e0d392a98a69cada8ed0eb50": {
+    "tool_proficiencies": "铁匠工具"
+  },
+  "5et-cn-e6666271432a9abfb341d710": {
+    "tool_proficiencies": "vehicles (land)、自选 1 项（工匠工具）"
+  },
+  "5et-cn-dbd41f9ca9dd66adbf2666d3": {
+    "tool_proficiencies": "自选 1 项（游戏套组）",
+    "language_choices": 1
+  },
+  "5et-cn-492c57baf872c5be54ca01b4": {
+    "language_choices": 2
+  },
+  "5et-cn-3aa806a08eecb6fccdfb0e61": {
+    "tool_proficiencies": "玻璃匠工具"
+  },
+  "5et-cn-3ad18306e8c4cb71090d61f0": {
+    "languages": "巨人语",
+    "language_choices": 1
+  },
+  "5et-cn-3cac75818c935725b76d4291": {
+    "tool_proficiencies": "毒药工具",
+    "language_choices": 1
+  },
+  "5et-cn-9ef9827a7c202c0e7ad0f810": {
+    "tool_proficiencies": "盗贼工具、自选 1 项（乐器）"
+  },
+  "5et-cn-213dae4d5beb803bd8a8ffe0": {
+    "tool_proficiencies": "草药工具",
+    "language_choices": 1
+  },
+  "5et-cn-45443d59b31fa123fb300f39": {
+    "tool_proficiencies": "自选 1 项（游戏套组）"
+  },
+  "5et-cn-6346225db37b50a148cae939": {
+    "tool_proficiencies": "制图工具"
+  },
+  "5et-cn-7cd6148255aa16a34a9dd4cc": {
+    "tool_proficiencies": "自选 1 项（工匠工具）",
+    "language_choices": 1
+  },
+  "5et-cn-88ad8eb0162865d2749e5f26": {
+    "tool_proficiencies": "易容工具"
+  },
+  "5et-cn-6f9220ce7e1e2e8ece5bf1b4": {
+    "tool_proficiencies": "自选 1 项（游戏套组）"
+  },
+  "5et-cn-505b3b569896c240f872d190": {
+    "language_choices": 2
+  },
+  "5et-cn-40fc4b6a89946b89d66cc5bd": {
+    "tool_proficiencies": "草药工具",
+    "language_choices": 1
+  },
+  "5et-cn-a56dd42fcf085759207c8a94": {
+    "tool_proficiencies": "草药工具"
+  },
+  "5et-cn-68acec5e4aacf4f6e3984f8d": {
+    "tool_proficiencies": "织布工具"
+  },
+  "5et-cn-d465b9174e35b6a56a275a32": {
+    "tool_proficiencies": "自选 1 项（工匠工具）"
+  },
+  "5et-cn-2deeb9a8617e905f5bfb9ebd": {
+    "tool_proficiencies": "自选 1 项（工匠工具）"
+  },
+  "5et-cn-f76cd349e21acfadb1095c0a": {
+    "tool_proficiencies": "自选 1 项（游戏套组）"
+  },
+  "5et-cn-1209c1f7a6b99a996cae1cc8": {
+    "tool_proficiencies": "厨师工具"
+  },
+  "5et-cn-178caa6eacb76210252e50bc": {
+    "tool_proficiencies": "草药工具"
+  },
+  "5et-cn-b403ddd2c8e6427ded1fb3b9": {
+    "tool_proficiencies": "盗贼工具"
+  },
+  "5et-cn-0442d165e5689a0cdc950472": {
+    "tool_proficiencies": "领航工具"
+  },
+  "5et-cn-ef6efdb649b1f3b30c3003d6": {
+    "tool_proficiencies": "易容工具"
+  },
+  "5et-cn-7647bd78634f2e8e896d6aac": {
+    "tool_proficiencies": "制图工具"
+  },
+  "5et-cn-467d136b6875bdea586c1cb3": {
+    "tool_proficiencies": "易容工具"
+  },
+  "5et-cn-bcf38a751b8390d04eed0d7a": {
+    "tool_proficiencies": "书法工具"
+  },
+  "5et-cn-d063269662365de4890a7bd4": {
+    "tool_proficiencies": "自选 1 项（游戏套组）"
+  },
+  "5et-cn-e08ab39a9fbbded3d161b5da": {
+    "tool_proficiencies": "自选 1 项（乐器）"
+  },
+  "5et-cn-8f9ce661640085ba436baa8d": {
+    "tool_proficiencies": "草药工具"
+  },
+  "5et-cn-f931a0bc144a7e5aa0333897": {
+    "tool_proficiencies": "木雕工具"
+  },
+  "5et-cn-6efa649724f77c454b866a9d": {
+    "tool_proficiencies": "自选 1 项",
+    "language_choices": 1
+  },
+  "5et-cn-8290c0f8156b3fb1e2dcc7c7": {
+    "tool_proficiencies": "vehicles (land)、自选 1 项（游戏套组）"
+  },
+  "5et-cn-edab35d45e648a9caadd52df": {
+    "tool_proficiencies": "盗贼工具"
+  },
+  "5et-cn-bd2716ce1c02bed70caf4929": {
+    "tool_proficiencies": "盗贼工具、自选 1 项（工匠工具）"
+  },
+  "5et-cn-ea7d82297474cebb4e2c1124": {
+    "tool_proficiencies": "易容工具"
+  },
+  "5et-cn-ed6b5fbe03ff9e6929d7d81d": {
+    "tool_proficiencies": "易容工具、盗贼工具"
+  },
+  "5et-cn-5375236361d8f33d582001d3": {
+    "tool_proficiencies": "自选 1 项（工匠工具）",
+    "language_choices": 1
+  },
+  "5et-cn-54d24e18061254a2f343bdee": {
+    "language_choices": 2
+  },
+  "5et-cn-8063706ada3af43af5b1be94": {
+    "tool_proficiencies": "铁匠工具"
+  },
+  "5et-cn-a068cd56e0c7f298c1bd8f06": {
+    "tool_proficiencies": "自选 1 项",
+    "language_choices": 1
+  },
+  "5et-cn-82ee9d719fa673624231d851": {
+    "tool_proficiencies": "书法工具"
+  },
+  "5et-cn-7ceb3929a5fcaf64ff35d33f": {
+    "language_choices": 2
+  },
+  "5et-cn-696dd38aa8058448fe4edbd5": {
+    "tool_proficiencies": "制图工具"
+  },
+  "5et-cn-4157743d64568917db479c38": {
+    "language_choices": 2
+  },
+  "5et-cn-54b85b99cfa334d1a1fad206": {
+    "tool_proficiencies": "vehicles (land)、vehicles (water)"
+  },
+  "5et-cn-b6face6219b3fa484af4c073": {
+    "tool_proficiencies": "vehicles (land)、自选 1 项（游戏套组）"
+  },
+  "5et-cn-49b754888bdc5da40c1f6eb9": {
+    "tool_proficiencies": "领航工具"
+  },
+  "5et-cn-c8e8c73856c0e1efacfa45b5": {
+    "tool_proficiencies": "自选 1 项（工匠工具）"
+  },
+  "5et-cn-4c8976b19f054091ec57cbf2": {
+    "tool_proficiencies": "画家工具"
+  },
+  "5et-cn-8dadf7be712f47006151a1f4": {
+    "tool_proficiencies": "石匠工具"
+  },
+  "5et-cn-ea3f6fe0aee5e45d1f2f7636": {
+    "tool_proficiencies": "珠宝匠工具"
+  },
+  "5et-cn-f18b62c06086211013fa0cbe": {
+    "tool_proficiencies": "自选 1 项（游戏套组）",
+    "language_choices": 1
+  },
+  "5et-cn-bb9aff45afea5fa55585ec2e": {
+    "tool_proficiencies": "自选 1 项（游戏套组）"
+  },
+  "5et-cn-5622336baa14bfafdff94a27": {
+    "language_choices": 2
+  },
+  "5et-cn-11105052c00e31963b7b4d3a": {
+    "tool_proficiencies": "自选 1 项（乐器）",
+    "language_choices": 1
+  },
+  "5et-cn-55dde36b4f0dfc5aec4fd365": {
+    "tool_proficiencies": "易容工具"
+  },
+  "5et-cn-23c19c4d72ff54ee89fb036e": {
+    "tool_proficiencies": "自选 1 项（工匠工具）",
+    "language_choices": 1
+  },
+  "5et-cn-858c0106413c99974b1b5c74": {
+    "language_choices": 2
+  },
+  "5et-cn-e65e0dc0549cff278a3d969e": {
+    "tool_proficiencies": "自选 1 项",
+    "language_choices": 1
+  },
+  "5et-cn-836d936c798544a7b87be13c": {
+    "tool_proficiencies": "领航工具"
+  },
+  "5et-cn-18ebb0ac2ab957894647b113": {
+    "tool_proficiencies": "自选 1 项（工匠工具）",
+    "language_choices": 1
+  },
+  "5et-cn-6a194b48120f91838c7db645": {
+    "tool_proficiencies": "自选 1 项（乐器）",
+    "language_choices": 1
+  },
+  "5et-cn-c5ae36c297e076e1c63e2544": {
+    "tool_proficiencies": "制图工具"
+  },
+  "5et-cn-40902c08ed774acbcb50d6e3": {
+    "tool_proficiencies": "自选 1 项（游戏套组）",
+    "language_choices": 1
+  },
+  "5et-cn-14f8d71cc5a85ee769a7952b": {
+    "tool_proficiencies": "自选 1 项（工匠工具）",
+    "language_choices": 1
+  },
+  "5et-cn-8a1a1772262a8c28e6db2a5d": {
+    "tool_proficiencies": "自选 1 项（游戏套组）",
+    "language_choices": 1
+  },
+  "5et-cn-e5ea55e692e93dacf96fabb1": {
+    "tool_proficiencies": "自选 1 项（工匠工具）",
+    "languages": "巨人语"
+  },
+  "5et-cn-82511dbbe4c98d158c1c9c16": {
+    "language_choices": 2
+  },
+  "5et-cn-a06eb4fdd7d95335c20b4daf": {
+    "tool_proficiencies": "书法工具"
+  },
+  "5et-cn-56ce10a4a348a9ff466b2c01": {
+    "tool_proficiencies": "领航工具、vehicles (water)"
+  },
+  "5et-cn-e6f6eaa6abfc2c094955f825": {
+    "tool_proficiencies": "领航工具"
+  },
+  "5et-cn-f580585f5c45daa9e1f81972": {
+    "tool_proficiencies": "书法工具"
+  },
+  "5et-cn-25286cd3a0d9c3db02122f95": {
+    "tool_proficiencies": "领航工具"
+  },
+  "5et-cn-c710271ef2ff93364c68ae7b": {
+    "tool_proficiencies": "自选 1 项",
+    "language_choices": 1
+  },
+  "5et-cn-8e0b48418d38b5cfbac3d6f7": {
+    "tool_proficiencies": "盗贼工具"
+  },
+  "5et-cn-59c1f1ac4773eec073895337": {
+    "tool_proficiencies": "玻璃匠工具"
+  },
+  "5et-cn-a0188aa0686cc37e73299720": {
+    "tool_proficiencies": "木匠工具、vehicles (water)"
+  },
+  "5et-cn-a1b380ea1d62e0ca3ed89084": {
+    "language_choices": 2
+  },
+  "5et-cn-883655c409ef14daa999f77e": {
+    "language_choices": 2
+  },
+  "5et-cn-1bd89c0cb15d79e3891f07cd": {
+    "tool_proficiencies": "vehicles (water)"
+  },
+  "5et-cn-9b09e479e65fe356f79884af": {
+    "tool_proficiencies": "vehicles (land)、自选 1 项（游戏套组）"
+  },
+  "5et-cn-f94e430c1fc95a9503136b78": {
+    "tool_proficiencies": "自选 1 项（游戏套组）"
+  },
+  "5et-cn-c9779cec8aa5131f56543e0c": {
+    "tool_proficiencies": "自选 1 项（游戏套组）"
+  },
+  "5et-cn-af71f1282ca3ecf4314127c8": {
+    "tool_proficiencies": "自选 1 项（游戏套组）"
+  },
+  "5et-cn-2095001210a8f7cc6d5546fa": {
+    "tool_proficiencies": "自选 2 项"
+  },
+  "5et-cn-547b4ef3b6e45002abd4af81": {
+    "tool_proficiencies": "易容工具、盗贼工具"
+  },
+  "5et-cn-f4fe05520ac44e9903f19972": {
+    "tool_proficiencies": "自选 1 项",
+    "language_choices": 1
+  },
+  "5et-cn-d714c40995eca9801ecf09b4": {
+    "tool_proficiencies": "厨师工具"
+  },
+  "5et-cn-5c1231966a3053673eadf3d4": {
+    "tool_proficiencies": "木雕工具"
+  },
+  "5et-cn-5eccde74dbcf0144800b6f2f": {
+    "language_choices": 2
+  },
+  "5et-cn-c7fbd408899887a30dd24d6b": {
+    "tool_proficiencies": "自选 2 项（工匠工具／乐器）"
+  },
+  "5et-cn-abb6204fd28fb0f0553076e9": {
+    "tool_proficiencies": "毒药工具",
+    "language_choices": 1
+  },
+  "5et-cn-9f53ac34bfc7a016f7ee4961": {
+    "tool_proficiencies": "厨师工具"
+  },
+  "5et-cn-23832ab883903e45fcf3d87d": {
+    "tool_proficiencies": "自选 1 项",
+    "language_choices": 1
+  },
+  "5et-cn-6d67cd5cec39b736a9be737e": {
+    "tool_proficiencies": "盗贼工具"
+  },
+  "5et-cn-38433010dabc666576b19f96": {
+    "tool_proficiencies": "领航工具、vehicles (space)"
+  },
+  "5et-cn-ba0851afb1c44b01c737e3a2": {
+    "tool_proficiencies": "自选 1 项",
+    "language_choices": 1
+  },
+  "5et-cn-6a91cf018b2ea0f570928dae": {
+    "tool_proficiencies": "草药工具",
+    "language_choices": 1
+  },
+  "5et-cn-fddf82743ae6f47504b1e6d0": {
+    "tool_proficiencies": "文书伪造工具"
+  },
+  "5et-cn-4605caa7686dcfe7e955dd9f": {
+    "languages": "auran"
+  },
+  "5et-cn-eeae6d98c818540a0b41ef57": {
+    "languages": "auran、通用语"
+  },
+  "5et-cn-37561f0d70d338bddd86ab90": {
+    "languages": "天界语、通用语"
+  },
+  "5et-cn-978513c215975464e77bbf0f": {
+    "languages": "天界语、通用语"
+  },
+  "5et-cn-29af663f52272002894d8fb8": {
+    "languages": "通用语",
+    "language_choices": 2
+  },
+  "5et-cn-bb6b97911a6596bbca0568e5": {
+    "tool_proficiencies": "自选 2 项（工具）"
+  },
+  "5et-cn-4549fb3f45fe9e869922c63b": {
+    "languages": "通用语"
+  },
+  "5et-cn-805b62f5e4b245abdb27559d": {
+    "languages": "通用语"
+  },
+  "5et-cn-fd1edd3d4aeb8e0b370c5fec": {
+    "languages": "通用语、地精语"
+  },
+  "5et-cn-84c46dfe98f63f4609bfbb4d": {
+    "languages": "通用语、地精语"
+  },
+  "5et-cn-a00e8e4622e0523c0985fd8f": {
+    "languages": "通用语、木族语"
+  },
+  "5et-cn-7ff73e62cc166705d04aa21a": {
+    "languages": "通用语",
+    "language_choices": 2
+  },
+  "5et-cn-0fb6186ee5e1593300c1cb9d": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-971dab6cfddcb3f0b2b01a12": {
+    "languages": "通用语、龙语"
+  },
+  "5et-cn-06be6516f0df40dd47476c70": {
+    "weapon_proficiencies": "战斧、手斧、轻锤、战锤",
+    "tool_proficiencies": "自选 1 项",
+    "languages": "通用语、矮人语"
+  },
+  "5et-cn-bf6b1e4582f4306ecce8caf8": {
+    "tool_proficiencies": "自选 2 项（工匠工具）",
+    "languages": "通用语、矮人语"
+  },
+  "5et-cn-b848f973c2f039e80695e2a8": {
+    "languages": "通用语、精灵语"
+  },
+  "5et-cn-ceffb9f98c595b7d8264c4d1": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑",
+    "languages": "通用语、精灵语"
+  },
+  "5et-cn-1a713b27e84ce4439a1fbe3b": {
+    "languages": "通用语、精灵语"
+  },
+  "5et-cn-3151f6715a1c4f2514f053ac": {
+    "languages": "通用语、精灵语、巨人语"
+  },
+  "5et-cn-86b855423ae49105cbde906f": {
+    "languages": "通用语、原初语"
+  },
+  "5et-cn-79ecbb660ebb569725dc492c": {
+    "weapon_proficiencies": "firearms"
+  },
+  "5et-cn-8d34950a49ca523f9eebb31d": {
+    "languages": "通用语"
+  },
+  "5et-cn-1f888ea9ff4857fea06ab12c": {
+    "tool_proficiencies": "自选 1 项（工具）"
+  },
+  "5et-cn-1c72cbc1eaefe1491d6ab126": {
+    "languages": "通用语、侏儒语"
+  },
+  "5et-cn-12f66b206e8c4cab2c39ac49": {
+    "languages": "侏儒语、terran、地底通用语"
+  },
+  "5et-cn-e138396442192fb3c2177455": {
+    "languages": "通用语、地精语"
+  },
+  "5et-cn-311f95c0f6e1bf1b301c77d9": {
+    "languages": "通用语、地精语"
+  },
+  "5et-cn-a0ba46cceb5885a0de5f1960": {
+    "languages": "通用语、地精语"
+  },
+  "5et-cn-1c3d23e667ace5ba0726e641": {
+    "languages": "通用语、巨人语"
+  },
+  "5et-cn-d89ba4311d1293e582e9ab06": {
+    "languages": "地底通用语"
+  },
+  "5et-cn-0fc3bef6516b6cbe729fb553": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-1de2a9bea9ffa008f7bdfa94": {
+    "languages": "通用语、兽人语"
+  },
+  "5et-cn-d3366315d718ec6a230d7dcb": {
+    "languages": "通用语、半身人语"
+  },
+  "5et-cn-811d87b399928763cdabc3ab": {
+    "languages": "通用语、地精语"
+  },
+  "5et-cn-e0976ff2e43bd9f5e141e93c": {
+    "armor_training": [
+      "Light"
+    ],
+    "languages": "通用语、地精语"
+  },
+  "5et-cn-4b51d7ff0df2e9faca029606": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-e939b69dc42e96c5b340181a": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-1c9ad6e3adcc6d28fb5f3df8": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-59f2c3905104dec3668426d6": {
+    "languages": "auran、通用语"
+  },
+  "5et-cn-5abad055be3ce95a21fbca28": {
+    "languages": "auran、通用语"
+  },
+  "5et-cn-5b137d7e6e254a4b42c10a56": {
+    "weapon_proficiencies": "标枪、长剑、矛",
+    "languages": "通用语"
+  },
+  "5et-cn-e8cb2ca38ffc1f532e9db044": {
+    "languages": "通用语、龙语"
+  },
+  "5et-cn-bd3676a1ed36591f93111261": {
+    "languages": "通用语、龙语"
+  },
+  "5et-cn-155c69716e091d5cba9c571f": {
+    "languages": "通用语"
+  },
+  "5et-cn-ac1d89161d95632532f6694e": {
+    "languages": "地底通用语"
+  },
+  "5et-cn-83c7237f2f8877e2dfd09a10": {
+    "languages": "通用语"
+  },
+  "5et-cn-1f968d477c07c965fb2a54a5": {
+    "languages": "龙语"
+  },
+  "5et-cn-2b9966d8f0cc7d07cafd93c3": {
+    "languages": "通用语、龙语"
+  },
+  "5et-cn-623f7871377e8b2dd5cada29": {
+    "languages": "aquan、通用语"
+  },
+  "5et-cn-c4754ae8a9a93cbd93f1ab19": {
+    "languages": "通用语"
+  },
+  "5et-cn-4fefad971e60628ab4bbeed6": {
+    "languages": "aquan、通用语"
+  },
+  "5et-cn-1b9601eb6dc06a4e76099001": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-521f878e98832f2577a45221": {
+    "languages": "通用语"
+  },
+  "5et-cn-f0adffa40203a002abbd222d": {
+    "languages": "通用语"
+  },
+  "5et-cn-030a31c072c13fc9d0d37a11": {
+    "tool_proficiencies": "毒药工具",
+    "languages": "通用语"
+  },
+  "5et-cn-af65ed64f9485b9d0b503a7e": {
+    "languages": "通用语、兽人语"
+  },
+  "5et-cn-b44138ef0fc85da2a7c259fb": {
+    "languages": "通用语、兽人语"
+  },
+  "5et-cn-7df3622ed2d08bb1a42bc839": {
+    "languages": "通用语、兽人语"
+  },
+  "5et-cn-b1eace90b9f00ea718728b6e": {
+    "languages": "通用语、兽人语"
+  },
+  "5et-cn-d621fbe09fc179a8e63a25ba": {
+    "tool_proficiencies": "自选 1 项（乐器）",
+    "languages": "通用语、木族语"
+  },
+  "5et-cn-03356c1a22e949f30b672222": {
+    "tool_proficiencies": "自选 1 项（乐器）"
+  },
+  "5et-cn-842a89fca769bf135d1116e9": {
+    "languages": "通用语"
+  },
+  "5et-cn-7c4677c9534c2e9399f5d80b": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-ac6f88f2bab1b5802f9ed889": {
+    "languages": "通用语"
+  },
+  "5et-cn-2d0e5118a814dd5435b4265a": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-0841acdefe9448de3c937332": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-0f3432023117cec08331a212": {
+    "languages": "aquan、通用语"
+  },
+  "5et-cn-227b73fcfbb57e2a847e1de8": {
+    "languages": "通用语、原初语"
+  },
+  "5et-cn-0d5ef9bc786b486630b952ad": {
+    "languages": "通用语"
+  },
+  "5et-cn-e3a4ccfa52ebdc8135fb6c5a": {
+    "tool_proficiencies": "自选 1 项（工具）",
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-bb9d91b9fbc89dc4a516b518": {
+    "languages": "通用语"
+  },
+  "5et-cn-e84b9e3294e75718c258bcad": {
+    "languages": "通用语、地精语",
+    "language_choices": 1
+  },
+  "5et-cn-88e027b12b4b484fe6ca8980": {
+    "tool_proficiencies": "自选 1 项（工具）"
+  },
+  "5et-cn-a774f9d9520294daa7d0e7e9": {
+    "tool_proficiencies": "自选 1 项（工具）",
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-1e433e50ddff165fde66e585": {
+    "languages": "深渊语、通用语、龙语"
+  },
+  "5et-cn-ed0b8303924ea3051b284081": {
+    "languages": "通用语、矮人语、地底通用语"
+  },
+  "5et-cn-6f381ed431e5f3ce23995842": {
+    "armor_training": [
+      "Light",
+      "Medium"
+    ]
+  },
+  "5et-cn-79be5390b2ff9040c30397c9": {
+    "weapon_proficiencies": "手弩、刺剑、短剑"
+  },
+  "5et-cn-dfdfc331610c03009cc33ea8": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑"
+  },
+  "5et-cn-cf05dd408507e5308b6d1634": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑",
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-7ae832e67ab812bb16f624b4": {
+    "weapon_proficiencies": "轻弩、捕网、矛、三叉戟",
+    "languages": "aquan、通用语、精灵语"
+  },
+  "5et-cn-a5ff227329272d3363137645": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑"
+  },
+  "5et-cn-368d94448e0f06ab68cd4b05": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑"
+  },
+  "5et-cn-c72e1a214cead8c92d6c1782": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑"
+  },
+  "5et-cn-e7610d13c136e92fe9c8a131": {
+    "weapon_proficiencies": "巨剑、长剑、短剑",
+    "armor_training": [
+      "Light",
+      "Medium"
+    ]
+  },
+  "5et-cn-56b6a386f6af30f17ccc5d37": {
+    "languages": "通用语、侏儒语、地底通用语"
+  },
+  "5et-cn-4052e86b1add4975982e495d": {
+    "languages": "通用语、侏儒语、地底通用语"
+  },
+  "5et-cn-0bea5694011476840672c18f": {
+    "tool_proficiencies": "修补工具"
+  },
+  "5et-cn-9cb9d61bb96cb19915616e8a": {
+    "tool_proficiencies": "盗贼工具"
+  },
+  "5et-cn-8697136742bd685af6cb4ca8": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑"
+  },
+  "5et-cn-6b7b8eb748f81d06715ef448": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑"
+  },
+  "5et-cn-36dd10edaf45f8b9bf592ef0": {
+    "languages": "通用语、地精语"
+  },
+  "5et-cn-0f41e6baaefdd4b3408a34d2": {
+    "languages": "通用语"
+  },
+  "5et-cn-443b649be687ccbf1c79f10c": {
+    "tool_proficiencies": "自选 1 项（工匠工具）"
+  },
+  "5et-cn-54e956b2659e0093944b333b": {
+    "languages": "通用语、地精语"
+  },
+  "5et-cn-8056b52a197c8d59e7c711ba": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-668f582174323a26d26441cb": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-22275aa58b0f42c463efb0eb": {
+    "tool_proficiencies": "领航工具"
+  },
+  "5et-cn-b4d3bff5c217ebfd834a3000": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Heavy",
+      "Shields"
+    ]
+  },
+  "5et-cn-b0b649b77c7a184792459928": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-1bc2bdd51abc47bae4c09180": {
+    "weapon_proficiencies": "简易",
+    "tool_proficiencies": "草药工具",
+    "armor_training": [
+      "Light",
+      "Shields"
+    ]
+  },
+  "5et-cn-16f764cbfdc6486e8d9c36a2": {
+    "weapon_proficiencies": "简易"
+  },
+  "5et-cn-586608f190414cbd7dba3a62": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-0a5b21177850b96ce67bc780": {
+    "weapon_proficiencies": "简易"
+  },
+  "5et-cn-796888c0b571ed7ac8c1c8b9": {
+    "weapon_proficiencies": "简易、具有轻型属性的军用武器",
+    "tool_proficiencies": "自选 1 项（工匠工具／乐器）"
+  },
+  "5et-cn-31a47727006ccc8d5ccf2989": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Heavy",
+      "Shields"
+    ]
+  },
+  "5et-cn-906a23c6014b9251702de3da": {
+    "weapon_proficiencies": "简易",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-90c6579cead31cfc883a808b": {
+    "weapon_proficiencies": "简易、具有灵巧或轻型属性的军用武器",
+    "tool_proficiencies": "盗贼工具",
+    "armor_training": [
+      "Light"
+    ]
+  },
+  "5et-cn-60f35b7efce98279e3d28d29": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Shields"
+    ]
+  },
+  "5et-cn-a465747e80edc7cd4406acf7": {
+    "weapon_proficiencies": "简易",
+    "armor_training": [
+      "Light"
+    ]
+  },
+  "5et-cn-b77c80db7928613399b139f9": {
+    "weapon_proficiencies": "简易、军用",
+    "armor_training": [
+      "Light",
+      "Medium",
+      "Heavy",
+      "Shields"
+    ]
+  },
+  "5et-cn-b98a5cf905f92568a2ccd800": {
+    "languages": "通用语、木族语"
+  },
+  "5et-cn-9f5ea2db46651259e3a36843": {
+    "languages": "通用语、地精"
+  },
+  "5et-cn-83469547b5ff4eb9da397247": {
+    "languages": "通用语、地精"
+  },
+  "5et-cn-26d572392ed7d79c44257096": {
+    "languages": "通用语、地精"
+  },
+  "5et-cn-3676985356a645e273b4d543": {
+    "armor_training": [
+      "Light"
+    ],
+    "languages": "通用语、地精"
+  },
+  "5et-cn-6f73a47158ae272944f7fb89": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-a020f2d50ddaef26db2bf8e1": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-2dabb947e945e1185f2bc1b7": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-5fdeda324b6585f8648e6caf": {
+    "tool_proficiencies": "自选 2 项（工具）"
+  },
+  "5et-cn-2a06733bd3ed33e5328f8d27": {
+    "languages": "通用语"
+  },
+  "5et-cn-b1669b3cef73f29223adbf7f": {
+    "languages": "通用语、兽人"
+  },
+  "5et-cn-3fd2c789b0ad2410dfc22058": {
+    "languages": "通用语、原初语"
+  },
+  "5et-cn-bf2d6314115015221e2ef93b": {
+    "languages": "通用语",
+    "language_choices": 2
+  },
+  "5et-cn-33dece915ca531ac7f2d22cb": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-51fa41ae2ed1dfc078b693e3": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-6376c80bfc9f7d30ad0dd8a6": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-67500b7ce40b09b4cbdd7274": {
+    "languages": "天界语、通用语"
+  },
+  "5et-cn-971fe3b5e1a69ba253220196": {
+    "languages": "天界语、通用语"
+  },
+  "5et-cn-7835e61c8c4977428e240d86": {
+    "languages": "天界语、通用语"
+  },
+  "5et-cn-ba1a08d552dc6b420fe2272c": {
+    "languages": "通用语"
+  },
+  "5et-cn-722367e26ea9cda92f127cf7": {
+    "languages": "通用语"
+  },
+  "5et-cn-4bf4eb9193085deb7c8ab859": {
+    "languages": "通用语、龙语"
+  },
+  "5et-cn-e87411bdd8fe37bcef833a2a": {
+    "languages": "通用语、龙语"
+  },
+  "5et-cn-bc27d49e75b7b65f695af979": {
+    "weapon_proficiencies": "战斧、手斧、轻锤、战锤",
+    "tool_proficiencies": "自选 1 项",
+    "languages": "通用语、矮人语"
+  },
+  "5et-cn-8437ddf4c6e50c1cbd5c7d8e": {
+    "weapon_proficiencies": "战斧、手斧、轻锤、战锤",
+    "tool_proficiencies": "自选 1 项",
+    "languages": "通用语、矮人语"
+  },
+  "5et-cn-b17014d799897e7c4b43192e": {
+    "languages": "通用语、精灵语"
+  },
+  "5et-cn-03e5dfab94e6cdf9db0d0d40": {
+    "languages": "通用语、精灵语"
+  },
+  "5et-cn-713c6851cbd8ea642d8894e5": {
+    "languages": "通用语、精灵语"
+  },
+  "5et-cn-2c08df49d40158b77f5306a2": {
+    "languages": "通用语、精灵语"
+  },
+  "5et-cn-3cf7c5546d8aea0cd4ddce40": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑",
+    "languages": "通用语、精灵语"
+  },
+  "5et-cn-3617fda7b73a11a57efd7ff8": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑",
+    "languages": "通用语、精灵语"
+  },
+  "5et-cn-0d53d756649ec876a02a9085": {
+    "languages": "通用语、精灵语"
+  },
+  "5et-cn-6edea6072bd6ba5c6977a7ab": {
+    "languages": "通用语、原初语"
+  },
+  "5et-cn-cabce4f5432f833cdbdf9925": {
+    "languages": "通用语、原初语"
+  },
+  "5et-cn-b0030b299158c64e7c54e64c": {
+    "languages": "通用语、原初语"
+  },
+  "5et-cn-6410dbf7d3d840301a6a7b6c": {
+    "languages": "通用语、原初语"
+  },
+  "5et-cn-03f42e6dff343d6b9a18e886": {
+    "languages": "通用语"
+  },
+  "5et-cn-c3e00a1bf3a5b1c8701096ef": {
+    "languages": "通用语、侏儒语"
+  },
+  "5et-cn-95bc8a816792bd9275750547": {
+    "languages": "通用语、侏儒语"
+  },
+  "5et-cn-e968b2a66872fa8a04e0ad8a": {
+    "languages": "通用语、地精"
+  },
+  "5et-cn-c47d9eae3511ba47e2f289c3": {
+    "languages": "通用语、地精"
+  },
+  "5et-cn-2f5ad791961df1ec121c1255": {
+    "languages": "通用语、地精"
+  },
+  "5et-cn-23ad84ea52c28ee721f8e8c0": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-819415be438df67fd2dd0106": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-5871d3f71fccf4ca5b0e6b33": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-cb0e28abe23408cd99063218": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-d2b4e8d512a2684ea3176875": {
+    "languages": "通用语、半身人"
+  },
+  "5et-cn-82fdd351b28f19b90decebcd": {
+    "languages": "通用语、半身人"
+  },
+  "5et-cn-511b6a3c3d647d844ab48afa": {
+    "languages": "通用语、半身人"
+  },
+  "5et-cn-28a3869244ba49720f4c1664": {
+    "languages": "通用语、半身人"
+  },
+  "5et-cn-24880e0b7eca79a30deb826f": {
+    "languages": "通用语、半身人"
+  },
+  "5et-cn-b617ac2516824b05da812dd1": {
+    "languages": "通用语、半身人"
+  },
+  "5et-cn-db1f777085e0675a472114a0": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-18e69a422528b908c1f20a5c": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-5362fc0496dbbb82b5d1820e": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-7ab79c4f4c24ef2614bf53ba": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-5671b6cba72ac4588b37c50c": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-111c74e3323e97005e036ffe": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-cc5f45ea7c50232dabedb335": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-c1e409513b7ed9dcf8e70980": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-e33578dda9d49a180dcc7957": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-df55054cad101c1bc12887d8": {
+    "languages": "通用语",
+    "language_choices": 1
+  },
+  "5et-cn-e51b1c6505ebf13d96f1c2ae": {
+    "languages": "通用语"
+  },
+  "5et-cn-49ff08ce321869212bcbd9ea": {
+    "languages": "通用语"
+  },
+  "5et-cn-83e890cb0b4138887fc2b584": {
+    "languages": "通用语"
+  },
+  "5et-cn-13238910ba44cdb481dfb2d5": {
+    "languages": "通用语"
+  },
+  "5et-cn-54edaff2f36c5f1232d04c6e": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-0aab05df241c860c1acf1c0d": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-cf108abc78e71338afc11240": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-3795b3da54852780e8501f59": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-0c6ab859bb04599c33a251c8": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-f83adfae65a3694f66d01548": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-d50bfadcf87dabecf3805edc": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-e71bec579a818fda3872a812": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-42828215bfc5bbcb1ec8a85c": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-d0f4f31d6cb10bc33178e76d": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-7e389aeda84fcd6ca1f4ce36": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-695beb8267c13b8e4fd8d0c9": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-51253663197970694d8910e2": {
+    "languages": "通用语、炼狱语"
+  },
+  "5et-cn-a0042ba31e67ff9902b3cae8": {
+    "languages": "通用语"
+  },
+  "5et-cn-89386c15824736037a4f5cf1": {
+    "languages": "通用语"
+  },
+  "5et-cn-e912dadcdfc74f97e30f5078": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-da3bd1ea1f7c5cf66ea38cbc": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-0320f2f86da3ba75b40b9cf2": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-a15cc9ea4e60af2b82846dc3": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-20a371ea74bf5709360d329e": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-3defa4c8c0684a0598df90c3": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑",
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-cc5b22bff089b886166a2fc0": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-c9a60be57dd136b07cd2e2da": {
+    "weapon_proficiencies": "长弓、长剑、短弓、短剑",
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-09e54ef32e19931bf82d23fa": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-f5dde064a54019fb16847718": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-bbfbc0886f8fc73e3ffb5371": {
+    "languages": "通用语、精灵语",
+    "language_choices": 1
+  },
+  "5et-cn-d468a6af161e61b81249efa5": {
+    "tool_proficiencies": "盗贼工具、自选 1 项（游戏套组）"
+  },
+  "5et-cn-e0689641c5db7647eea65e7f": {
+    "language_choices": 2
+  },
+  "5et-cn-7303f95befb7c1334597caa8": {
+    "tool_proficiencies": "易容工具、文书伪造工具"
+  },
+  "5et-cn-da0c4623f51507c60afb2b38": {
+    "tool_proficiencies": "盗贼工具、自选 1 项（游戏套组）"
+  },
+  "5et-cn-f154dc76565835c552df725a": {
+    "tool_proficiencies": "易容工具、自选 1 项（乐器）"
+  },
+  "5et-cn-acded527e385785955168452": {
+    "tool_proficiencies": "vehicles (land)、自选 1 项（工匠工具）"
+  },
+  "5et-cn-c0c9c2929e8a0fe2869af3cf": {
+    "tool_proficiencies": "自选 1 项（工匠工具）",
+    "language_choices": 1
+  },
+  "5et-cn-8903e86c525879532820254f": {
+    "tool_proficiencies": "草药工具",
+    "language_choices": 1
+  },
+  "5et-cn-71cccd66ccc64527af501e48": {
+    "tool_proficiencies": "自选 1 项（游戏套组）",
+    "language_choices": 1
+  },
+  "5et-cn-72233cea630ce6bc2a30aeb8": {
+    "tool_proficiencies": "自选 1 项（乐器）",
+    "language_choices": 1
+  },
+  "5et-cn-7a48fc942400ecb63f59db4c": {
+    "language_choices": 2
+  },
+  "5et-cn-3caae8bb1e70294d25579be3": {
+    "tool_proficiencies": "领航工具、vehicles (water)"
+  },
+  "5et-cn-88d74a44696475b2f57a69ba": {
+    "tool_proficiencies": "vehicles (land)、自选 1 项（游戏套组）"
+  },
+  "5et-cn-89443cdaaed3d5624e76ed6e": {
+    "tool_proficiencies": "易容工具、盗贼工具"
+  },
+  "5et-cn-999cc45b7ae3a30d10ec4415": {
+    "language_choices": 2
+  },
+  "5et-cn-12cb58cfcd63efc02fe28d51": {
+    "tool_proficiencies": "修补工具"
+  },
+  "5et-cn-3b272e957c7c1268b5dd9c8e": {
+    "tool_proficiencies": "文书伪造工具"
+  },
+  "5et-cn-d31770d156e476513fd55923": {
+    "tool_proficiencies": "vehicles (land)、自选 1 项（游戏套组）"
+  },
+  "5et-cn-183d673d2847ffe091e3ffff": {
+    "language_choices": 2
+  },
+  "5et-cn-9be84c8081e41d2fe09bbede": {
+    "tool_proficiencies": "自选 1 项（游戏套组）"
+  },
+  "5et-cn-2d0d23bf88941d80fc019d0c": {
+    "tool_proficiencies": "盗贼工具、自选 1 项（游戏套组）"
+  },
+  "5et-cn-a6f29e9dd5b33292160882f1": {
+    "tool_proficiencies": "铁匠工具"
+  },
+  "5et-cn-914edb26840ad9f7e97fbcb5": {
+    "tool_proficiencies": "领航工具、vehicles (water)"
+  },
+  "5et-cn-da9b764baa5478f60c47d723": {
+    "tool_proficiencies": "盗贼工具、自选 1 项（游戏套组）"
+  },
+  "5et-cn-ad9b1ff71bdc8b2612314ab9": {
+    "tool_proficiencies": "易容工具、自选 1 项（乐器）"
+  },
+  "5et-cn-1f690094d8687c847f6abf22": {
+    "tool_proficiencies": "自选 1 项",
+    "language_choices": 1
+  },
+  "5et-cn-8b675a1b2564fe523d0fb499": {
+    "tool_proficiencies": "自选 1 项（游戏套组）",
+    "language_choices": 1
+  },
+  "5et-cn-58105d9ca104a351cd41564c": {
+    "tool_proficiencies": "自选 1 项（游戏套组）",
+    "language_choices": 1
+  },
+  "5et-cn-6edd01631fa2a5812e245aa8": {
+    "tool_proficiencies": "领航工具、vehicles (water)"
+  },
+  "5et-cn-9cc0d6241cb2352e9a131027": {
+    "tool_proficiencies": "自选 2 项（工匠工具／乐器）"
+  }
+}

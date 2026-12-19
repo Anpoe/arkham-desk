@@ -1,0 +1,52 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+import pymupdf as pdf
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+from backend.models import GenericMap
+from backend.routers import table_media as media
+from backend.services.library_fs import paths
+from backend.table_extract import extract
+
+
+class MediaTests(TestCase):
+    def test_artwork(self):
+        with TemporaryDirectory() as temp:
+            work = Path(temp)
+            src = work / "adventure.pdf"
+            with pdf.open() as doc:
+                page = doc.new_page()
+                page.insert_text((50, 45), "Floor Plan")
+                page.draw_rect((120, 120, 300, 300))
+                for label in ["NPC portrait", "Scene"]:
+                    page = doc.new_page()
+                    page.insert_text((50, 45), label)
+                    image = pdf.Pixmap(pdf.csRGB, (0, 0, 300, 400), False)
+                    image.clear_with(20 if label == "Scene" else 60)
+                    page.insert_image((50, 60, 350, 460), pixmap=image)
+                doc.save(src)
+            items = extract(src, work, 1, 3)["items"]
+            self.assertEqual([item["category"] for item in items], ["地图", "NPC立绘", "CG"])
+            self.assertEqual(len(extract(src, work, 2, 2)["items"]), 1)
+            self.assertFalse(extract(src, work, 2, 4)["items"])
+            (work / "maps").mkdir()
+            db = create_engine("sqlite://")
+            GenericMap.__table__.create(db)
+            with (
+                Session(db) as session,
+                patch.object(paths, "LIBRARY_PATH", temp),
+                patch.object(media, "THUMB_DIR", temp),
+            ):
+
+                def publish():
+                    return media._archive(session, src, work, "module", "../test", 1, None)
+
+                original = publish()
+                self.assertEqual(len(original["resources"]), 3, original)
+                self.assertEqual(publish(), original)
+                self.assertEqual(session.query(GenericMap).count(), 3)
+                self.assertTrue(all(x.has_thumbnail for x in session.query(GenericMap)))

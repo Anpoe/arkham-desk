@@ -1,0 +1,180 @@
+[data-sheet='call-of-cthulhu-7e'] .combat.box,
+.coc-list {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+[data-sheet='call-of-cthulhu-7e'] .combat .combat-grid {
+  grid-template-columns: minmax(0, 1fr) 244px;
+  gap: 18px;
+}
+[data-sheet='call-of-cthulhu-7e'] .combat .brawl {
+  grid-template-columns: 1.5fr repeat(3, 1fr) 1.5fr 1fr;
+  gap: 6px 12px;
+  text-align: center;
+  background: color-mix(in srgb, var(--gold) 6%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 0 0 10px;
+}
+[data-sheet='call-of-cthulhu-7e']
+  .combat
+  .brawl
+  > :is(:nth-child(n + 7):nth-child(-n + 9), :nth-child(n + 16)) {
+  display: none;
+}
+[data-sheet='call-of-cthulhu-7e'] .combat .brawl .w-name,
+[data-sheet='call-of-cthulhu-7e'] .combat .brawl > :nth-child(11) {
+  color: var(--gold);
+  font-size: 15px;
+}
+[data-sheet='call-of-cthulhu-7e'] .combat .combat-side {
+  border-left: 1px solid var(--border);
+  padding-left: 16px;
+  gap: 12px;
+}
+[data-sheet='call-of-cthulhu-7e'] .combat .cstat {
+  font-size: 13px;
+  min-height: 30px;
+}
+[data-sheet='call-of-cthulhu-7e'] .combat .cstat.dodge {
+  grid-template-columns: 1fr 60px 42px 42px;
+}
+.coc-list > table > thead th,
+.coc-list .coc-entry > td[data-stat] {
+  text-align: center !important;
+  color: var(--text-dim) !important;
+  font-size: 12px !important;
+}
+.coc-list > table > thead th:first-child {
+  text-align: left !important;
+}
+.coc-list .coc-entry > td:nth-child(3) {
+  color: var(--text) !important;
+  font-weight: 600;
+}
+.coc-list .coc-entry:hover {
+  background: color-mix(in srgb, var(--gold) 4%, transparent);
+}
+.coc-list .coc-entry input {
+  text-align: center;
+  background: transparent !important;
+}
+@container (max-width:940px) {
+  [data-sheet='call-of-cthulhu-7e'] .combat .combat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-sheet='call-of-cthulhu-7e'] .combat .combat-side {
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    padding: 0;
+    border: 0;
+  }
+}
+@container (max-width:540px) {
+  [data-sheet='call-of-cthulhu-7e'] .combat .brawl {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  [data-sheet='call-of-cthulhu-7e'] .combat .brawl > :nth-child(n + 4):nth-child(-n + 6) {
+    grid-row: 3;
+  }
+}
+@container (max-width:660px) {
+  .coc-list > table,
+  .coc-list > table > tbody {
+    display: block;
+  }
+  .coc-list > table > thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .coc-list .coc-entry {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    padding: 6px 0;
+  }
+  .coc-list .coc-entry > td:first-child {
+    grid-column: 1/-1;
+    padding-right: 42px !important;
+    grid-row: 1;
+    align-self: center;
+  }
+  .coc-list .coc-entry > td:last-child:not([data-stat]) {
+    grid-area: 1/4;
+    justify-self: end;
+    width: auto !important;
+  }
+  .coc-list .coc-entry > td[data-stat] {
+    width: auto !important;
+    overflow-wrap: anywhere;
+    padding: 5px 2px !important;
+  }
+  .coc-list .coc-entry > td:nth-child(3) {
+    grid-column: span 2;
+  }
+  .coc-list .coc-entry > td[data-stat]::before {
+    content: attr(data-stat);
+    display: block;
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+}
+
+[data-sheet='call-of-cthulhu-7e'] .coc-biography {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+  gap: 14px;
+}
+[data-sheet='call-of-cthulhu-7e'] .coc-bio-text > .box,
+[data-sheet='call-of-cthulhu-7e'] .coc-biography .gc-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+[data-sheet='call-of-cthulhu-7e'] .coc-biography .gc-field,
+[data-sheet='call-of-cthulhu-7e'] .coc-biography textarea {
+  flex: 1;
+}
+
+.coc-bio-text {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  gap: 10px;
+}
+[data-sheet='call-of-cthulhu-7e'] .coc-art-panel {
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.coc-art-panel:empty {
+  display: none;
+}
+.coc-art-panel:empty + .coc-bio-text {
+  grid-column: 1 / -1;
+}
+[data-sheet='call-of-cthulhu-7e'] .coc-art-panel .coc-art {
+  width: min(86%, 360px);
+  margin: auto;
+}
+.coc-art-panel .coc-art:not(.gc-portrait-empty),
+.coc-art-panel .gc-portrait-open {
+  aspect-ratio: auto;
+  height: auto;
+  background: transparent;
+}
+@media (max-width: 760px) {
+  [data-sheet='call-of-cthulhu-7e'] .coc-biography {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-sheet='call-of-cthulhu-7e'] .coc-biography textarea {
+    flex: auto;
+  }
+}
