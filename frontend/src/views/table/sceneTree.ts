@@ -46,12 +46,57 @@ export type SceneLocationGroup = {
   scenes: Entry[]
 }
 
+export type SceneLocationNode = {
+  location: Entry | null
+  scenes: Entry[]
+  children: SceneLocationNode[]
+}
+
 export type SceneTree = {
   overview: Entry[]
   scenes: Entry[]
   groups: SceneLocationGroup[]
+  locationTree: SceneLocationNode[]
   unassigned: Entry[]
   sceneAppearances: Map<string, Entry[]>
+}
+
+const PARENT_LOC_LABEL = /^(子地点位于|位于|属于|所属地点|坐落于|地处|上级地点)$/
+const CONTAIN_LOC_LABEL = /^(包含|容纳|下属地点|包含子地点)$/
+
+export function getLocationParentMap(entries: Entry[]): Map<string, string> {
+  const byId = new Map(entries.map((e) => [e.id, e]))
+  const parents = new Map<string, string>()
+  for (const e of entries) {
+    if (e.kind !== '地点') continue
+    for (const l of e.links ?? []) {
+      const target = byId.get(l.to)
+      if (!target || target.kind !== '地点' || target.id === e.id) continue
+      const label = (l.label ?? '').trim()
+      if (PARENT_LOC_LABEL.test(label) && !parents.has(e.id)) {
+        parents.set(e.id, target.id)
+      } else if (CONTAIN_LOC_LABEL.test(label) && !parents.has(target.id)) {
+        parents.set(target.id, e.id)
+      }
+    }
+  }
+  return parents
+}
+
+export function getLocationPath(entries: Entry[], locationId: string): Entry[] {
+  const byId = new Map(entries.map((e) => [e.id, e]))
+  const parents = getLocationParentMap(entries)
+  const path: Entry[] = []
+  const visited = new Set<string>()
+  let cur: string | undefined = locationId
+  while (cur && !visited.has(cur)) {
+    visited.add(cur)
+    const entry = byId.get(cur)
+    if (!entry || entry.kind !== '地点') break
+    path.unshift(entry)
+    cur = parents.get(cur)
+  }
+  return path
 }
 
 const OVERVIEW_KINDS = new Set(['概览', '导入', '真相', '结局', '时间线'])
@@ -290,7 +335,58 @@ export function buildSceneTree(entries: Entry[]): SceneTree {
       e.kind !== '地点'
   )
 
-  return { overview, scenes, groups, unassigned, sceneAppearances }
+  // Build nested location tree using 子地点位于 / 位于 / 包含 edges (only keeping active branches)
+  const byId = new Map(entries.map((e) => [e.id, e]))
+  const parentMap = getLocationParentMap(entries)
+  const childrenMap = new Map<string, string[]>()
+  for (const [childId, parentId] of parentMap.entries()) {
+    const list = childrenMap.get(parentId) ?? []
+    list.push(childId)
+    childrenMap.set(parentId, list)
+  }
+
+  const scenesByLoc = new Map<string, Entry[]>()
+  for (const g of groups) {
+    if (g.location) scenesByLoc.set(g.location.id, g.scenes)
+  }
+
+  const visitedBuild = new Set<string>()
+  function buildNode(locId: string): SceneLocationNode | null {
+    if (visitedBuild.has(locId)) return null
+    const loc = byId.get(locId)
+    if (!loc || loc.kind !== '地点') return null
+    visitedBuild.add(locId)
+    const directScenes = scenesByLoc.get(locId) ?? []
+    const childNodes = (childrenMap.get(locId) ?? [])
+      .map((cid) => buildNode(cid))
+      .filter((n): n is SceneLocationNode => !!n)
+    if (!directScenes.length && !childNodes.length) return null
+    return { location: loc, scenes: directScenes, children: childNodes }
+  }
+
+  const activeLocIds = new Set(scenesByLoc.keys())
+  const rootIds: string[] = []
+  for (const id of activeLocIds) {
+    const path = getLocationPath(entries, id)
+    const rootId = path[0]?.id ?? id
+    if (!rootIds.includes(rootId)) rootIds.push(rootId)
+  }
+
+  const locationTree: SceneLocationNode[] = rootIds
+    .map((id) => buildNode(id))
+    .filter((n): n is SceneLocationNode => !!n)
+
+  const noneGroup = groups.find((g) => g.location === null)
+  if (noneGroup?.scenes.length) {
+    locationTree.push({ location: null, scenes: noneGroup.scenes, children: [] })
+  }
+
+  return { overview, scenes, groups, locationTree, unassigned, sceneAppearances }
+}
+
+export function reorderScenes(entries: Entry[], orderedSceneIds: string[]): Entry[] {
+  const rank = new Map(orderedSceneIds.map((id, i) => [id, i + 1]))
+  return entries.map((e) => (rank.has(e.id) ? { ...e, order: rank.get(e.id) } : e))
 }
 
 export function linkEntryToScene(

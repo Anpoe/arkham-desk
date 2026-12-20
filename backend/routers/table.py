@@ -1041,7 +1041,7 @@ PREP_GUIDE = (
     "例如警方封锁现场、警员奉命调查，有集体行动依据时建组织；原文只称警方就用警方，不补造城市、部门或上级。仅凭一人职业是警察不推定所属警局。"
     "同一机构的简称合并，分局和总局有明确区分才拆开。组织写职责、目标、立场、行动和可提供信息。警局办公楼、办公室等可探索空间单建地点，与组织分名。"
     "用links连接人物→组织（任职于）、组织→地点（驻地）、组织→事件（调查）、组织→线索（保管）、组织→组织（隶属或对立），仅保留有依据的边。"
-    "场景、地点、物品、线索和人物用disclosure字符串逐行写明[等级]条件→可透露内容，等级限直接、成功、困难成功、极难成功、大成功，例[困难成功]检查地板→有划痕，直接也要满足条件，区分初见、关注、具体操作、检定等级与剧情解锁。人物另注明亲知、误解、谎言、隐瞒及开口条件。只按原文，缺失勿编造。"
+    "场景、地点、物品、线索和人物用disclosure字符串逐行写明[等级]条件→可透露内容，等级限直接、成功、困难成功、极难成功、大成功，例[困难成功]检查地板→有划痕，直接也要满足条件，区分初见、关注、具体操作、检定等级与剧情解锁；每个场景只要原文有可见画面或检定门槛，至少写1条disclosure。人物另注明亲知、误解、谎言、隐瞒及开口条件。只按原文，缺失勿编造。"
     "人物填identity身份、appearance外貌、goal动机，直接连接恋人、亲属、雇主、目击对象等人物，不能仅写在正文中。"
     "事件按发生顺序写when和整数order（同时发生的并行事件用相同order），用links关联所属场景（属于场景）、发生地（发生于）、参与者（在场/触发）、掉落物或线索（可互动/线索或秘密）。线索写获取条件、内容及指向，链接来源和目标。tags是字符串数组。"
     "links为事实关系，to逐字复制目标name，label优先使用标准角色词：子地点位于、发生于、属于场景、包含事件、在场、驻守、可互动、触发、线索或秘密、提及，或其它具体动词/关系。branches同格式，仅表示可玩的流程跳转，label写触发条件。"
@@ -1079,7 +1079,7 @@ PREP_GUIDE_DND = (
     "整体采用「地点>场景>事件」三层骨架：地点大于场景（子地点用label=子地点位于链接所属地点）；一个地点可包含多个场景（场景用label=发生于链接所属地点）；一个场景可包含多个事件（事件用label=属于场景链接所属场景，并用整数order排顺序，同时发生的并行事件使用相同order）。"
     "场景：填整数order，写明可玩演出与流程分支（branches），并须用links直接关联本幕涉及的地点（发生于）、在场人物（在场）、怪物与遭遇（驻守/触发）、可互动物与宝藏（可互动）、传闻与线索（线索或秘密）及事件（包含事件），不得只把它们挂在地点上。"
     "结局：统一写【达成条件】【结果与奖励】【后续钩子】。"
-    "地点、场景、人物、宝藏与物品、传闻与线索用disclosure逐行写[等级]条件→可知内容，等级限直接、成功（例[直接]进入房间→朗读描述，[成功]DC15察觉→发现暗门）。"
+    "地点、场景、人物、宝藏与物品、传闻与线索用disclosure逐行写[等级]条件→可知内容，等级限直接、成功（例[直接]进入房间→朗读描述，[成功]DC15察觉→发现暗门）；每个场景只要原文有可见画面或检定门槛，至少写1条disclosure。"
     "links为事实关系，to逐字复制目标name，label优先使用标准角色词：子地点位于、发生于、属于场景、包含事件、在场、驻守、可互动、触发、线索或秘密、提及，或其它具体动词/关系。branches仅表示流程跳转，label写触发条件。"
 )
 
@@ -1095,8 +1095,9 @@ def extraction_prompt(system, focus="all"):
     allowed = "、".join(k for k, v in tools.items() if focus == "all" or v["focus"] == focus)
     guide = PREP_GUIDE_DND if system == "dnd" else PREP_GUIDE
     play_extra = (
-        "\n本轮为play阶段，须结合index把已建好的地点（发生于）、人物（在场）、怪物/遭遇（驻守/触发）、"
-        "物品/宝藏（可互动）、线索（线索或秘密）和事件（包含事件）反向挂回对应场景，并为每个场景填整数order与branches。"
+        "\n本轮为play阶段，须结合index把已建好的地点（发生于）、人物（在场）、怪物/遭遇/附录怪物（驻守/触发）、"
+        "物品/宝藏（可互动）、线索（线索或秘密）、任务（触发）、规则（触发）、随机表（提及）和事件（包含事件）反向挂回对应场景，"
+        "优先复用index中已存在的场景名以免重复拆建。scene.order留空或仅按原文页码顺序参考，最终全局顺序由合并后统一重排。"
         if focus == "play"
         else ""
     )
@@ -1261,6 +1262,56 @@ def verify_stat_source(item, pages, warnings):
                             if stat_pairs(line) and stat_pairs(line) <= supported) or None
 
 
+_KIND_SYNONYMS = {
+    "dnd": {
+        "组织": "派系",
+        "公会": "派系",
+        "社团": "派系",
+        "势力": "派系",
+        "机构": "派系",
+        "教团": "派系",
+        "阵营": "派系",
+        "物品": "宝藏与物品",
+        "道具": "宝藏与物品",
+        "宝藏": "宝藏与物品",
+        "魔法物品": "宝藏与物品",
+        "线索": "传闻与线索",
+        "传闻": "传闻与线索",
+        "秘密": "传闻与线索",
+        "情报": "传闻与线索",
+        "npc": "人物",
+        "NPC": "人物",
+    },
+    "coc": {
+        "派系": "组织",
+        "公会": "组织",
+        "社团": "组织",
+        "势力": "组织",
+        "机构": "组织",
+        "教团": "组织",
+        "宝藏与物品": "物品",
+        "道具": "物品",
+        "宝藏": "物品",
+        "传闻与线索": "线索",
+        "传闻": "线索",
+        "情报": "线索",
+        "npc": "人物",
+        "NPC": "人物",
+    },
+}
+
+
+def normalize_kind(kind: str, system: str, tools: dict) -> str:
+    """Map common cross-system synonyms to the active system's canonical kind."""
+    cleaned = (kind or "").strip()
+    if cleaned in tools or cleaned == "待核对":
+        return cleaned
+    mapped = _KIND_SYNONYMS.get(system, {}).get(cleaned)
+    if mapped and mapped in tools:
+        return mapped
+    return cleaned
+
+
 def validate_scene_structure(entries, warnings):
     """Warn about missing 地点>场景>事件 links and unlinked entity mentions inside scenes."""
     scenes = [e for e in entries if e.kind == "场景"]
@@ -1353,6 +1404,9 @@ async def parse(r: ParseRequest) -> Entries:
     for item in result.entries:
         item.id = uuid.uuid4().hex
         item.secret = item.secret or item.kind != "导入"
+        normalized_kind = normalize_kind(item.kind, r.module.system, tools)
+        if normalized_kind != item.kind:
+            item.kind = normalized_kind
         if item.kind not in tools and item.kind != "待核对":
             result.warnings.append(item.name + " 分类无法识别，保留待核对")
             item.kind = "待核对"
@@ -1416,7 +1470,9 @@ async def review(r: ReviewRequest):
         review_guide(r.module.system) + "二次整理已有备团笔记。instruction是用户的整理范围和要求，非空时只做指定调整。"
         "为空时重点复核「地点>场景>事件」三层骨架：确保子地点连向父地点（子地点位于）、场景连向所属地点（发生于）并填整数order、"
         "事件连向所属场景（属于场景）并填整数order（同时发生的并行事件用相同order），"
-        "并把仅挂在地点或写在正文里的在场人物（在场）、怪物/遭遇（驻守/触发）、可互动物与宝藏（可互动）、线索（线索或秘密）补连到对应场景或事件；同时复核分类、遗漏实体、人物直接关系和组织。优先保留手写细节。"
+        "并把仅挂在地点或写在正文里的在场人物（在场）、怪物/遭遇/附录怪物（驻守/触发）、可互动物与宝藏（可互动）、线索（线索或秘密）、任务（触发）、规则（触发）与随机表（提及）补连到对应场景或事件；"
+        "若跨批提取把同地点同剧情段拆成两个重复场景，可在重复项用mergeInto合并到更完整的那条（不许跨权限合并）；"
+        "同时复核分类、遗漏实体、人物直接关系和组织，并统一核对各场景的全局order顺序（事件order仍为场景内局部顺序，同值表示同时发生）。优先保留手写细节。"
         "仅输出增量，已有条目用原ref，新增用N1、N2等，禁止删除。可修改numbers、templateName、templateOnly、kind、name、text、identity、appearance、goal、disclosure、when、order，tags只追加，未改字段省略。不能将秘密写入公开条目。"
         "仅用户指定重复条目检查时，可在重复项用mergeInto提出目标ref，不许跨权限合并。新增须含kind、name、text，可填page。links与branches只能追加，to必须使用ref。不要重复已有关系或实体。"
         '示例格式{"changes":[{"ref":"E1","links":[{"to":"N1","label":"任职于"}]},'

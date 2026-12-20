@@ -838,3 +838,16 @@ def test_extraction_prompt_and_tools_include_scene_hierarchy_for_both_systems():
         assert "order" in play_prompt
     assert "并行事件" in t.BASELINE_OUTPUT
     assert "属于场景" in t.BASELINE_OUTPUT
+
+
+def test_normalize_kind_maps_cross_system_synonyms():
+    dnd_tools = t.tools_for("dnd")
+    coc_tools = t.tools_for("coc")
+    assert t.normalize_kind("组织", "dnd", dnd_tools) == "派系"
+    assert t.normalize_kind("公会", "dnd", dnd_tools) == "派系"
+    assert t.normalize_kind("物品", "dnd", dnd_tools) == "宝藏与物品"
+    assert t.normalize_kind("线索", "dnd", dnd_tools) == "传闻与线索"
+    assert t.normalize_kind("派系", "coc", coc_tools) == "组织"
+    assert t.normalize_kind("宝藏与物品", "coc", coc_tools) == "物品"
+    assert t.normalize_kind("传闻与线索", "coc", coc_tools) == "线索"
+    assert t.normalize_kind("完全未知分类", "dnd", dnd_tools) == "完全未知分类"

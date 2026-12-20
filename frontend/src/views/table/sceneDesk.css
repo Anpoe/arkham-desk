@@ -34,13 +34,14 @@
 .prep .scene-rail-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
   width: 100%;
   min-height: 36px;
   text-align: left;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   background: transparent;
   color: var(--text-dim);
   cursor: pointer;
@@ -625,5 +626,513 @@
   .prep .scene-entity-card,
   .prep .scene-branch-btn {
     transition: none;
+  }
+}
+
+
+/* Drag reorder & run-progress & media thumbnails */
+.prep .scene-rail-progress {
+  margin-left: auto;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.prep .scene-rail-scene-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+.prep .scene-rail-scene-title strong {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.prep .scene-drag-handle {
+  color: var(--text-dim);
+  flex-shrink: 0;
+  cursor: grab;
+}
+
+.prep .scene-done-icon {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.prep .scene-desk button.scene-rail-scene.is-done strong {
+  opacity: 0.72;
+}
+
+.prep .scene-desk button.scene-rail-scene.is-dragging {
+  opacity: 0.45;
+}
+
+.prep .scene-desk button.scene-rail-scene.is-drop-target {
+  border-color: var(--gold);
+  background: var(--bg-card-hover);
+  box-shadow: 0 -2px 0 var(--gold);
+}
+
+.prep .scene-done-btn.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--bg-card-hover);
+}
+
+.prep .scene-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.prep .scene-desk button.scene-media-card {
+  display: grid;
+  justify-items: stretch;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 150ms ease-out;
+}
+
+.prep .scene-media-card img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--bg-card);
+}
+
+.prep .scene-media-card span {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prep .scene-lightbox {
+  display: grid;
+  place-items: center;
+}
+
+.prep .scene-lightbox img {
+  width: 100%;
+  max-height: 75dvh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.prep .scene-event-card {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  min-width: 0;
+  transition: border-color 150ms ease-out, opacity 150ms ease-out;
+}
+
+.prep .scene-event-card.is-triggered {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.prep .scene-event-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.prep .scene-desk button.scene-event-open {
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  text-align: left;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.prep .scene-desk button.scene-event-open strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prep .scene-desk button.scene-event-check {
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  font-size: 11px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.prep .scene-desk button.scene-event-check.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--bg-card-hover);
+}
+
+.prep .scene-event-card p {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .prep .scene-desk button.scene-media-card:hover,
+  .prep .scene-event-card:hover {
+    border-color: var(--gold);
+  }
+  .prep .scene-desk button.scene-event-check:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prep .scene-desk button.scene-media-card,
+  .prep .scene-event-card {
+    transition: none;
+  }
+}
+
+
+/* Search match jump-list & highlight & inline new event form */
+.prep .scene-hit-card {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: var(--bg-panel);
+}
+
+.prep .scene-desk button.scene-hit-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  text-align: left;
+  width: 100%;
+}
+
+.prep .scene-hit-name strong {
+  font-size: 13px;
+  color: var(--gold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prep .scene-hit-name small {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.prep .scene-hit-scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.prep .scene-desk button.scene-hit-jump {
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.prep .scene-desk button.scene-entity-card.is-match {
+  border-color: var(--gold);
+  background: var(--bg-card-hover);
+}
+
+.prep .scene-event-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) 76px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.prep .scene-attach-panel textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text);
+  resize: vertical;
+}
+
+@media (max-width: 640px) {
+  .prep .scene-event-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (hover: hover) {
+  .prep .scene-desk button.scene-hit-jump:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+}
+
+
+/* Collapsible Opening / Endings headers with inline Overview button */
+.prep .scene-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.prep .scene-desk button.scene-rail-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prep .scene-desk button.scene-rail-fold small {
+  color: var(--text-dim);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.prep .scene-desk button.scene-rail-overview-btn {
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.prep .scene-desk button.scene-rail-overview-btn[aria-current='true'] {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--bg-card-hover);
+}
+
+@media (hover: hover) {
+  .prep .scene-desk button.scene-rail-fold:hover,
+  .prep .scene-desk button.scene-rail-overview-btn:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+}
+
+
+/* Clickable unassigned card detail trigger */
+.prep .scene-desk div.scene-unassigned-card {
+  cursor: default;
+  gap: 8px;
+}
+
+.prep .scene-desk button.scene-unassigned-open {
+  display: grid;
+  justify-items: stretch;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.prep .scene-desk button.scene-unassigned-open > span {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .prep .scene-desk div.scene-unassigned-card:hover {
+    border-color: var(--gold);
+  }
+  .prep .scene-desk button.scene-unassigned-open:hover strong {
+    color: var(--gold);
+  }
+}
+
+
+/* Nested location tree & location path breadcrumb */
+.prep .scene-loc-subtree {
+  display: grid;
+  gap: 3px;
+  margin-left: 12px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+
+.prep .scene-desk button.scene-loc-toggle {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.prep .scene-loc-toggle small {
+  margin-left: auto;
+}
+
+.prep .scene-loc-crumb {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card-hover);
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.prep .scene-loc-crumb-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.prep .scene-loc-sep {
+  color: var(--text-dim);
+}
+
+.prep .scene-desk button.scene-loc-crumb-btn {
+  min-height: 22px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .prep .scene-desk button.scene-loc-crumb-btn:hover {
+    text-decoration: underline;
+  }
+}
+
+
+/* Structured GM disclosure rows */
+.prep .scene-disclosure-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.prep .scene-disclosure-row {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) 14px minmax(0, 1.5fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.prep .scene-disclosure-grade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.prep .scene-disclosure-grade.is-check {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--bg-card-hover);
+}
+
+.prep .scene-disclosure-cond {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.prep .scene-disclosure-arrow {
+  color: var(--text-dim);
+  align-self: center;
+}
+
+.prep .scene-disclosure-result {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.prep .scene-disclosure-raw {
+  padding: 6px 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .prep .scene-disclosure-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 8px;
+  }
+  .prep .scene-disclosure-arrow {
+    display: none;
+  }
+  .prep .scene-disclosure-result {
+    grid-column: 1 / -1;
+    padding-top: 2px;
   }
 }

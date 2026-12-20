@@ -84,7 +84,6 @@ export default function ReviewDialog({
   const selected = m.entries.filter(
     (e) => scope === 'all' || (scope === 'pick' ? ids.includes(e.id) : scope === e.kind)
   )
-  const [tasks, choose] = useState<string[]>([])
   const [moves, move] = useState(new Map<string, string>())
   const [proposals, propose] = useState<[string, string][]>([])
   const [skip, exclude] = useState<string[]>([])
@@ -129,9 +128,7 @@ export default function ReviewDialog({
     try {
       const { changes, warnings } = await reviewModule(
         bindSettings({ ...m, entries: selected }, settings),
-        [tasks.length ? '只执行：' + tasks.join('、') : '', instruction.trim()]
-          .filter(Boolean)
-          .join('\n'),
+        instruction.trim(),
         include ? source : ''
       )
       const allowed = changes.filter(
@@ -142,13 +139,11 @@ export default function ReviewDialog({
       exclude([])
       move(new Map())
       propose(
-        tasks.includes('重复条目检查')
-          ? allowed.flatMap((c) =>
-              c.mergeInto && selected.some((e) => e.id === c.mergeInto)
-                ? [[c.id, c.mergeInto] as [string, string]]
-                : []
-            )
-          : []
+        allowed.flatMap((c) =>
+          c.mergeInto && selected.some((e) => e.id === c.mergeInto)
+            ? [[c.id, c.mergeInto] as [string, string]]
+            : []
+        )
       )
       show(
         previewReview(
@@ -168,93 +163,82 @@ export default function ReviewDialog({
     }
   }
   return (
-    <PrepDialog title="AI 二次整理" width={720} close={close}>
-      <div className="note-source">
+    <PrepDialog title="AI 二次整理" width={640} close={close}>
+      <div className="note-source review-dialog">
         {!preview ? (
           <>
-            <fieldset disabled={busy} style={{ border: 0, padding: 0, minWidth: 0 }}>
-              <label>
-                整理范围
-                <select value={scope} onChange={(ev) => range(ev.target.value)}>
+            <fieldset className="review-form" disabled={busy}>
+              <div className="review-field">
+                <div className="review-field-head">
+                  <label htmlFor="review-scope">整理范围</label>
+                  <span className="review-count">{selected.length} 条</span>
+                </div>
+                <select id="review-scope" value={scope} onChange={(ev) => range(ev.target.value)}>
                   <option value="all">全部条目</option>
                   <option value="pick">指定条目</option>
                   {[...new Set(m.entries.map((e) => e.kind))].map((k) => (
                     <option key={k}>{k}</option>
                   ))}
                 </select>
-              </label>
+              </div>
               {scope === 'pick' && (
-                <div className="fade-in" style={{ maxHeight: 150, overflow: 'auto' }}>
+                <div className="review-pick-list fade-in">
                   {m.entries.map((e) => (
-                    <label key={e.id} style={{ display: 'block' }}>
+                    <label key={e.id} className="review-pick-item">
                       <input
                         type="checkbox"
                         checked={ids.includes(e.id)}
                         onChange={() => pick(flip(ids, e.id))}
                       />
-                      {e.name} · {e.kind}
+                      <span>{e.name}</span>
+                      <small>{e.kind}</small>
                     </label>
                   ))}
                 </div>
               )}
-              <div className="row" style={{ flexWrap: 'wrap' }}>
-                {[
-                  '语义去重',
-                  '分类校正',
-                  '固定小节归类',
-                  '自建小节',
-                  '数值提取',
-                  '模板匹配',
-                  '关联整理',
-                  '原文查漏',
-                  '矛盾检查',
-                  '重复条目检查',
-                ].map((t) => (
-                  <label key={t}>
+              <div className="review-field">
+                <label htmlFor="review-instruction">整理要求</label>
+                <textarea
+                  id="review-instruction"
+                  rows={5}
+                  maxLength={4000}
+                  value={instruction}
+                  onChange={(e) => write(e.target.value)}
+                  placeholder="例如：补齐场景与事件关联、合并重复场景、核对怪物数据。留空则按「地点 > 场景 > 事件」全面复核。"
+                />
+              </div>
+              <div className="review-meta-card">
+                {!!source && (
+                  <label className="review-source-toggle">
                     <input
                       type="checkbox"
-                      checked={tasks.includes(t)}
-                      onChange={() => choose(flip(tasks, t))}
+                      checked={include}
+                      disabled={busy || source.length > 80000}
+                      onChange={(e) => toggle(e.target.checked)}
                     />
-                    {t}
+                    <span>
+                      参考模组原文
+                      {source.length > 80000 ? '（超过 8 万字，本次仅使用条目）' : ''}
+                    </span>
                   </label>
-                ))}
+                )}
+                <p className="review-hint">
+                  将向备团模型发送 {selected.length} 条笔记{include ? '和原文' : ''}及整理要求，可能产生费用。
+                </p>
               </div>
             </fieldset>
-            <label htmlFor="review-instruction">整理要求</label>
-            <textarea
-              id="review-instruction"
-              rows={5}
-              maxLength={4000}
-              disabled={busy}
-              value={instruction}
-              onChange={(e) => write(e.target.value)}
-              placeholder="例如：只检查组织和成员关系，区分机构与办公地点，保留人物原文。留空则全面复核。"
-            />
-            {!!source && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={include}
-                  disabled={busy || source.length > 80000}
-                  onChange={(e) => toggle(e.target.checked)}
-                />{' '}
-                参考模组原文{source.length > 80000 ? '（超过 8 万字，本次仅使用条目）' : ''}
-              </label>
-            )}
-            <div>
-              将向备团模型发送 {selected.length} 条笔记{include ? '和原文' : ''}
-              及整理要求，可能产生费用。
-            </div>
-            <div className="row">
-              <button onClick={close}>取消</button>
+            <div className="review-footer">
+              <button type="button" onClick={close}>
+                取消
+              </button>
               <button
+                type="button"
                 style={goldBtn}
                 disabled={busy || !selected.length}
                 onClick={() => void submit()}
               >
                 <LuSparkles />
-                生成预览
+                {busy ? '生成中…' : '生成预览'}
               </button>
             </div>
           </>

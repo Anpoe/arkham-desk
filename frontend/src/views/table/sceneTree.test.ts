@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { buildSceneBundle, buildSceneTree, linkEntryToScene, sortScenes } from './sceneTree'
+import {
+  buildSceneBundle,
+  buildSceneTree,
+  getLocationPath,
+  linkEntryToScene,
+  reorderScenes,
+  sortScenes,
+} from './sceneTree'
 import type { Entry } from './store'
 
 describe('sceneTree', () => {
@@ -120,6 +127,30 @@ describe('sceneTree', () => {
     const sc1 = twice.find((e) => e.id === 'sc1')!
     expect(sc1.links?.filter((l) => l.to === 'item2')).toEqual([
       { to: 'item2', label: '可互动' },
+    ])
+  })
+
+  it('reorders scenes sequentially via reorderScenes', () => {
+    const next = reorderScenes(entries, ['sc2', 'sc1'])
+    expect(next.find((e) => e.id === 'sc2')?.order).toBe(1)
+    expect(next.find((e) => e.id === 'sc1')?.order).toBe(2)
+    expect(next.find((e) => e.id === 'ev1')?.order).toBe(1)
+  })
+
+  it('resolves nested location paths and builds nested locationTree', () => {
+    const withChildScene: Entry[] = [
+      ...entries,
+      { id: 'sc3', kind: '场景', name: '地下室探查', page: 9, text: '进入地下室', links: [{ to: 'loc2', label: '发生于' }] },
+    ]
+    expect(getLocationPath(withChildScene, 'loc2').map((l) => l.name)).toEqual([
+      '焦盘实验室',
+      '地下室',
+    ])
+    const tree = buildSceneTree(withChildScene)
+    const root = tree.locationTree.find((n) => n.location?.id === 'loc1')
+    expect(root?.scenes.map((s) => s.id)).toEqual(['sc1'])
+    expect(root?.children.find((c) => c.location?.id === 'loc2')?.scenes.map((s) => s.id)).toEqual([
+      'sc3',
     ])
   })
 })

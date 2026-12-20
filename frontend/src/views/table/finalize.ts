@@ -140,7 +140,31 @@ export async function finalize(
       )
     }
   }
-  return result
+  return normalizeSceneOrder(result)
+}
+
+/** Re-assign continuous global `order` to scenes after chunked parsing when missing or duplicated. */
+export function normalizeSceneOrder(entries: Entry[]): Entry[] {
+  const scenes = entries
+    .map((entry, idx) => ({ entry, idx }))
+    .filter(({ entry }) => entry.kind === '场景')
+  if (!scenes.length) return entries
+  const orders = scenes.map(({ entry }) => entry.order)
+  const needsReset =
+    orders.some((o) => typeof o !== 'number' || !Number.isFinite(o)) ||
+    new Set(orders).size !== orders.length
+  if (!needsReset) return entries
+  const ordered = [...scenes].sort((a, b) => {
+    const ap = a.entry.page ?? Number.POSITIVE_INFINITY
+    const bp = b.entry.page ?? Number.POSITIVE_INFINITY
+    if (ap !== bp) return ap - bp
+    const ao = a.entry.order ?? Number.POSITIVE_INFINITY
+    const bo = b.entry.order ?? Number.POSITIVE_INFINITY
+    if (ao !== bo) return ao - bo
+    return a.idx - b.idx
+  })
+  const nextOrder = new Map(ordered.map(({ entry }, i) => [entry.id, i + 1]))
+  return entries.map((e) => (nextOrder.has(e.id) ? { ...e, order: nextOrder.get(e.id) } : e))
 }
 export function collectTemplates(m: Module, entries: Entry[], warnings: string[]) {
   const templates = { ...m.templates }
