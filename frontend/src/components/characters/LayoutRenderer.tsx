@@ -54,6 +54,8 @@ import TextMarkdown from '../TextMarkdown'
 export interface LayoutNode {
   experienceProgress?: boolean
   battleControls?: boolean
+  slotsOnly?: boolean
+  mobileCasting?: boolean
   castingControls?: boolean
   combatPage?: boolean
   spellSlots?: boolean
@@ -348,7 +350,7 @@ function renderChildren(children: LayoutNode[] | undefined, ctx: RenderContext):
   return children.map((child, index) => renderNode(child, { ...ctx, key: `${ctx.key}-${index}` }))
 }
 
-function battlePanel(ctx: RenderContext, spells: boolean) {
+function battlePanel(ctx: RenderContext, spells: boolean, mobileCombat = false) {
   if (!ctx.schemaDocument?.fields?.battle_effects) return null
   return (
     <BattlePanel
@@ -357,12 +359,23 @@ function battlePanel(ctx: RenderContext, spells: boolean) {
       entries={ctx.entries}
       schema={ctx.schemaDocument}
       spells={spells}
+      mobileCombat={mobileCombat}
       change={ctx.readOnly ? undefined : ctx.onChange}
     />
   )
 }
 
-function CastingControls({ ctx, nodes }: { ctx: RenderContext; nodes?: LayoutNode[] }) {
+function CastingControls({
+  ctx,
+  nodes,
+  mobile,
+  slotsOnly,
+}: {
+  slotsOnly?: boolean
+  mobile?: boolean
+  ctx: RenderContext
+  nodes?: LayoutNode[]
+}) {
   const [expanded, setExpanded] = useState(false)
   const sheet = ctx.context
   const automatic = !!(
@@ -373,17 +386,19 @@ function CastingControls({ ctx, nodes }: { ctx: RenderContext; nodes?: LayoutNod
     Array.from({ length: 9 }, (_, i) => sheet['slots_' + (i + 1) + '_total']).some(Number)
   )
   const open = automatic || expanded
-  const fields = renderChildren(nodes, { ...ctx, context: { ...sheet, is_caster: true } })
+  const fold = (items?: LayoutNode[]) => (
+    <div className="casting-fold" data-open={open} inert={!open}>
+      <div>{renderChildren(items, { ...ctx, context: { ...sheet, is_caster: true } })}</div>
+    </div>
+  )
   return (
-    <div className="casting-controls">
+    <div className="casting-controls" data-mobile={mobile}>
       {!automatic && (
         <button type="button" aria-expanded={open} onClick={() => setExpanded(!expanded)}>
-          {open ? '▾' : '▸'} 施法属性与法术位
+          {open ? '▾' : '▸'} {slotsOnly ? '法术位' : mobile ? '施法属性' : '施法属性与法术位'}
         </button>
       )}
-      <div className="casting-fold" data-open={open} inert={!open}>
-        <div>{fields}</div>
-      </div>
+      {fold(nodes)}
     </div>
   )
 }
@@ -391,8 +406,17 @@ function CastingControls({ ctx, nodes }: { ctx: RenderContext; nodes?: LayoutNod
 function renderNode(node: LayoutNode, ctx: RenderContext): ReactNode {
   if (!node || typeof node !== 'object') return null
 
-  if (node.castingControls) return <CastingControls key={ctx.key} ctx={ctx} nodes={node.children} />
-  if (node.battleControls) return <Fragment key={ctx.key}>{battlePanel(ctx, false)}</Fragment>
+  if (node.castingControls)
+    return (
+      <CastingControls
+        slotsOnly={node.slotsOnly}
+        mobile={node.mobileCasting}
+        key={ctx.key}
+        ctx={ctx}
+        nodes={node.children}
+      />
+    )
+  if (node.battleControls) return <Fragment key={ctx.key}>{battlePanel(ctx, false, true)}</Fragment>
   if (node.experienceProgress) {
     return (
       <ExperienceProgress
@@ -671,6 +695,7 @@ function renderDirective(node: LayoutNode, ctx: RenderContext): ReactNode {
           content: (
             <>
               {['法术', '施法', '法术与详情'].includes(child.attrs?.title ?? '') &&
+                !child.children?.some((n) => n.mobileCasting) &&
                 battlePanel(ctx, true)}
               {child.attrs?.title === '概览' && equipmentSummary(context)}
               {['施法', '法术', '法术与详情'].includes(child.attrs?.title || '') &&

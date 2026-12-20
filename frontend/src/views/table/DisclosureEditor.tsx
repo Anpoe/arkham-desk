@@ -67,6 +67,15 @@ export default function DisclosureEditor({
                     <label>
                       触发条件
                       <input
+                        placeholder={
+                          system === 'dnd'
+                            ? grade === '直接'
+                              ? '例：进入房间 / 白天接触'
+                              : '例：DC 15 感知（察觉）'
+                            : grade === '直接'
+                              ? '例：进入房间 / 检查桌面'
+                              : '例：侦查检查地板'
+                        }
                         value={when}
                         onChange={(e) =>
                           replace(
@@ -79,7 +88,16 @@ export default function DisclosureEditor({
                     <label>
                       可透露内容
                       <textarea
-                        rows={2}
+                        rows={1}
+                        placeholder={
+                          system === 'dnd'
+                            ? grade === '直接'
+                              ? '例：可直接念给玩家的描述'
+                              : '例：发现书架后的暗门'
+                            : grade === '直接'
+                              ? '例：桌上放着一封旧信'
+                              : '例：地板上有拖曳划痕'
+                        }
                         value={result}
                         onChange={(e) =>
                           replace(

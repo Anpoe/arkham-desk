@@ -351,6 +351,39 @@
   font-weight: 500;
   white-space: nowrap;
 }
+.prep button.record-wikilink,
+button.record-wikilink {
+  display: inline;
+  padding: 0 2px;
+  margin: 0;
+  min-height: 0;
+  height: auto;
+  width: auto;
+  border: 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--gold) 65%, transparent);
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+  text-align: inherit;
+  cursor: pointer;
+  border-radius: 2px;
+  box-shadow: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.prep button.record-wikilink:hover,
+.prep button.record-wikilink:focus-visible,
+button.record-wikilink:hover,
+button.record-wikilink:focus-visible {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border-color: var(--gold);
+  border-bottom-color: var(--gold);
+  color: var(--gold);
+  outline: none;
+}
 .record-trigger {
   gap: 9px;
   font-size: 14px;

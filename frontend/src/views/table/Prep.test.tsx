@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import type { Module } from './store'
 import api from '../../api/client'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom'
@@ -13,19 +15,35 @@ it('preserves page references when splitting a long source', () => {
   expect(parts.join('').replaceAll('【第1页】', '')).toBe('a'.repeat(24000) + '【第2页】下一页')
 })
 
-it('saves a D&D module with a private manual entry', () => {
+it('names an empty module before adding a private manual entry', async () => {
   const saveModule = vi.fn()
+  function Library() {
+    const [modules, setModules] = useState<Module[]>([])
+    function save(m: Module) {
+      saveModule(m)
+      setModules([m])
+    }
+    return <Outlet context={{ modules, saveModule: save }} />
+  }
   render(
     <MemoryRouter initialEntries={['/prep']}>
       <Routes>
-        <Route element={<Outlet context={{ modules: [], saveModule }} />}>
+        <Route element={<Library />}>
           <Route path="/prep" element={<Prep />} />
         </Route>
       </Routes>
     </MemoryRouter>
   )
-  fireEvent.click(screen.getByText('添加条目'))
-  fireEvent.change(screen.getByLabelText('模组名'), { target: { value: '城堡' } })
+  fireEvent.click(screen.getByText('新建模组'))
+  const input = screen.getByLabelText('模组名称')
+  expect(input).toHaveFocus()
+  fireEvent.change(input, { target: { value: '  ' } })
+  expect(screen.getByRole('button', { name: '创建' })).toBeDisabled()
+  fireEvent.change(input, { target: { value: ' 城堡 ' } })
+  fireEvent.click(screen.getByRole('button', { name: '创建' }))
+  expect(await screen.findByLabelText('模组名')).toHaveValue('城堡')
+  expect(saveModule).toHaveBeenCalledWith(expect.objectContaining({ title: '城堡', entries: [] }))
+  fireEvent.click(screen.getByRole('button', { name: '新建人物' }))
   fireEvent.change(screen.getByLabelText('规则系统'), { target: { value: 'dnd' } })
   fireEvent.change(screen.getByLabelText('条目名称'), { target: { value: '密室' } })
   expect(screen.queryByText('保存草稿')).toBeNull()

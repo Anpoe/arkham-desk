@@ -1,18 +1,63 @@
+import type { Entry } from '../store'
 import { LuBookMarked, LuBookOpen, LuDrama, LuFileText } from 'react-icons/lu'
 
 const FOOT_LINE = /^(?:出处|翻译|旧版兼容|来源)/
 const ACTION_HEADER = /^[^\s，。；：！？,.!?（）()【】]{1,14}$/
 const ATTACK_LEAD = /^(近战\/远程(?:武器|法术)攻击：|近战(?:武器|法术)攻击：|远程(?:武器|法术)攻击：)/
 
+export type WikiLinkContext = {
+  entries: Entry[]
+  currentId?: string
+  onOpen: (e: Entry) => void
+}
+
+function buildLinkRegex(ctx?: WikiLinkContext): { regex: RegExp; byName: Map<string, Entry> } | null {
+  if (!ctx?.entries.length) return null
+  const byName = new Map<string, Entry>()
+  for (const e of ctx.entries) {
+    if (e.id === ctx.currentId) continue
+    const name = e.name.trim()
+    if (name.length < 2 || name.length > 30) continue
+    if (!byName.has(name)) byName.set(name, e)
+  }
+  if (!byName.size) return null
+  const escaped = [...byName.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  return { regex: new RegExp(`(${escaped.join('|')})`, 'g'), byName }
+}
+
+function linkify(text: string, ctx: WikiLinkContext | undefined, keyPrefix: string): React.ReactNode {
+  const matcher = buildLinkRegex(ctx)
+  if (!matcher || !text) return text
+  const parts = text.split(matcher.regex)
+  if (parts.length === 1) return text
+  return parts.map((seg, i) => {
+    const target = matcher.byName.get(seg)
+    if (!target) return seg
+    return (
+      <button
+        key={`${keyPrefix}-wl-${i}`}
+        type="button"
+        className="record-wikilink"
+        title={`查看 ${target.kind} · ${target.name}`}
+        onClick={() => ctx!.onOpen(target)}
+      >
+        {seg}
+      </button>
+    )
+  })
+}
+
 const STAT_KEYS =
-  /^(护甲等级|生命值|速度|豁免|技能|伤害易伤|伤害抗性|伤害免疫|状态免疫|感官|语言|挑战等级|熟练加值)\s*[：:]\s*(.+)$/
+  /^(体型|类别|阵营|护甲等级|生命值|速度|豁免|技能|伤害易伤|伤害抗性|伤害免疫|状态免疫|感官|语言|挑战等级|熟练加值)\s*[：:]\s*(.+)$/
 const ABILITY_PAIR = /(力量|敏捷|体质|智力|感知|魅力)\s*(\d+)\s*[（(]\s*([+-]?\d+)\s*[）)]/g
 
-function renderRichLine(line: string, key: number) {
+function renderRichLine(line: string, key: number, ctx?: WikiLinkContext) {
   const lead = line.match(ATTACK_LEAD)
   if (!lead) {
     const named = line.match(/^([^：:，。]{1,18})[：:]\s*(.+)$/)
-    if (!named) return <p key={key}>{line}</p>
+    if (!named) return <p key={key}>{linkify(line, ctx, `rl${key}`)}</p>
     const parts = named[2].split(/(命中[：:]\s*[+-]?\d+|伤害[：:]\s*[^。；]+|DC\s*\d+)/)
     return (
       <p key={key}>
@@ -23,7 +68,7 @@ function renderRichLine(line: string, key: number) {
               {seg}
             </strong>
           ) : (
-            <span key={i}>{seg}</span>
+            <span key={i}>{linkify(seg, ctx, `rp${key}-${i}`)}</span>
           )
         )}
       </p>
@@ -40,7 +85,7 @@ function renderRichLine(line: string, key: number) {
             {seg}
           </strong>
         ) : (
-          <span key={i}>{seg}</span>
+          <span key={i}>{linkify(seg, ctx, `rh${key}-${i}`)}</span>
         )
       )}
     </p>
@@ -72,7 +117,8 @@ function StatBlockBody({ content }: { content: string }) {
       }
       const stat = line.match(STAT_KEYS)
       if (stat) {
-        if (['护甲等级', '生命值', '速度'].includes(stat[1])) vitals.push([stat[1], stat[2]])
+        if (['体型', '类别', '阵营'].includes(stat[1])) subtitle.push(stat[2])
+        else if (['护甲等级', '生命值', '速度'].includes(stat[1])) vitals.push([stat[1], stat[2]])
         else props.push([stat[1], stat[2]])
         continue
       }
@@ -87,7 +133,7 @@ function StatBlockBody({ content }: { content: string }) {
 
   return (
     <div className="record-statblock">
-      {!!subtitle.length && <p className="record-stat-sub">{subtitle.join(' ')}</p>}
+      {!!subtitle.length && <p className="record-stat-sub">{subtitle.join(' · ')}</p>}
       {!!vitals.length && (
         <div className="record-stat-vitals">
           {vitals.map(([k, v]) => (
@@ -204,7 +250,7 @@ function isSeparatorRow(cells: string[]): boolean {
   return cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c))
 }
 
-function renderTextOrTables(text: string) {
+function renderTextOrTables(text: string, ctx?: WikiLinkContext) {
   const lines = text.split(/\r?\n/)
   const out: React.ReactNode[] = []
   let prose: string[] = []
@@ -215,7 +261,7 @@ function renderTextOrTables(text: string) {
     if (joined) {
       out.push(
         <p key={key} className="record-copy">
-          {joined}
+          {linkify(joined, ctx, key)}
         </p>
       )
     }
@@ -244,7 +290,7 @@ function renderTextOrTables(text: string) {
             {rows.map((row, ri) => (
               <tr key={ri}>
                 {head.map((_, ci) => (
-                  <td key={ci}>{row[ci] ?? ''}</td>
+                  <td key={ci}>{linkify(row[ci] ?? '', ctx, `${key}-${ri}-${ci}`)}</td>
                 ))}
               </tr>
             ))}
@@ -270,14 +316,61 @@ function renderTextOrTables(text: string) {
   return out
 }
 
-export function RecordText({ text }: { text: string }) {
+function isPlaceholder(s: string) {
+  return /^(?:待补充|暂无|无|待定)[。.\s]*$/.test(s.trim())
+}
+
+function mergeSectionBody(prev: string, next: string): string {
+  const p = prev.trim()
+  const n = next.trim()
+  if (!n) return p
+  if (!p) return n
+  if (isPlaceholder(p) && !isPlaceholder(n)) return n
+  if (!isPlaceholder(p) && isPlaceholder(n)) return p
+  if (p.includes(n)) return p
+  if (n.includes(p)) return n
+  return p + '\n' + n
+}
+
+export function RecordText({
+  text,
+  entries,
+  currentId,
+  onOpen,
+}: {
+  text: string
+  entries?: Entry[]
+  currentId?: string
+  onOpen?: (e: Entry) => void
+}) {
   if (!text) return null
-  return text.split(/\r?\n(?=【[^】\n]{1,80}】)/).map((part, i) => {
-    const heading = part.match(/^【([^】\n]{1,80})】\s*(?=\S)/)
+  const ctx = entries && onOpen ? { entries, currentId, onOpen } : undefined
+  const normalized = text
+    .replace(/(^|\r?\n)【第\s*\d+\s*页】\s*/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  if (!normalized) return null
+
+  // Merge repeated 【小节名】 headings cleanly while preserving order.
+  const blocks: { label?: string; body: string }[] = []
+  const byLabel = new Map<string, number>()
+  for (const part of normalized.split(/\r?\n(?=【[^】\n]{1,80}】)/)) {
+    const heading = part.match(/^【([^】\n]{1,80})】\s*/)
     const label = heading?.[1]
+    const body = part.slice(heading?.[0].length ?? 0).trim()
+    if (!body && !label) continue
+    if (label && !label.startsWith('图鉴参考') && byLabel.has(label)) {
+      const idx = byLabel.get(label)!
+      blocks[idx].body = mergeSectionBody(blocks[idx].body, body)
+    } else {
+      if (label && !label.startsWith('图鉴参考')) byLabel.set(label, blocks.length)
+      blocks.push({ label, body })
+    }
+  }
+
+  return blocks.map(({ label, body }, i) => {
     const ref = label?.match(/^图鉴参考(?:\s*[·•]\s*(.+))?$/)
     const page = label?.match(/^第\s*(\d+)\s*页$/)
-    const body = part.slice(heading?.[0].length ?? 0)
     if (ref) {
       return (
         <div key={i} className="record-block record-ref">
@@ -307,10 +400,10 @@ export function RecordText({ text }: { text: string }) {
               .split(/\r?\n/)
               .map((l) => l.trim())
               .filter(Boolean)
-              .map((line, idx) => renderRichLine(line, idx))}
+              .map((line, idx) => renderRichLine(line, idx, ctx))}
           </div>
         ) : (
-          renderTextOrTables(body)
+          renderTextOrTables(body, ctx)
         )}
       </div>
     )

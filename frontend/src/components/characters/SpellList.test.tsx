@@ -1,3 +1,4 @@
+import { CombatFocus } from './SpellList'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -135,18 +136,30 @@ it('changes the learning source without cloning the spell or losing per-spell se
 it('selects one concentration spell across ranks and keeps the feature source', async () => {
   const user = userEvent.setup()
   const change = vi.fn()
-  const page = (value: unknown[]) => (
-    <FieldRenderer
-      name="spells"
-      schemaId="dnd-5e-2014"
-      definition={definition}
-      contentTypes={{
-        spell: { fields: { concentration: { type: 'checkbox', label: 'Concentration' } } },
-      }}
-      entries={{ cloud: { name: 'Cloud', level: 2, concentration: true }, shield: entries.shield }}
-      value={value}
-      onChange={change}
-    />
+  const page = (value: import('./ContentBrowser').ContentRefValue[]) => (
+    <>
+      <CombatFocus
+        schema="dnd-5e-2014"
+        sheet={{}}
+        source={{ cloud: { name: 'Cloud', level: 2, concentration: true }, shield: entries.shield }}
+        saved={value}
+        change={(_, rows) => change(rows)}
+      />
+      <FieldRenderer
+        name="spells"
+        schemaId="dnd-5e-2014"
+        definition={definition}
+        contentTypes={{
+          spell: { fields: { concentration: { type: 'checkbox', label: 'Concentration' } } },
+        }}
+        entries={{
+          cloud: { name: 'Cloud', level: 2, concentration: true },
+          shield: entries.shield,
+        }}
+        value={value}
+        onChange={change}
+      />
+    </>
   )
   const view = render(
     page([

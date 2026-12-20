@@ -71,15 +71,18 @@ def test_combat_effects_and_equipment_survive_save_and_follow_attunement():
     document = {"fields": fields, "computed": formulas}
     data = _coerce_all(document, {
         "mount": "灰马",
-        "battle_effects": [{"name": "法师护甲", "description":"未穿甲时生效"}, {"name": "祝福", "attack": 2}],
+        "battle_effects": [{"name": "法师护甲", "description":"未穿甲时生效"}, {"name": "祝福", "attack": 2}, {"name":"召狼","item_spell_creature":"狼","item_spell_hp":"16","summon_hp":7}],
         "battle_resources": [{"name": "术法点", "used": 1}],
         "equipment": [{"_ref": "wand", "_source": "test", "_per": {
-            "equipped": True, "extra_spell": 2, "extra_dc": 1, "item_spell": "庇护术"}}],
+            "equipped": True, "extra_spell": 2, "extra_dc": 1, "item_spell": "庇护术","item_spell_level":1,"item_spell_description":"法术说明","item_spell_summon":True,"item_spell_creature":"狼","item_spell_stats":"AC 13","item_spell_hp":"16"}}],
     })
+    assert data["battle_effects"][2]["summon_hp"] == 7
+    assert data["equipment"][0]["_per"]["item_spell_hp"] == "16"
     assert data["battle_effects"][0]["description"] == "未穿甲时生效"
     assert data["mount"] == "灰马"
     assert data["battle_resources"][0]["used"] == 1
     assert data["equipment"][0]["_per"]["item_spell"] == "庇护术"
+    assert data["equipment"][0]["_per"]["item_spell_stats"] == "AC 13"
     data.update(dexterity_mod=2, proficiency=3, spell_mod=2)
     entries = {"wand": {"name": "魔杖", "qty": 1, "needs_attunement": True}}
     values = compute_values(document, data, entries)

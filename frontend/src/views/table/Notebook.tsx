@@ -50,8 +50,8 @@ const cocTabs = [
   ['时间线', LuClock],
   ['图片', LuImages],
   ['地图', LuMap],
+  ['更多', LuList],
   ['规划图', LuWaypoints],
-  ['全部', LuList],
 ] as const
 const dndTabs = [
   ['人物', LuUsers],
@@ -66,8 +66,8 @@ const dndTabs = [
   ['随机表', LuDices],
   ['图片', LuImages],
   ['地图', LuMap],
+  ['更多', LuList],
   ['规划图', LuWaypoints],
-  ['全部', LuList],
 ] as const
 export function Notebook({
   m,
@@ -79,6 +79,7 @@ export function Notebook({
   filter,
   kinds,
   create,
+  reuse,
   media,
   q,
   search,
@@ -89,6 +90,7 @@ export function Notebook({
   kind: string
   filter: (s: string) => void
   kinds: string[]
+  reuse?: React.ReactNode
   create: (category?: string) => void
   media: React.ReactNode
   q: string
@@ -106,9 +108,19 @@ export function Notebook({
   const [switched, setSwitched] = useState(false)
   const category = mode === '分类笔记'
   const timeline = mode === '时间线'
+  const isExtraKind = (k: string) => !tabs.some(([key]) => key === k)
+  const more = category && (!kind || isExtraKind(kind))
+  const activeTab = more ? '更多' : category ? kind : mode
+  const extraKinds = more
+    ? [...new Set([...kinds, ...entries.map((e) => e.kind)])].filter(isExtraKind)
+    : []
   const list = entries.filter(
     (e) =>
-      (timeline ? ['事件', '时间线'].includes(e.kind) || e.when : !kind || e.kind === kind) &&
+      (timeline
+        ? ['事件', '时间线'].includes(e.kind) || e.when
+        : kind
+          ? e.kind === kind
+          : isExtraKind(e.kind)) &&
       (!tag || !tags.includes(tag) || e.tags?.includes(tag)) &&
       [e.name, e.text, e.identity, e.appearance, e.goal, e.disclosure, e.when, ...(e.tags ?? [])]
         .join(' ')
@@ -129,13 +141,13 @@ export function Notebook({
         .querySelector('.note-trail section:last-child')
         ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     )
-    pin((prev) => [...prev.filter((id) => id !== e.id), e.id].slice(-3))
+    pin((prev) => [...prev.filter((id) => id !== e.id), e.id])
   }
   return (
     <div className="notes">
       <SegmentControl
         label="备团视图"
-        value={category ? kind || '全部' : mode}
+        value={activeTab}
         options={tabs.map(([key, Icon]) => ({
           key,
           label: (
@@ -146,7 +158,7 @@ export function Notebook({
           ),
         }))}
         onChange={(v) => {
-          if (v === (category ? kind || '全部' : mode)) return
+          if (v === activeTab) return
           setSwitched(true)
           select('')
           setMode(['规划图', '时间线', '图片', '地图'].includes(v) ? v : '分类笔记')
@@ -167,6 +179,7 @@ export function Notebook({
             >
               返回列表
             </button>
+            {reuse}
             <button onClick={() => create()}>
               <LuPlus />
               添加条目
@@ -214,7 +227,7 @@ export function Notebook({
             </div>
             <div key={'heading' + mode + kind} className="row note-heading">
               <h2>
-                {timeline ? '时间线' : (kind || '全部') + '列表'} <small>{list.length}</small>
+                {timeline ? '时间线' : (kind || '更多') + '列表'} <small>{list.length}</small>
               </h2>
               {category && (m.system !== 'dnd' || kind === '人物') && (
                 <button
@@ -227,17 +240,18 @@ export function Notebook({
                   {m.system === 'dnd' ? '人物关系图' : '关系图'}
                 </button>
               )}
-              {category && (!kind || !tabs.some(([k]) => k === kind)) && (
+              {more && (
                 <select aria-label="条目分类" value={kind} onChange={(e) => filter(e.target.value)}>
-                  <option value="">全部分类</option>
-                  {kinds.map((k) => (
+                  <option value="">更多分类</option>
+                  {extraKinds.map((k) => (
                     <option key={k}>{k}</option>
                   ))}
                 </select>
               )}
+              {reuse}
               <button
                 className="note-add"
-                onClick={() => create(timeline ? '事件' : kind || '场景')}
+                onClick={() => create(timeline ? '事件' : kind || '便签')}
               >
                 <LuPlus />
                 新建{timeline ? '事件' : kind || '条目'}
@@ -359,7 +373,7 @@ export function Notebook({
                       </Link>
                     )}
                   </div>
-                  <RecordProfile entry={e} />
+                  <RecordProfile entry={e} entries={entries} onOpen={inspect} />
                   <NoteFacts m={m} entry={e} inspect={inspect} />
                   {m.assets
                     ?.filter((a) => a.entryId === e.id)

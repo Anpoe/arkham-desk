@@ -254,7 +254,7 @@ export default function ContentBrowser({
       }}
     >
       <div
-        className={'grimoire-dialog-panel' + (closing ? ' is-closing' : '')}
+        className={'grimoire-dialog-panel gc-catalog-panel' + (closing ? ' is-closing' : '')}
         style={{
           background: 'var(--bg-panel)',
           border: '1px solid var(--border)',
@@ -419,7 +419,10 @@ export default function ContentBrowser({
             </aside>
           ) : null}
 
-          <div style={{ flex: 1, overflowY: 'auto', padding: '0 20px 12px', minWidth: 0 }}>
+          <div
+            aria-busy={loading}
+            style={{ flex: 1, overflowY: 'auto', padding: '0 20px 12px', minWidth: 0 }}
+          >
             {error ? (
               <p role="alert" style={{ color: 'var(--danger)' }}>
                 {error}{' '}
@@ -427,12 +430,15 @@ export default function ContentBrowser({
                   {t('characters.retryCatalog', 'Retry')}
                 </button>
               </p>
-            ) : loading ? (
+            ) : loading && !entries.length ? (
               <Spinner />
             ) : entries.length === 0 ? (
               <p style={{ color: 'var(--text-muted)' }}>{t('characters.noEntries')}</p>
             ) : (
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 6 }}>
+              <ul
+                inert={loading}
+                style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 6 }}
+              >
                 {entries.map((entry) => {
                   const picked = chosenIds.has(entry.entry_id)
                   const noted = entryNoteText(note, noteEntry(entry), sheet)
@@ -520,7 +526,7 @@ export default function ContentBrowser({
           </div>
         </div>
 
-        {!error && !loading && pages > 1 ? (
+        {!error && pages > 1 ? (
           <footer
             style={{
               display: 'flex',
@@ -533,7 +539,7 @@ export default function ContentBrowser({
           >
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1}
+              disabled={loading || page <= 1}
               style={ghostBtn}
             >
               {t('characters.previous')}
@@ -543,7 +549,7 @@ export default function ContentBrowser({
             </span>
             <button
               onClick={() => setPage((p) => Math.min(pages, p + 1))}
-              disabled={page >= pages}
+              disabled={loading || page >= pages}
               style={ghostBtn}
             >
               {t('characters.next')}

@@ -13,6 +13,25 @@ for (const [type, names] of Object.entries({
 }))
   for (const name of names.split(' ')) types.set(name, type)
 
+// Different catalog entries can share the same weapon proficiency.
+export function weaponProficiency(name: string) {
+  return ['法杖', '木质法杖', 'quarterstaff'].includes(name) ? '长棍' : name
+}
+
+export const weaponBases = Array.from(types.keys()).sort((a, b) => a.localeCompare(b, 'zh-CN'))
+export function baseDice(name: string) {
+  const dice: Record<string, string> = {
+    '1d4': '短棒 匕首 轻锤 镰刀 飞镖 投石索 鞭子',
+    '1d6': '手斧 标枪 硬头锤 长棍 矛 短弓 短剑 弯刀 三叉戟 手弩 法杖 木质法杖',
+    '1d8': '巨棒 轻弩 链枷 战锤 战斧 刺剑 长剑 长弓',
+    '1d10': '长柄刀 长戟 长矛 重弩',
+    '1d12': '巨斧 骑枪',
+    '2d6': '巨剑 巨锤',
+    '1': '吹箭筒',
+  }
+  return Object.keys(dice).find((k) => dice[k].split(' ').includes(name))
+}
+
 const heavy = new Set('长柄刀 巨斧 巨剑 长戟 巨锤 长矛 重弩 长弓'.split(' '))
 const twoHanded = new Set([...heavy, '巨棒', '轻弩', '短弓'])
 const reach = new Set('长柄刀 长戟 骑枪 长矛 鞭子'.split(' '))

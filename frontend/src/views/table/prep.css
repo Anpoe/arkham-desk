@@ -600,3 +600,42 @@
   .prep .prep-heading {margin:12px 0 4px}
 
 }
+
+@media (min-width: 901px) {
+  .prep .layout {
+    align-items: start;
+  }
+  .prep .layout > .folio-index {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100dvh - 210px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .prep .layout > .folio-index .entries {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+}
+
+.prep .story-heading h2 { overflow-wrap: anywhere; min-width: 0 }
+.prep .story-heading button { flex-shrink: 0 }
+.prep .story-form { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) }
+.prep .story-form > button { justify-self: end }
+.prep .story-form .row input { flex: 1 1 140px; min-width: 0 }
+.prep .story-options { max-height: 45dvh; overflow-y: auto; overscroll-behavior: contain }
+.prep .story-options button[aria-pressed=true] { background: var(--bg-card-hover); color: var(--gold) }
+.prep .story-options button span { max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.prep .story-options button:active { background: var(--bg-card-hover) }
+@media (max-width: 540px) {
+  .prep .prep-heading { flex-wrap: wrap }
+  .prep .story-heading { flex-wrap: nowrap; gap: 4px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prep :is(.story-form, .story-heading, .prep-saved) button { transition: none }
+}
+.prep .story-peers button { max-width: 100%; color: var(--gold) }
+.prep .story-peers span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }

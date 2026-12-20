@@ -98,18 +98,29 @@
   .gc-catalog-body {
     flex-direction: column;
   }
-  .gc-catalog-body .gc-catalog-filters {
+  .gc-catalog-panel {
+    height: 85dvh;
+  }
+  .gc-catalog-body aside.gc-catalog-filters {
     display: flex;
-    gap: 8px;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    gap: 6px;
     overflow-x: auto;
+    overflow-y: hidden !important;
     width: 100% !important;
     box-sizing: border-box;
-    max-height: 100px;
+    max-height: 35dvh;
     border-right: none !important;
     padding: 0 16px 6px !important;
   }
-  .gc-catalog-body .gc-catalog-filters > div {
-    flex: 1 0 100px !important;
+  .gc-catalog-body .gc-catalog-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .gc-catalog-body aside.gc-catalog-filters > div {
+    flex: 0 0 88px;
+    min-width: 0;
     margin-bottom: 0 !important;
   }
   .gc-catalog-filters button {
@@ -359,8 +370,9 @@
 .gc-sheet .gc-tabpanel .casting-fold .box {
   margin: 0;
 }
-.gc-sheet .gc-tabpanel:has(> .casting-controls) {
-  gap: 6px;
+.gc-sheet .gc-tabpanel:has(> .casting-controls[data-mobile='true']),
+.casting-controls[data-mobile='true'] > .casting-fold > div {
+  gap: 12px;
 }
 .gc-sheet .gc-tabpanel .casting-fold .cast-summary {
   display: grid;
@@ -443,16 +455,102 @@
 }
 .effect-row {
   border-top: 1px solid var(--border);
+  padding-top: 4px;
+}
+.effect-row .battle-line > button.effect-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.effect-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+.effect-row .battle-line > button.effect-toggle[aria-expanded='true'] .effect-chevron {
+  transform: rotate(90deg);
+  color: var(--gold);
+}
+.effect-summary {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 0;
+  overflow: hidden;
+}
+.effect-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.effect-meta {
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.effect-row .battle-line > button.effect-toggle[aria-expanded='true'] .effect-name {
+  color: var(--gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .effect-chevron {
+    transition:
+      transform 0.18s var(--ease-out),
+      color 0.15s var(--ease-out);
+  }
 }
 .effect-description {
-  line-height: 1.6;
+  padding: 2px 0 4px;
+}
+.effect-detail-card {
+  margin: 2px 0 4px;
+  padding: 10px 14px;
+  background: var(--bg-deep);
+  border-left: 2px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
   overflow-wrap: anywhere;
-  padding: 3px 6px 6px;
+}
+.effect-prose {
+  max-width: 56em;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.effect-prose p {
+  margin: 0;
+}
+.effect-prose p + p {
+  margin-top: 0.65em;
+}
+.effect-status-text {
   font-size: 13px;
   color: var(--text-dim);
 }
-.effect-description p {
-  margin: 0;
+.effect-notes {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.65;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+.effect-notes summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.effect-notes-list {
+  margin-top: 4px;
+  display: grid;
+  gap: 2px;
 }
 .gc-sheet .battle-effect {
   display: grid;
@@ -591,5 +689,130 @@
     width: 1px;
     height: 1px;
     overflow: hidden;
+  }
+}
+
+.mobile-resources .battle-counters {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.mobile-resources .point-track {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.mobile-resources .point-track .gc-pips {
+  min-width: 0;
+  gap: 7px !important;
+}
+.mobile-resources .point-track input[type='checkbox'] {
+  width: 24px !important;
+  height: 24px !important;
+  cursor: pointer;
+}
+.mobile-resources .point-track output {
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gc-sheet .adventure-mount.box {
+  padding: 8px 10px;
+}
+.gc-sheet .adventure-mount .gc-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.gc-sheet .adventure-mount .gc-field label {
+  margin: 0 !important;
+  white-space: nowrap;
+}
+.gc-sheet .adventure-mount .gc-field input {
+  height: 34px;
+  min-height: 34px !important;
+}
+.rest-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rest-actions button {
+  justify-content: center;
+  min-height: 40px;
+}
+.rest-actions svg {
+  color: var(--gold);
+}
+@media (hover: hover) {
+  .rest-actions button:hover {
+    border-color: var(--gold) !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rest-actions button {
+    transition:
+      transform 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .rest-actions button:active {
+    transform: scale(0.98);
+  }
+}
+
+.rest-confirm {
+  justify-content: flex-end;
+  margin-top: 14px;
+  gap: 8px;
+}
+.rest-confirm button {
+  min-height: 36px;
+  padding-inline: 12px !important;
+}
+.rest-confirm button:last-child {
+  color: var(--gold) !important;
+  border-color: var(--gold-dim) !important;
+}
+
+.gc-sheet .battle-panel .battle-line.condition-actions:has(.add-condition:nth-last-child(3)) {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.gc-sheet .battle-panel .condition-actions:has(.add-condition:nth-last-child(3)) button {
+  white-space: nowrap;
+  padding: 5px clamp(3px, 1.5vw, 8px) !important;
+  font-size: 13px;
+}
+.self-cast-list {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.self-cast-list button {
+  justify-content: space-between;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.self-cast-list small {
+  color: var(--text-dim);
+  text-align: right;
+}
+@media (max-width: 640px) {
+  .gc-catalog-body .gc-catalog-filters select {
+    width: 100%;
+    min-width: 0;
+    min-height: 32px !important;
+    height: 32px;
+    padding: 2px 4px !important;
+    font-size: 13px !important;
+    text-overflow: ellipsis;
+  }
+  .gc-catalog-body .gc-catalog-filters button {
+    order: 1;
+    white-space: nowrap;
+    margin: 0 !important;
   }
 }

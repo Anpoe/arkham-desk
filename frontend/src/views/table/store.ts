@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom'
 import api from '../../api/client'
 export type System = 'coc' | 'dnd'
 export type Entry = {
+  storyKey?: string
   id: string
   kind: string
   name: string
@@ -30,6 +31,7 @@ export type Entry = {
 }
 export type Prompts = Record<string, string>
 export type Module = {
+  storyId?: string
   editedAt?: number
   pdfRef?: import('./PdfBinding').PdfRef
   prepReport?: string[]
@@ -112,6 +114,7 @@ export type Session = {
   [key: string]: unknown
 }
 export type Settings = {
+  stories?: import('./story').Story[]
   global?: Prompts
   coc?: Prompts
   dnd?: Prompts

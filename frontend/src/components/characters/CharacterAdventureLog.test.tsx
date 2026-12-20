@@ -331,3 +331,32 @@ describe('character adventure journal', () => {
     ).toHaveLength(1)
   })
 })
+
+it.each(['dnd-5e-2014', 'dnd-5e-2024'])(
+  'places the existing mount after phone coins only for %s',
+  (id) => {
+    const coins = {
+      tag: 'div',
+      attrs: { class: 'coins' },
+      children: [{ tag: 'g-field', attrs: { name: 'gp' } }],
+    }
+    const gear = { tag: 'g-field', attrs: { name: 'equipment' } }
+    const layout = [coins, gear]
+    const { wealth } = adventureSheetSections({
+      id,
+      fields: {
+        mount: { type: 'text', label: '坐骑' },
+        gp: { type: 'number', label: '金币' },
+        equipment: { type: 'content_list' },
+      },
+      mobile_layout_ast: layout,
+      layout_ast: layout,
+    })
+    expect(wealth?.mobile_layout_ast).toEqual([
+      coins,
+      expect.objectContaining({ children: [{ tag: 'g-field', attrs: { name: 'mount' } }] }),
+      gear,
+    ])
+    expect(wealth?.layout_ast).toEqual([coins, gear])
+  }
+)

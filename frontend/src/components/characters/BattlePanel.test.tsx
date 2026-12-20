@@ -56,7 +56,7 @@ it('retains spell text and separates reading from editing an effect', async () =
   const effects = change.mock.calls[0][1]
   expect(effects[0]).toMatchObject({ description: '为目标提供庇护。' })
   view.rerender(<BattlePanel {...props} data={{ ...data, battle_effects: effects }} />)
-  await userEvent.click(screen.getByText(/庇护术 ·/))
+  await userEvent.click(screen.getByRole('button', { name: /^庇护术/ }))
   expect(screen.getByText('为目标提供庇护。')).toBeVisible()
   expect(screen.queryByLabelText('额外 AC')).toBeNull()
   await userEvent.click(screen.getByLabelText('编辑庇护术'))
@@ -96,10 +96,55 @@ it('looks up legacy effects by exact spell name only when opened', async () => {
       />
     )
     expect(browse).not.toHaveBeenCalled()
-    await userEvent.click(screen.getByText(/庇护术 ·/))
+    await userEvent.click(screen.getByRole('button', { name: /^庇护术/ }))
     expect(await screen.findByText('旧卡描述')).toBeVisible()
     expect(screen.queryByText('其他法术')).toBeNull()
   } finally {
     browse.mockRestore()
   }
+})
+
+it('uses mobile pips for spent points and confirms long rest independently', async () => {
+  const data = {
+    level: 4,
+    klass: { _inline: true, name: '术士' },
+    feats: [{ _inline: true, name: '幸运' }],
+    hp_max: 24,
+    hp_current: 7,
+    hp_temp: 3,
+    hit_dice_spent: '3d6',
+    slots_1_used: 2,
+    pact_slots_used: 1,
+    battle_resources: [
+      { name: '术法点', used: 2 },
+      { name: '自定', used: 1, cap: 2 },
+    ],
+  }
+  const change = vi.fn()
+  const props = { data, sheet: data, entries: {}, schema: {}, spells: false, change }
+  const view = render(<BattlePanel {...props} />)
+  expect(screen.getByLabelText('坐骑')).toBeInTheDocument()
+  expect(screen.queryByText('长休')).toBeNull()
+  expect(screen.queryByLabelText('术法点已用 1')).toBeNull()
+  view.rerender(<BattlePanel {...props} mobileCombat />)
+  expect(screen.queryByLabelText('坐骑')).toBeNull()
+  expect(screen.getByLabelText('术法点已用 2')).toBeChecked()
+  await userEvent.click(screen.getByLabelText('幸运点已用 2'))
+  expect(change).toHaveBeenCalledWith('battle_resources', [
+    ...data.battle_resources,
+    { name: '幸运点', used: 2 },
+  ])
+  change.mockClear()
+  await userEvent.click(screen.getByText('长休'))
+  expect(change).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByText('确认长休'))
+  for (const [key, value] of Object.entries({
+    hp_current: 24,
+    hp_temp: 0,
+    slots_1_used: 0,
+    pact_slots_used: 0,
+    hit_dice_spent: '1d6',
+    battle_resources: [{ name: '术法点', used: 0 }, data.battle_resources[1]],
+  }))
+    expect(change).toHaveBeenCalledWith(key, value)
 })

@@ -273,12 +273,16 @@ export function CustomEditor({
   change,
   done,
   cancel,
+  children,
+  createsCopy = true,
 }: {
   type: ContentTypeDefinition
   kind?: string
   value: ContentRefValue
   change: (key: string, v: unknown) => void
   done: () => void
+  children?: React.ReactNode
+  createsCopy?: boolean
   cancel?: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -327,7 +331,8 @@ export function CustomEditor({
             change={(v) => change(key, v)}
           />
         ))}
-      {cancel && (
+      {children}
+      {cancel && createsCopy && (
         <div style={{ gridColumn: '1 / -1', color: 'var(--text-dim)', fontSize: 12 }}>
           {i18n.language?.startsWith('zh')
             ? '保存后将替换为当前角色的自定义副本，原目录不变。'

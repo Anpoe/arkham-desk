@@ -26,7 +26,7 @@ export function readAdventureLog(value: unknown): AdventureLog {
   const log = value as Partial<AdventureLog>
   return {
     version: 1,
-    ...(log.manual_order === true ? {manual_order:true}:{}),
+    ...(log.manual_order === true ? { manual_order: true } : {}),
     loot: typeof log.loot === 'string' ? log.loot : '',
     adventures: Array.isArray(log.adventures)
       ? log.adventures
@@ -118,6 +118,19 @@ export function adventureSheetSections(document: SheetDocument | null) {
     : []
   const desktopWealth = collect(desktop)
   const mobileWealth = collect(mobile)
+  if (
+    document.fields?.mount &&
+    ['dnd-5e-2014', 'dnd-5e-2024'].includes(document.id ?? '') &&
+    mobileWealth.length &&
+    !mobileWealth.some((block) => references(block).includes('mount'))
+  ) {
+    const coins = mobileWealth.findIndex((block) => references(block).includes('gp'))
+    mobileWealth.splice(coins + 1, 0, {
+      tag: 'section',
+      attrs: { class: 'box adventure-mount' },
+      children: [{ tag: 'g-field', attrs: { name: 'mount' } }],
+    })
+  }
   const moved = (node: LayoutNode): boolean =>
     selected.has(node) || Boolean(node.children?.some(moved))
   const control = (node: LayoutNode): boolean =>

@@ -189,7 +189,8 @@ export function mergeParsed(
     prior.facts = mergeFacts([...(prior.facts ?? []), ...(e.facts ?? [])])
     if ((!proof || !e.facts?.length) && e.text && !texts.has(e.text) && !prior.text.includes(e.text)) {
       texts.add(e.text)
-      prior.text += '\n' + (e.page ? '【第' + e.page + '页】' : '') + e.text
+      const sep = e.text.startsWith('【') ? '\n' : ''
+      prior.text += '\n' + (e.page ? '【第' + e.page + '页】' + sep : '') + e.text
     }
     prior.order ??= e.order
     prior.page ??= e.page

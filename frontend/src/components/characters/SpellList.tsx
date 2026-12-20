@@ -1,3 +1,4 @@
+import { gearSpells, setGearFocus } from './gearSpells'
 import { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { content } from '../../api'
@@ -62,12 +63,13 @@ function useClassSpells(schema: string, klass: string, maxLevel: number) {
   }
 }
 
-export default function SpellList(props: ContentListFieldProps) {
-  const { t } = useTranslation()
-  const sheet = useContext(SheetFormulaContext)
-  const [filter, setFilter] = useState<number>()
-  const schema = props.schemaId!
-  const entries: Entry = { ...props.entries }
+function useSpellRows(
+  schema: string,
+  sheet: Entry | null,
+  source: Entry | undefined,
+  saved: ContentRefValue[]
+) {
+  const entries: Entry = { ...source }
   const pick = sheet?.klass as ContentRefValue | undefined
   const profession = pick?._ref ? (entries[pick._ref] as Entry) : pick
   const name = String(profession?.name ?? '').trim()
@@ -96,7 +98,7 @@ export default function SpellList(props: ContentListFieldProps) {
         ? 0
         : Math.min(half ? 5 : 9, Math.ceil(level / (half ? 4 : 2)))
   const { catalog, loading, failed, retry } = useClassSpells(schema, klass, maxLevel)
-  const saved: ContentRefValue[] = Array.isArray(props.value) ? props.value : []
+
   const owned = new Set(saved.map((row) => row._ref || row._customOf))
   const available: ContentRefValue[] = []
   const spellOrder = new Map<string, number>()
@@ -106,30 +108,119 @@ export default function SpellList(props: ContentListFieldProps) {
     entries[id] ??= { ...item.data, name: item.name ?? item.data.name }
     if (!owned.has(id)) available.push({ _ref: id, _source: item.source })
   }
-  const rows = [...saved, ...available]
+  const grants = gearSpells(sheet ?? {}, entries)
+  const rows: ContentRefValue[] = [...saved, ...grants, ...available]
   const rank = (row: ContentRefValue) => {
     const detail = row._ref ? (entries[row._ref] as Entry) : row
     const n = detail?.level
     return n == null || n === '' ? 10 : Number(n)
   }
+
+  return {
+    entries,
+    rows,
+    rank,
+    limits,
+    prepares,
+    name,
+    klass,
+    available,
+    spellOrder,
+    loading,
+    failed,
+    retry,
+  }
+}
+export function CombatFocus({
+  schema,
+  sheet,
+  source,
+  saved,
+  change,
+}: {
+  schema: string
+  sheet: Entry
+  source: Entry
+  saved: ContentRefValue[]
+  change?: (key: string, value: unknown) => void
+}) {
+  const { t } = useTranslation()
+  const { rows, entries, rank, loading, failed, retry } = useSpellRows(schema, sheet, source, saved)
   const choices = rows
     .flatMap((row, i) => {
       const detail = row._ref ? (entries[row._ref] as Entry) : row
       return detail?.concentration === true && detail.name
-        ? [{ i, name: String(detail.name), rank: rank(row) }]
+        ? [
+            {
+              i,
+              name: String(detail.name) + (row.gearSource ? ' · ' + String(row.gearSource) : ''),
+              rank: rank(row),
+            },
+          ]
         : []
     })
     .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name))
   const active = choices.find(({ i }) => rows[i]._per?.concentrating)
   function concentrate(index: number) {
+    if (!change) return
+    setGearFocus(sheet, change, rows[index])
     const next = saved.map((row, i) => {
       if (i !== index && !row._per?.concentrating) return row
       return { ...row, _per: { ...row._per, concentrating: i === index } }
     })
-    if (index >= saved.length)
+    if (index >= saved.length && !rows[index]?.gearSource)
       next.push({ ...rows[index], _per: { ...rows[index]._per, concentrating: true } })
-    props.onChange?.(next)
+    if (next.length !== saved.length || next.some((row, i) => row !== saved[i]))
+      change('spells', next)
   }
+
+  return (
+    <>
+      {' '}
+      <label className="combat-focus" data-active={!!active}>
+        {t('spellList.focus')}
+        <select
+          aria-busy={loading}
+          value={active?.i ?? -1}
+          disabled={!change || !choices.length}
+          onChange={(e) => concentrate(Number(e.target.value))}
+        >
+          <option value={-1}>{t('spellList.noFocus')}</option>
+          {choices.map(({ i, name }) => (
+            <option key={i} value={i}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {failed && (
+        <button type="button" onClick={retry}>
+          重试加载专注法术
+        </button>
+      )}
+    </>
+  )
+}
+export default function SpellList(props: ContentListFieldProps) {
+  const { t } = useTranslation()
+  const sheet = useContext(SheetFormulaContext)
+  const [filter, setFilter] = useState<number>()
+  const schema = props.schemaId!
+  const saved: ContentRefValue[] = Array.isArray(props.value) ? props.value : []
+  const {
+    entries,
+    rows,
+    rank,
+    limits,
+    prepares,
+    name,
+    klass,
+    available,
+    spellOrder,
+    loading,
+    failed,
+    retry,
+  } = useSpellRows(schema, sheet, props.entries, saved)
   const ranks = [...new Set([0, ...rows.map(rank)])]
     .filter((n) => n >= 0 && n <= 9)
     .sort((a, b) => a - b)
@@ -233,21 +324,6 @@ export default function SpellList(props: ContentListFieldProps) {
           })}
           {counts.extra > picks.used && counter(t('spellList.extra'), counts.extra - picks.used)}
         </div>
-        <label className="spell-focus" data-active={!!active}>
-          {t('spellList.focus')}
-          <select
-            value={active?.i ?? -1}
-            disabled={props.readOnly || !choices.length}
-            onChange={(e) => concentrate(Number(e.target.value))}
-          >
-            <option value={-1}>{t('spellList.noFocus')}</option>
-            {choices.map(({ i, name }) => (
-              <option key={i} value={i}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
       {options.some((o) => o.paths.length > 0) && (
         <div className="spell-paths">
@@ -291,14 +367,16 @@ export default function SpellList(props: ContentListFieldProps) {
         spellOrder={spellOrder}
         spellSource={(row) =>
           String(
-            row._per?.grantedBy || (spellOrder.has(String(row._ref || row._customOf)) ? klass : '')
+            row.gearSource ||
+              row._per?.grantedBy ||
+              (spellOrder.has(String(row._ref || row._customOf)) ? klass : '')
           )
         }
         virtualStart={saved.length}
         onChange={(next) => {
           // Unchanged catalog rows are view-only. Only a checked row gets its own saved copy.
           const virtual = new Set(available)
-          const changed = next.filter((row) => !virtual.has(row))
+          const changed = next.filter((row) => !virtual.has(row) && !row.gearSource)
           if (changed.some((row) => !rows.includes(row) && rank(row) !== selected))
             setFilter(undefined)
           props.onChange?.(changed)

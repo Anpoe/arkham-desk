@@ -216,6 +216,21 @@ export function arrangeCharacterProfile(document: SheetDocument | null, labels: 
     if (!node.children?.length) return node
     const children = node.tag === 'g-tabs' ? swap2014Pages(node.children, mobile) : node.children
     const patched = children.map((child) => patch(child, mobile))
+    if (mobile && node.tag === 'g-tabs') {
+      const combat = patched.find((tab) => tab.combatPage)?.children
+      const casting = patched.flatMap((tab) => tab.children ?? []).find((n) => n.mobileCasting)
+      const slots = casting?.children?.filter(
+        (n) => n.attrs?.test === 'is_caster' && n.children?.some((c) => c.spellSlots)
+      )
+      if (combat && casting && slots?.length) {
+        casting.children = casting.children?.filter((n) => !slots.includes(n))
+        combat.splice(combat.findIndex((n) => n.battleControls) + 1, 0, {
+          castingControls: true,
+          slotsOnly: true,
+          children: slots,
+        })
+      }
+    }
     if (
       node.tag === 'g-tab' &&
       patched.some((child) => className(child, 'cast-summary') && hasField(child, 'is_caster'))
@@ -228,14 +243,27 @@ export function arrangeCharacterProfile(document: SheetDocument | null, labels: 
         children: [
           {
             castingControls: true,
-            children: controls.map((child) =>
-              className(child, 'cast-summary')
+            mobileCasting: mobile,
+            children: controls.flatMap((child) => {
+              if (mobile && className(child, 'cast-summary')) {
+                const fields =
+                  child.children
+                    ?.flatMap((n) => (n.attrs?.test === 'is_caster' ? (n.children ?? []) : [n]))
+                    .filter((n) => !className(n, 'caster-toggle')) ?? []
+                const stats = fields.filter((n) => className(n, 'cast-stats'))
+                if (stats.length)
+                  return [
+                    { ...child, children: fields.filter((n) => !stats.includes(n)) },
+                    { ...child, children: stats },
+                  ]
+              }
+              return className(child, 'cast-summary')
                 ? {
                     ...child,
                     children: child.children?.filter((part) => !className(part, 'caster-toggle')),
                   }
                 : child
-            ),
+            }),
           },
           ...patched.filter(
             (child) => !controls.includes(child) && child.attrs?.test !== 'not is_caster'

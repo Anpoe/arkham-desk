@@ -104,12 +104,14 @@
 .note-trail {
   display: flex;
   gap: 12px;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 6px;
   overscroll-behavior: contain;
   scroll-snap-type: x proximity;
 }
 .prep .note-trail section {
-  flex: 1 0 min(100%, 290px);
+  flex: 1 0 min(100%, 400px);
   scroll-snap-align: start;
   max-height: 48vh;
   overflow: auto;

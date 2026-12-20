@@ -39,10 +39,18 @@ def combat_fields(fields: dict) -> None:
             {"key": key, "type": kind, "label": title} for key, kind, title in columns
         ]}
 
+    summon = [
+        ("_creature", "text", "召唤物"), ("_hp", "text", "生命值上限"),
+        ("_ac", "text", "护甲等级"), ("_speed", "text", "速度"),
+        ("_hit", "text", "攻击加值"), ("_damage", "text", "伤害与类型"),
+        ("_stats", "textarea", "特性与动作"),
+    ]
     fields["battle_effects"] = rows("生效中", [
         ("description", "textarea", "法术描述"),
         ("name", "text", "效果"), ("caster", "text", "来源"), ("duration", "text", "持续时间"),
         ("ac", "number", "护甲加值"), ("attack", "number", "攻击加值"),
+        *(("item_spell" + suffix, kind, label) for suffix, kind, label in summon),
+        ("summon_hp", "number", "召唤物当前生命值"),
         ("temporary", "checkbox", "战斗结束移除"),
     ])
     fields["battle_resources"] = rows("职业与专长资源", [
@@ -58,7 +66,15 @@ def combat_fields(fields: dict) -> None:
         for prop, label in (("hit", "武器命中"), ("damage", "武器伤害"), ("spell", "法术攻击"),
                             ("dc", "法术 DC"), ("ac", "护甲加值")):
             per["extra_" + prop] = {"type": "number", "label": label}
-        per["item_spell"] = {"type": "text", "label": "授予法术"}
+        for suffix, kind, label in (
+            ("", "text", "授予法术"), ("_level", "number", "环阶"),
+            ("_time", "text", "施法时间"), ("_range", "text", "距离"),
+            ("_duration", "text", "持续时间"), ("_description", "textarea", "法术描述"),
+            ("_focus", "checkbox", "需要专注"), ("_active", "checkbox", "正在专注"),
+            ("_summon", "checkbox", "召唤法术"), *summon,
+        ):
+            per["item_spell" + suffix] = {"type": kind, "label": label}
+        per["item_spell_level"].update(min=0, max=9)
         per["weapon_base"] = {"type": "text", "label": "基础武器"}
         per["weapon_dice"] = {"type": "text", "label": "伤害骰"}
         fields[key] = {**fields[key], "per_entry_fields": per}

@@ -1,3 +1,4 @@
+import { sharedUpdates } from './story'
 import { discardArt, type Attachment } from './moduleResources'
 import Floating from '../../components/Floating'
 import { useState, useEffect, useRef } from 'react'
@@ -118,17 +119,19 @@ export default function TableLayout() {
       const rest = prev[c.kind].filter((v) => v.id !== c.id)
       return { ...prev, [c.kind]: c.value ? [c.value, ...rest] : rest }
     })
-    const tail = queue.current.at(-1)
-    if (
-      tail &&
-      tail.kind === c.kind &&
-      tail.id === c.id &&
-      tail.value &&
-      c.value &&
-      queue.current.length > (saving.current ? 1 : 0)
-    )
-      queue.current[queue.current.length - 1] = c
-    else queue.current.push(c)
+    // Shared edits alternate between several modules on every keystroke.
+    // Coalesce pending writes without crossing a delete, session or in-flight request.
+    const pending = queue.current
+    for (let i = pending.length - 1; i >= (saving.current ? 1 : 0); i--) {
+      const prior = pending[i]
+      if (!c.value || !prior.value || prior.kind !== c.kind) break
+      if (prior.id === c.id) {
+        pending.splice(i, 1)
+        break
+      }
+      if (c.kind !== 'modules' || !(c.value as Module).storyId) break
+    }
+    pending.push(c)
     window.clearTimeout(timer.current)
     if (
       !c.value ||
@@ -201,7 +204,11 @@ export default function TableLayout() {
   const table: Table = {
     ...library,
     modules: library.modules.map((m) => bindSettings(m, library.settings)),
-    saveModule: (value) => change({ kind: 'modules', id: value.id, value: { ...value, editedAt: Date.now() } }),
+    saveModule: (value) => {
+      for (const peer of sharedUpdates(library.modules, value))
+        change({ kind: 'modules', id: peer.id, value: peer })
+      change({ kind: 'modules', id: value.id, value: { ...value, editedAt: Date.now() } })
+    },
     saveSession: (value) => change({ kind: 'sessions', id: value.id, value }),
     deleteModule: (id, cleanup) => change({ cleanup, kind: 'modules', id, value: null }),
     deleteSession: (id) => change({ kind: 'sessions', id, value: null }),

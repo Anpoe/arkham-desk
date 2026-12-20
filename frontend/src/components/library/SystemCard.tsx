@@ -417,17 +417,10 @@ export default function SystemCard({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
-            flexWrap: 'wrap',
             gap: '6px 10px',
             marginBottom: 8,
           }}
         >
-          {/* The title's basis is its one-line width, so a name that doesn't
-              fit beside the badges wraps the badges onto their own row rather
-              than squeezing the title until it breaks mid-word ("Apocalyp / se
-              World"). Alone on its row the title takes the full width and
-              wraps at spaces; break-word only splits a single word too long
-              for the whole card. */}
           <h3
             style={{
               fontSize: 18,
@@ -439,36 +432,22 @@ export default function SystemCard({
           >
             {displayName}
           </h3>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
-            {system.is_explicit && (
-              <span
-                style={{
-                  background: 'color-mix(in srgb, var(--danger) 15%, transparent)',
-                  border: '1px solid color-mix(in srgb, var(--danger) 40%, transparent)',
-                  borderRadius: 20,
-                  padding: '2px 8px',
-                  fontSize: 11,
-                  color: 'var(--danger)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                18+
-              </span>
-            )}
+          {system.is_explicit && (
             <span
               style={{
-                background: 'var(--bg-deep)',
-                border: '1px solid var(--border)',
+                background: 'color-mix(in srgb, var(--danger) 15%, transparent)',
+                border: '1px solid color-mix(in srgb, var(--danger) 40%, transparent)',
                 borderRadius: 20,
-                padding: '2px 10px',
-                fontSize: 13,
-                color: 'var(--text-dim)',
+                padding: '2px 8px',
+                fontSize: 11,
+                color: 'var(--danger)',
                 whiteSpace: 'nowrap',
+                flexShrink: 0,
               }}
             >
-              {countLabel}
+              18+
             </span>
-          </div>
+          )}
         </div>
 
         {system.description && (
@@ -496,23 +475,48 @@ export default function SystemCard({
         )}
 
         <div
-          style={{ display: 'flex', flexWrap: 'wrap', gap: 0, marginTop: 'auto', paddingTop: 8 }}
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: '8px 10px',
+            marginTop: 'auto',
+            paddingTop: 8,
+          }}
         >
-          {/* Genres are shown before tags (issue #202), in the genre colour.
-              Genres aren't tags, so they never navigate. */}
-          {(system.genres || []).slice(0, 3).map((g) => (
-            <Tag
-              key={`genre-${g}`}
-              label={g}
-              color="color-mix(in srgb, var(--green) 18%, transparent)"
-              linkable={false}
-            />
-          ))}
-          {/* Tag chips navigate to the tags page (issue #235.7); grid tag
-              filtering lives in the Filters modal's Tags dropdown. */}
-          {(system.tags || []).slice(0, 4).map((tag) => (
-            <Tag key={tag} label={tag} />
-          ))}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 0, minWidth: 0, flex: '1 1 auto' }}>
+            {/* Genres are shown before tags (issue #202), in the genre colour.
+                Genres aren't tags, so they never navigate. */}
+            {(system.genres || []).slice(0, 3).map((g) => (
+              <Tag
+                key={`genre-${g}`}
+                label={g}
+                color="color-mix(in srgb, var(--green) 18%, transparent)"
+                linkable={false}
+              />
+            ))}
+            {/* Tag chips navigate to the tags page (issue #235.7); grid tag
+                filtering lives in the Filters modal's Tags dropdown. */}
+            {(system.tags || []).slice(0, 4).map((tag) => (
+              <Tag key={tag} label={tag} />
+            ))}
+          </div>
+          <span
+            style={{
+              background: 'var(--bg-deep)',
+              border: '1px solid var(--border)',
+              borderRadius: 20,
+              padding: '2px 10px',
+              fontSize: 13,
+              color: 'var(--text-dim)',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+              marginLeft: 'auto',
+            }}
+          >
+            {countLabel}
+          </span>
         </div>
       </div>
     </div>

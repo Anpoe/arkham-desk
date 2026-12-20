@@ -1,3 +1,4 @@
+import GearEffects from './GearEffects'
 import SpellSourceDialog from './SpellSourceDialog'
 import { HistoryButton, useInventory } from './InventoryHistory'
 import { useContext, useState, useRef, Fragment } from 'react'
@@ -11,7 +12,7 @@ import { EntryActions, CustomEditor, customType, withoutSource } from './CustomE
 import ContentEntryDetail from './ContentEntryDetail'
 import EntryOriginMarker from './EntryOriginMarker'
 import type { ContentFieldDefinition, ContentTypeDefinition } from './ContentEntryDetail'
-import { fieldInput, ghostBtn, iconBtn, fieldLabel } from './characterStyles'
+import { ghostBtn, iconBtn, fieldLabel } from './characterStyles'
 import { entryRow, perEntryState, startEntryRow } from './entryRows'
 import { SheetFormulaContext } from './sheetFormulaContext'
 
@@ -69,6 +70,7 @@ export default function ContentListField({
   const [sourceRow, setSourceRow] = useState<number | string>()
   const [editing, setEditing] = useState<number>()
   const [pendingOrigin, setPendingOrigin] = useState<unknown>()
+  const [changedDetails, setChangedDetails] = useState(false)
   const [draft, setDraft] = useState<ContentRefValue>()
   const [browsing, setBrowsing] = useState(false)
   // Catalog spells can move between virtual and stored rows when prepared.
@@ -238,7 +240,20 @@ export default function ContentListField({
   const setPer = (index: number, key: string, cellValue: unknown) =>
     onChange?.(
       rows.map((row, i) =>
-        i === index ? { ...row, _per: { ...(row._per || {}), [key]: cellValue } } : row
+        i === index
+          ? {
+              ...row,
+              _per: {
+                ...(row._per || {}),
+                [key]: cellValue,
+                ...(row._per?.item_spell_active &&
+                (((key === 'equipped' || key === 'attuned') && !cellValue) ||
+                  (key === 'qty' && !Number(cellValue)))
+                  ? { item_spell_active: false }
+                  : {}),
+              },
+            }
+          : row
       )
     )
 
@@ -287,7 +302,9 @@ export default function ContentListField({
           data-stat={cocWeapons ? perLabel(key, perDefinition.label) : undefined}
           style={{ ...cell, width: perDefinition.type === 'checkbox' ? 1 : 70 }}
         >
-          {key === 'prepared' && row._per?.alwaysPrepared && spellLevel?.(row) !== 0 ? (
+          {row.gearSource ? null : key === 'prepared' &&
+            row._per?.alwaysPrepared &&
+            spellLevel?.(row) !== 0 ? (
             <span
               style={{ color: 'var(--gold)' }}
               title={t('spellList.alwaysPrepared')}
@@ -446,6 +463,9 @@ export default function ContentListField({
                               {expanded ? '▾' : '▸'}
                             </span>
                             <span>{row.name || t('characters.customEntry')}</span>
+                            {!!row.gearSource && (
+                              <span className="gear-origin">{String(row.gearSource)}</span>
+                            )}
                           </span>
                           {summary && !repeatsOrigin ? (
                             <span
@@ -525,7 +545,9 @@ export default function ContentListField({
                     ) : null}
                     {readOnly ? null : index >= virtualStart ? (
                       <td style={{ ...cell, width: 1 }}>
-                        {spellLevel && <EntryActions source={() => setSourceRow(openKey)} />}
+                        {spellLevel && !row.gearSource && (
+                          <EntryActions source={() => setSourceRow(openKey)} />
+                        )}
                       </td>
                     ) : (
                       <td style={{ ...cell, width: 1 }}>
@@ -549,6 +571,7 @@ export default function ContentListField({
                               !detail || (!definition.allow_freeform && !row._inline)
                                 ? undefined
                                 : () => {
+                                    setChangedDetails(false)
                                     setDraft(
                                       entry
                                         ? withoutSource(
@@ -592,41 +615,6 @@ export default function ContentListField({
                           (readOnly ? 0 : 1)
                         }
                       >
-                        {extras.length > 0 && (
-                          <div className="gear-effects">
-                            {extras.map(([key, field]) => {
-                              const hint =
-                                key === 'weapon_base'
-                                  ? '填写武器原型，如长剑、短弓'
-                                  : key === 'weapon_dice'
-                                    ? '如 1d8，搭配基础武器计算攻击'
-                                    : key === 'item_spell'
-                                      ? '装备生效时显示在法术页'
-                                      : '装备生效时叠加到原有数值'
-                              return (
-                                <label key={key} title={hint}>
-                                  {field.label}
-                                  <input
-                                    aria-description={hint}
-                                    style={fieldInput}
-                                    disabled={readOnly}
-                                    type={field.type === 'number' ? 'number' : 'text'}
-                                    value={String(row._per?.[key] ?? '')}
-                                    onChange={(e) =>
-                                      setPer(
-                                        index,
-                                        key,
-                                        field.type === 'number' && e.target.value !== ''
-                                          ? Number(e.target.value)
-                                          : e.target.value
-                                      )
-                                    }
-                                  />
-                                </label>
-                              )
-                            })}
-                          </div>
-                        )}
                         {!readOnly && editing === index ? (
                           <CustomEditor
                             key={index}
@@ -640,7 +628,7 @@ export default function ContentListField({
                             }
                             change={(k, v) =>
                               draft
-                                ? setDraft({ ...draft, [k]: v })
+                                ? (setChangedDetails(true), setDraft({ ...draft, [k]: v }))
                                 : featureGroup && k === 'origin'
                                   ? setPendingOrigin(v)
                                   : setInline(index, k, v)
@@ -655,12 +643,15 @@ export default function ContentListField({
                             }
                             done={() => {
                               if (draft) {
-                                const copy = {
-                                  ...draft,
-                                  _inline: true,
-                                  _customOf: row._ref,
-                                  _per: row._per,
-                                }
+                                const copy =
+                                  compactInventory && !changedDetails
+                                    ? { ...row, _per: draft._per ?? row._per }
+                                    : {
+                                        ...draft,
+                                        _inline: true,
+                                        _customOf: row._ref,
+                                        _per: draft._per ?? row._per,
+                                      }
                                 onChange?.(rows.map((item, i) => (i === index ? copy : item)))
                                 setOpen(new Set([index]))
                               } else if (pendingOrigin !== undefined) {
@@ -669,31 +660,52 @@ export default function ContentListField({
                               setEditing(undefined)
                               setDraft(undefined)
                             }}
-                          />
+                            createsCopy={!compactInventory || changedDetails}
+                          >
+                            {extras.length > 0 && detail && (
+                              <div style={{ gridColumn: '1 / -1' }}>
+                                <GearEffects
+                                  item={{ ...detail, ...draft }}
+                                  schemaId={schemaId}
+                                  per={draft?._per ?? row._per ?? {}}
+                                  save={(patch) => {
+                                    const per = { ...(draft?._per ?? row._per), ...patch }
+                                    if (draft) setDraft({ ...draft, _per: per })
+                                    else setInline(index, '_per', per)
+                                  }}
+                                />
+                              </div>
+                            )}
+                          </CustomEditor>
                         ) : (
-                          <ContentEntryDetail
-                            schemaId={schemaId}
-                            entry={{ data: entry || withoutSource(row) }}
-                            originType={definition.content_type}
-                            concentrating={row._per?.concentrating === true}
-                            spellSource={
-                              spellLevel
-                                ? String(
-                                    row._per?.learnedFrom ||
-                                      spellSource?.(row) ||
-                                      t('spellList.unset')
-                                  )
-                                : undefined
-                            }
-                            shownKeys={columns
-                              .map((column) => column.key)
-                              .filter((key) => !spellLevel || key !== 'components')}
-                            typeDefinition={
-                              entry
-                                ? typeDefinition
-                                : customType(typeDefinition, definition.content_type)
-                            }
-                          />
+                          <>
+                            {extras.length > 0 && detail && (
+                              <GearEffects item={detail} schemaId={schemaId} per={row._per ?? {}} />
+                            )}
+                            <ContentEntryDetail
+                              schemaId={schemaId}
+                              entry={{ data: entry || withoutSource(row) }}
+                              originType={definition.content_type}
+                              concentrating={row._per?.concentrating === true}
+                              spellSource={
+                                spellLevel
+                                  ? String(
+                                      row._per?.learnedFrom ||
+                                        spellSource?.(row) ||
+                                        t('spellList.unset')
+                                    )
+                                  : undefined
+                              }
+                              shownKeys={columns
+                                .map((column) => column.key)
+                                .filter((key) => !spellLevel || key !== 'components')}
+                              typeDefinition={
+                                entry
+                                  ? typeDefinition
+                                  : customType(typeDefinition, definition.content_type)
+                              }
+                            />
+                          </>
                         )}
                       </td>
                     </tr>

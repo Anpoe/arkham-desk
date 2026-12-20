@@ -188,3 +188,26 @@ it('links custom weapons to their base, bonuses and active effects', () => {
   item._per.equipped = false
   expect(equipmentAttacks(data)).toEqual([])
 })
+
+it.each(['长棍', '法杖', '木质法杖'])(
+  'uses the selected base %s for training regardless of display name',
+  (weapon_base) => {
+    const item = {
+      _inline: true,
+      name: '自定义武器',
+      weapon_type: '军用远程',
+      damage: '1d6+1 钝击',
+      _per: { equipped: true, weapon_base, extra_hit: 1 },
+    }
+    const hero = { ...sheet, weapon_proficiencies: '长棍、轻弩', equipment: [item] }
+    expect(equipmentAttacks(hero)).toMatchObject([{ bonus: '+2', damage: item.damage }])
+    expect(equipmentAttacks({ ...hero, cn_effect_attack: 1 })[0].bonus).toBe('+3')
+  }
+)
+it('uses the weapon category without guessing from custom suffixes', () => {
+  const item = { _inline: true, name: '测试之杖', damage: '1d6', _per: { equipped: true } }
+  expect(equipmentAttacks({ ...sheet, equipment: [item] })[0].bonus).toBe('—')
+  expect(
+    equipmentAttacks({ ...sheet, equipment: [{ ...item, weapon_type: '简易远程' }] })[0].bonus
+  ).toBe('+5')
+})

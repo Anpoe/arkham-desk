@@ -2,7 +2,13 @@ import PrepMeter from './PrepMeter'
 import SourceReader from './SourceReader'
 import EntryBody from './EntryBody'
 import './folio.css'
-import { getPrepKinds, getFocusLabels } from './prepTemplates'
+import {
+  getPrepKinds,
+  getFocusLabels,
+  getEntryTemplate,
+  getEntrySections,
+  isDefaultEntryTemplate,
+} from './prepTemplates'
 import { PdfBinding, findPdfs } from './PdfBinding'
 import { SourceButton } from './PrepReferences'
 import api from '../../api/client'
@@ -26,6 +32,8 @@ import {
 import { indexModule, proofModule } from './store'
 import { createPortal } from 'react-dom'
 import useAnchoredMenu from '../../hooks/useAnchoredMenu'
+import { StoryEditor, StoryPicker } from './StoryDialogs'
+import { reference, storyChoices, storyKey } from './story'
 import PrepDialog from './PrepDialog'
 import { NoteFields } from './NoteFields'
 import { Notebook } from './Notebook'
@@ -114,6 +122,43 @@ function blank(): Module {
   return { id: uid(), title: '', system: 'coc', entries: [] }
 }
 
+function NewModuleDialog({ close }: { close: (title: string) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  const submitted = useRef('')
+  const [name, setName] = useState('')
+  return (
+    <PrepDialog
+      title="新建模组"
+      width={420}
+      initialFocusRef={input}
+      close={() => close(submitted.current)}
+    >
+      {(dismiss) => (
+        <form
+          className="story-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!name.trim()) return
+            submitted.current = name.trim()
+            dismiss()
+          }}
+        >
+          <input
+            ref={input}
+            aria-label="模组名称"
+            placeholder="模组名称"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <button style={name.trim() ? goldBtn : disabledBtn} disabled={!name.trim()}>
+            创建
+          </button>
+        </form>
+      )}
+    </PrepDialog>
+  )
+}
+
 // Only the most recently visited prep view is held in memory. Never serialize
 // source documents, draft edits or a local PDF into browser history/storage.
 type PrepSnapshot = {
@@ -137,7 +182,7 @@ export default function Prep() {
       : undefined
   )
 
-  const { modules, settings, saveModule, deleteModule } = useTable()
+  const { modules, settings, saveModule, deleteModule, saveSettings } = useTable()
   const [params, setParams] = useSearchParams()
 
   const [draft, setDraft] = useState<Module | null>(prior?.draft ?? null)
@@ -145,7 +190,27 @@ export default function Prep() {
   const current = params.has('home')
     ? undefined
     : modules.find((x) => x.id === (params.get('module') || empty.id))
-  const m = draft ?? current ?? empty
+  const stories = settings?.stories ?? []
+  const story = stories.find((s) => s.id === (current ? current.storyId : params.get('story')))
+  const members = modules.filter((x) =>
+    story ? x.storyId === story.id : !stories.some((s) => s.id === x.storyId)
+  )
+  const m = draft ?? current ?? (story ? { ...empty, storyId: story.id } : empty)
+  const [storyDialog, showStory] = useState<'manage' | 'reuse' | 'link' | null>(null)
+  const choices = story ? storyChoices(m, members) : []
+  const reuse = choices.length ? (
+    <button onClick={() => showStory('reuse')}>
+      <LuLibrary />
+      引用故事集条目
+    </button>
+  ) : null
+  function visitStory(id?: string) {
+    setDraft(null)
+    setEmpty(blank())
+    local.current = null
+    setParams(id ? { story: id } : {})
+  }
+  const [naming, setNaming] = useState(false)
   const [startAction, setStartAction] = useState<'paste' | 'file' | 'library' | null>(null)
   const [chosenFor, chooseRule] = useState('')
   const supported = true
@@ -194,7 +259,7 @@ export default function Prep() {
     fail('')
     notify('')
     if (!current && draft) {
-      setParams({}, { replace: true })
+      setParams(story ? { story: story.id } : {}, { replace: true })
       return
     }
     if (draft && draft !== sent.current) saveModule(draft)
@@ -257,7 +322,7 @@ export default function Prep() {
     selectDocument('')
     local.current = null
     notify('')
-    setParams(id ? { module: id } : {}, { replace: !!current || !!step })
+    setParams(id ? { module: id } : story ? { story: story.id } : {}, { replace: !!current || !!step })
     setResume('edit')
     setSelected('')
     filter('人物')
@@ -795,26 +860,38 @@ export default function Prep() {
       document.removeEventListener('keydown', escape)
     }
   }, [more, panelRef, triggerRef])
-  const recent = modules[0]
+  const recent = story ? members[0] : modules[0]
+  const sharedWith =
+    story && entry
+      ? members.filter(
+          (x) => x.id !== m.id && x.entries.some((e) => storyKey(x, e) === storyKey(m, entry))
+        )
+      : []
   const saved = current
 
   const createEntry = (category?: string) => {
+    const nextKind =
+      category ??
+      (mode === '时间线'
+        ? '事件'
+        : mode === '规划图'
+          ? '场景'
+          : mode === '关系图'
+            ? '人物'
+            : kind || '场景')
     setMode('编辑')
     enter('entry')
     add([
       {
         name: '新条目',
         id: uid(),
-        text: '',
-        kind:
-          category ??
-          (mode === '时间线'
-            ? '事件'
-            : mode === '规划图'
-              ? '场景'
-              : mode === '关系图'
-                ? '人物'
-                : kind || '场景'),
+        text:
+          nextKind === '随机表' ||
+          (m.system === 'dnd' && nextKind === '怪物') ||
+          getEntrySections(m.system, nextKind).length
+            ? ''
+            : getEntryTemplate(m.system, nextKind),
+        kind: nextKind,
         secret: true,
       },
     ])
@@ -868,6 +945,17 @@ export default function Prep() {
         },
       }}
     >
+      {naming && (
+        <NewModuleDialog
+          close={(title) => {
+            setNaming(false)
+            if (!title) return
+            const next = { ...blank(), title, storyId: story?.id }
+            saveModule(next)
+            open(next.id)
+          }}
+        />
+      )}
       {startAction && (
         <PrepDialog title="选择备团规则" width={420} close={() => setStartAction(null)}>
           <div className="prep-rule-options">
@@ -910,7 +998,7 @@ export default function Prep() {
         />
       )}
       <div
-        key={fresh ? 'home' : m.id}
+        key={fresh ? story?.id ?? 'home' : m.id}
         onClickCapture={(e) => {
           if (
             e.button !== 0 ||
@@ -936,6 +1024,55 @@ export default function Prep() {
         }}
         className={'prep fade-in ' + (fresh ? '' : 'notes-workspace')}
       >
+        {storyDialog === 'manage' && (
+          <StoryEditor
+            story={story}
+            stories={stories}
+            modules={modules}
+            close={() => showStory(null)}
+            save={(name, ids) => {
+              const id = story?.id ?? uid()
+              saveSettings({
+                ...settings,
+                stories: story
+                  ? stories.map((s) => (s === story ? { id, name } : s))
+                  : [...stories, { id, name }],
+              })
+              for (const x of modules) {
+                if (ids.has(x.id) && !x.storyId) saveModule({ ...x, storyId: id })
+                else if (x.storyId === id && !ids.has(x.id))
+                  saveModule({
+                    ...x,
+                    storyId: undefined,
+                    entries: x.entries.map((e) => ({ ...e, storyKey: uid() })),
+                  })
+              }
+              showStory(null)
+              if (!story) visitStory(id)
+            }}
+          />
+        )}
+        {(storyDialog === 'reuse' || storyDialog === 'link') && (
+          <StoryPicker
+            choices={choices}
+            link={storyDialog === 'link'}
+            close={() => showStory(null)}
+            choose={(choice) => {
+              showStory(null)
+              const item = reference(choice, uid())
+              if (storyDialog === 'link' && entry) {
+                const links = [...(entry.links ?? []), { to: item.id, label: '关联' }]
+                edit({
+                  entries: [...m.entries.map((e) => (e === entry ? { ...e, links } : e)), item],
+                })
+              } else {
+                setMode('编辑')
+                enter('entry')
+                add([item])
+              }
+            }}
+          />
+        )}
         <header>
           {fresh ? (
             <h1>
@@ -1202,38 +1339,58 @@ export default function Prep() {
                 <button onClick={() => setStartAction('file')} title={archiveHint} aria-description={archiveHint}>
                   <LuFileUp /><span>导入本地文件</span><LuChevronRight />
                 </button>
-                <button onClick={() => createEntry('场景')}
-                  title="手动编写人物、地点、线索与场景" aria-description="手动编写人物、地点、线索与场景">
-                  <LuFeather /><span>添加条目</span><LuChevronRight />
+                <button onClick={() => setNaming(true)} aria-haspopup="dialog">
+                  <LuFeather /><span>新建模组</span><LuChevronRight />
                 </button>
               </div>
-              {!!modules.length && (
-                <>
-                  <div className="prep-heading">
-                    <h2>已保存模组</h2>
-                  </div>
-                  <div className="prep-saved">
-                    {modules.map((x) => (
-                      <button key={x.id} onClick={() => open(x.id)}>
-                        {x.assets?.find((a) => a.category === '封面') ? (
-                          <img
-                            width={38}
-                            height={48}
-                            alt=""
-                            src={resourceThumb(x.assets.find((a) => a.category === '封面')!)}
-                          />
-                        ) : (
-                          <LuBookOpen />
-                        )}
-                        <strong>{x.title.trim() || '未命名模组'}</strong>
-                        <small>
-                          {x.system === 'coc' ? 'COC' : 'D&D'} · {x.entries.length} 条
-                        </small>
+              <div className="prep-heading story-heading">
+                {story && (
+                  <button
+                    aria-label="返回已保存模组"
+                    title="返回已保存模组"
+                    onClick={() => visitStory()}
+                  >
+                    <LuChevronLeft />
+                  </button>
+                )}
+                <h2>{story?.name ?? '已保存模组'}</h2>
+                <button onClick={() => showStory('manage')}>
+                  {story ? <LuSettings /> : <LuPlus />}
+                  {story ? '管理故事集' : '创建故事集'}
+                </button>
+              </div>
+              {(!!members.length || !!stories.length) && (
+                <div className="prep-saved">
+                  {!story &&
+                    stories.map((s) => (
+                      <button key={s.id} onClick={() => visitStory(s.id)}>
+                        <LuLibrary />
+                        <strong>{s.name}</strong>
+                        <small>{modules.filter((x) => x.storyId === s.id).length} 个模组</small>
                         <LuChevronRight />
                       </button>
                     ))}
-                  </div>
-                </>
+                  {story && !members.length && <div className="prep-empty">暂无模组</div>}
+                  {members.map((x) => (
+                    <button key={x.id} onClick={() => open(x.id)}>
+                      {x.assets?.find((a) => a.category === '封面') ? (
+                        <img
+                          width={38}
+                          height={48}
+                          alt=""
+                          src={resourceThumb(x.assets.find((a) => a.category === '封面')!)}
+                        />
+                      ) : (
+                        <LuBookOpen />
+                      )}
+                      <strong>{x.title.trim() || '未命名模组'}</strong>
+                      <small>
+                        {x.system === 'coc' ? 'COC' : 'D&D'} · {x.entries.length} 条
+                      </small>
+                      <LuChevronRight />
+                    </button>
+                  ))}
+                </div>
               )}
             </>
           )}
@@ -1415,6 +1572,7 @@ export default function Prep() {
             <>
               <Notebook
                 create={createEntry}
+                reuse={reuse}
                 media={
                   <ModuleShelf
                     key={mode}
@@ -1512,14 +1670,52 @@ export default function Prep() {
                       <div className="record-heading">
                         <LuPencilLine />
                         {entry.kind}档案
+                        {!!sharedWith.length && (
+                          <small>与其他 {sharedWith.length} 个模组同步</small>
+                        )}
                       </div>
+                      {!!sharedWith.length && (
+                        <div className="row story-peers">
+                          {sharedWith.map((peer) => (
+                            <button
+                              key={peer.id}
+                              onClick={() => {
+                                const target = peer.entries.find(
+                                  (e) => storyKey(peer, e) === storyKey(m, entry)
+                                )
+                                if (!target) return
+                                open(peer.id)
+                                setSelected(target.id)
+                                filter('')
+                                setMode('编辑')
+                              }}
+                            >
+                              <LuBookOpen />
+                              <span>{peer.title || '未命名模组'}</span>
+                              <LuChevronRight />
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       <div className="row folio-title">
                         <label>
                           分类
                           <select
                             aria-label="条目分类"
                             value={entry.kind}
-                            onChange={(e) => update({ kind: e.target.value })}
+                            onChange={(e) => {
+                              const nextKind = e.target.value
+                              const patch: Partial<Entry> = { kind: nextKind }
+                              if (isDefaultEntryTemplate(m.system, entry.text)) {
+                                patch.text =
+                                  nextKind === '随机表' ||
+                                  (m.system === 'dnd' && nextKind === '怪物') ||
+                                  getEntrySections(m.system, nextKind).length
+                                    ? ''
+                                    : getEntryTemplate(m.system, nextKind)
+                              }
+                              update(patch)
+                            }}
                           >
                             {Array.from(new Set([...kinds, entry.kind])).map((k) => (
                               <option key={k}>{k}</option>
@@ -1535,8 +1731,26 @@ export default function Prep() {
                           />
                         </label>
                       </div>
-                      <NoteFields key={entry.id} entry={entry} m={m} update={update} />
-                      <EntryBody text={entry.text} change={(text) => update({ text })} />
+                      <NoteFields
+                        linkStory={reuse ? () => showStory('link') : undefined}
+                        key={entry.id}
+                        entry={entry}
+                        m={m}
+                        update={update}
+                      />
+                      <EntryBody
+                        text={entry.text}
+                        kind={entry.kind}
+                        system={m.system}
+                        template={getEntryTemplate(m.system, entry.kind)}
+                        sections={getEntrySections(m.system, entry.kind)}
+                        entries={m.entries}
+                        currentId={entry.id}
+                        onOpen={(target) => {
+                          setSelected(target.id)
+                        }}
+                        change={(text) => update({ text })}
+                      />
                       <div className="row">
                         <label>
                           <input

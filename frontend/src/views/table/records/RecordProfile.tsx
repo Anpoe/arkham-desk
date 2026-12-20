@@ -3,7 +3,15 @@ import type { Entry } from '../store'
 import { RecordText } from './RecordText'
 import { Disclosure } from './Disclosure'
 
-export function RecordProfile({ entry: e }: { entry: Entry }) {
+export function RecordProfile({
+  entry: e,
+  entries,
+  onOpen,
+}: {
+  entry: Entry
+  entries?: Entry[]
+  onOpen?: (e: Entry) => void
+}) {
   const fields = [
     [LuIdCard, '身份', e.identity],
     [LuScanFace, '外貌', e.appearance],
@@ -44,7 +52,7 @@ export function RecordProfile({ entry: e }: { entry: Entry }) {
               条目内容
             </div>
           )}
-          <RecordText text={e.text} />
+          <RecordText text={e.text} entries={entries} currentId={e.id} onOpen={onOpen} />
         </div>
       )}
     </div>

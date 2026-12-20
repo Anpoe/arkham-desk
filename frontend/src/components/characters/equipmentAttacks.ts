@@ -1,7 +1,8 @@
 import { entryRow } from './entryRows'
 import type { ExprContext } from './expressions'
 
-import { weaponRules } from './weaponRules'
+import { gearKind } from './gearSpells'
+import { baseDice, weaponRules, weaponProficiency } from './weaponRules'
 const signed = (n: number) => (n >= 0 ? '+' + n : String(n))
 
 export function equipmentAttacks(sheet: ExprContext | null): Record<string, string | undefined>[] {
@@ -20,22 +21,39 @@ export function equipmentAttacks(sheet: ExprContext | null): Record<string, stri
     const row = entryRow(null, item, sheet)
     if (!row?.equipped || row.qty === 0 || row.qty === '0') return []
     const name = String(row.name || '').trim()
-    const damage = String(row.weapon_dice || row.damage || '').trim()
+    if (gearKind(row) !== 'weapon') return []
+    const damage = String(
+      row.weapon_dice || row.damage || baseDice(String(row.weapon_base || name)) || ''
+    ).trim()
     if (!name || !damage) return []
     const key = String(row._ref || name + '|' + damage)
     if (seen.has(key)) return []
     seen.add(key)
+    const category = String(row.weapon_type || '')
     const rules = row.weapon_base
       ? weaponRules(String(row.weapon_base).trim())
-      : weaponRules(name, row._item_rules)
+      : (weaponRules(name, row._item_rules) ??
+        (/^(简易|军用)(近战|远程)$/.test(category)
+          ? {
+              type: '',
+              simple: category.startsWith('简易'),
+              ranged: category.endsWith('远程'),
+              properties: String(row.properties || '').split(/[、，, ]/),
+              alternate: '',
+            }
+          : undefined))
     const type = rules?.type
     const notes = String(row.mastery || '')
-    if (
-      !rules ||
-      !/^\d+(?:d\d+)?$/i.test(damage) ||
-      ![str, dex, sheet.proficiency].every(Number.isFinite)
-    )
-      return [{ name, bonus: '—', damage, notes }]
+    if (!rules || ![str, dex, sheet.proficiency].every(Number.isFinite))
+      return [
+        {
+          name,
+          bonus: '—',
+          damage,
+          notes,
+          hint: rules ? '缺少属性或熟练加值' : '请在装备编辑中选择基础武器或武器类型',
+        },
+      ]
     const source = (row._item_rules || {}) as Record<string, unknown>
     const base = String(row.weapon_base || source.baseItem || name).split('|')[0]
     const active = !source.requiresAttunement || !!row.attuned
@@ -51,7 +69,7 @@ export function equipmentAttacks(sheet: ExprContext | null): Record<string, stri
     const proficient = training.some(
       (p) =>
         p === name ||
-        p === base ||
+        weaponProficiency(p) === weaponProficiency(base) ||
         (rules.simple
           ? /^(简易|简单)(武器)?$/.test(p)
           : /^(军用|军用类)(武器)?$/.test(p) ||
@@ -85,13 +103,18 @@ export function equipmentAttacks(sheet: ExprContext | null): Record<string, stri
       : ''
     const bonus = (n: number) =>
       signed(mod + prof + attackBonus + n) + (disadvantage ? ' 劣势' : '')
+    const simpleDamage = /^\d+(?:d\d+)?$/i.test(damage)
     const rows = [
       {
         name,
         traits,
         restriction: blocked ? '持盾时无法攻击' : disadvantage ? '攻击劣势' : '',
         bonus: blocked ? '—' : bonus(0),
-        damage: blocked ? '需卸盾' : damage + (damageMod ? signed(damageMod) : '') + ' ' + type,
+        damage: blocked
+          ? '需卸盾'
+          : !simpleDamage
+            ? damage
+            : damage + (damageMod ? signed(damageMod) : '') + ' ' + type,
         notes: active ? notes : '未同调，未计魔法加值',
         hint:
           (useDex ? '敏捷' : '力量') +
@@ -100,6 +123,7 @@ export function equipmentAttacks(sheet: ExprContext | null): Record<string, stri
           (proficient ? '，熟练' + signed(prof) : '，未计熟练加值'),
       },
     ]
+    if (!simpleDamage) return rows
     if (
       linked &&
       !blocked &&
