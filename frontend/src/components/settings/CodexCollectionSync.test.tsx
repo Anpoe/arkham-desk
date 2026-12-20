@@ -23,7 +23,7 @@ const SYNCED = {
   unknown: { books: [], systems: [] },
 }
 
-const LABEL = 'Keep my Grimoire Codex DB collection in sync'
+const LABEL = 'Keep my Codex DB collection in sync'
 
 const post = vi.mocked(api.post as (url: string) => Promise<unknown>)
 
@@ -69,7 +69,7 @@ describe('CodexCollectionSync', () => {
     expect(post).not.toHaveBeenCalled()
   })
 
-  it('syncs on demand and reports records Grimoire Codex DB no longer knows', async () => {
+  it('syncs on demand and reports records Codex DB no longer knows', async () => {
     vi.mocked(api.get).mockResolvedValue({ ...SETTINGS, sync_collection: true })
     post.mockResolvedValueOnce({
       ...SYNCED,
@@ -79,13 +79,13 @@ describe('CodexCollectionSync', () => {
     render(<CodexSection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Sync collection now' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Books marked: 10. Systems marked: 3. 2 linked records are no longer in Grimoire Codex DB.'
+      'Books marked: 10. Systems marked: 3. 2 linked records are no longer in Codex DB.'
     )
   })
 
   it('shows a failed sync', async () => {
     vi.mocked(api.get).mockResolvedValue({ ...SETTINGS, sync_collection: true })
-    post.mockRejectedValueOnce(new Error('Grimoire Codex DB did not answer in time'))
+    post.mockRejectedValueOnce(new Error('Codex DB did not answer in time'))
     render(<CodexSection />)
     await userEvent.click(await screen.findByRole('button', { name: 'Sync collection now' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('did not answer in time')
@@ -100,7 +100,7 @@ describe('CodexCollectionSync', () => {
     render(<CodexSection />)
     expect(await screen.findByLabelText(LABEL)).toBeDisabled()
     expect(
-      screen.getByText('Set by GRIMOIRE_CODEX_DB_SYNC_COLLECTION in the environment.')
+      screen.getByText('Set by ARKHAM_CODEX_DB_SYNC_COLLECTION in the environment.')
     ).toBeInTheDocument()
   })
 })

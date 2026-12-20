@@ -1,3 +1,6 @@
+import sqlite3
+from contextlib import closing
+from types import SimpleNamespace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -38,12 +41,26 @@ class MediaTests(TestCase):
             GenericMap.__table__.create(db)
             with (
                 Session(db) as session,
+                closing(sqlite3.connect(":memory:")) as store,
+                patch("backend.config.SessionLocal", lambda: Session(db)),
+                patch.object(media.env, "DATA_PATH", temp),
                 patch.object(paths, "LIBRARY_PATH", temp),
                 patch.object(media, "THUMB_DIR", temp),
             ):
 
+                user = SimpleNamespace(id="test-owner")
+                store.execute("CREATE TABLE managed_art(id TEXT, owner TEXT, digest TEXT)")
+
                 def publish():
-                    return media._archive(session, src, work, "module", "../test", 1, None)
+                    result = media._archive(user, session, src, work, "module", "../test", 1, None)
+                    assets = result["resources"]
+                    self.assertTrue(all(a["id"].startswith("draft-") for a in assets))
+                    assets[1]["entryId"] = "npc"
+                    document = dict(id="module", title="../test", assets=assets)
+                    media.commit_art(store, user.id, document)
+                    self.assertEqual(document["assets"][1]["entryId"], "npc")
+                    self.assertFalse(any(a["id"].startswith("draft-") for a in assets))
+                    return result
 
                 original = publish()
                 self.assertEqual(len(original["resources"]), 3, original)

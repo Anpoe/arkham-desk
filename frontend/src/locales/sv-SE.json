@@ -3,7 +3,7 @@
     "nativeName": "Svenska (SE)"
   },
   "app": {
-    "name": "GRIMOIRE",
+    "name": "ARKHAM",
     "subtitle": "Spelbibliotek"
   },
   "nav": {
@@ -84,7 +84,7 @@
     "groupSizes": "Storlekar"
   },
   "about": {
-    "title": "Om Grimoire",
+    "title": "Om ARKHAM",
     "subtitle": "Självhostad spelbibliotekshanterare",
     "version": "Version",
     "commitHash": "Commit-hash",
@@ -94,7 +94,7 @@
     "viewRelease": "Visa version",
     "github": "GitHub-repo",
     "docs": "Dokumentation",
-    "openAbout": "Om Grimoire",
+    "openAbout": "Om ARKHAM",
     "changelog": "Ändringslogg",
     "currentVersion": "aktuell"
   },
@@ -404,7 +404,7 @@
     "listTitle": "Urklipp ({{count}})",
     "clearAll": "Rensa alla",
     "emptyTitle": "Inga urklipp ännu",
-    "emptyBody": "Rita runt en karta, tabell eller token på sidan, eller låt Grimoire hitta dem.",
+    "emptyBody": "Rita runt en karta, tabell eller token på sidan, eller låt ARKHAM hitta dem.",
     "showPage": "Visa den här sidan",
     "pageGroup": "Sida {{page}}",
     "spreadGroup": "Sidor {{first}}–{{last}}",
@@ -469,7 +469,7 @@
     "help": {
       "open": "Hjälp för söksyntax",
       "title": "Söksyntax",
-      "intro": "Skriv ett fält före din sökning för att bara söka i det fältet. Utan ett sådant söker Grimoire i titlar och sidtext tillsammans.",
+      "intro": "Skriv ett fält före din sökning för att bara söka i det fältet. Utan ett sådant söker ARKHAM i titlar och sidtext tillsammans.",
       "note": "Använd citattecken för fraser med mellanslag. En fältsökning hoppar över sidtext; använd text: för att söka i sidinnehåll för sig.",
       "fields": {
         "title": "Boktitlar, karta- och tokenfilnamn",
@@ -526,7 +526,7 @@
     "addTagPlaceholder": "Lägg till en tagg…",
     "removeTag": "Ta bort {{tag}}",
     "createTag": "Skapa ”{{name}}”",
-    "invalidChars": "Taggar kan inte innehålla ”/” eller ”\\”. Grimoire har inga undertaggar - använd en separat tagg istället.",
+    "invalidChars": "Taggar kan inte innehålla ”/” eller ”\\”. ARKHAM har inga undertaggar - använd en separat tagg istället.",
     "favoritesOnly": "Endast favoriter",
     "favorite": "Favorit",
     "unfavorite": "Ta bort favorit",
@@ -554,7 +554,7 @@
   },
   "files": {
     "title": "Filhanterare",
-    "sectionDescription": "Flytta, byt namn på och organisera filerna i ditt bibliotek utan att lämna Grimoire. Bevarar varje objekts taggar, favoriter, läsförlopp och kampanjlänkar.",
+    "sectionDescription": "Flytta, byt namn på och organisera filerna i ditt bibliotek utan att lämna ARKHAM. Bevarar varje objekts taggar, favoriter, läsförlopp och kampanjlänkar.",
     "open": "Öppna filhanteraren",
     "description": "Flytta, byt namn på och organisera ditt bibliotek. Expandera mappar på plats och dra objekt till valfri mapp för att flytta dem - taggar, favoriter, förlopp och kampanjlänkar följer med filen. Ändringar tillämpas direkt på disken.",
     "backToSettings": "Tillbaka till inställningar",
@@ -577,14 +577,14 @@
     "link": "Länk",
     "brokenLink": "Bruten länk",
     "linkTarget": "Pekar på {{target}}",
-    "linkReadOnly": "En länk till en mapp som ligger någon annanstans. Grimoire visar innehållet men flyttar, byter namn på eller tar aldrig bort den - ändra den på värden i stället.",
-    "linkedReadOnly": "Det här ligger i en länkad mapp, som Grimoire bara läser. Flytta, byta namn, ta bort och ladda upp går inte här.",
-    "brokenLinkHint": "Där finns ingenting. Om Grimoire körs i Docker måste mappen som detta pekar på också monteras i containern, på sökvägen som länken anger.",
-    "unreadableName": "Det här namnet är inte giltig UTF-8, oftast för att det skapades i Windows och kopierades till en Linux-delning. Grimoire kan inte öppna eller ändra det, och biblioteksskanningar hoppar över det. Byt namn på det direkt på delningen och skanna sedan om.",
+    "linkReadOnly": "En länk till en mapp som ligger någon annanstans. ARKHAM visar innehållet men flyttar, byter namn på eller tar aldrig bort den - ändra den på värden i stället.",
+    "linkedReadOnly": "Det här ligger i en länkad mapp, som ARKHAM bara läser. Flytta, byta namn, ta bort och ladda upp går inte här.",
+    "brokenLinkHint": "Där finns ingenting. Om ARKHAM körs i Docker måste mappen som detta pekar på också monteras i containern, på sökvägen som länken anger.",
+    "unreadableName": "Det här namnet är inte giltig UTF-8, oftast för att det skapades i Windows och kopierades till en Linux-delning. ARKHAM kan inte öppna eller ändra det, och biblioteksskanningar hoppar över det. Byt namn på det direkt på delningen och skanna sedan om.",
     "itemCount": "{{count}} objekt",
     "itemCount_other": "{{count}} objekt",
     "rename": "Byt namn",
-    "renameHint": "Byter namn på filen på disken, inte bara dess titel i Grimoire. Taggar, favoriter och förlopp bevaras.",
+    "renameHint": "Byter namn på filen på disken, inte bara dess titel i ARKHAM. Taggar, favoriter och förlopp bevaras.",
     "newName": "Nytt namn",
     "renameFailed": "Kunde inte byta namn på det objektet",
     "renamed": "Bytte namn till {{name}}",
@@ -675,10 +675,10 @@
     "removeTitle": "Ta bort från biblioteket",
     "deleteFilePromptSoft": "Ta bort {{name}} från ditt bibliotek?",
     "deleteFolderPromptSoft": "Ta bort mappen {{name}} från ditt bibliotek?",
-    "deleteSoftExplain": "Filen stannar kvar på disken. Endast Grimoires post om den tas bort, tillsammans med dess taggar, favoriter, bokmärken, läsförlopp och kampanjlänkar. En omskanning lägger tillbaka den om den inte har exkluderats (till exempel av en .grimoireignore) eller inte längre finns på disken.",
-    "deleteFolderSoftExplain": "Filerna stannar kvar på disken. Endast Grimoires poster om allt inuti tas bort, tillsammans med deras taggar, favoriter, bokmärken, läsförlopp och kampanjlänkar. En omskanning lägger tillbaka dem om de inte har exkluderats (till exempel av en .grimoireignore) eller inte längre finns på disken.",
+    "deleteSoftExplain": "Filen stannar kvar på disken. Endast ARKHAMs post om den tas bort, tillsammans med dess taggar, favoriter, bokmärken, läsförlopp och kampanjlänkar. En omskanning lägger tillbaka den om den inte har exkluderats (till exempel av en .ARKHAMignore) eller inte längre finns på disken.",
+    "deleteFolderSoftExplain": "Filerna stannar kvar på disken. Endast ARKHAMs poster om allt inuti tas bort, tillsammans med deras taggar, favoriter, bokmärken, läsförlopp och kampanjlänkar. En omskanning lägger tillbaka dem om de inte har exkluderats (till exempel av en .ARKHAMignore) eller inte längre finns på disken.",
     "deleteFilesCheckbox": "Ta även bort filerna från disken",
-    "deleteFilesCheckboxHint": "Permanent. Själva filen raderas, inte bara Grimoires post om den.",
+    "deleteFilesCheckboxHint": "Permanent. Själva filen raderas, inte bara ARKHAMs post om den.",
     "removeFromLibrary": "Ta bort från biblioteket",
     "fileRemoved": "Tog bort {{name}} från biblioteket",
     "folderRemovedCount": "Tog bort {{name}} och {{count}} objekt från biblioteket",
@@ -797,7 +797,7 @@
     "otfbm": {
       "menuLabel": "Förbered för OTFBM (Avrae)",
       "title": "Förbered för OTFBM",
-      "intro": "OTFBM ritar kartan i verklig storlek under sitt eget rutnät, så bilden skalas tills varje ruta stämmer. Grimoire levererar den skalade bilden via en delningslänk, så !map-kommandot är redo att klistra in i Discord.",
+      "intro": "OTFBM ritar kartan i verklig storlek under sitt eget rutnät, så bilden skalas tills varje ruta stämmer. ARKHAM levererar den skalade bilden via en delningslänk, så !map-kommandot är redo att klistra in i Discord.",
       "cellSize": "Rutstorlek (px)",
       "cellHint": "{{min}}–{{max}} px. {{suggested}} px föreslås för den här kartan.",
       "cellInvalid": "Ange ett heltal från {{min}} till {{max}}.",
@@ -811,7 +811,7 @@
       "loadFailed": "Det gick inte att ta fram OTFBM-inställningarna för den här kartan.",
       "linkTitle": "Delningslänk för OTFBM",
       "createLink": "Skapa delningslänk",
-      "linkHint": "OTFBM hämtar bakgrunden från länken varje gång kartan ritas, så din Grimoire-server måste kunna nås från internet.",
+      "linkHint": "OTFBM hämtar bakgrunden från länken varje gång kartan ritas, så din ARKHAM-server måste kunna nås från internet.",
       "linkLabel": "OTFBM-bakgrund ({{cell}} px)",
       "linkUntil": "Använder din delningslänk, som går ut {{when}}. Hantera den under Inställningar → Anslutningar.",
       "linkForever": "Använder din delningslänk, som aldrig går ut. Hantera den under Inställningar → Anslutningar.",
@@ -1148,7 +1148,7 @@
       },
       "connections": {
         "title": "Anslutningar",
-        "description": "Läsappar, API-nycklar och delningslänkar - vägarna in i ditt bibliotek utanför Grimoire."
+        "description": "Läsappar, API-nycklar och delningslänkar - vägarna in i ditt bibliotek utanför ARKHAM."
       },
       "overview": {
         "title": "Översikt",
@@ -1172,7 +1172,7 @@
       },
       "catalogue": {
         "title": "Metadata",
-        "description": "Var bok- och systemdetaljer kommer ifrån - Grimoire Codex DB och listorna som redigerarna erbjuder - och sidofilerna som skrivs bredvid dina böcker."
+        "description": "Var bok- och systemdetaljer kommer ifrån - Codex DB och listorna som redigerarna erbjuder - och sidofilerna som skrivs bredvid dina böcker."
       },
       "addons": {
         "title": "Tillägg",
@@ -1184,7 +1184,7 @@
       },
       "backups": {
         "title": "Säkerhetskopior",
-        "description": "Säkerhetskopiera databasen och Grimoires egna filer manuellt eller enligt schema, och ladda ner eller ta bort gamla säkerhetskopior."
+        "description": "Säkerhetskopiera databasen och ARKHAMs egna filer manuellt eller enligt schema, och ladda ner eller ta bort gamla säkerhetskopior."
       },
       "logs": {
         "title": "Loggar",
@@ -1200,14 +1200,14 @@
       "readingDesc": "Hur böcker öppnas, hur biblioteket listar saker och vilket innehåll du ser.",
       "scanning": "Skanning",
       "filesAndFolders": "Filer & mappar",
-      "filesAndFoldersDesc": "Hur Grimoire läser ut kategorier, titlar och versioner från hur ditt bibliotek är uppbyggt.",
+      "filesAndFoldersDesc": "Hur ARKHAM läser ut kategorier, titlar och versioner från hur ditt bibliotek är uppbyggt.",
       "tools": "Biblioteksverktyg",
       "sidecars": "Sidofiler"
     },
     "entries": {
       "theme": "Tema",
       "themeDesc": "Ljust eller mörkt, och vilket tema - inklusive communityteman.",
-      "apiKeysDesc": "Låt skript och appar använda Grimoire som du, utan ditt lösenord.",
+      "apiKeysDesc": "Låt skript och appar använda ARKHAM som du, utan ditt lösenord.",
       "users": "Användare",
       "usersDesc": "Lägg till konton, ändra roller och behörigheter, och ange lösenord.",
       "guestsDesc": "Konton med enbart kod som spelledare har bjudit in till sina kampanjer. Konvertera, slå ihop eller ta bort dem.",
@@ -1343,7 +1343,7 @@
       "enable": "Aktivera lösenordsautentisering",
       "envLocked": "Låst av miljövariabeln ALLOW_PASSWORD_AUTHENTICATION (nuvarande värde: {{value}}).",
       "confirmOffTitle": "Stänga av inloggning med lösenord?",
-      "confirmOffMessage": "Alla, även administratörer, måste då logga in med enkel inloggning. Om enkel inloggning slutar fungera kan du sätta miljövariabeln ALLOW_PASSWORD_AUTHENTICATION till true och starta om Grimoire för att slå på inloggning med lösenord igen.",
+      "confirmOffMessage": "Alla, även administratörer, måste då logga in med enkel inloggning. Om enkel inloggning slutar fungera kan du sätta miljövariabeln ALLOW_PASSWORD_AUTHENTICATION till true och starta om ARKHAM för att slå på inloggning med lösenord igen.",
       "confirmOff": "Stäng av inloggning med lösenord",
       "needsOidc": "Inloggning med lösenord kan inte stängas av förrän enkel inloggning är konfigurerad - annars skulle ingen kunna logga in.",
       "setUpOidc": "Konfigurera enkel inloggning först"
@@ -1557,7 +1557,7 @@
       "profile": "Profil",
       "profileDesc": "Hur du visas för andra personer i dina spel.",
       "appearance": "Utseende",
-      "appearanceDesc": "Språk och hur Grimoire ser ut.",
+      "appearanceDesc": "Språk och hur ARKHAM ser ut.",
       "reading": "Läsning & bibliotek",
       "readingDesc": "Läsarbeteende, biblioteksinställningar och flöden.",
       "security": "Säkerhet & konto",
@@ -1596,7 +1596,7 @@
     },
     "apiKeys": {
       "title": "API-nycklar",
-      "description": "Låt skript och program (t.ex. Homepage eller ett kommandoradsverktyg) använda Grimoire som dig, utan ditt lösenord. Skicka en nyckel i",
+      "description": "Låt skript och program (t.ex. Homepage eller ett kommandoradsverktyg) använda ARKHAM som dig, utan ditt lösenord. Skicka en nyckel i",
       "descriptionSuffix": "-headern i förfrågan. En nyckel når bara de delar du ger den, och aldrig mer än ditt eget konto.",
       "allTitle": "Alla API-nycklar",
       "allDescription": "Alla användares API-nycklar. Återkalla nycklar som inte ska användas; varje användare hanterar sina egna i kontoinställningarna.",
@@ -1746,8 +1746,8 @@
           "description": "Communityns metadatatillägg: installera, uppdatera, aktivera, köra"
         },
         "codex": {
-          "label": "Grimoire Codex DB",
-          "description": "Grimoire Codex DB-anslutningsinställningar, samt att skicka och avlänka poster"
+          "label": "Codex DB",
+          "description": "Codex DB-anslutningsinställningar, samt att skicka och avlänka poster"
         },
         "maintenance": {
           "label": "Underhåll",
@@ -1821,7 +1821,7 @@
       "books_one": "{{count}} bok",
       "books_other": "{{count}} böcker",
       "missing": "Mappen hittades inte",
-      "missingHint": "Mappen har bytt namn eller tagits bort utanför Grimoire, så begränsningen gäller inga böcker längre.",
+      "missingHint": "Mappen har bytt namn eller tagits bort utanför ARKHAM, så begränsningen gäller inga böcker längre.",
       "removeLabel": "Häv begränsningen för {{path}}",
       "removeTitle": "Häv mappbegränsning",
       "removeConfirm": "Häva begränsningen för {{path}}? Dess böcker blir synliga för alla igen, om inte boken, dess system eller dess kategori begränsar dem.",
@@ -1929,7 +1929,7 @@
       "library": "Bibliotekshanterare",
       "libraryDesc": "Organisera filerna i ditt bibliotek och granska objekt som ser ut som kopior av varandra.",
       "metadata": "Metadata",
-      "metadataDesc": "Skriv Grimoires metadata tillbaka till din bibliotekmapp som sidofiler.",
+      "metadataDesc": "Skriv ARKHAMs metadata tillbaka till din bibliotekmapp som sidofiler.",
       "backups": "Säkerhetskopior",
       "backupsDesc": "Skapa och ladda ner säkerhetskopior, och kör dem automatiskt."
     },
@@ -2057,28 +2057,28 @@
     },
     "sidecars": {
       "title": "Metadatafiler",
-      "description": "Spara Grimoires metadata som separata filer tillsammans med varje bok. Denna inställning är 'Av' tills du väljer ett format nedan. Om en bok redigeras senare uppdateras metadatafilen den är associerad till. Nya metadatafiler skapas för nyligen skannade böcker och av efterfyllningen nedan.",
+      "description": "Spara ARKHAMs metadata som separata filer tillsammans med varje bok. Denna inställning är 'Av' tills du väljer ett format nedan. Om en bok redigeras senare uppdateras metadatafilen den är associerad till. Nya metadatafiler skapas för nyligen skannade böcker och av efterfyllningen nedan.",
       "formats": {
         "opf": {
           "label": "OPF (.opf)",
-          "hint": "Läses av Calibre - och av Grimoire, så den funkar vid omskanning."
+          "hint": "Läses av Calibre - och av ARKHAM, så den funkar vid omskanning."
         },
         "nfo": {
           "label": "NFO (.nfo)",
           "hint": "Läses av Jellyfin, Kodi och Emby."
         },
         "json": {
-          "label": "Grimoire JSON (.grimoire.json)",
+          "label": "ARKHAM JSON (.ARKHAM.json)",
           "hint": "Fullständig säkerhetskopia av varje fält. Förlustfri."
         },
         "yaml": {
-          "label": "Grimoire YAML (.grimoire.yaml)",
+          "label": "ARKHAM YAML (.ARKHAM.yaml)",
           "hint": "Samma fullständiga säkerhetskopia som JSON, i ett format som är lättare att läsa och redigera för hand."
         }
       },
       "covers": "Exportera omslagsbilder",
       "coversHint": "Skriver varje boks omslag som en bildfil bredvid den, så att andra appar också visar konstverk.",
-      "overwriteForeign": "Ersätt sidofiler som Grimoire inte skrev",
+      "overwriteForeign": "Ersätt sidofiler som ARKHAM inte skrev",
       "overwriteForeignHint": "Lämna 'Av' för att skydda filer du underhåller själv, till exempel en .opf redigerad i Calibre. De rapporteras som överhoppade istället.",
       "save": "Spara inställningar",
       "saving": "Sparar…",
@@ -2090,8 +2090,8 @@
       "written_other": "Skrev {{count}} sidofiler.",
       "coversWritten_one": "{{count}} omslag",
       "coversWritten_other": "{{count}} omslag",
-      "skippedForeign_one": "{{count}} överhoppad (inte skriven av Grimoire)",
-      "skippedForeign_other": "{{count}} överhoppade (inte skrivna av Grimoire)",
+      "skippedForeign_one": "{{count}} överhoppad (inte skriven av ARKHAM)",
+      "skippedForeign_other": "{{count}} överhoppade (inte skrivna av ARKHAM)",
       "skippedLinked_one": "{{count}} hoppades över (i en länkad mapp)",
       "skippedLinked_other": "{{count}} hoppades över (i en länkad mapp)",
       "failed_one": "{{count}} misslyckades",
@@ -2597,7 +2597,7 @@
     "allFeed": "Alla mina kampanjer",
     "baseUrlRequired": "Prenumerationslänkar behöver BASE_URL inställd till den här serverns publika adress. Fråga din administratör.",
     "privateUrlWarning": "Den här länken är personlig - den ger åtkomst till dina scheman. Dela den inte; generera om den om den läcker.",
-    "rsvpNote": "Prenumererade kalendrar är skrivskyddade, så OSA-knappar i din kalenderapp når inte Grimoire. Varje händelse länkar tillbaka hit för att ange din tillgänglighet."
+    "rsvpNote": "Prenumererade kalendrar är skrivskyddade, så OSA-knappar i din kalenderapp når inte ARKHAM. Varje händelse länkar tillbaka hit för att ange din tillgänglighet."
   },
   "resources": {
     "title": "Länkade resurser",
@@ -2757,7 +2757,7 @@
     "removeCover": "Ta bort",
     "coverUploadFailed": "Uppladdningen misslyckades",
     "folderCoverInUse": "En omslagsbild hittad i systemets bibliotekmapp används. Ta bort den från mappen för att använda en uppladdning istället.",
-    "codex_id": "Länk till Grimoire Codex DB"
+    "codex_id": "Länk till Codex DB"
   },
   "bookEditor": {
     "title": "Redigera bok",
@@ -2879,7 +2879,7 @@
     "untitled": "Namnlös",
     "titleLabel": "Sidtitel",
     "titlePlaceholder": "Sidtitel",
-    "bodyPlaceholder": "Skriv i Markdown. Länka sidor med [[Sidtitel]] och bädda in Grimoire-innehåll med verktygsfältet.",
+    "bodyPlaceholder": "Skriv i Markdown. Länka sidor med [[Sidtitel]] och bädda in ARKHAM-innehåll med verktygsfältet.",
     "markdown": "Markdown",
     "preview": "Förhandsgranska",
     "saving": "Sparar…",
@@ -2908,7 +2908,7 @@
     "secretHint": "Endast spelledare - dold för spelare",
     "diagramError": "Diagrammet kunde inte visas.",
     "diagramErrorDetails": "Visa fel",
-    "embedPickerTitle": "Bädda in Grimoire-innehåll",
+    "embedPickerTitle": "Bädda in ARKHAM-innehåll",
     "embedSearchPlaceholder": "Sök böcker, kartor och tokens…",
     "embedCategoryTabs": "Innehållskategorier",
     "insert": "Infoga",
@@ -2934,10 +2934,10 @@
     "exportMdFile": "Enskild Markdown-fil",
     "exportMdFileHint": "Varje sida i ett enda dokument, för läsning eller utskrift.",
     "exportJson": "JSON-paket",
-    "exportJsonHint": "Hela wikin som Grimoire JSON. Går att importera igen.",
+    "exportJsonHint": "Hela wikin som ARKHAM JSON. Går att importera igen.",
     "import": "Importera",
     "importTitle": "Importera wikisidor",
-    "importHint": "Lägg till sidor från Markdown, ett Grimoire JSON-paket, eller en LegendKeeper-export. Sidhierarkin bevaras. Befintliga sidor skrivs aldrig över.",
+    "importHint": "Lägg till sidor från Markdown, ett ARKHAM JSON-paket, eller en LegendKeeper-export. Sidhierarkin bevaras. Befintliga sidor skrivs aldrig över.",
     "importFormats": "Accepterar .zip, .json, .lk, .md, .markdown eller .txt.",
     "templates": "Mallar",
     "templatesTitle": "Anteckningsmallar",
@@ -3491,7 +3491,7 @@
   },
   "filenameRules": {
     "folderTitle": "Namnmönster för mappar",
-    "folderDesc": "Berätta för Grimoire hur böckerna i en mapp är namngivna, så att den kan läsa titlar ur filnamn - och byta namn på filer så att de stämmer.",
+    "folderDesc": "Berätta för ARKHAM hur böckerna i en mapp är namngivna, så att den kan läsa titlar ur filnamn - och byta namn på filer så att de stämmer.",
     "variantTitle": "Filnamnsregler för varianter",
     "variantDesc": "Ditt biblioteks egna filnamnsmarkörer - GL_ för rutnätsfri, -pf för utskriftsvänlig - som förifyller dubblettgranskningen.",
     "folders": {
@@ -3605,7 +3605,7 @@
     "tokenNeedsReentry": "Token måste anges igen",
     "tokenButton": "Åtkomsttoken",
     "tokenTitle": "Åtkomsttoken för {{name}}",
-    "tokenDesc": "För ett privat repository. Grimoire skickar token bara till filer i den här källan, aldrig till andra webbplatser, och visar den inte igen när den har sparats.",
+    "tokenDesc": "För ett privat repository. ARKHAM skickar token bara till filer i den här källan, aldrig till andra webbplatser, och visar den inte igen när den har sparats.",
     "tokenEnvLocked": "Den här källans token är satt på servern med ADDON_INDEX_CREDENTIALS och kan inte ändras här.",
     "tokenUnreadable": "Den sparade token kan inte längre läsas eftersom serverns SECRET_KEY har ändrats. Ange den igen.",
     "tokenLabel": "Token",
@@ -3615,7 +3615,7 @@
     "tokenSave": "Spara token",
     "tokenRemove": "Ta bort token",
     "tokenSaveFailed": "Det gick inte att spara token",
-    "sourcesDesc": "Konfigurera var Grimoire letar efter tillägg, teman, anteckningsmallar och rollformulär.",
+    "sourcesDesc": "Konfigurera var ARKHAM letar efter tillägg, teman, anteckningsmallar och rollformulär.",
     "addIndexUrl": "Lägg till index-URL (t.ex. https://.../index.json eller index.yaml)...",
     "githubProfile": "{{author}} på GitHub",
     "title": "Community-tillägg",
@@ -3638,7 +3638,7 @@
     "enabled": "Aktiverat",
     "runsCode": "Kör kod",
     "installTitle": "Installera {{name}}?",
-    "scriptWarning": "Det här tillägget kör Python-kod på din server som samma användare som Grimoire, med nätverksåtkomst. Det kan läsa och ändra allt som Grimoire kommer åt, databasen inräknad, så att godkänna det ger det lika mycket makt som ett administratörskonto. Installera bara tillägg från källor du litar på, och läs skriptet först.",
+    "scriptWarning": "Det här tillägget kör Python-kod på din server som samma användare som ARKHAM, med nätverksåtkomst. Det kan läsa och ändra allt som ARKHAM kommer åt, databasen inräknad, så att godkänna det ger det lika mycket makt som ett administratörskonto. Installera bara tillägg från källor du litar på, och läs skriptet först.",
     "unverifiedSourceScriptWarning": "Varning: Det här tillägget hostas på en overifierad tredjepartskälla. Se till att du litar på källan innan du tillåter skript att köras på din server.",
     "scriptAcknowledge": "Jag förstår att det här tillägget kör kod på min server med samma makt som en administratör.",
     "scriptEnv": "Det kan läsa dessa miljövariabler: {{names}}",
@@ -3654,7 +3654,7 @@
     "updatedCount_other": "Uppdaterade {{count}} tillägg.",
     "alreadyUpToDate": "Allt är redan uppdaterat.",
     "updateTitle": "Uppdatera {{name}}?",
-    "scriptUpdateWarning": "Den här uppdateringen ändrar tilläggets skript. Eftersom koden har ändrats behöver den ditt godkännande igen innan Grimoire kör den.",
+    "scriptUpdateWarning": "Den här uppdateringen ändrar tilläggets skript. Eftersom koden har ändrats behöver den ditt godkännande igen innan ARKHAM kör den.",
     "updateFromSpecificSource": "Uppdatera från specifik källa",
     "installFromSpecificSource": "Installera från specifik källa",
     "categories": {
@@ -3725,7 +3725,7 @@
   },
   "appearance": {
     "title": "Utseende",
-    "description": "Välj hur Grimoire ser ut. Det här gäller bara ditt konto - det ändrar inte vad någon annan ser.",
+    "description": "Välj hur ARKHAM ser ut. Det här gäller bara ditt konto - det ändrar inte vad någon annan ser.",
     "mode": "Färgläge",
     "modes": {
       "light": "Ljust",
@@ -3781,14 +3781,14 @@
   "backups": {
     "notice": {
       "title": "Vad en säkerhetskopia täcker",
-      "noDatabase": "Din databas är PostgreSQL, så en säkerhetskopia innehåller filerna du laddat upp genom Grimoire men inte själva databasen. Säkerhetskopiera databasen med pg_dump eller databasserverns egna säkerhetskopior.",
-      "noLibrary": "Dina biblioteksfiler ingår aldrig. En säkerhetskopia innehåller bara databasen och filerna du laddat upp genom Grimoire (kampanjuppladdningar, systemomslag, ljudomslag). Säkerhetskopiera ditt bibliotek separat.",
-      "threeTwoOne": "De här säkerhetskopiorna finns på samma maskin som Grimoire. Följ en 3-2-1-strategi: tre kopior, på två sorters media, med en offsite.",
-      "restore": "Återställning görs för hand, med servern stoppad. Se restore-from-backup.md i Grimoire-repot."
+      "noDatabase": "Din databas är PostgreSQL, så en säkerhetskopia innehåller filerna du laddat upp genom ARKHAM men inte själva databasen. Säkerhetskopiera databasen med pg_dump eller databasserverns egna säkerhetskopior.",
+      "noLibrary": "Dina biblioteksfiler ingår aldrig. En säkerhetskopia innehåller bara databasen och filerna du laddat upp genom ARKHAM (kampanjuppladdningar, systemomslag, ljudomslag). Säkerhetskopiera ditt bibliotek separat.",
+      "threeTwoOne": "De här säkerhetskopiorna finns på samma maskin som ARKHAM. Följ en 3-2-1-strategi: tre kopior, på två sorters media, med en offsite.",
+      "restore": "Återställning görs för hand, med servern stoppad. Se restore-from-backup.md i ARKHAM-repot."
     },
     "list": {
       "title": "Säkerhetskopior",
-      "description": "Varje säkerhetskopia är en enda tidsstämplad .zip som innehåller en konsekvent ögonblicksbild av databasen plus filerna du laddat upp genom Grimoire.",
+      "description": "Varje säkerhetskopia är en enda tidsstämplad .zip som innehåller en konsekvent ögonblicksbild av databasen plus filerna du laddat upp genom ARKHAM.",
       "createButton": "Säkerhetskopiera nu",
       "creating": "Säkerhetskopierar…",
       "blockingWarning": "Databasskrivningar pausas tills det här är klart.",
@@ -4048,7 +4048,7 @@
     "setPortrait": "Ange ett porträtt",
     "export": "Exportera rollperson",
     "importCharacter": "Importera en rollperson",
-    "importHelp": "Hämta in en rollperson som exporterats från Grimoire, eller som skapats i ett annat verktyg, via en importör.",
+    "importHelp": "Hämta in en rollperson som exporterats från ARKHAM, eller som skapats i ett annat verktyg, via en importör.",
     "importing": "Importerar…",
     "importDropHere": "Släpp en rollpersonsfil här",
     "importChooseFile": "Välj en fil",
@@ -4058,10 +4058,10 @@
     "importLinkButton": "Importera länk",
     "importAs": "Läs som",
     "importAuto": "Känn igen automatiskt",
-    "importGrimoire": "Grimoire-rollpersonsfil",
+    "importGrimoire": "ARKHAM-rollpersonsfil",
     "importAsHelp": "Låt detta stå på automatiskt om inte två importörer känner igen din fil.",
     "importersHeading": "Installerade importörer",
-    "importersNone": "Inga installerade ännu, så bara Grimoires egna rollpersonsfiler kan importeras.",
+    "importersNone": "Inga installerade ännu, så bara ARKHAMs egna rollpersonsfiler kan importeras.",
     "importerTakesLinks": "länkar",
     "importerSheet": "bygger på {{sheet}}",
     "importerSheetMissing": "installerar formuläret {{sheet}} första gången",
@@ -4079,7 +4079,7 @@
     "importInputsFor": "För {{name}}",
     "importInputForLinks": "Används när du importerar en länk.",
     "importInputForFiles": "Används när du importerar en fil.",
-    "importInputsNotKept": "Skickas bara med den här importen - Grimoire sparar det inte.",
+    "importInputsNotKept": "Skickas bara med den här importen - ARKHAM sparar det inte.",
     "importTryAgain": "Försök igen",
     "portraitOf": "Porträtt av {{name}}",
     "partyMember": "gruppmedlem",
@@ -4290,66 +4290,66 @@
   },
   "codex": {
     "settings": {
-      "title": "Grimoire Codex DB",
-      "description": "Gemenskapens katalog över rollspelssystem och -böcker, inbyggd i Grimoire. \"Hämta metadata\" kan slå upp poster där, och att tillämpa ett resultat länkar posten dit.",
-      "url": "Grimoire Codex DB-adress",
-      "urlHint": "Ändra bara för att använda en egen Grimoire Codex DB-installation.",
+      "title": "Codex DB",
+      "description": "Gemenskapens katalog över rollspelssystem och -böcker, inbyggd i ARKHAM. \"Hämta metadata\" kan slå upp poster där, och att tillämpa ett resultat länkar posten dit.",
+      "url": "Codex DB-adress",
+      "urlHint": "Ändra bara för att använda en egen Codex DB-installation.",
       "sendHashes": "Skicka filhashar vid uppslag av böcker",
-      "sendHashesHint": "Identifierar en bok exakt, även med ett rörigt filnamn, men berättar för Grimoire Codex DB vilka filer biblioteket innehåller.",
-      "syncCollection": "Håll min samling i Grimoire Codex DB synkroniserad",
-      "syncCollectionHint": "Markerar böckerna och systemen som är länkade här som ägda i Grimoire Codex DB, så att du kan filtrera på det du äger. Bara vilka poster det här biblioteket innehåller skickas, till kontot som äger API-token.",
+      "sendHashesHint": "Identifierar en bok exakt, även med ett rörigt filnamn, men berättar för Codex DB vilka filer biblioteket innehåller.",
+      "syncCollection": "Håll min samling i Codex DB synkroniserad",
+      "syncCollectionHint": "Markerar böckerna och systemen som är länkade här som ägda i Codex DB, så att du kan filtrera på det du äger. Bara vilka poster det här biblioteket innehåller skickas, till kontot som äger API-token.",
       "syncNow": "Synkronisera samlingen nu",
       "syncResult": "Markerade böcker: {{books}}. Markerade system: {{systems}}.",
-      "syncUnknown_one": "{{count}} länkad post finns inte längre i Grimoire Codex DB.",
-      "syncUnknown_other": "{{count}} länkade poster finns inte längre i Grimoire Codex DB.",
-      "tokenFromEnv": "Använder API-token från GRIMOIRE_CODEX_DB_API_TOKEN. Allt som skickas tillskrivs den tokens Grimoire Codex DB-konto.",
+      "syncUnknown_one": "{{count}} länkad post finns inte längre i Codex DB.",
+      "syncUnknown_other": "{{count}} länkade poster finns inte längre i Codex DB.",
+      "tokenFromEnv": "Använder API-token från ARKHAM_CODEX_DB_API_TOKEN. Allt som skickas tillskrivs den tokens Codex DB-konto.",
       "test": "Testa anslutningen",
       "connected": "Ansluten.",
       "connectedAs": "Ansluten som {{name}} ({{role}})",
       "lockedBy": "Satt av {{name}} i miljön."
     },
     "panel": {
-      "title": "Grimoire Codex DB",
-      "linked": "Länkad · visa i Grimoire Codex DB",
-      "notLinked": "Inte länkad. Använd \"Hämta metadata\" för att hitta den i Grimoire Codex DB.",
+      "title": "Codex DB",
+      "linked": "Länkad · visa i Codex DB",
+      "notLinked": "Inte länkad. Använd \"Hämta metadata\" för att hitta den i Codex DB.",
       "sendCorrection": "Skicka rättelser",
-      "add": "Lägg till i Grimoire Codex DB",
+      "add": "Lägg till i Codex DB",
       "unlink": "Ta bort länk",
-      "addBookHint": "Det här skapar boken i Grimoire Codex DB, under spelsystemets Grimoire Codex DB-post, synlig för alla. Beroende på ditt Grimoire Codex DB-konto kan den vänta på granskning.",
-      "addSystemHint": "Det här skapar systemet i Grimoire Codex DB, synligt för alla. Beroende på ditt Grimoire Codex DB-konto kan det vänta på granskning.",
+      "addBookHint": "Det här skapar boken i Codex DB, under spelsystemets Codex DB-post, synlig för alla. Beroende på ditt Codex DB-konto kan den vänta på granskning.",
+      "addSystemHint": "Det här skapar systemet i Codex DB, synligt för alla. Beroende på ditt Codex DB-konto kan det vänta på granskning.",
       "noteOptional": "Anteckning till granskare (valfri)",
       "notePlaceholder": "t.ex. Från förlagets produktsida",
       "send": "Skicka",
       "sending": "Skickar…",
       "cancel": "Avbryt",
-      "applied": "Skickat och publicerat i Grimoire Codex DB.",
-      "pending": "Skickat. Det väntar på granskning i Grimoire Codex DB.",
+      "applied": "Skickat och publicerat i Codex DB.",
+      "pending": "Skickat. Det väntar på granskning i Codex DB.",
       "viewEdit": "Visa ändringen"
     },
     "send": {
-      "loading": "Jämför med Grimoire Codex DB…",
+      "loading": "Jämför med Codex DB…",
       "changes": "Ändringar att skicka",
       "fields": "Fält att skicka",
-      "noChanges": "Inget skiljer sig från Grimoire Codex DB.",
+      "noChanges": "Inget skiljer sig från Codex DB.",
       "yours": "Det här biblioteket: {{value}}",
-      "theirs": "Grimoire Codex DB: {{value}}",
+      "theirs": "Codex DB: {{value}}",
       "matching": "Redan likadana ({{count}})",
       "cover": "Omslag",
-      "coverNew": "Grimoire Codex DB har inget omslag än.",
-      "coverDiffers": "Skiljer sig från omslaget i Grimoire Codex DB.",
+      "coverNew": "Codex DB har inget omslag än.",
+      "coverDiffers": "Skiljer sig från omslaget i Codex DB.",
       "viewCover": "Visa deras",
-      "systemPrompt": "{{name}} är inte länkat till Grimoire Codex DB. Vilket system hör boken till?",
-      "systemCreate": "Lägg till {{name}} i Grimoire Codex DB som ett nytt system",
-      "viewSystem": "Visa i Grimoire Codex DB",
+      "systemPrompt": "{{name}} är inte länkat till Codex DB. Vilket system hör boken till?",
+      "systemCreate": "Lägg till {{name}} i Codex DB som ett nytt system",
+      "viewSystem": "Visa i Codex DB",
       "source": "Källa",
       "sourceNone": "Ingen",
       "sourceOther": "Annan länk",
       "sourceUrl": "Länk till sidan det kommer från",
       "sourceInvalid": "Ange en http(s)-länk.",
       "credit": "Ange {{source}} som källa för {{fields}}",
-      "creditHint": "Text från en annan webbplats är inte CC0, så Grimoire Codex DB anger källan överallt där den visas.",
+      "creditHint": "Text från en annan webbplats är inte CC0, så Codex DB anger källan överallt där den visas.",
       "savedOnly": "Jämför det som är sparat. Spara dina ändringar först.",
-      "waitingForSystem": "Spelsystemet skickades och väntar på granskning i Grimoire Codex DB. Skicka boken när det har godkänts."
+      "waitingForSystem": "Spelsystemet skickades och väntar på granskning i Codex DB. Skicka boken när det har godkänts."
     },
     "fields": {
       "authors": "Författare",
@@ -4445,10 +4445,10 @@
     "expires": "Länken går ut {{when}}",
     "download": "Ladda ner",
     "open": "Öppna",
-    "sharedFrom": "Delat från Grimoire"
+    "sharedFrom": "Delat från ARKHAM"
   },
   "mcpConsent": {
-    "title": "{{app}} vill använda ditt Grimoire-bibliotek",
+    "title": "{{app}} vill använda ditt ARKHAM-bibliotek",
     "signedInAs": "Inloggad som {{name}}",
     "hostLabel": "När du har svarat skickas du till",
     "hostHint": "Kontrollera att det är den webbplats du väntar dig. En app kan kalla sig vad som helst, men den kan inte ändra vart den skickar dig.",

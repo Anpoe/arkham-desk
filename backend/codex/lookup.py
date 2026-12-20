@@ -28,10 +28,10 @@ def source(settings: CodexSettings) -> dict[str, Any]:
     """The entry ``list_sources`` shows for Grimoire Codex DB."""
     return {
         "id": SOURCE_ID,
-        "name": "Grimoire Codex DB",
+        "name": "Codex DB",
         "description": "The community TTRPG catalogue. Applying a result also links this record to it.",
         "homepage": settings.url,
-        "attribution": "Grimoire Codex DB contributors",
+        "attribution": "Codex DB contributors",
         "supports_paste": True,
     }
 
@@ -87,11 +87,11 @@ def resolve_paste(target: str, pasted: str) -> str:
     found = _LINK.search(text)
     if found:
         if found.group(1) != ("books" if target == "book" else "systems"):
-            raise ValueError(f"That link is not a Grimoire Codex DB {_entity(target)}")
+            raise ValueError(f"That link is not a Codex DB {_entity(target)}")
         return found.group(2)
     if _BARE.match(text):
         return text
-    raise ValueError("Paste a Grimoire Codex DB link or record id")
+    raise ValueError("Paste a Codex DB link or record id")
 
 
 def fetch(settings: CodexSettings, target: str, identity: str) -> dict[str, Any]:
@@ -99,7 +99,7 @@ def fetch(settings: CodexSettings, target: str, identity: str) -> dict[str, Any]
     exported = client.export(settings, _entity(target), identity)
     return {
         "url": str(exported.get("codex_url") or f"{settings.url}/{_entity(target)}s/{identity}"),
-        "attribution": "Grimoire Codex DB contributors",
+        "attribution": "Codex DB contributors",
         "fields": incoming_fields(target, exported),
         "identity": str(exported.get("codex_id") or identity),
     }

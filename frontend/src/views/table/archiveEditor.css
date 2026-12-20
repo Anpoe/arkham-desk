@@ -1,0 +1,775 @@
+.prep .archive-editor {
+  container-type: inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  --wash: color-mix(in srgb, var(--gold) 7%, transparent);
+  --line: color-mix(in srgb, var(--border) 65%, transparent);
+}
+.archive-editor
+  :is(
+    label,
+    section,
+    .folio-mention-wrap,
+    .folio-section-field,
+    .folio-combo,
+    .archive-content,
+    .archive-page,
+    .folio-body,
+    .folio-sections
+  ) {
+  min-width: 0;
+}
+.archive-editor .archive-page[hidden],
+.archive-page .folio-fields:empty {
+  display: none;
+}
+.archive-head,
+.archive-meta,
+.archive-flags,
+.archive-nav,
+.archive-head button,
+.archive-meta label,
+.archive-nav button,
+.archive-page .folio-bar strong,
+.archive-danger,
+.stat-group > button,
+.vital-strip span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.prep .archive-head input {
+  width: auto;
+  field-sizing: content;
+  max-width: 65%;
+  flex: 0 1 auto;
+  min-width: 5ch;
+  font-size: 24px;
+  font-weight: 650;
+  color: var(--gold);
+  padding: 2px 0;
+  background: transparent;
+  border: 1px solid transparent;
+  height: 44px;
+}
+.prep .archive-head input:is(:hover, :focus) {
+  border-bottom-color: var(--gold);
+  border-radius: 0;
+}
+.prep .archive-head select {
+  width: auto;
+  field-sizing: content;
+  min-width: 84px;
+  max-width: 140px;
+  color: var(--gold);
+  background-color: var(--wash);
+  height: 34px;
+  border-color: transparent;
+  padding-inline: 10px 22px;
+}
+.prep .archive-head button {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.archive-meta,
+.archive-flags {
+  flex-wrap: wrap;
+  gap: 3px 14px;
+}
+.archive-meta {
+  margin: 4px 0 12px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.prep .archive-meta :is(button, label, small) {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin: 0;
+}
+.prep .archive-meta button {
+  padding: 4px;
+}
+.archive-meta .story-peers {
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 4px;
+}
+.archive-meta .story-peers button {
+  min-width: 0;
+}
+.archive-secret {
+  cursor: pointer;
+  position: relative;
+  min-height: 34px;
+}
+.archive-secret input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.archive-secret:has(:checked) {
+  color: var(--gold) !important;
+}
+.archive-secret:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.archive-secret::after {
+  content: '';
+  width: 24px;
+  height: 14px;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 7px 50%, var(--text-dim) 4px, transparent 5px), var(--border);
+}
+.archive-secret:has(:checked)::after {
+  background:
+    radial-gradient(circle at 17px 50%, var(--bg-panel) 4px, transparent 5px), var(--gold);
+}
+.archive-page-number {
+  white-space: nowrap;
+}
+.prep .layout .archive-editor .archive-meta label.archive-page-number input[type='number'] {
+  flex: none;
+  width: 52px;
+  min-height: 30px;
+  height: 30px;
+  padding: 3px;
+  text-align: center;
+  appearance: textfield;
+}
+.archive-page-number input::-webkit-inner-spin-button,
+.score-strip input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.archive-nav {
+  gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.prep .archive-nav button {
+  flex: none;
+  gap: 5px;
+  color: var(--text-dim);
+  padding: 0 3px;
+  height: 42px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  position: relative;
+  transition: color 0.18s ease;
+}
+.prep .archive-editor :is(.archive-nav, .stat-group) > button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+  border-radius: 6px;
+}
+.archive-nav button:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform 0.18s ease;
+}
+.prep .archive-nav button:is(:hover, [aria-pressed='true']) {
+  color: var(--gold);
+}
+.archive-nav button[aria-pressed='true']:after {
+  transform: scaleX(1);
+}
+.archive-nav .wide-name {
+  margin-right: -5px;
+}
+.archive-nav small,
+.archive-links small {
+  font-size: 12px;
+  background: var(--bg-card-hover);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.archive-page {
+  padding-block: 14px 4px;
+}
+.archive-page .folio-fields {
+  margin: 0;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.archive-page .folio-body {
+  margin: 0;
+}
+.archive-page .folio-fields:not(:empty) + .folio-body {
+  margin-top: 16px;
+}
+.archive-page .folio-bar {
+  padding: 0 0 8px;
+  border: 0;
+  gap: 5px;
+}
+.prep .archive-page .folio-bar button {
+  font-size: 13px;
+  padding: 6px;
+}
+.archive-profile,
+.archive-sections,
+.stat-inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.archive-profile {
+  grid-column: 1/-1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.archive-page :is(.folio-section-field, .archive-profile label) {
+  align-content: start;
+  gap: 5px;
+}
+.prep .archive-page textarea {
+  field-sizing: content;
+  min-height: 62px;
+  max-height: 44vh;
+  height: auto;
+  padding: 8px 10px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.prep .archive-page .archive-profile textarea {
+  min-height: 60px;
+}
+.archive-page .archive-sections > label textarea,
+.archive-page .archive-profile label textarea {
+  background: color-mix(in srgb, var(--bg-panel) 55%, transparent);
+  border-color: var(--line);
+}
+.prep .archive-page textarea:focus {
+  border-color: var(--gold);
+}
+.archive-sections > .folio-custom-section,
+.archive-sections > .stat-group,
+.stat-inner > label:last-child:nth-child(odd),
+.archive-sections > label:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.archive-sections:is(
+    [data-kind='线索'],
+    [data-kind='传闻与线索'],
+    [data-kind='场景'],
+    [data-kind='怪物']
+  )
+  > label:first-child,
+.archive-sections > [data-field='阶段与分支'],
+.archive-sections[data-kind='事件'] > label {
+  grid-column: 1/-1;
+}
+.archive-sections:is(
+    [data-kind='线索'],
+    [data-kind='传闻与线索'],
+    [data-kind='场景'],
+    [data-kind='怪物'],
+    [data-kind='任务']
+  )
+  > label:last-child:nth-child(odd):not(:first-child) {
+  grid-column: auto;
+}
+.archive-sections[data-kind='场景'] > label:nth-child(4) {
+  grid-column: 1/-1;
+}
+.archive-sections[data-kind='事件'] {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 16px;
+}
+.archive-sections[data-kind='事件'] > label > span {
+  position: relative;
+}
+.archive-sections[data-kind='事件'] > label > span:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  position: absolute;
+  left: -20px;
+  top: 6px;
+}
+.archive-page .archive-links,
+.archive-taxonomy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.archive-taxonomy .folio-tags-compact,
+.prep .archive-editor .archive-taxonomy label.folio-link-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 42px;
+  margin-bottom: 12px;
+}
+.archive-taxonomy .folio-tags-label,
+.archive-taxonomy .folio-link-picker > span {
+  color: var(--gold);
+  font-size: 14px;
+}
+.archive-taxonomy .folio-tag-input-row {
+  flex: 0 1 224px;
+  min-width: 0;
+}
+.prep .archive-editor .archive-taxonomy label.folio-link-picker {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.prep .layout .archive-editor .archive-taxonomy label.folio-link-picker select {
+  width: min(50%, 245px);
+  margin-left: auto;
+}
+.archive-editor .archive-links :is(.note-rel, .relation-columns) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(60px, 0.5fr) 40px;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.archive-editor .archive-links .relation-columns {
+  font-size: 12px;
+  min-height: 32px;
+  color: var(--text-dim);
+}
+.archive-links .note-rel small {
+  justify-self: start;
+}
+.prep .archive-links .note-rel input {
+  width: 100%;
+  background: transparent;
+  padding-inline: 0;
+  border-color: transparent;
+}
+.prep .archive-links .note-rel input:is(:hover, :focus) {
+  background: var(--bg-panel);
+  border-color: var(--border);
+}
+.archive-links .note-rel button {
+  height: 40px;
+  width: 40px;
+}
+.archive-danger {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 8px;
+}
+.prep .archive-danger button {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.prep .archive-danger button:hover {
+  color: var(--danger);
+}
+.prep .archive-page .folio-rule {
+  padding: 0;
+  background: none;
+  border: none;
+  gap: 8px;
+  align-items: start;
+  grid-template-columns: minmax(102px, 0.8fr) minmax(0, 1.5fr) minmax(0, 2.5fr) auto;
+}
+.prep .archive-page .folio-rule label > :is(input:not([type='checkbox']), select, textarea) {
+  min-height: 38px;
+  height: 38px;
+  padding: 7px 9px;
+  margin: 0;
+}
+.prep .archive-page .folio-rule label > textarea {
+  height: auto;
+  field-sizing: content;
+  max-height: 200px;
+}
+.prep .archive-page .folio-rule > button {
+  margin: 0;
+  align-self: start;
+}
+.archive-page .folio-rule:first-child > button {
+  margin-top: 22px;
+}
+.archive-page .folio-rule:not(:first-child) label > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.archive-page .archive-stats {
+  grid-template-columns: minmax(165px, 0.36fr) minmax(0, 1fr);
+}
+.prep .archive-page .archive-stats > label:first-child {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  align-self: end;
+  gap: 10px;
+}
+.archive-card,
+.archive-standard {
+  display: contents;
+}
+.archive-card > :not(label),
+.archive-standard > :not(label) {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.archive-card > button {
+  justify-self: start;
+}
+.archive-card > [role='status'] {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.archive-values .folio-body {
+  margin-top: 8px;
+}
+.archive-values .stat-book {
+  gap: 0;
+}
+.vital-strip,
+.score-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.archive-editor .vital-strip label,
+.archive-editor .score-strip label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex-direction: column;
+  background: var(--wash);
+  padding: 8px 4px;
+  border-radius: 9px;
+  cursor: text;
+}
+.archive-editor .score-strip label {
+  background: transparent;
+  border: 1px solid var(--border);
+  justify-content: start;
+}
+.score-strip {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.coc-scores {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+.score-strip small {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.score-strip em {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--gold);
+}
+.prep .archive-page :is(.score-strip, .vital-strip) input {
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 600;
+  height: 32px;
+  padding: 0;
+  color: var(--text);
+  appearance: textfield;
+}
+.prep .archive-page .vital-strip input {
+  color: var(--gold);
+  font-size: 18px;
+}
+.archive-page :is(.score-strip, .vital-strip) label:focus-within {
+  outline: 1px solid var(--gold);
+}
+.archive-page .stat-group {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border-top: 1px solid var(--line);
+}
+.prep .archive-page .stat-group > button {
+  width: 100%;
+  height: 46px;
+  padding: 0 3px;
+  color: var(--text);
+  font-size: 14px;
+}
+.archive-page .stat-group > button small {
+  margin-left: auto;
+}
+.prep .archive-page .stat-group > button[aria-expanded='true'] {
+  color: var(--gold);
+}
+.stat-group > button svg {
+  transition: transform 0.18s ease;
+}
+.stat-group > button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.stat-slide {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.18s ease;
+}
+.stat-slide > div {
+  min-height: 0;
+}
+.stat-slide[inert] {
+  grid-template-rows: 0fr;
+}
+.stat-slide[inert] > div {
+  overflow: hidden;
+}
+.stat-inner {
+  padding-bottom: 12px;
+}
+.archive-values .archive-sections {
+  gap: 0;
+}
+.archive-values .archive-sections .stat-inner label > span {
+  display: none;
+}
+.archive-editor .folio-rule:first-child > button {
+  margin-top: 22px;
+}
+@container (min-width:780px) {
+  .archive-sections:is([data-kind='地点'], [data-kind='遭遇']):has(> label:nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stat-book .stat-group:has(.folio-combo) .stat-inner {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width:760px) {
+  .coc-scores {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width:610px) {
+  .archive-profile,
+  .archive-sections,
+  .archive-page .archive-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .archive-profile {
+    gap: 8px;
+  }
+  .prep .archive-page .archive-profile textarea {
+    min-height: 40px;
+  }
+  .prep .archive-head input {
+    font-size: 21px;
+    min-width: 0;
+    max-width: none;
+    flex: 1;
+  }
+  .prep .archive-head select {
+    max-width: 115px;
+    font-size: 13px;
+    min-height: 38px;
+  }
+  .archive-head button span,
+  .archive-nav .wide-name,
+  .archive-nav button svg {
+    display: none;
+  }
+  .archive-head button {
+    min-width: 40px;
+    height: 42px;
+    justify-content: center;
+  }
+  .archive-meta,
+  .archive-flags {
+    gap: 2px 9px;
+  }
+  .archive-meta {
+    margin: 0 0 4px;
+  }
+  .prep .archive-meta :is(label, button, small) {
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .archive-meta small {
+    display: inline-flex;
+    align-items: center;
+  }
+  .archive-nav {
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .prep .archive-nav button {
+    min-height: 44px;
+    font-size: 14px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .archive-nav small {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .archive-page .folio-bar strong {
+    font-size: 13px;
+  }
+  .prep .archive-page .folio-bar button {
+    min-height: 40px;
+    padding: 4px;
+    font-size: 13px;
+  }
+  .archive-page .folio-bar strong svg {
+    display: none;
+  }
+  .archive-page .folio-bar button svg {
+    width: 14px;
+  }
+  .prep .archive-page .folio-rule {
+    grid-template-columns: minmax(88px, 1fr) minmax(0, 2fr) 36px;
+    gap: 7px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+  }
+  .archive-page .folio-rule label:nth-child(1) {
+    grid-column: 1;
+  }
+  .archive-page .folio-rule label:nth-child(2) {
+    grid-column: 2;
+  }
+  .archive-page .folio-rule label:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .prep .archive-page .folio-rule > button {
+    grid-column: 3;
+    grid-row: 1;
+    margin-top: 22px;
+  }
+  .archive-page .folio-rule:not(:first-child) label > span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .archive-page .folio-rule label.folio-legacy {
+    grid-column: 1/3;
+  }
+  .archive-editor .archive-links .relation-columns {
+    display: none;
+  }
+  .archive-editor .archive-links .note-rel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 38px;
+    gap: 3px 8px;
+    padding: 8px 0;
+  }
+  .archive-links .note-rel small {
+    grid-row: 2;
+    grid-column: 2;
+    font-size: 11px;
+  }
+  .archive-links .note-rel input {
+    grid-column: 1;
+    grid-row: 1/3;
+  }
+  .archive-links .note-rel button {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .prep .archive-links .note-rel input {
+    border-bottom-color: var(--border);
+    border-radius: 0;
+  }
+  .archive-taxonomy .folio-tag-input-row {
+    flex: 1 1 175px;
+  }
+  .archive-page .score-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .archive-page .vital-strip span {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .archive-page .vital-strip span svg {
+    width: 14px;
+  }
+  .archive-page .folio-rand-head {
+    display: none;
+  }
+  .archive-page .folio-rand-row {
+    grid-template-columns: 56px minmax(0, 1fr) 38px;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+    padding-block: 8px;
+  }
+  .archive-page .folio-rand-row input:nth-child(3) {
+    grid-column: 1/3;
+  }
+  .archive-page .folio-rand-row button {
+    grid-column: 3;
+    grid-row: 1/3;
+    min-height: 42px;
+  }
+}
+@container (max-width:370px) {
+  .archive-nav {
+    gap: 8px;
+  }
+  .archive-flags > button > svg {
+    display: none;
+  }
+  .archive-flags,
+  .archive-meta label {
+    gap: 5px;
+  }
+  .archive-page .stat-inner:not(:has(.folio-combo, input[aria-label='MOV'])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .archive-page .vital-strip span svg,
+  .archive-secret svg {
+    display: none;
+  }
+  .archive-page .folio-bar {
+    gap: 2px;
+  }
+  .archive-meta .story-peers {
+    max-width: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .prep .layout .archive-editor {
+    padding: 12px;
+  }
+  .prep .layout .folio-switch {
+    font-size: 15px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .archive-editor .archive-page,
+  .archive-editor .archive-nav button,
+  .archive-editor .archive-nav button:after,
+  .stat-slide,
+  .stat-group > button svg {
+    animation: none;
+    transition: none;
+  }
+}

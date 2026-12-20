@@ -88,6 +88,7 @@ def video_first_frame(filepath: str) -> Optional[bytes]:
     try:
         proc = subprocess.run(
             cmd,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             timeout=_FFMPEG_TIMEOUT,

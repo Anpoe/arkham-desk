@@ -11,7 +11,19 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "选团信息",
+        "hint": "时代 / 人数 / 预计时长 / 建卡要求",
+        "rows": 2
+      },
+      {
+        "label": "模组简介",
+        "hint": "核心悬念与故事梗概",
+        "rows": 3
+      }
+    ]
   },
   "真相": {
     "focus": "world",
@@ -25,7 +37,19 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "幕后事实",
+        "hint": "案件与事件的真实经过",
+        "rows": 3
+      },
+      {
+        "label": "因果关系",
+        "hint": "关键人物动机与神话联系",
+        "rows": 2
+      }
+    ]
   },
   "导入": {
     "focus": "world",
@@ -39,7 +63,19 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "公开背景",
+        "hint": "允许调查员开团前得知的信息",
+        "rows": 3
+      },
+      {
+        "label": "建卡说明",
+        "hint": "推荐职业、技能与背景要求",
+        "rows": 2
+      }
+    ]
   },
   "人物": {
     "focus": "world",
@@ -55,9 +91,33 @@
       "disclosure",
       "identity",
       "appearance",
-      "goal"
+      "goal",
+      "numbers",
+      "templateName"
     ],
-    "gated": true
+    "gated": true,
+    "sections": [
+      {
+        "label": "背景与性格",
+        "hint": "过往经历、性格与当前处境",
+        "rows": 3
+      },
+      {
+        "label": "扮演参考",
+        "hint": "语气、动作习惯、出场状态",
+        "rows": 2
+      },
+      {
+        "label": "所知与看法",
+        "hint": "亲历、转述、误解与隐瞒内容",
+        "rows": 3
+      },
+      {
+        "label": "行为反应",
+        "hint": "面对质问、威逼、帮助时的反应",
+        "rows": 2
+      }
+    ]
   },
   "组织": {
     "focus": "world",
@@ -71,7 +131,29 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "背景与成员",
+        "hint": "机构来历、架构与已知成员",
+        "rows": 2
+      },
+      {
+        "label": "职责与立场",
+        "hint": "公开职责与隐藏态度",
+        "rows": 2
+      },
+      {
+        "label": "资源与目标",
+        "hint": "掌握的人手、档案、资源与诉求",
+        "rows": 2
+      },
+      {
+        "label": "当前行动",
+        "hint": "正在进行的调查或计划",
+        "rows": 2
+      }
+    ]
   },
   "地点": {
     "focus": "world",
@@ -86,7 +168,29 @@
       "tags",
       "disclosure"
     ],
-    "gated": true
+    "gated": true,
+    "sections": [
+      {
+        "label": "环境布局",
+        "hint": "空间结构、氛围与感官细节",
+        "rows": 3
+      },
+      {
+        "label": "出入口与区域",
+        "hint": "门窗、上锁状态、相邻房间",
+        "rows": 2
+      },
+      {
+        "label": "物品与可发现信息",
+        "hint": "可见物件与调查检定后发现的内容",
+        "rows": 3
+      },
+      {
+        "label": "特殊机制",
+        "hint": "理智损失、环境危险或特殊规则",
+        "rows": 2
+      }
+    ]
   },
   "事件": {
     "focus": "world",
@@ -102,7 +206,24 @@
       "when",
       "order"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "触发条件",
+        "hint": "时间点或触发条件",
+        "rows": 2
+      },
+      {
+        "label": "事件经过",
+        "hint": "发生了什么",
+        "rows": 3
+      },
+      {
+        "label": "参与者与影响",
+        "hint": "涉及谁、带来什么变化",
+        "rows": 2
+      }
+    ]
   },
   "物品": {
     "focus": "mechanics",
@@ -117,7 +238,24 @@
       "tags",
       "disclosure"
     ],
-    "gated": true
+    "gated": true,
+    "sections": [
+      {
+        "label": "外观与来历",
+        "hint": "外形特征、状态与背景",
+        "rows": 2
+      },
+      {
+        "label": "位置与持有者",
+        "hint": "存放位置或当前保管人",
+        "rows": 1
+      },
+      {
+        "label": "用途、条件与效果",
+        "hint": "使用条件、效果、代价或检定",
+        "rows": 3
+      }
+    ]
   },
   "规则": {
     "focus": "mechanics",
@@ -131,7 +269,24 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "机制说明",
+        "hint": "触发条件、流程与限制",
+        "rows": 3
+      },
+      {
+        "label": "数值与表格",
+        "hint": "检定难度、奖励/惩罚骰、理智损失",
+        "rows": 3
+      },
+      {
+        "label": "例外情况",
+        "hint": "特殊处理或作者提示",
+        "rows": 2
+      }
+    ]
   },
   "遭遇": {
     "focus": "mechanics",
@@ -145,7 +300,29 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "触发条件",
+        "hint": "何时遭遇、先攻/突袭情况",
+        "rows": 2
+      },
+      {
+        "label": "参与单位与数值",
+        "hint": "敌方属性、攻击、护甲与理智损失",
+        "rows": 3
+      },
+      {
+        "label": "环境与战术",
+        "hint": "地形特征与作者给出的行为模式",
+        "rows": 2
+      },
+      {
+        "label": "结束条件与奖励",
+        "hint": "脱战/击退/失败后果与奖励",
+        "rows": 2
+      }
+    ]
   },
   "结局": {
     "focus": "mechanics",
@@ -159,7 +336,24 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "达成条件",
+        "hint": "达成此结局所需的条件",
+        "rows": 2
+      },
+      {
+        "label": "结果与奖励",
+        "hint": "最终结果、理智奖励与技能成长",
+        "rows": 2
+      },
+      {
+        "label": "后日谈",
+        "hint": "后续影响与调查员去向",
+        "rows": 2
+      }
+    ]
   },
   "线索": {
     "focus": "play",
@@ -174,7 +368,24 @@
       "tags",
       "disclosure"
     ],
-    "gated": true
+    "gated": true,
+    "sections": [
+      {
+        "label": "线索内容",
+        "hint": "证据具体说明了什么",
+        "rows": 2
+      },
+      {
+        "label": "获取途径与检定",
+        "hint": "技能检定、难度与失败后果",
+        "rows": 2
+      },
+      {
+        "label": "指向",
+        "hint": "关联到哪位人物、地点或真相",
+        "rows": 2
+      }
+    ]
   },
   "场景": {
     "focus": "play",
@@ -188,8 +399,72 @@
       "links",
       "tags",
       "disclosure",
-      "branches"
+      "branches",
+      "order"
     ],
-    "gated": true
+    "gated": true,
+    "sections": [
+      {
+        "label": "场景描述",
+        "hint": "开场氛围与调查员可见内容",
+        "rows": 3
+      },
+      {
+        "label": "在场对象",
+        "hint": "在场人物、物品与线索",
+        "rows": 2
+      },
+      {
+        "label": "互动条件与变化",
+        "hint": "检定、触发事件与后续跳转",
+        "rows": 3
+      }
+    ]
+  },
+  "怪物": {
+    "focus": "mechanics",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags",
+      "numbers",
+      "templateName"
+    ],
+    "gated": false,
+    "purpose": "仅战斗、追逐或生存威胁的单位，含无剧情的敌人。独立剧情角色归人物。",
+    "sections": [
+      {
+        "label": "基本信息",
+        "rows": 2
+      },
+      {
+        "label": "外貌与形态",
+        "rows": 2
+      },
+      {
+        "label": "背景与起源",
+        "rows": 2
+      },
+      {
+        "label": "栖息与出现条件",
+        "rows": 2
+      },
+      {
+        "label": "行为与目标",
+        "rows": 2
+      },
+      {
+        "label": "特殊机制",
+        "rows": 2
+      },
+      {
+        "label": "应对方式",
+        "rows": 2
+      }
+    ]
   }
 }

@@ -190,7 +190,7 @@ def _read_source(
                 index_url,
                 cache_ttl=CATALOGUE_CACHE_TTL,
                 timeout=FETCH_TIMEOUT,
-                user_agent=f"Grimoire/{config.VERSION}",
+                user_agent=f"ARKHAM/{config.VERSION}",
                 credentials=credentials,
             )
         except AddonFetchError as exc:

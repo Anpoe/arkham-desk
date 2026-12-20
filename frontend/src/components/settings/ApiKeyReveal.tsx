@@ -47,7 +47,7 @@ export default function ApiKeyReveal({ apiKey, secret, onClose }: Props) {
   }
 
   const example = `curl -H "X-API-Key: ${secret}" ${window.location.origin}/api/stats`
-  const mcpExample = `claude mcp add --transport http grimoire ${window.location.origin}/mcp --header "X-API-Key: ${secret}"`
+  const mcpExample = `claude mcp add --transport http ARKHAM ${window.location.origin}/mcp --header "X-API-Key: ${secret}"`
 
   return (
     <div

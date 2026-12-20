@@ -48,9 +48,9 @@ def _ocr_settings() -> tuple[bool, str]:
     if not enabled:
         return False, languages
     try:
-        import pytesseract
+        from . import ocr_engine
 
-        pytesseract.get_tesseract_version()
+        ocr_engine.probe()
         return True, languages
     except Exception:
         return False, languages
@@ -184,12 +184,12 @@ def _ocr_page(page: "pymupdf.Page", languages: str, dpi: int | None = None) -> s
     Swallowing that made a failed page look exactly like a blank one.
     """
     from PIL import Image
-    import pytesseract
+    from . import ocr_engine
 
     scale = _ocr_scale(dpi)
     pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
     image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-    return pytesseract.image_to_string(image, lang=languages).strip()
+    return ocr_engine.recognize(image, languages).strip()
 
 
 def ocr_failure(exc: BaseException) -> dict[str, str]:

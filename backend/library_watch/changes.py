@@ -25,14 +25,14 @@ from ..indexer.constants import (
     SYSTEM_FAMILY_MARKER,
 )
 from ..indexer.metadata import is_exported_cover_name
-from ..library_ignore import IGNORE_FILENAME
+from ..library_ignore import IGNORE_FILENAMES
 
 COLLECTIONS = frozenset({"books", "maps", "gallery", "tokens", "audio", "models"})
 
 # Hidden files that are not noise: the scanner reads every one of them.
 _MEANINGFUL_HIDDEN = frozenset(
     {
-        IGNORE_FILENAME,
+        *IGNORE_FILENAMES,
         NSFW_MARKER,
         NO_AUTO_CATEGORY_MARKER,
         PARENT_SYSTEM_MARKER,
@@ -89,7 +89,7 @@ def is_relevant(rel: str, is_dir: bool, kind: str) -> bool:
     name = parts[-1]
     # The library root's own .grimoireignore applies to every collection.
     if len(parts) == 1:
-        return name == IGNORE_FILENAME
+        return name in IGNORE_FILENAMES
     if parts[0].lower() not in COLLECTIONS:
         return False
     for folder in parts[:-1]:
@@ -130,7 +130,7 @@ def plan_scan(
     tops: set[tuple[str, str]] = set()
     for change in changes:
         parts = change.path.replace("\\", "/").strip("/").split("/")
-        if parts[-1] == IGNORE_FILENAME or len(parts) < 3:
+        if parts[-1] in IGNORE_FILENAMES or len(parts) < 3:
             return None
         if parts[0].lower() == "books" and change.is_dir and change.kind != MODIFIED:
             return None

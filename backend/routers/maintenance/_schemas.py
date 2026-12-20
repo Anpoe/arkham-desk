@@ -49,7 +49,7 @@ class SidecarSettings(BaseModel):
     )
     overwrite_foreign: bool = Field(
         default=False,
-        description="Allow a backfill to replace sidecars Grimoire did not write.",
+        description="Allow a backfill to replace sidecars ARKHAM did not write.",
     )
 
 

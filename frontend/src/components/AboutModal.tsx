@@ -7,7 +7,7 @@ import api, { type Schema } from '../api'
 import ChangelogRelease from './ChangelogRelease'
 import useDialogFocus from '../hooks/useDialogFocus'
 
-const GITHUB_REPO_URL = 'https://github.com/hunter-read/grimoire'
+const GITHUB_REPO_URL = 'https://github.com/Anpoe/arkham-desk'
 const DOCS_URL = 'https://docs.grimoirecodex.org'
 
 export interface AboutModalProps {

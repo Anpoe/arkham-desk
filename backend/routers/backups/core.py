@@ -184,7 +184,7 @@ def _validate_backup_dir(raw: str) -> None:
         if not os.path.isdir(target):
             raise HTTPException(400, "Backup directory path exists but is not a directory")
         if not os.access(target, os.W_OK):
-            raise HTTPException(400, "Backup directory is not writable by Grimoire")
+            raise HTTPException(400, "Backup directory is not writable by ARKHAM")
         return
 
     # Not there yet: it gets created on first use, so the parent must be usable.

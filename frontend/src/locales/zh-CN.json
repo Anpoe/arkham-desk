@@ -16,7 +16,7 @@
     "nativeName": "简体中文"
   },
   "app": {
-    "name": "GRIMOIRE",
+    "name": "ARKHAM",
     "subtitle": "桌游资料库"
   },
   "nav": {
@@ -98,7 +98,7 @@
     "groupSizes": "尺寸"
   },
   "about": {
-    "title": "关于Grimoire",
+    "title": "关于 ARKHAM",
     "subtitle": "自托管桌面库管理器",
     "version": "版本",
     "commitHash": "提交哈希",
@@ -108,7 +108,7 @@
     "viewRelease": "查看发布",
     "github": "GitHub 存储库",
     "docs": "文档",
-    "openAbout": "关于Grimoire",
+    "openAbout": "关于 ARKHAM",
     "changelog": "变更日志",
     "currentVersion": "当前"
   },
@@ -483,7 +483,7 @@
     "help": {
       "open": "搜索语法帮助",
       "title": "搜索语法",
-      "intro": "在搜索前输入一个字段即可仅在该字段中查找。如果没有，Grimoire 会一起搜索标题和页面文本。",
+      "intro": "在搜索前输入一个字段即可仅在该字段中查找。如果没有，ARKHAM 会一起搜索标题和页面文本。",
       "note": "对带有空格的短语使用引号。字段搜索会跳过页面文本；使用 text: 单独搜索页面内容。",
       "fields": {
         "title": "书名、地图和棋子的文件名",
@@ -540,7 +540,7 @@
     "addTagPlaceholder": "添加标签…",
     "removeTag": "删除 {{tag}}",
     "createTag": "创建“{{name}}”",
-    "invalidChars": "标签不能包含“/”或“\\”。 Grimoire 没有子标签——请使用单独的标签。",
+    "invalidChars": "标签不能包含“/”或“\\”。 ARKHAM 没有子标签——请使用单独的标签。",
     "favoritesOnly": "仅限收藏夹",
     "favorite": "最爱",
     "unfavorite": "不喜欢",
@@ -568,7 +568,7 @@
   },
   "files": {
     "title": "文件管理器",
-    "sectionDescription": "移动、重命名和组织库中的文件，而无需离开 Grimoire。移动可以保持每个项目的标签、收藏夹、阅读进度和战役链接完好无损。",
+    "sectionDescription": "移动、重命名和组织库中的文件，而无需离开 ARKHAM。移动可以保持每个项目的标签、收藏夹、阅读进度和战役链接完好无损。",
     "open": "打开文件管理器",
     "description": "移动、重命名和整理您的库。展开适当的文件夹并将项目拖到任何文件夹上以移动它们 - 标签、收藏夹、进度和战役链接都遵循该文件。更改立即应用到磁盘。",
     "backToSettings": "返回设置",
@@ -591,14 +591,14 @@
     "link": "链接",
     "brokenLink": "链接失效",
     "linkTarget": "指向 {{target}}",
-    "linkReadOnly": "指向保存在其他地方的文件夹的链接。 Grimoire 显示其中的内容，但从不移动、重命名或删除它 - 而是在主机上更改它。",
-    "linkedReadOnly": "这是在链接文件夹内，Grimoire 只能读取该文件夹。此处不支持移动、重命名、删除和上传。",
-    "brokenLinkHint": "那里什么也没有。如果 Grimoire 在 Docker 中运行，则它指向的文件夹也必须安装到容器中，位于链接名称的路径中。",
-    "unreadableName": "此名称不是有效的 UTF-8，通常是因为它是在 Windows 上创建并复制到 Linux 共享的。 Grimoire 无法打开或更改它，库扫描会跳过它。在共享本身上重命名，然后重新扫描。",
+    "linkReadOnly": "指向保存在其他地方的文件夹的链接。 ARKHAM 显示其中的内容，但从不移动、重命名或删除它 - 而是在主机上更改它。",
+    "linkedReadOnly": "这是在链接文件夹内，ARKHAM 只能读取该文件夹。此处不支持移动、重命名、删除和上传。",
+    "brokenLinkHint": "那里什么也没有。如果 ARKHAM 在 Docker 中运行，则它指向的文件夹也必须安装到容器中，位于链接名称的路径中。",
+    "unreadableName": "此名称不是有效的 UTF-8，通常是因为它是在 Windows 上创建并复制到 Linux 共享的。 ARKHAM 无法打开或更改它，库扫描会跳过它。在共享本身上重命名，然后重新扫描。",
     "itemCount": "{{count}} 项",
     "itemCount_other": "{{count}} 项",
     "rename": "重命名",
-    "renameHint": "重命名磁盘上的文件，而不仅仅是重命名 Grimoire 中的标题。标签、收藏夹和进度都会被保留。",
+    "renameHint": "重命名磁盘上的文件，而不仅仅是重命名 ARKHAM 中的标题。标签、收藏夹和进度都会被保留。",
     "newName": "新名称",
     "renameFailed": "无法重命名该项目",
     "renamed": "重命名为 {{name}}",
@@ -689,10 +689,10 @@
     "removeTitle": "从库中删除",
     "deleteFilePromptSoft": "从您的库中删除 {{name}} 吗？",
     "deleteFolderPromptSoft": "从库中删除文件夹 {{name}} 吗？",
-    "deleteSoftExplain": "文件保留在磁盘上。仅删除 Grimoire 的记录及其标签、收藏夹、书签、阅读进度和战役链接。重新扫描会将其添加回来，除非它已被排除（例如通过 .grimoireignore）或不再位于磁盘上。",
-    "deleteFolderSoftExplain": "文件保留在磁盘上。只有 Grimoire 的所有内容记录以及其标签、收藏夹、书签、阅读进度和战役链接都会被删除。重新扫描会将它们添加回来，除非它们已被排除（例如通过 .grimoireignore）或不再位于磁盘上。",
+    "deleteSoftExplain": "文件保留在磁盘上。仅删除 ARKHAM 的记录及其标签、收藏夹、书签、阅读进度和战役链接。重新扫描会将其添加回来，除非它已被排除（例如通过 .ARKHAMignore）或不再位于磁盘上。",
+    "deleteFolderSoftExplain": "文件保留在磁盘上。只有 ARKHAM 的所有内容记录以及其标签、收藏夹、书签、阅读进度和战役链接都会被删除。重新扫描会将它们添加回来，除非它们已被排除（例如通过 .ARKHAMignore）或不再位于磁盘上。",
     "deleteFilesCheckbox": "同时删除磁盘上的文件",
-    "deleteFilesCheckboxHint": "永久的。文件本身被删除，而不仅仅是 Grimoire 的记录。",
+    "deleteFilesCheckboxHint": "永久的。文件本身被删除，而不仅仅是 ARKHAM 的记录。",
     "removeFromLibrary": "从库中删除",
     "fileRemoved": "从库中删除了 {{name}}",
     "folderRemovedCount": "已从资料库移除「{{name}}」及其中的 {{count}} 项",
@@ -838,7 +838,7 @@
     "otfbm": {
       "menuLabel": "设置 OTFBM (Avrae)",
       "title": "设置 OTFBM",
-      "intro": "OTFBM 在其自己的网格下以其实际大小绘制地图，因此图像会调整大小，直到每个方块对齐。 Grimoire 通过共享链接提供调整大小的图像，因此 !map 命令已准备好粘贴到 Discord 中。",
+      "intro": "OTFBM 在其自己的网格下以其实际大小绘制地图，因此图像会调整大小，直到每个方块对齐。 ARKHAM 通过共享链接提供调整大小的图像，因此 !map 命令已准备好粘贴到 Discord 中。",
       "cellSize": "正方形尺寸（像素）",
       "cellHint": "{{min}}–{{max}} 像素。为这张地图建议的 {{suggested}} px。",
       "cellInvalid": "输入从 {{min}} 到 {{max}} 的整数。",
@@ -852,7 +852,7 @@
       "loadFailed": "无法计算出该地图的 OTFBM 设置。",
       "linkTitle": "分享 OTFBM 的链接",
       "createLink": "创建分享链接",
-      "linkHint": "OTFBM 每次绘制地图时都会从此链接获取背景，因此您的 Grimoire 服务器必须可通过互联网访问。",
+      "linkHint": "OTFBM 每次绘制地图时都会从此链接获取背景，因此您的 ARKHAM 服务器必须可通过互联网访问。",
       "linkLabel": "OTFBM 背景 ({{cell}} px)",
       "linkUntil": "使用您的共享链接，该链接将于 {{when}} 过期。在“设置”→“连接”下管理它。",
       "linkForever": "使用您的共享链接，该链接永不过期。在“设置”→“连接”下管理它。",
@@ -1189,7 +1189,7 @@
       },
       "connections": {
         "title": "连接",
-        "description": "阅读应用程序、API 键和共享链接 - 从外部 Grimoire 进入您的资料库的方式。"
+        "description": "阅读应用程序、API 键和共享链接 - 从外部 ARKHAM 进入您的资料库的方式。"
       },
       "overview": {
         "title": "概述",
@@ -1213,7 +1213,7 @@
       },
       "catalogue": {
         "title": "元数据",
-        "description": "书籍和系统详细信息的来源 - Grimoire Codex DB 和编辑提供的列表 - 以及编写在书籍旁边的附加文件。"
+        "description": "书籍和系统详细信息的来源 - Codex DB 和编辑提供的列表 - 以及编写在书籍旁边的附加文件。"
       },
       "addons": {
         "title": "扩展",
@@ -1225,7 +1225,7 @@
       },
       "backups": {
         "title": "备份",
-        "description": "手动或按计划备份数据库和 Grimoire 自己的文件，并下载或删除旧备份。"
+        "description": "手动或按计划备份数据库和 ARKHAM 自己的文件，并下载或删除旧备份。"
       },
       "logs": {
         "title": "日志",
@@ -1241,14 +1241,14 @@
       "readingDesc": "书籍如何打开、资料库如何列出内容以及您看到的内容。",
       "scanning": "扫描",
       "filesAndFolders": "文件和文件夹",
-      "filesAndFoldersDesc": "Grimoire 如何根据资料库的布局方式读取类别、标题和版本。",
+      "filesAndFoldersDesc": "ARKHAM 如何根据资料库的布局方式读取类别、标题和版本。",
       "tools": "资料库工具",
       "sidecars": "附属文件"
     },
     "entries": {
       "theme": "主题",
       "themeDesc": "浅色还是深色，以及哪个主题 - 包括社区主题。",
-      "apiKeysDesc": "让脚本和应用程序像您一样使用 Grimoire ，无需您的密码。",
+      "apiKeysDesc": "让脚本和应用程序像您一样使用 ARKHAM ，无需您的密码。",
       "users": "用户",
       "usersDesc": "添加账号、更改角色和权限以及设置密码。",
       "guestsDesc": "主持人通过邀请码邀请的访客。可转换、合并或移除访客账号。",
@@ -1384,7 +1384,7 @@
       "enable": "启用密码验证",
       "envLocked": "由 ALLOW_PASSWORD_AUTHENTICATION 环境变量锁定（当前值：{{value}}）。",
       "confirmOffTitle": "关闭密码登录？",
-      "confirmOffMessage": "每个人（包括管理员）都必须通过单点登录进行登录。如果单点登录停止工作，请将 ALLOW_PASSWORD_AUTHENTICATION 环境变量设置为 true 并重新启动 Grimoire 以重新打开密码登录。",
+      "confirmOffMessage": "每个人（包括管理员）都必须通过单点登录进行登录。如果单点登录停止工作，请将 ALLOW_PASSWORD_AUTHENTICATION 环境变量设置为 true 并重新启动 ARKHAM 以重新打开密码登录。",
       "confirmOff": "关闭密码登录",
       "needsOidc": "在设置单点登录之前，无法关闭密码登录 - 否则没有人可以登录。",
       "setUpOidc": "Set up single sign-on first"
@@ -1598,7 +1598,7 @@
       "profile": "公司简介",
       "profileDesc": "其他成员在站内看到的你的昵称与资料。",
       "appearance": "外观",
-      "appearanceDesc": "语言和 Grimoire 的外观。",
+      "appearanceDesc": "语言和 ARKHAM 的外观。",
       "reading": "阅读与资料库",
       "readingDesc": "读者行为、资料库浏览和提要。",
       "security": "安全与账户",
@@ -1638,7 +1638,7 @@
     },
     "apiKeys": {
       "title": "API 密钥",
-      "description": "让脚本和应用程序（例如主页或命令行工具）像您一样使用 Grimoire ，而无需您的密码。发送密钥到",
+      "description": "让脚本和应用程序（例如主页或命令行工具）像您一样使用 ARKHAM ，而无需您的密码。发送密钥到",
       "descriptionSuffix": "请求标头。密钥只能到达您授予它的区域，并且永远不会超出您自己的账号的范围。",
       "allTitle": "所有 API 键",
       "allDescription": "每个用户的 API 键。撤销任何不应使用的密钥；每个用户都可以通过自己的账号设置来管理自己的账号。",
@@ -1788,8 +1788,8 @@
           "description": "社区元数据扩展：安装、更新、启用、运行"
         },
         "codex": {
-          "label": "Grimoire Codex DB",
-          "description": "Grimoire Codex DB 连接设置以及发送和取消链接记录"
+          "label": "Codex DB",
+          "description": "Codex DB 连接设置以及发送和取消链接记录"
         },
         "maintenance": {
           "label": "维护",
@@ -1863,7 +1863,7 @@
       "books_one": "{{count}} 本书",
       "books_other": "{{count}} 本书",
       "missing": "找不到文件夹",
-      "missingHint": "此文件夹已在 Grimoire 之外重命名或删除，因此该限制不再涵盖任何书籍。",
+      "missingHint": "此文件夹已在 ARKHAM 之外重命名或删除，因此该限制不再涵盖任何书籍。",
       "removeLabel": "解除对 {{path}} 的限制",
       "removeTitle": "解除文件夹限制",
       "removeConfirm": "解除对{{path}}的限制？它的书籍再次对所有人可见，除非书籍、其系统或类别对其进行限制。",
@@ -1971,7 +1971,7 @@
       "library": "资料库经理",
       "libraryDesc": "整理库中的文件并查看看起来像是彼此副本的项目。",
       "metadata": "元数据",
-      "metadataDesc": "将 Grimoire 的元数据作为 元数据附属文件写回到您的库文件夹中。",
+      "metadataDesc": "将 ARKHAM 的元数据作为 元数据附属文件写回到您的库文件夹中。",
       "backups": "备份",
       "backupsDesc": "创建和下载备份，并让它们自动运行。"
     },
@@ -2099,28 +2099,28 @@
     },
     "sidecars": {
       "title": "元数据附属文件",
-      "description": "将 Grimoire 的元数据作为每本书旁边的文件写入您的资料库文件夹中，以便它与您的文件一起传输，并且其他应用程序可以读取它。除非您选择下面的格式，否则关闭。稍后编辑一本书会更新它已有的 sidecar。新文件是为新扫描的书籍和下面的回填创建的。",
+      "description": "将 ARKHAM 的元数据作为每本书旁边的文件写入您的资料库文件夹中，以便它与您的文件一起传输，并且其他应用程序可以读取它。除非您选择下面的格式，否则关闭。稍后编辑一本书会更新它已有的 sidecar。新文件是为新扫描的书籍和下面的回填创建的。",
       "formats": {
         "opf": {
           "label": "OPF (.opf)",
-          "hint": "由 Calibre 和 Grimoire 读取，因此它会在重新扫描时往返。"
+          "hint": "由 Calibre 和 ARKHAM 读取，因此它会在重新扫描时往返。"
         },
         "nfo": {
           "label": "NFO (.nfo)",
           "hint": "Jellyfin、Kodi 和 Emby 阅读。"
         },
         "json": {
-          "label": "Grimoire JSON (.grimoire.json)",
+          "label": "ARKHAM JSON (.ARKHAM.json)",
           "hint": "每个字段的完整备份。无损。"
         },
         "yaml": {
-          "label": "Grimoire YAML (.grimoire.yaml)",
+          "label": "ARKHAM YAML (.ARKHAM.yaml)",
           "hint": "与 JSON 相同的完整备份，采用更易于手动阅读和编辑的格式。"
         }
       },
       "covers": "导出封面图片",
       "coversHint": "将每本书的封面写为旁边的图像文件，以便其他应用程序也显示艺术品。",
-      "overwriteForeign": "替换sidecar文件Grimoire没有写",
+      "overwriteForeign": "替换sidecar文件ARKHAM没有写",
       "overwriteForeignHint": "保留此选项以保护您自己维护的文件，例如在 Calibre 中编辑的 .opf。相反，它们被报告为已跳过。",
       "save": "保存设置",
       "saving": "正在保存…",
@@ -2639,7 +2639,7 @@
     "allFeed": "我所有的战役",
     "baseUrlRequired": "订阅链接需要将 BASE_URL 设置为此服务器的公共地址。请询问您的管理员。",
     "privateUrlWarning": "此链接是个人链接 - 它允许访问您的日程安排。不要分享它；如果泄漏，请重新生成。",
-    "rsvpNote": "订阅的日历是只读的，因此日历应用程序中的回复按钮不会到达 Grimoire。每个活动都会链接回此处以设置您的空闲时间。"
+    "rsvpNote": "订阅的日历是只读的，因此日历应用程序中的回复按钮不会到达 ARKHAM。每个活动都会链接回此处以设置您的空闲时间。"
   },
   "resources": {
     "title": "链接资源",
@@ -2799,7 +2799,7 @@
     "removeCover": "删除",
     "coverUploadFailed": "上传失败",
     "folderCoverInUse": "正在使用在此系统的库文件夹中找到的封面图像。从文件夹中删除它以使用上传。",
-    "codex_id": "Grimoire Codex 数据库链接"
+    "codex_id": "Codex 数据库链接"
   },
   "bookEditor": {
     "title": "编辑书籍",
@@ -2921,7 +2921,7 @@
     "untitled": "无题",
     "titleLabel": "页面标题",
     "titlePlaceholder": "页面标题",
-    "bodyPlaceholder": "用 Markdown 编写。使用 [[Page Title]] 链接页面并使用工具栏嵌入 Grimoire 内容。",
+    "bodyPlaceholder": "用 Markdown 编写。使用 [[Page Title]] 链接页面并使用工具栏嵌入 ARKHAM 内容。",
     "markdown": "Markdown",
     "preview": "预览",
     "saving": "正在保存…",
@@ -2950,7 +2950,7 @@
     "secretHint": "仅限 GM - 对玩家隐藏",
     "diagramError": "无法呈现此图。",
     "diagramErrorDetails": "显示错误",
-    "embedPickerTitle": "嵌入 Grimoire 内容",
+    "embedPickerTitle": "嵌入 ARKHAM 内容",
     "embedSearchPlaceholder": "搜索书籍、地图和棋子……",
     "embedCategoryTabs": "内容类别",
     "insert": "插入",
@@ -2976,10 +2976,10 @@
     "exportMdFile": "单个 Markdown 文件",
     "exportMdFileHint": "一份文档中的每一页，供阅读或打印。",
     "exportJson": "JSON 捆绑包",
-    "exportJsonHint": "完整的 wiki 为 Grimoire JSON。可重新导入。",
+    "exportJsonHint": "完整的 wiki 为 ARKHAM JSON。可重新导入。",
     "import": "导入",
     "importTitle": "导入维基页面",
-    "importHint": "添加来自 Markdown、Grimoire JSON 捆绑包或 LegendKeeper 导出的页面。页面嵌套被保留，文件夹成为父页面 - 在 zip 或选定的文件夹中。现有页面永远不会被覆盖。",
+    "importHint": "添加来自 Markdown、ARKHAM JSON 捆绑包或 LegendKeeper 导出的页面。页面嵌套被保留，文件夹成为父页面 - 在 zip 或选定的文件夹中。现有页面永远不会被覆盖。",
     "importFormats": "接受 .zip、.json、.lk、.md、.markdown 或 .txt - 或选择 Markdown 文件夹。",
     "templates": "模板",
     "templatesTitle": "笔记模板",
@@ -3533,7 +3533,7 @@
   },
   "filenameRules": {
     "folderTitle": "文件夹命名模式",
-    "folderDesc": "告诉 Grimoire 文件夹中的书籍如何命名，以便它可以从文件名中读取标题 - 并重命名文件以匹配。",
+    "folderDesc": "告诉 ARKHAM 文件夹中的书籍如何命名，以便它可以从文件名中读取标题 - 并重命名文件以匹配。",
     "variantTitle": "变体文件名规则",
     "variantDesc": "您资料库自己的文件名标记 - GL_ 表示无网格，-pf 表示打印机友好 - 用于预填充重复审阅。",
     "folders": {
@@ -3647,7 +3647,7 @@
     "tokenNeedsReentry": "Token需要重新输入",
     "tokenButton": "访问令牌",
     "tokenTitle": "{{name}} 的访问令牌",
-    "tokenDesc": "对于私有存储库。 Grimoire 仅将令牌发送到此源内的文件，而不会发送到其他站点，并且保存后不会再次显示。",
+    "tokenDesc": "对于私有存储库。 ARKHAM 仅将令牌发送到此源内的文件，而不会发送到其他站点，并且保存后不会再次显示。",
     "tokenEnvLocked": "此源的令牌是在服务器上使用 ADDON_INDEX_CREDENTIALS 设置的，并且无法在此处更改。",
     "tokenUnreadable": "由于服务器的 SECRET_KEY 发生更改，无法再读取保存的令牌。再次输入。",
     "tokenLabel": "令牌",
@@ -3657,7 +3657,7 @@
     "tokenSave": "保存令牌",
     "tokenRemove": "删除令牌",
     "tokenSaveFailed": "无法保存令牌",
-    "sourcesDesc": "配置 Grimoire 查找扩展、主题、笔记模板和角色卡模板的位置。",
+    "sourcesDesc": "配置 ARKHAM 查找扩展、主题、笔记模板和角色卡模板的位置。",
     "addIndexUrl": "添加索引 URL （例如 https://.../index.json 或 index.yaml）…",
     "githubProfile": "GitHub 上的 {{author}}",
     "title": "社区扩展",
@@ -3680,7 +3680,7 @@
     "enabled": "启用",
     "runsCode": "运行代码",
     "installTitle": "安装{{name}}？",
-    "scriptWarning": "此扩展以与 Grimoire 相同的用户身份在您的服务器上运行 Python 代码，并具有网络访问权限。它可以读取和更改 Grimoire 可以读取和更改的任何内容，包括其数据库，因此批准它会赋予它与管理员账号一样多的权力。仅安装来自您信任的来源的扩展，并首先阅读脚本。",
+    "scriptWarning": "此扩展以与 ARKHAM 相同的用户身份在您的服务器上运行 Python 代码，并具有网络访问权限。它可以读取和更改 ARKHAM 可以读取和更改的任何内容，包括其数据库，因此批准它会赋予它与管理员账号一样多的权力。仅安装来自您信任的来源的扩展，并首先阅读脚本。",
     "unverifiedSourceScriptWarning": "注意：此扩展托管在未经验证的第三方源存储库上。在允许脚本在您的服务器上运行之前，请确保您信任此来源。",
     "scriptAcknowledge": "我知道这个插件在我的服务器上运行代码，具有与管理员相同的权力。",
     "scriptEnv": "它可以读取这些环境变量：{{names}}",
@@ -3696,7 +3696,7 @@
     "updatedCount_other": "已更新 {{count}} 个扩展。",
     "alreadyUpToDate": "一切都已经是最新的了。",
     "updateTitle": "更新{{name}}？",
-    "scriptUpdateWarning": "此更新更改了扩展的脚本。由于代码已更改，因此在 Grimoire 运行之前需要您再次批准。",
+    "scriptUpdateWarning": "此更新更改了扩展的脚本。由于代码已更改，因此在 ARKHAM 运行之前需要您再次批准。",
     "updateFromSpecificSource": "从特定来源更新",
     "installFromSpecificSource": "从特定源安装",
     "categories": {
@@ -3767,7 +3767,7 @@
   },
   "appearance": {
     "title": "外观",
-    "description": "选择 Grimoire 的外观。这仅适用于您的账号 - 它不会改变其他人看到的内容。",
+    "description": "选择 ARKHAM 的外观。这仅适用于您的账号 - 它不会改变其他人看到的内容。",
     "mode": "色彩模式",
     "modes": {
       "light": "浅色",
@@ -3823,14 +3823,14 @@
   "backups": {
     "notice": {
       "title": "备份涵盖哪些内容",
-      "noDatabase": "您的数据库是 PostgreSQL，因此备份保存您通过 Grimoire 上传的文件，但不保存数据库本身。使用 pg_dump 或数据库服务器自己的备份来备份数据库。",
-      "noLibrary": "您的库文件永远不会包含在内。备份仅保存数据库和您通过 Grimoire 上传的文件（活动上传、系统封面、音频封面）。单独备份您的库。",
-      "threeTwoOne": "这些备份与 Grimoire 位于同一台计算机上。遵循 3-2-1 策略：在两种介质上制作三份副本，一份异地副本。",
-      "restore": "恢复是在服务器停止的情况下手动完成的。请参阅 Grimoire 存储库中的 Restore-from-backup.md。"
+      "noDatabase": "您的数据库是 PostgreSQL，因此备份保存您通过 ARKHAM 上传的文件，但不保存数据库本身。使用 pg_dump 或数据库服务器自己的备份来备份数据库。",
+      "noLibrary": "您的库文件永远不会包含在内。备份仅保存数据库和您通过 ARKHAM 上传的文件（活动上传、系统封面、音频封面）。单独备份您的库。",
+      "threeTwoOne": "这些备份与 ARKHAM 位于同一台计算机上。遵循 3-2-1 策略：在两种介质上制作三份副本，一份异地副本。",
+      "restore": "恢复是在服务器停止的情况下手动完成的。请参阅 ARKHAM 存储库中的 Restore-from-backup.md。"
     },
     "list": {
       "title": "备份",
-      "description": "每个备份都是一个带时间戳的 .zip，其中包含数据库的一致快照以及您通过 Grimoire 上传的文件。",
+      "description": "每个备份都是一个带时间戳的 .zip，其中包含数据库的一致快照以及您通过 ARKHAM 上传的文件。",
       "createButton": "立即备份",
       "creating": "正在备份…",
       "blockingWarning": "数据库写入将暂停，直到完成。",
@@ -4095,7 +4095,7 @@
     "setPortrait": "设置肖像",
     "export": "导出角色",
     "importCharacter": "导入角色",
-    "importHelp": "导入 Grimoire 导出的角色，或通过导入器载入其他工具的角色。",
+    "importHelp": "导入 ARKHAM 导出的角色，或通过导入器载入其他工具的角色。",
     "importing": "正在导入…",
     "importDropHere": "将角色文件拖放到此处，或",
     "importChooseFile": "选择文件",
@@ -4105,10 +4105,10 @@
     "importLinkButton": "导入链接",
     "importAs": "导入格式",
     "importAuto": "自动识别",
-    "importGrimoire": "Grimoire 角色文件",
+    "importGrimoire": "ARKHAM 角色文件",
     "importAsHelp": "通常可以自动识别。如果两个导入器都识别该文件，请手动选择。",
     "importersHeading": "已安装的导入器",
-    "importersNone": "当前可以导入 Grimoire 的角色文件。安装导入器后可使用其他格式。",
+    "importersNone": "当前可以导入 ARKHAM 的角色文件。安装导入器后可使用其他格式。",
     "importerTakesLinks": "链接",
     "importerSheet": "建立在 {{sheet}} 之上",
     "importerSheetMissing": "首次使用时安装 {{sheet}} 表",
@@ -4126,7 +4126,7 @@
     "importInputsFor": "对于 {{name}}",
     "importInputForLinks": "导入链接时使用。",
     "importInputForFiles": "导入文件时使用。",
-    "importInputsNotKept": "仅与此导入一起发送 - Grimoire 不保留它。",
+    "importInputsNotKept": "仅与此导入一起发送 - ARKHAM 不保留它。",
     "importTryAgain": "再试一次",
     "portraitOf": "{{name}} 的肖像",
     "partyMember": "队伍成员",
@@ -4344,66 +4344,66 @@
   },
   "codex": {
     "settings": {
-      "title": "Grimoire Codex DB",
-      "description": "TTRPG 系统和书籍的社区目录，内置于 Grimoire 中。获取元数据可以在那里查找记录，并应用结果将记录链接到它。",
-      "url": "Grimoire Codex 数据库地址",
-      "urlHint": "仅更改此设置以使用自托管 Grimoire Codex 数据库。",
+      "title": "Codex DB",
+      "description": "TTRPG 系统和书籍的社区目录，内置于 ARKHAM 中。获取元数据可以在那里查找记录，并应用结果将记录链接到它。",
+      "url": "Codex 数据库地址",
+      "urlHint": "仅更改此设置以使用自托管 Codex 数据库。",
       "sendHashes": "查找书籍时发送文件哈希",
-      "sendHashesHint": "准确识别一本书，即使文件名混乱，但告诉 Grimoire Codex DB 该库保存哪些文件。",
-      "syncCollection": "保持我的 Grimoire Codex 数据库集合同步",
-      "syncCollectionHint": "将此处链接的书籍和系统标记为 Grimoire Codex DB 上拥有的书籍和系统，以便您可以按您拥有的内容进行过滤。仅将该库保存的记录发送到拥有 API 令牌的账号。",
+      "sendHashesHint": "准确识别一本书，即使文件名混乱，但告诉 Codex DB 该库保存哪些文件。",
+      "syncCollection": "保持我的 Codex 数据库集合同步",
+      "syncCollectionHint": "将此处链接的书籍和系统标记为 Codex DB 上拥有的书籍和系统，以便您可以按您拥有的内容进行过滤。仅将该库保存的记录发送到拥有 API 令牌的账号。",
       "syncNow": "立即同步收藏",
       "syncResult": "标记为：{{books}} 的书籍。系统标记为：{{systems}}。",
-      "syncUnknown_one": "有 {{count}} 条关联记录已从 Grimoire Codex DB 移除。",
-      "syncUnknown_other": "有 {{count}} 条关联记录已从 Grimoire Codex DB 移除。",
-      "tokenFromEnv": "使用 GRIMOIRE_CODEX_DB_API_TOKEN 中设置的 API 令牌。发送的所有内容都会记入该令牌的 Grimoire Codex DB 账号。",
+      "syncUnknown_one": "有 {{count}} 条关联记录已从 Codex DB 移除。",
+      "syncUnknown_other": "有 {{count}} 条关联记录已从 Codex DB 移除。",
+      "tokenFromEnv": "使用 ARKHAM_CODEX_DB_API_TOKEN 中设置的 API 令牌。发送的所有内容都会记入该令牌的 Codex DB 账号。",
       "test": "测试连接",
       "connected": "已连接。",
       "connectedAs": "连接为 {{name}} ({{role}})",
       "lockedBy": "由环境中的 {{name}} 设置。"
     },
     "panel": {
-      "title": "Grimoire Codex DB",
-      "linked": "已链接 · 查看 Grimoire Codex DB",
-      "notLinked": "未链接。使用 Fetch 元数据在 Grimoire Codex 数据库中查找它。",
+      "title": "Codex DB",
+      "linked": "已链接 · 查看 Codex DB",
+      "notLinked": "未链接。使用 Fetch 元数据在 Codex 数据库中查找它。",
       "sendCorrection": "发送更正",
-      "add": "添加到 Grimoire Codex 数据库",
+      "add": "添加到 Codex 数据库",
       "unlink": "取消链接",
-      "addBookHint": "这样就在Grimoire Codex DB中创建了该书，其游戏系统下的Grimoire Codex DB记录，供大家查看。根据您的 Grimoire Codex 数据库账号，它可能会等待审核。",
-      "addSystemHint": "这样就在 Grimoire Codex DB 中创建了系统供大家查看。根据您的 Grimoire Codex 数据库账号，它可能会等待审核。",
+      "addBookHint": "这样就在Codex DB中创建了该书，其游戏系统下的Codex DB记录，供大家查看。根据您的 Codex 数据库账号，它可能会等待审核。",
+      "addSystemHint": "这样就在 Codex DB 中创建了系统供大家查看。根据您的 Codex 数据库账号，它可能会等待审核。",
       "noteOptional": "审稿人注意事项（可选）",
       "notePlaceholder": "例如来自发布商的产品页面",
       "send": "发送",
       "sending": "正在发送…",
       "cancel": "取消",
-      "applied": "已发送并在 Grimoire Codex DB 上运行。",
-      "pending": "已发送。它等待 Grimoire Codex DB 上的审核。",
+      "applied": "已发送并在 Codex DB 上运行。",
+      "pending": "已发送。它等待 Codex DB 上的审核。",
       "viewEdit": "查看编辑内容"
     },
     "send": {
-      "loading": "与 Grimoire Codex DB 比较…",
+      "loading": "与 Codex DB 比较…",
       "changes": "更改发送",
       "fields": "要发送的字段",
-      "noChanges": "与 Grimoire Codex DB 没有什么不同。",
+      "noChanges": "与 Codex DB 没有什么不同。",
       "yours": "这个库：{{value}}",
-      "theirs": "Grimoire Codex 数据库：{{value}}",
+      "theirs": "Codex 数据库：{{value}}",
       "matching": "已经一样了（{{count}}）",
       "cover": "封面",
-      "coverNew": "Grimoire Codex DB 还没有封面。",
-      "coverDiffers": "与 Grimoire Codex DB 上的封面不同。",
+      "coverNew": "Codex DB 还没有封面。",
+      "coverDiffers": "与 Codex DB 上的封面不同。",
       "viewCover": "查看他们的",
-      "systemPrompt": "{{name}} 未链接到 Grimoire Codex DB。这本书属于哪个系统？",
-      "systemCreate": "将 {{name}} 添加到 Grimoire Codex DB 作为新系统",
-      "viewSystem": "查看 Grimoire Codex DB",
+      "systemPrompt": "{{name}} 未链接到 Codex DB。这本书属于哪个系统？",
+      "systemCreate": "将 {{name}} 添加到 Codex DB 作为新系统",
+      "viewSystem": "查看 Codex DB",
       "source": "来源",
       "sourceNone": "无",
       "sourceOther": "另一个链接",
       "sourceUrl": "链接到该页面的来源",
       "sourceInvalid": "输入 http(s) 链接。",
       "credit": "将 {{fields}} 归功于 {{source}}",
-      "creditHint": "来自其他站点的文本不是 CC0，因此 Grimoire Codex DB 在任何显示的地方都将其归功于它。",
+      "creditHint": "来自其他站点的文本不是 CC0，因此 Codex DB 在任何显示的地方都将其归功于它。",
       "savedOnly": "比较此处保存的内容。首先保存您的编辑。",
-      "waitingForSystem": "游戏系统已发送，等待Grimoire Codex DB审核。一旦获得批准，就发送这本书。"
+      "waitingForSystem": "游戏系统已发送，等待Codex DB审核。一旦获得批准，就发送这本书。"
     },
     "fields": {
       "authors": "作者",
@@ -4499,10 +4499,10 @@
     "expires": "链接过期{{when}}",
     "download": "下载",
     "open": "打开",
-    "sharedFrom": "分享自 Grimoire"
+    "sharedFrom": "分享自 ARKHAM"
   },
   "mcpConsent": {
-    "title": "{{app}} 想要使用您的 Grimoire 库",
+    "title": "{{app}} 想要使用您的 ARKHAM 库",
     "signedInAs": "以 {{name}} 身份登录",
     "hostLabel": "回答后，您将转到",
     "hostHint": "检查这是您期望的网站。应用程序可以随意称呼自己，但它无法更改将您发送到的位置。",

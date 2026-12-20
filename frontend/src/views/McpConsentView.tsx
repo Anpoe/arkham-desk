@@ -71,7 +71,7 @@ export default function McpConsentView({ requestId }: McpConsentViewProps) {
   const answered = useRef(false)
 
   useEffect(() => {
-    document.title = 'Grimoire'
+    document.title = 'ARKHAM'
     if (!requestId) return
     mcpSignIns
       .get(requestId)

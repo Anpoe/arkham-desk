@@ -247,7 +247,7 @@ def _assert_can_edit_member(campaign: Campaign, member: CampaignMember, user: Cu
 def _store_banner(c: Campaign, data: bytes, ext: str) -> str:
     """Write banner bytes plus their downscaled copy, and point the campaign at them.
 
-    Shared by the device upload and the "choose an image Grimoire already has"
+    Shared by the device upload and the "choose an image ARKHAM already has"
     path (issue #286) so both end up with byte-identical storage — the copy-on-
     select decision means `banner_path` and the GET handler never learn where
     the image came from.

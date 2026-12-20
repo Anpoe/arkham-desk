@@ -3,7 +3,7 @@
     "nativeName": "Italiano (IT)"
   },
   "app": {
-    "name": "GRIMOIRE",
+    "name": "ARKHAM",
     "subtitle": "Libreria di giochi"
   },
   "nav": {
@@ -84,7 +84,7 @@
     "groupSizes": "Dimensioni"
   },
   "about": {
-    "title": "Informazioni su Grimoire",
+    "title": "Informazioni su ARKHAM",
     "subtitle": "Gestore self-hosted di librerie di giochi",
     "version": "Versione",
     "commitHash": "Hash commit",
@@ -94,7 +94,7 @@
     "viewRelease": "Vedi la release",
     "github": "Repository GitHub",
     "docs": "Documentazione",
-    "openAbout": "Informazioni su Grimoire",
+    "openAbout": "Informazioni su ARKHAM",
     "changelog": "Changelog",
     "currentVersion": "attuale"
   },
@@ -404,7 +404,7 @@
     "listTitle": "Ritagli ({{count}})",
     "clearAll": "Rimuovi tutti",
     "emptyTitle": "Ancora nessun ritaglio",
-    "emptyBody": "Disegna attorno a una mappa, una tabella o un token nella pagina, oppure lascia che Grimoire li trovi.",
+    "emptyBody": "Disegna attorno a una mappa, una tabella o un token nella pagina, oppure lascia che ARKHAM li trovi.",
     "showPage": "Mostra questa pagina",
     "pageGroup": "Pagina {{page}}",
     "spreadGroup": "Pagine {{first}}–{{last}}",
@@ -469,7 +469,7 @@
     "help": {
       "open": "Guida alla sintassi di ricerca",
       "title": "Sintassi di ricerca",
-      "intro": "Digita un campo prima del testo per cercare solo in quel campo. Senza campo, Grimoire cerca insieme nei titoli e nel testo delle pagine.",
+      "intro": "Digita un campo prima del testo per cercare solo in quel campo. Senza campo, ARKHAM cerca insieme nei titoli e nel testo delle pagine.",
       "note": "Usa le virgolette per le frasi con spazi. Una ricerca per campo salta il testo delle pagine; usa text: per cercare solo nel contenuto delle pagine.",
       "fields": {
         "title": "Titoli dei libri, nomi file di mappe e token",
@@ -526,7 +526,7 @@
     "addTagPlaceholder": "Aggiungi un tag…",
     "removeTag": "Rimuovi {{tag}}",
     "createTag": "Crea “{{name}}”",
-    "invalidChars": "I tag non possono contenere “/” o “\\”. Grimoire non ha sottotag: usa un tag separato.",
+    "invalidChars": "I tag non possono contenere “/” o “\\”. ARKHAM non ha sottotag: usa un tag separato.",
     "favoritesOnly": "Solo preferiti",
     "favorite": "Aggiungi ai preferiti",
     "unfavorite": "Rimuovi dai preferiti",
@@ -554,7 +554,7 @@
   },
   "files": {
     "title": "Gestione file",
-    "sectionDescription": "Sposta, rinomina e organizza i file della tua libreria senza uscire da Grimoire. Gli spostamenti conservano tag, preferiti, avanzamento di lettura e collegamenti alle campagne di ogni elemento.",
+    "sectionDescription": "Sposta, rinomina e organizza i file della tua libreria senza uscire da ARKHAM. Gli spostamenti conservano tag, preferiti, avanzamento di lettura e collegamenti alle campagne di ogni elemento.",
     "open": "Apri gestione file",
     "description": "Sposta, rinomina e organizza la tua libreria. Espandi le cartelle sul posto e trascina gli elementi su una cartella per spostarli: tag, preferiti, avanzamento e collegamenti alle campagne seguono il file. Le modifiche vengono applicate immediatamente su disco.",
     "backToSettings": "Torna alle impostazioni",
@@ -577,14 +577,14 @@
     "link": "Collegamento",
     "brokenLink": "Collegamento interrotto",
     "linkTarget": "Punta a {{target}}",
-    "linkReadOnly": "Un collegamento a una cartella conservata altrove. Grimoire ne mostra il contenuto ma non la sposta, rinomina o elimina mai - modificala invece sull'host.",
-    "linkedReadOnly": "Si trova in una cartella collegata, che Grimoire legge soltanto. Qui non è possibile spostare, rinominare, eliminare o caricare.",
-    "brokenLinkHint": "Lì non c'è niente. Se Grimoire gira in Docker, anche la cartella a cui punta deve essere montata nel container, al percorso indicato dal collegamento.",
-    "unreadableName": "Questo nome non è UTF-8 valido, di solito perché è stato creato su Windows e copiato su una condivisione Linux. Grimoire non può aprirlo né modificarlo e le scansioni della libreria lo saltano. Rinominalo direttamente sulla condivisione, poi avvia una nuova scansione.",
+    "linkReadOnly": "Un collegamento a una cartella conservata altrove. ARKHAM ne mostra il contenuto ma non la sposta, rinomina o elimina mai - modificala invece sull'host.",
+    "linkedReadOnly": "Si trova in una cartella collegata, che ARKHAM legge soltanto. Qui non è possibile spostare, rinominare, eliminare o caricare.",
+    "brokenLinkHint": "Lì non c'è niente. Se ARKHAM gira in Docker, anche la cartella a cui punta deve essere montata nel container, al percorso indicato dal collegamento.",
+    "unreadableName": "Questo nome non è UTF-8 valido, di solito perché è stato creato su Windows e copiato su una condivisione Linux. ARKHAM non può aprirlo né modificarlo e le scansioni della libreria lo saltano. Rinominalo direttamente sulla condivisione, poi avvia una nuova scansione.",
     "itemCount": "{{count}} elemento",
     "itemCount_other": "{{count}} elementi",
     "rename": "Rinomina",
-    "renameHint": "Rinomina il file su disco, non solo il suo titolo in Grimoire. Tag, preferiti e avanzamento vengono conservati.",
+    "renameHint": "Rinomina il file su disco, non solo il suo titolo in ARKHAM. Tag, preferiti e avanzamento vengono conservati.",
     "newName": "Nuovo nome",
     "renameFailed": "Impossibile rinominare quell'elemento",
     "renamed": "Rinominato in {{name}}",
@@ -675,10 +675,10 @@
     "removeTitle": "Rimuovi dalla libreria",
     "deleteFilePromptSoft": "Rimuovere {{name}} dalla tua libreria?",
     "deleteFolderPromptSoft": "Rimuovere la cartella {{name}} dalla tua libreria?",
-    "deleteSoftExplain": "Il file resta su disco. Viene rimosso solo il record di Grimoire, insieme ai suoi tag, preferiti, segnalibri, avanzamento di lettura e collegamenti alle campagne. Una riscansione lo riaggiungerà, a meno che non sia stato escluso (per esempio da un .grimoireignore) o non sia più su disco.",
-    "deleteFolderSoftExplain": "I file restano su disco. Vengono rimossi solo i record di Grimoire di tutto ciò che contengono, insieme ai loro tag, preferiti, segnalibri, avanzamento di lettura e collegamenti alle campagne. Una riscansione li riaggiungerà, a meno che non siano stati esclusi (per esempio da un .grimoireignore) o non siano più su disco.",
+    "deleteSoftExplain": "Il file resta su disco. Viene rimosso solo il record di ARKHAM, insieme ai suoi tag, preferiti, segnalibri, avanzamento di lettura e collegamenti alle campagne. Una riscansione lo riaggiungerà, a meno che non sia stato escluso (per esempio da un .ARKHAMignore) o non sia più su disco.",
+    "deleteFolderSoftExplain": "I file restano su disco. Vengono rimossi solo i record di ARKHAM di tutto ciò che contengono, insieme ai loro tag, preferiti, segnalibri, avanzamento di lettura e collegamenti alle campagne. Una riscansione li riaggiungerà, a meno che non siano stati esclusi (per esempio da un .ARKHAMignore) o non siano più su disco.",
     "deleteFilesCheckbox": "Elimina anche i file dal disco",
-    "deleteFilesCheckboxHint": "Permanente. Il file stesso viene cancellato, non solo il record di Grimoire.",
+    "deleteFilesCheckboxHint": "Permanente. Il file stesso viene cancellato, non solo il record di ARKHAM.",
     "removeFromLibrary": "Rimuovi dalla libreria",
     "fileRemoved": "Rimosso {{name}} dalla libreria",
     "folderRemovedCount": "Rimossi {{name}} e {{count}} elemento/i dalla libreria",
@@ -797,7 +797,7 @@
     "otfbm": {
       "menuLabel": "Prepara per OTFBM (Avrae)",
       "title": "Prepara per OTFBM",
-      "intro": "OTFBM disegna la mappa alle sue dimensioni reali sotto la propria griglia, quindi l'immagine viene ridimensionata finché ogni casella non combacia. Grimoire serve l'immagine ridimensionata tramite un link di condivisione, così il comando !map è pronto da incollare su Discord.",
+      "intro": "OTFBM disegna la mappa alle sue dimensioni reali sotto la propria griglia, quindi l'immagine viene ridimensionata finché ogni casella non combacia. ARKHAM serve l'immagine ridimensionata tramite un link di condivisione, così il comando !map è pronto da incollare su Discord.",
       "cellSize": "Dimensione casella (px)",
       "cellHint": "{{min}}–{{max}} px. {{suggested}} px consigliati per questa mappa.",
       "cellInvalid": "Inserisci un numero intero da {{min}} a {{max}}.",
@@ -811,7 +811,7 @@
       "loadFailed": "Impossibile determinare la configurazione OTFBM per questa mappa.",
       "linkTitle": "Link di condivisione per OTFBM",
       "createLink": "Crea link di condivisione",
-      "linkHint": "OTFBM scarica lo sfondo da questo link ogni volta che disegna la mappa, quindi il tuo server Grimoire deve essere raggiungibile da internet.",
+      "linkHint": "OTFBM scarica lo sfondo da questo link ogni volta che disegna la mappa, quindi il tuo server ARKHAM deve essere raggiungibile da internet.",
       "linkLabel": "Sfondo OTFBM ({{cell}} px)",
       "linkUntil": "Usa il tuo link di condivisione, che scade il {{when}}. Gestiscilo in Impostazioni → Connessioni.",
       "linkForever": "Usa il tuo link di condivisione, che non scade mai. Gestiscilo in Impostazioni → Connessioni.",
@@ -1148,7 +1148,7 @@
       },
       "connections": {
         "title": "Connessioni",
-        "description": "App di lettura, chiavi API e link di condivisione: i modi per accedere alla tua libreria dall'esterno di Grimoire."
+        "description": "App di lettura, chiavi API e link di condivisione: i modi per accedere alla tua libreria dall'esterno di ARKHAM."
       },
       "overview": {
         "title": "Panoramica",
@@ -1172,7 +1172,7 @@
       },
       "catalogue": {
         "title": "Metadati",
-        "description": "Da dove arrivano i dettagli di libri e sistemi - Grimoire Codex DB e gli elenchi proposti negli editor - e i file sidecar scritti accanto ai tuoi libri."
+        "description": "Da dove arrivano i dettagli di libri e sistemi - Codex DB e gli elenchi proposti negli editor - e i file sidecar scritti accanto ai tuoi libri."
       },
       "addons": {
         "title": "Add-on",
@@ -1184,7 +1184,7 @@
       },
       "backups": {
         "title": "Backup",
-        "description": "Esegui il backup del database e dei file di Grimoire manualmente o in base a una pianificazione, e scarica o rimuovi i backup vecchi."
+        "description": "Esegui il backup del database e dei file di ARKHAM manualmente o in base a una pianificazione, e scarica o rimuovi i backup vecchi."
       },
       "logs": {
         "title": "Log",
@@ -1200,14 +1200,14 @@
       "readingDesc": "Come si aprono i libri, come la libreria elenca gli elementi e quali contenuti vedi.",
       "scanning": "Scansione",
       "filesAndFolders": "File e cartelle",
-      "filesAndFoldersDesc": "Come Grimoire ricava categorie, titoli e versioni dall'organizzazione della tua libreria.",
+      "filesAndFoldersDesc": "Come ARKHAM ricava categorie, titoli e versioni dall'organizzazione della tua libreria.",
       "tools": "Strumenti della libreria",
       "sidecars": "File sidecar"
     },
     "entries": {
       "theme": "Tema",
       "themeDesc": "Chiaro o scuro, e quale tema, compresi i temi della community.",
-      "apiKeysDesc": "Consenti a script e app di usare Grimoire a tuo nome, senza la tua password.",
+      "apiKeysDesc": "Consenti a script e app di usare ARKHAM a tuo nome, senza la tua password.",
       "users": "Utenti",
       "usersDesc": "Aggiungi account, modifica ruoli e permessi e imposta le password.",
       "guestsDesc": "Account con solo codice che i GM hanno invitato alle loro campagne. Convertili, uniscili o rimuovili.",
@@ -1343,7 +1343,7 @@
       "enable": "Abilita l'autenticazione con password",
       "envLocked": "Bloccato dalla variabile d'ambiente ALLOW_PASSWORD_AUTHENTICATION (valore attuale: {{value}}).",
       "confirmOffTitle": "Disattivare l'accesso con password?",
-      "confirmOffMessage": "Tutti, admin compresi, dovranno accedere con il single sign-on. Se il single sign-on smette di funzionare, imposta la variabile d'ambiente ALLOW_PASSWORD_AUTHENTICATION su true e riavvia Grimoire per riattivare l'accesso con password.",
+      "confirmOffMessage": "Tutti, admin compresi, dovranno accedere con il single sign-on. Se il single sign-on smette di funzionare, imposta la variabile d'ambiente ALLOW_PASSWORD_AUTHENTICATION su true e riavvia ARKHAM per riattivare l'accesso con password.",
       "confirmOff": "Disattiva l'accesso con password",
       "needsOidc": "L'accesso con password non può essere disattivato finché il single sign-on non è configurato: altrimenti nessuno potrebbe accedere.",
       "setUpOidc": "Configura prima il single sign-on"
@@ -1557,7 +1557,7 @@
       "profile": "Profilo",
       "profileDesc": "Come appari agli altri nelle tue partite.",
       "appearance": "Aspetto",
-      "appearanceDesc": "Lingua e aspetto di Grimoire.",
+      "appearanceDesc": "Lingua e aspetto di ARKHAM.",
       "reading": "Lettura e libreria",
       "readingDesc": "Comportamento del lettore, navigazione della libreria e feed.",
       "security": "Sicurezza e account",
@@ -1596,7 +1596,7 @@
     },
     "apiKeys": {
       "title": "Chiavi API",
-      "description": "Consenti a script e app (ad es. Homepage o uno strumento da riga di comando) di usare Grimoire a nome tuo, senza la tua password. Invia una chiave nell'intestazione",
+      "description": "Consenti a script e app (ad es. Homepage o uno strumento da riga di comando) di usare ARKHAM a nome tuo, senza la tua password. Invia una chiave nell'intestazione",
       "descriptionSuffix": "della richiesta. Una chiave raggiunge solo le aree che le concedi, e mai più di quanto possa il tuo account.",
       "allTitle": "Tutte le chiavi API",
       "allDescription": "Le chiavi API di tutti gli utenti. Revoca qualsiasi chiave che non dovrebbe essere in uso; ogni utente gestisce le proprie dalle impostazioni del suo account.",
@@ -1746,8 +1746,8 @@
           "description": "Componenti aggiuntivi per i metadati della community: installare, aggiornare, attivare, eseguire"
         },
         "codex": {
-          "label": "Grimoire Codex DB",
-          "description": "Impostazioni di connessione al Grimoire Codex DB, invio e scollegamento delle schede"
+          "label": "Codex DB",
+          "description": "Impostazioni di connessione al Codex DB, invio e scollegamento delle schede"
         },
         "maintenance": {
           "label": "Manutenzione",
@@ -1821,7 +1821,7 @@
       "books_one": "{{count}} libro",
       "books_other": "{{count}} libri",
       "missing": "Cartella non trovata",
-      "missingHint": "Questa cartella è stata rinominata o rimossa fuori da Grimoire, quindi la restrizione non copre più alcun libro.",
+      "missingHint": "Questa cartella è stata rinominata o rimossa fuori da ARKHAM, quindi la restrizione non copre più alcun libro.",
       "removeLabel": "Rimuovi la restrizione su {{path}}",
       "removeTitle": "Rimuovi restrizione di cartella",
       "removeConfirm": "Rimuovere la restrizione su {{path}}? I suoi libri tornano visibili a tutti, a meno che il libro, il suo sistema o la sua categoria non li limitino.",
@@ -1929,7 +1929,7 @@
       "library": "Gestione libreria",
       "libraryDesc": "Organizza i file della tua libreria e controlla gli elementi che sembrano duplicati.",
       "metadata": "Metadati",
-      "metadataDesc": "Scrive i metadati di Grimoire nella cartella della libreria come file sidecar.",
+      "metadataDesc": "Scrive i metadati di ARKHAM nella cartella della libreria come file sidecar.",
       "backups": "Backup",
       "backupsDesc": "Crea e scarica e automatizza i backup."
     },
@@ -2057,28 +2057,28 @@
     },
     "sidecars": {
       "title": "Sidecar dei metadati",
-      "description": "Scrive i metadati di Grimoire nella cartella della libreria come file accanto a ogni libro, così rimangono insieme ai tuoi file e altre app possono leggerli. Disattivato finché non scegli un formato qui sotto. Modificare un libro aggiorna i sidecar già presenti. I nuovi file vengono creati per i libri appena scansionati e dal backfill qui sotto.",
+      "description": "Scrive i metadati di ARKHAM nella cartella della libreria come file accanto a ogni libro, così rimangono insieme ai tuoi file e altre app possono leggerli. Disattivato finché non scegli un formato qui sotto. Modificare un libro aggiorna i sidecar già presenti. I nuovi file vengono creati per i libri appena scansionati e dal backfill qui sotto.",
       "formats": {
         "opf": {
           "label": "OPF (.opf)",
-          "hint": "Letto da Calibre e da Grimoire: le modifiche fatte in una delle due app si ritrovano nell'altra alla successiva scansione."
+          "hint": "Letto da Calibre e da ARKHAM: le modifiche fatte in una delle due app si ritrovano nell'altra alla successiva scansione."
         },
         "nfo": {
           "label": "NFO (.nfo)",
           "hint": "Letto da Jellyfin, Kodi ed Emby."
         },
         "json": {
-          "label": "Grimoire JSON (.grimoire.json)",
+          "label": "ARKHAM JSON (.ARKHAM.json)",
           "hint": "Backup completo di ogni campo."
         },
         "yaml": {
-          "label": "Grimoire YAML (.grimoire.yaml)",
+          "label": "ARKHAM YAML (.ARKHAM.yaml)",
           "hint": "Lo stesso backup completo del JSON, in un formato più facile da leggere e modificare a mano."
         }
       },
       "covers": "Esporta immagini di copertina",
       "coversHint": "Scrive la copertina di ogni libro come file immagine accanto ad esso, così anche le altre app mostrano la grafica.",
-      "overwriteForeign": "Sostituisci i file sidecar non scritti da Grimoire",
+      "overwriteForeign": "Sostituisci i file sidecar non scritti da ARKHAM",
       "overwriteForeignHint": "Lascia disattivato per proteggere i file che gestisci tu, come un .opf modificato in Calibre. Verranno segnalati come saltati.",
       "save": "Salva impostazioni",
       "saving": "Salvataggio…",
@@ -2090,8 +2090,8 @@
       "written_other": "Scritti {{count}} file sidecar.",
       "coversWritten_one": "{{count}} copertina",
       "coversWritten_other": "{{count}} copertine",
-      "skippedForeign_one": "{{count}} saltato (non scritto da Grimoire)",
-      "skippedForeign_other": "{{count}} saltati (non scritti da Grimoire)",
+      "skippedForeign_one": "{{count}} saltato (non scritto da ARKHAM)",
+      "skippedForeign_other": "{{count}} saltati (non scritti da ARKHAM)",
       "skippedLinked_one": "{{count}} saltato (in una cartella collegata)",
       "skippedLinked_other": "{{count}} saltati (in una cartella collegata)",
       "failed_one": "{{count}} non riuscito",
@@ -2597,7 +2597,7 @@
     "allFeed": "Tutte le mie campagne",
     "baseUrlRequired": "I link di sottoscrizione richiedono BASE_URL impostato sull'indirizzo pubblico di questo server. Chiedi al tuo amministratore.",
     "privateUrlWarning": "Questo link è personale: dà accesso alle tue programmazioni. Non condividerlo; rigeneralo se dovesse trapelare.",
-    "rsvpNote": "I calendari sottoscritti sono di sola lettura, quindi i pulsanti RSVP nella tua app di calendario non raggiungono Grimoire. Ogni evento rimanda qui per impostare la disponibilità."
+    "rsvpNote": "I calendari sottoscritti sono di sola lettura, quindi i pulsanti RSVP nella tua app di calendario non raggiungono ARKHAM. Ogni evento rimanda qui per impostare la disponibilità."
   },
   "resources": {
     "title": "Risorse collegate",
@@ -2757,7 +2757,7 @@
     "removeCover": "Rimuovi",
     "coverUploadFailed": "Caricamento non riuscito",
     "folderCoverInUse": "È in uso un'immagine di copertina trovata nella cartella di questo sistema. Rimuovila dalla cartella per usare invece un caricamento.",
-    "codex_id": "Collegamento a Grimoire Codex DB"
+    "codex_id": "Collegamento a Codex DB"
   },
   "bookEditor": {
     "title": "Modifica libro",
@@ -2879,7 +2879,7 @@
     "untitled": "Senza titolo",
     "titleLabel": "Titolo della pagina",
     "titlePlaceholder": "Titolo della pagina",
-    "bodyPlaceholder": "Scrivi in Markdown. Collega le pagine con [[Titolo pagina]] e incorpora contenuti di Grimoire dalla barra degli strumenti.",
+    "bodyPlaceholder": "Scrivi in Markdown. Collega le pagine con [[Titolo pagina]] e incorpora contenuti di ARKHAM dalla barra degli strumenti.",
     "markdown": "Markdown",
     "preview": "Anteprima",
     "saving": "Salvataggio…",
@@ -2908,7 +2908,7 @@
     "secretHint": "Solo GM: nascosta ai giocatori",
     "diagramError": "Impossibile visualizzare questo diagramma.",
     "diagramErrorDetails": "Mostra errore",
-    "embedPickerTitle": "Incorpora contenuti di Grimoire",
+    "embedPickerTitle": "Incorpora contenuti di ARKHAM",
     "embedSearchPlaceholder": "Cerca libri, mappe e token…",
     "embedCategoryTabs": "Categorie di contenuti",
     "insert": "Inserisci",
@@ -2934,10 +2934,10 @@
     "exportMdFile": "Singolo file Markdown",
     "exportMdFileHint": "Tutte le pagine in un unico documento, per lettura o stampa.",
     "exportJson": "Bundle JSON",
-    "exportJsonHint": "L'intera wiki come JSON di Grimoire. Reimportabile.",
+    "exportJsonHint": "L'intera wiki come JSON di ARKHAM. Reimportabile.",
     "import": "Importa",
     "importTitle": "Importa pagine della wiki",
-    "importHint": "Aggiungi pagine da Markdown, da un bundle JSON di Grimoire o da un'esportazione LegendKeeper. L'annidamento delle pagine viene preservato e le cartelle diventano pagine principali, sia in un archivio zip sia in una cartella scelta. Le pagine esistenti non vengono mai sovrascritte.",
+    "importHint": "Aggiungi pagine da Markdown, da un bundle JSON di ARKHAM o da un'esportazione LegendKeeper. L'annidamento delle pagine viene preservato e le cartelle diventano pagine principali, sia in un archivio zip sia in una cartella scelta. Le pagine esistenti non vengono mai sovrascritte.",
     "importFormats": "Accetta .zip, .json, .lk, .md, .markdown o .txt - oppure scegli una cartella di file Markdown.",
     "templates": "Modelli",
     "templatesTitle": "Modelli di note",
@@ -3491,7 +3491,7 @@
   },
   "filenameRules": {
     "folderTitle": "Schemi di denominazione delle cartelle",
-    "folderDesc": "Indica a Grimoire come sono nominati i libri di una cartella, così può leggere i titoli dai nomi dei file - e rinominare i file di conseguenza.",
+    "folderDesc": "Indica a ARKHAM come sono nominati i libri di una cartella, così può leggere i titoli dai nomi dei file - e rinominare i file di conseguenza.",
     "variantTitle": "Regole dei nomi file per le varianti",
     "variantDesc": "I marcatori nei nomi dei file propri della tua biblioteca - GL_ per senza griglia, -pf per stampabile - usati per precompilare la revisione dei duplicati.",
     "folders": {
@@ -3605,7 +3605,7 @@
     "tokenNeedsReentry": "Il token va reinserito",
     "tokenButton": "Token di accesso",
     "tokenTitle": "Token di accesso per {{name}}",
-    "tokenDesc": "Per un repository privato. Grimoire invia il token solo ai file di questa sorgente, mai ad altri siti, e non lo mostra più dopo il salvataggio.",
+    "tokenDesc": "Per un repository privato. ARKHAM invia il token solo ai file di questa sorgente, mai ad altri siti, e non lo mostra più dopo il salvataggio.",
     "tokenEnvLocked": "Il token di questa sorgente è impostato sul server con ADDON_INDEX_CREDENTIALS e non può essere modificato qui.",
     "tokenUnreadable": "Il token salvato non è più leggibile perché la SECRET_KEY del server è cambiata. Inseriscilo di nuovo.",
     "tokenLabel": "Token",
@@ -3615,7 +3615,7 @@
     "tokenSave": "Salva token",
     "tokenRemove": "Rimuovi token",
     "tokenSaveFailed": "Impossibile salvare il token",
-    "sourcesDesc": "Configura dove Grimoire cerca add-on, temi, modelli di note e schede personaggio.",
+    "sourcesDesc": "Configura dove ARKHAM cerca add-on, temi, modelli di note e schede personaggio.",
     "addIndexUrl": "Aggiungi URL indice (es. https://.../index.json o index.yaml)...",
     "githubProfile": "{{author}} su GitHub",
     "title": "Add-on della community",
@@ -3638,7 +3638,7 @@
     "enabled": "Abilitato",
     "runsCode": "Esegue codice",
     "installTitle": "Installare {{name}}?",
-    "scriptWarning": "Questo add-on esegue codice Python sul tuo server con lo stesso utente di Grimoire e con accesso alla rete. Può leggere e modificare tutto ciò a cui Grimoire ha accesso, database compreso, quindi approvarlo gli dà gli stessi poteri di un account amministratore. Installa solo add-on da fonti di cui ti fidi e leggi prima lo script.",
+    "scriptWarning": "Questo add-on esegue codice Python sul tuo server con lo stesso utente di ARKHAM e con accesso alla rete. Può leggere e modificare tutto ciò a cui ARKHAM ha accesso, database compreso, quindi approvarlo gli dà gli stessi poteri di un account amministratore. Installa solo add-on da fonti di cui ti fidi e leggi prima lo script.",
     "unverifiedSourceScriptWarning": "Attenzione: questo add-on è ospitato su un repository di terze parti non verificato. Assicurati di fidarti di questa fonte prima di consentire l'esecuzione di script sul tuo server.",
     "scriptAcknowledge": "Ho capito che questo add-on esegue codice sul mio server con gli stessi poteri di un amministratore.",
     "scriptEnv": "Può leggere queste variabili d'ambiente: {{names}}",
@@ -3654,7 +3654,7 @@
     "updatedCount_other": "Aggiornati {{count}} add-on.",
     "alreadyUpToDate": "È già tutto aggiornato.",
     "updateTitle": "Aggiornare {{name}}?",
-    "scriptUpdateWarning": "Questo aggiornamento modifica lo script dell'add-on. Poiché il codice è cambiato, serve di nuovo la tua approvazione prima che Grimoire lo esegua.",
+    "scriptUpdateWarning": "Questo aggiornamento modifica lo script dell'add-on. Poiché il codice è cambiato, serve di nuovo la tua approvazione prima che ARKHAM lo esegua.",
     "updateFromSpecificSource": "Aggiorna da una fonte specifica",
     "installFromSpecificSource": "Installa da una fonte specifica",
     "categories": {
@@ -3725,7 +3725,7 @@
   },
   "appearance": {
     "title": "Aspetto",
-    "description": "Scegli l'aspetto di Grimoire. Si applica solo al tuo account: non cambia ciò che vedono gli altri.",
+    "description": "Scegli l'aspetto di ARKHAM. Si applica solo al tuo account: non cambia ciò che vedono gli altri.",
     "mode": "Modalità colore",
     "modes": {
       "light": "Chiaro",
@@ -3781,14 +3781,14 @@
   "backups": {
     "notice": {
       "title": "Cosa comprende un backup",
-      "noDatabase": "Il tuo database è PostgreSQL, quindi un backup contiene i file che hai caricato tramite Grimoire ma non il database stesso. Esegui il backup del database con pg_dump o con i backup del tuo server di database.",
-      "noLibrary": "I file della tua libreria non sono mai inclusi. Un backup contiene solo il database e i file che hai caricato tramite Grimoire (caricamenti delle campagne, copertine dei sistemi, copertine audio). Esegui il backup della libreria separatamente.",
-      "threeTwoOne": "Questi backup risiedono sulla stessa macchina di Grimoire. Segui una strategia 3-2-1: tre copie, su due tipi di supporto, una delle quali fuori sede.",
-      "restore": "Il ripristino va fatto a mano, con il server fermo. Vedi restore-from-backup.md nel repository di Grimoire."
+      "noDatabase": "Il tuo database è PostgreSQL, quindi un backup contiene i file che hai caricato tramite ARKHAM ma non il database stesso. Esegui il backup del database con pg_dump o con i backup del tuo server di database.",
+      "noLibrary": "I file della tua libreria non sono mai inclusi. Un backup contiene solo il database e i file che hai caricato tramite ARKHAM (caricamenti delle campagne, copertine dei sistemi, copertine audio). Esegui il backup della libreria separatamente.",
+      "threeTwoOne": "Questi backup risiedono sulla stessa macchina di ARKHAM. Segui una strategia 3-2-1: tre copie, su due tipi di supporto, una delle quali fuori sede.",
+      "restore": "Il ripristino va fatto a mano, con il server fermo. Vedi restore-from-backup.md nel repository di ARKHAM."
     },
     "list": {
       "title": "Backup",
-      "description": "Ogni backup è un unico file .zip con data e ora che contiene un'istantanea coerente del database più i file che hai caricato tramite Grimoire.",
+      "description": "Ogni backup è un unico file .zip con data e ora che contiene un'istantanea coerente del database più i file che hai caricato tramite ARKHAM.",
       "createButton": "Esegui backup ora",
       "creating": "Backup in corso…",
       "blockingWarning": "Le scritture sul database sono sospese finché non termina.",
@@ -4048,7 +4048,7 @@
     "setPortrait": "Imposta ritratto",
     "export": "Esporta personaggio",
     "importCharacter": "Importa un personaggio",
-    "importHelp": "Importa un personaggio esportato da Grimoire, o creato in un altro strumento tramite un importatore.",
+    "importHelp": "Importa un personaggio esportato da ARKHAM, o creato in un altro strumento tramite un importatore.",
     "importing": "Importazione…",
     "importDropHere": "Trascina qui un file personaggio",
     "importChooseFile": "Scegli un file",
@@ -4058,10 +4058,10 @@
     "importLinkButton": "Importa link",
     "importAs": "Leggilo come",
     "importAuto": "Riconosci automaticamente",
-    "importGrimoire": "File personaggio di Grimoire",
+    "importGrimoire": "File personaggio di ARKHAM",
     "importAsHelp": "Lascialo su automatico, a meno che due importatori riconoscano il tuo file.",
     "importersHeading": "Importatori installati",
-    "importersNone": "Nessuno ancora installato: si possono importare solo i file personaggio di Grimoire.",
+    "importersNone": "Nessuno ancora installato: si possono importare solo i file personaggio di ARKHAM.",
     "importerTakesLinks": "link",
     "importerSheet": "usa la scheda {{sheet}}",
     "importerSheetMissing": "installa la scheda {{sheet}} al primo utilizzo",
@@ -4079,7 +4079,7 @@
     "importInputsFor": "Per {{name}}",
     "importInputForLinks": "Usato quando importi un link.",
     "importInputForFiles": "Usato quando importi un file.",
-    "importInputsNotKept": "Inviato solo con questa importazione - Grimoire non lo conserva.",
+    "importInputsNotKept": "Inviato solo con questa importazione - ARKHAM non lo conserva.",
     "importTryAgain": "Riprova",
     "portraitOf": "Ritratto di {{name}}",
     "partyMember": "membro del gruppo",
@@ -4290,66 +4290,66 @@
   },
   "codex": {
     "settings": {
-      "title": "Grimoire Codex DB",
-      "description": "Il catalogo comunitario di sistemi e manuali di GdR, integrato in Grimoire. «Recupera metadati» può cercare lì le schede, e applicare un risultato vi collega la scheda.",
-      "url": "Indirizzo del Grimoire Codex DB",
-      "urlHint": "Modificalo solo per usare un'istanza self-hosted di Grimoire Codex DB.",
+      "title": "Codex DB",
+      "description": "Il catalogo comunitario di sistemi e manuali di GdR, integrato in ARKHAM. «Recupera metadati» può cercare lì le schede, e applicare un risultato vi collega la scheda.",
+      "url": "Indirizzo del Codex DB",
+      "urlHint": "Modificalo solo per usare un'istanza self-hosted di Codex DB.",
       "sendHashes": "Invia gli hash dei file durante la ricerca dei manuali",
-      "sendHashesHint": "Identifica un manuale con precisione, anche con un nome file disordinato, ma comunica al Grimoire Codex DB quali file contiene questa biblioteca.",
-      "syncCollection": "Mantieni sincronizzata la mia collezione su Grimoire Codex DB",
-      "syncCollectionHint": "Segna come posseduti su Grimoire Codex DB i manuali e i sistemi collegati qui, così puoi filtrare in base a ciò che possiedi. Viene inviato solo quali voci contiene questa biblioteca, all'account proprietario del token API.",
+      "sendHashesHint": "Identifica un manuale con precisione, anche con un nome file disordinato, ma comunica al Codex DB quali file contiene questa biblioteca.",
+      "syncCollection": "Mantieni sincronizzata la mia collezione su Codex DB",
+      "syncCollectionHint": "Segna come posseduti su Codex DB i manuali e i sistemi collegati qui, così puoi filtrare in base a ciò che possiedi. Viene inviato solo quali voci contiene questa biblioteca, all'account proprietario del token API.",
       "syncNow": "Sincronizza ora la collezione",
       "syncResult": "Manuali segnati: {{books}}. Sistemi segnati: {{systems}}.",
-      "syncUnknown_one": "{{count}} voce collegata non è più presente in Grimoire Codex DB.",
-      "syncUnknown_other": "{{count}} voci collegate non sono più presenti in Grimoire Codex DB.",
-      "tokenFromEnv": "Usa il token API impostato in GRIMOIRE_CODEX_DB_API_TOKEN. Tutto ciò che invii è attribuito all’account Grimoire Codex DB di quel token.",
+      "syncUnknown_one": "{{count}} voce collegata non è più presente in Codex DB.",
+      "syncUnknown_other": "{{count}} voci collegate non sono più presenti in Codex DB.",
+      "tokenFromEnv": "Usa il token API impostato in ARKHAM_CODEX_DB_API_TOKEN. Tutto ciò che invii è attribuito all’account Codex DB di quel token.",
       "test": "Prova connessione",
       "connected": "Connesso.",
       "connectedAs": "Connesso come {{name}} ({{role}})",
       "lockedBy": "Impostato da {{name}} nell’ambiente."
     },
     "panel": {
-      "title": "Grimoire Codex DB",
-      "linked": "Collegato · vedi sul Grimoire Codex DB",
-      "notLinked": "Non collegato. Usa «Recupera metadati» per trovarlo nel Grimoire Codex DB.",
+      "title": "Codex DB",
+      "linked": "Collegato · vedi sul Codex DB",
+      "notLinked": "Non collegato. Usa «Recupera metadati» per trovarlo nel Codex DB.",
       "sendCorrection": "Invia correzioni",
-      "add": "Aggiungi al Grimoire Codex DB",
+      "add": "Aggiungi al Codex DB",
       "unlink": "Scollega",
-      "addBookHint": "Crea il manuale in Grimoire Codex DB, sotto la scheda Grimoire Codex DB del suo sistema di gioco, visibile a tutti. A seconda del tuo account Grimoire Codex DB potrebbe attendere una revisione.",
-      "addSystemHint": "Crea il sistema in Grimoire Codex DB, visibile a tutti. A seconda del tuo account Grimoire Codex DB potrebbe attendere una revisione.",
+      "addBookHint": "Crea il manuale in Codex DB, sotto la scheda Codex DB del suo sistema di gioco, visibile a tutti. A seconda del tuo account Codex DB potrebbe attendere una revisione.",
+      "addSystemHint": "Crea il sistema in Codex DB, visibile a tutti. A seconda del tuo account Codex DB potrebbe attendere una revisione.",
       "noteOptional": "Nota per chi revisiona (facoltativa)",
       "notePlaceholder": "es. Dalla pagina prodotto dell’editore",
       "send": "Invia",
       "sending": "Invio…",
       "cancel": "Annulla",
-      "applied": "Inviato e pubblicato sul Grimoire Codex DB.",
-      "pending": "Inviato. In attesa di revisione sul Grimoire Codex DB.",
+      "applied": "Inviato e pubblicato sul Codex DB.",
+      "pending": "Inviato. In attesa di revisione sul Codex DB.",
       "viewEdit": "Vedi la modifica"
     },
     "send": {
-      "loading": "Confronto con il Grimoire Codex DB…",
+      "loading": "Confronto con il Codex DB…",
       "changes": "Modifiche da inviare",
       "fields": "Campi da inviare",
-      "noChanges": "Nulla differisce dal Grimoire Codex DB.",
+      "noChanges": "Nulla differisce dal Codex DB.",
       "yours": "Questa biblioteca: {{value}}",
-      "theirs": "Grimoire Codex DB: {{value}}",
+      "theirs": "Codex DB: {{value}}",
       "matching": "Già uguali ({{count}})",
       "cover": "Copertina",
-      "coverNew": "Il Grimoire Codex DB non ha ancora una copertina.",
-      "coverDiffers": "Diversa dalla copertina sul Grimoire Codex DB.",
+      "coverNew": "Il Codex DB non ha ancora una copertina.",
+      "coverDiffers": "Diversa dalla copertina sul Codex DB.",
       "viewCover": "Vedi la loro",
-      "systemPrompt": "{{name}} non è collegato al Grimoire Codex DB. A quale sistema appartiene questo libro?",
-      "systemCreate": "Aggiungi {{name}} al Grimoire Codex DB come nuovo sistema",
-      "viewSystem": "Vedi sul Grimoire Codex DB",
+      "systemPrompt": "{{name}} non è collegato al Codex DB. A quale sistema appartiene questo libro?",
+      "systemCreate": "Aggiungi {{name}} al Codex DB come nuovo sistema",
+      "viewSystem": "Vedi sul Codex DB",
       "source": "Fonte",
       "sourceNone": "Nessuna",
       "sourceOther": "Altro link",
       "sourceUrl": "Link alla pagina di provenienza",
       "sourceInvalid": "Inserisci un link http(s).",
       "credit": "Attribuisci {{fields}} a {{source}}",
-      "creditHint": "Il testo di un altro sito non è CC0, quindi il Grimoire Codex DB ne cita la fonte ovunque compaia.",
+      "creditHint": "Il testo di un altro sito non è CC0, quindi il Codex DB ne cita la fonte ovunque compaia.",
       "savedOnly": "Il confronto riguarda ciò che è salvato. Salva prima le modifiche.",
-      "waitingForSystem": "Il sistema di gioco è stato inviato ed è in attesa di revisione sul Grimoire Codex DB. Invia questo libro quando sarà approvato."
+      "waitingForSystem": "Il sistema di gioco è stato inviato ed è in attesa di revisione sul Codex DB. Invia questo libro quando sarà approvato."
     },
     "fields": {
       "authors": "Autori",
@@ -4445,10 +4445,10 @@
     "expires": "Il link scade il {{when}}",
     "download": "Scarica",
     "open": "Apri",
-    "sharedFrom": "Condiviso da Grimoire"
+    "sharedFrom": "Condiviso da ARKHAM"
   },
   "mcpConsent": {
-    "title": "{{app}} vuole usare la tua biblioteca Grimoire",
+    "title": "{{app}} vuole usare la tua biblioteca ARKHAM",
     "signedInAs": "Accesso eseguito come {{name}}",
     "hostLabel": "Dopo la risposta, andrai su",
     "hostHint": "Controlla che sia il sito che ti aspetti. Un'app può chiamarsi come vuole, ma non può cambiare dove ti manda.",

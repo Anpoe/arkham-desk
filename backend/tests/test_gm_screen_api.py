@@ -284,7 +284,7 @@ class TestCopyExportImport:
     def test_export_then_import(self, client, gm_headers, gm_id, table):
         _add(client, gm_headers, table, kind="initiative", title="Turns", config={"mode": "sides"})
         exported = client.get(_url(table, "/export"), headers=gm_headers).json()
-        assert exported["format"] == "grimoire://gm-screen/v1"
+        assert exported["format"] == "ARKHAM://gm-screen/v1"
         assert exported["name"] == "Screen Table"
 
         other = make_campaign(gm_id, name="Imported", is_gm_campaign=True)

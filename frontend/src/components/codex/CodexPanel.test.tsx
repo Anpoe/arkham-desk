@@ -36,7 +36,7 @@ beforeEach(() => {
 })
 
 describe('CodexPanel', () => {
-  it('renders nothing while Grimoire Codex DB is turned off', async () => {
+  it('renders nothing while Codex DB is turned off', async () => {
     api.get.mockResolvedValue({ ...STATUS, enabled: false })
     const { container } = render(<CodexPanel kind="books" resourceId="b1" codexId={null} />)
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/codex/status'))
@@ -50,10 +50,10 @@ describe('CodexPanel', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('links to the Grimoire Codex DB record and unlinks', async () => {
+  it('links to the Codex DB record and unlinks', async () => {
     api.delete.mockResolvedValue({ status: 'ok' })
     const onLinkChange = renderPanel({ codexId: 'bk_abc123' })
-    const link = await screen.findByRole('link', { name: /view on Grimoire Codex DB/i })
+    const link = await screen.findByRole('link', { name: /view on Codex DB/i })
     expect(link).toHaveAttribute('href', 'https://codex.test/books/bk_abc123')
     await userEvent.click(screen.getByRole('button', { name: 'Unlink' }))
     expect(api.delete).toHaveBeenCalledWith('/codex/books/b1/link')
@@ -83,11 +83,11 @@ describe('CodexPanel', () => {
       edit_url: 'https://codex.test/edits/ed_1',
     })
     const onLinkChange = renderPanel()
-    await userEvent.click(await screen.findByRole('button', { name: 'Add to Grimoire Codex DB' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to Codex DB' }))
     expect(api.get).toHaveBeenCalledWith('/codex/books/b1/compare')
     await userEvent.click(await screen.findByRole('button', { name: 'Send' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Sent and live on Grimoire Codex DB.'
+      'Sent and live on Codex DB.'
     )
     expect(screen.getByRole('link', { name: 'View the edit' })).toHaveAttribute(
       'href',
@@ -143,11 +143,11 @@ describe('CodexPanel', () => {
       url === '/codex/status' ? Promise.resolve(STATUS) : Promise.reject(new Error('Offline'))
     )
     renderPanel({ kind: 'systems' })
-    await userEvent.click(await screen.findByRole('button', { name: 'Add to Grimoire Codex DB' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to Codex DB' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Offline')
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add to Grimoire Codex DB' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add to Codex DB' })).toBeInTheDocument()
   })
 
   it('reports a failed unlink', async () => {
@@ -158,7 +158,7 @@ describe('CodexPanel', () => {
     expect(onLinkChange).not.toHaveBeenCalled()
   })
 
-  it('asks Grimoire Codex DB for its status once per session', async () => {
+  it('asks Codex DB for its status once per session', async () => {
     const first = render(<CodexPanel kind="books" resourceId="b1" codexId={null} />)
     await screen.findByText(/Not linked/)
     first.unmount()

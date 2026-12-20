@@ -171,7 +171,7 @@ def load_pack(
     if meta.get("license") and not meta.get("attribution"):
         raise PackError(
             f"{META_FILE} sets a 'license' but no 'attribution' — licensed "
-            "content must carry the credit Grimoire displays"
+            "content must carry the credit ARKHAM displays"
         )
 
     pack = db.query(ContentPack).filter_by(pack_id=pack_id).first()

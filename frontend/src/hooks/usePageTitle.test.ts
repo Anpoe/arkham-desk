@@ -9,13 +9,13 @@ describe('usePageTitle', () => {
 
   it('names the tab after the page', () => {
     renderHook(() => usePageTitle('Dungeon World'))
-    expect(document.title).toBe('Dungeon World - Grimoire')
+    expect(document.title).toBe('Dungeon World - ARKHAM')
   })
 
   it('leaves the title alone while the page has no name yet', () => {
-    document.title = 'Something - Grimoire'
+    document.title = 'Something - ARKHAM'
     renderHook(() => usePageTitle(null))
-    expect(document.title).toBe('Something - Grimoire')
+    expect(document.title).toBe('Something - ARKHAM')
   })
 
   it('follows a change of name', () => {
@@ -23,7 +23,7 @@ describe('usePageTitle', () => {
       initialProps: { title: 'Alpha' },
     })
     rerender({ title: 'Beta' })
-    expect(document.title).toBe('Beta - Grimoire')
+    expect(document.title).toBe('Beta - ARKHAM')
   })
 
   it('puts the plain app name back on unmount', () => {

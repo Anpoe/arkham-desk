@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ARKHAM</title>
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="startup.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="startup.js"></script>
+  </head>
+  <body data-phase="starting">
+    <main>
+      <header>
+        <img src="ARKHAM-logo.svg" alt="" width="48" height="48" />
+        <h1>ARKHAM</h1>
+        <span id="version"></span
+        ><button
+          data-act="folder"
+          title="打开资料目录"
+          aria-label="打开资料目录"
+          data-icon="FolderOpen"
+        ></button>
+      </header>
+      <section class="hero">
+        <svg class="seal" viewBox="-130 -130 260 260" aria-hidden="true">
+          <g fill="none" stroke="currentColor">
+            <circle r="119" />
+            <circle r="114" stroke-dasharray="1 5" />
+            <circle r="105" />
+            <circle r="85" />
+            <circle r="61" stroke-dasharray="2 5" />
+            <path d="M0-105 91 52.5H-91ZM0 105 91-52.5H-91Z" />
+            <path d="M-74-74H74V74H-74Z M0-105 105 0 0 105-105 0Z" />
+            <path d="M0-85 13-13 85 0 13 13 0 85-13 13-85 0-13-13Z" />
+            <circle r="15" />
+            <circle r="6" fill="currentColor" />
+          </g>
+        </svg>
+        <div class="status" role="status">
+          <i></i><strong id="phase">正在启动</strong>
+        </div>
+        <button class="address" data-act="copy" title="复制服务地址">
+          <span id="url">http://127.0.0.1:19481</span
+          ><span data-icon="Copy"></span>
+        </button>
+        <div class="stats">
+          <span data-icon="Clock3">运行时长</span><b id="uptime">—</b><em></em
+          ><span data-icon="MemoryStick">内存</span><b id="memory">—</b>
+        </div>
+      </section>
+      <button class="primary" data-act="open" data-icon="ArrowUpRight" disabled>
+        打开 ARKHAM
+      </button>
+      <div class="actions">
+        <button data-act="start" data-icon="Play" disabled>启动</button>
+        <button data-act="restart" data-icon="RotateCw" disabled>重启</button>
+        <button data-act="stop" data-icon="Square" disabled>停止</button>
+      </div>
+      <div id="feedback" role="status" hidden>
+        <span></span><button data-act="takeover" hidden>接管服务</button
+        ><button data-act="release" hidden>备份并前往下载</button
+        ><button data-icon="X" aria-label="关闭提示" id="dismiss"></button>
+      </div>
+      <section class="options">
+        <div class="row">
+          <span data-icon="Power" id="l-auto">开机自动启动</span
+          ><button
+            role="switch"
+            aria-checked="false"
+            aria-labelledby="l-auto"
+            data-act="auto"
+          ></button>
+        </div>
+        <div class="row">
+          <span data-icon="Globe" id="l-browser">服务启动后打开浏览器</span
+          ><button
+            role="switch"
+            aria-checked="false"
+            aria-labelledby="l-browser"
+            data-act="browser"
+          ></button>
+        </div>
+        <div class="row">
+          <span data-icon="PanelBottomClose" id="l-tray"
+            >关闭窗口时留在托盘</span
+          ><button
+            role="switch"
+            aria-checked="true"
+            aria-labelledby="l-tray"
+            data-act="tray"
+          ></button>
+        </div>
+      </section>
+      <footer>
+        <button data-icon="CloudDownload" data-act="update">检查更新</button>
+        <button data-icon="ScrollText" data-act="logs">运行日志</button>
+        <button
+          data-icon="DatabaseBackup"
+          data-act="backup"
+          title="备份数据库及密钥，不含媒体和上传文件"
+        >
+          数据备份
+        </button>
+        <button
+          data-icon="Archive"
+          data-act="backups"
+          title="打开备份目录"
+          aria-label="打开备份目录"
+        ></button>
+      </footer>
+    </main>
+    <dialog aria-labelledby="title">
+      <h2 id="title"></h2>
+      <p>当前连接会断开，请先保存正在编辑的内容。</p>
+      <div class="actions">
+        <button id="cancel" autofocus>取消</button
+        ><button id="confirm" class="primary">确认</button>
+      </div>
+    </dialog>
+  </body>
+</html>

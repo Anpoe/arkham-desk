@@ -8,10 +8,10 @@ export type Entry = {
   kind: string
   name: string
   text: string
-  facts?: {label:string;text:string;page?:number;quote?:string;related?:string[]}[]
+  facts?: { label: string; text: string; page?: number; quote?: string; related?: string[] }[]
   pages?: number[]
   quote?: string
-  sources?: {bookId?:string;page?:number;quote?:string;title?:string}[]
+  sources?: { bookId?: string; page?: number; quote?: string; title?: string }[]
   page?: number
   bookId?: string
   secret?: boolean
@@ -27,18 +27,29 @@ export type Entry = {
   tint?: string
   plan?: { x: number; y: number }
   position?: { x: number; y: number }
+  templateOnly?: boolean
+  statSource?: string
+  numbers?: string
+  templateName?: string
+  useCard?: boolean
   characterId?: string
 }
 export type Prompts = Record<string, string>
 export type Module = {
+  chapterStatus?: '未备团' | '已备团' | '进行中' | '已完成'
+  chapterIndex?: import('./campaign').Outline[]
+  campaignLog?: string
+  campaignAdvice?: string
   storyId?: string
   editedAt?: number
   pdfRef?: import('./PdfBinding').PdfRef
   prepReport?: string[]
+  prepOriginal?: Entry[]
   prep?: import('./prepProgress').Progress
   id: string
   title: string
   system: System
+  templates?: Record<string, string>
   entries: Entry[]
   resources?: Attachment[]
   assets?: Attachment[]
@@ -79,16 +90,19 @@ export type State = {
   actors: Actor[]
   scene: string
   time: string
-  discoveries?: Record<string, {
-    stage: string
-    time: string
-    turn: number
-    method: string
-    holders: string[]
-    evidence: string[]
-    kind: string
-    text: string
-  }[]>
+  discoveries?: Record<
+    string,
+    {
+      stage: string
+      time: string
+      turn: number
+      method: string
+      holders: string[]
+      evidence: string[]
+      kind: string
+      text: string
+    }[]
+  >
   npcMemory?: Record<string, string>
   summary?: string
   known: Entry[]
@@ -127,11 +141,11 @@ export type Library = {
   revision: number
 }
 export type Table = Library & {
-  saveModule(m: Module): void
+  saveModule(m: Module, options?: { preserveEditedAt?: boolean }): void
   deleteModule(id: string, cleanup?: boolean): boolean
   saveSession(s: Session): void
   deleteSession(id: string): void
-  saveSettings(s: Settings): void
+  saveSettings(s: Settings, chapters?: Module[]): void
 }
 export function useTable() {
   return useOutletContext<Table>()
@@ -176,27 +190,48 @@ function payload(m: Module) {
     prompts: mergePrompts(s?.global, s?.[m.system], m.prompts),
   }
 }
-export type EntityName = { kind: string; name: string; aliases: string[] }
+export type EntityName = { standalone?: boolean; kind: string; name: string; aliases: string[] }
 type StageInfo = { warnings?: string[]; cached?: boolean }
 function prepPayload(m: Module) {
   const entries = m.entries.map((item) => {
     const entry = { ...item }
+    delete entry.characterId
+    delete entry.useCard
     delete entry.sources
     return entry
   })
-  return { module: {id:m.id,title:m.title,system:m.system,entries}, prompts:{} }
+  const story = scopes.get(m)?.stories?.find((s) => s.id === m.storyId && s.campaign)
+  return {
+    prep_protocol: 'baseline-3',
+    module: { id: m.id, title: m.title, system: m.system, entries },
+    prompts: {},
+    ...(story?.overview ? { campaign: story.overview.slice(0, 6000) } : {}),
+  }
 }
 export async function indexModule(m: Module, text: string, index: EntityName[]) {
-  return (await api.post('/table/prep-index', { ...prepPayload(m), text, index })) as
-    StageInfo & { entities: EntityName[] }
+  return (await api.post('/table/prep-index', { ...prepPayload(m), text, index })) as StageInfo & {
+    entities: EntityName[]
+  }
 }
 export async function proofModule(m: Module, text: string, index: EntityName[]) {
-  return (await api.post('/table/prep-proof', { ...prepPayload(m), text, index })) as
-    StageInfo & { exposures: { ref: number; disclosure: string }[]; additions: (Omit<Entry, 'id' | 'text'> & {quote: string})[] }
+  return (await api.post('/table/prep-proof', { ...prepPayload(m), text, index })) as StageInfo & {
+    exposures: { ref: number; disclosure: string }[]
+    additions: (Omit<Entry, 'id' | 'text'> & { quote: string })[]
+  }
 }
 export type PrepFocus = 'all' | 'world' | 'mechanics' | 'play'
-export async function parseModule(m: Module, text: string, index: EntityName[] = [], focus: PrepFocus = 'all') {
-  const result = (await api.post('/table/parse', { ...prepPayload(m), text, index, focus })) as {
+export async function parseModule(
+  m: Module,
+  text: string,
+  index: EntityName[] = [],
+  focus: PrepFocus = 'all'
+) {
+  const result = (await api.post('/table/parse', {
+    ...prepPayload(m),
+    text,
+    index,
+    focus,
+  })) as {
     entries: Entry[]
     suggestedTitle?: string
     interrupted?: boolean
@@ -205,9 +240,18 @@ export async function parseModule(m: Module, text: string, index: EntityName[] =
   }
   return result
 }
-export async function reviewModule(m: Module, instruction: string, text: string) {
-  const result = (await api.post('/table/review', { ...prepPayload(m), instruction, text })) as {
-    changes: (Partial<Entry> & { id: string })[]
+export async function reviewModule(
+  m: Module,
+  instruction: string,
+  text: string,
+  signal?: AbortSignal
+) {
+  const result = (await api.post(
+    '/table/review',
+    { ...prepPayload(m), instruction, text },
+    { signal }
+  )) as {
+    changes: (Partial<Entry> & { id: string; mergeInto?: string })[]
     warnings?: string[]
   }
   return result
@@ -223,7 +267,13 @@ export async function act(
 ) {
   const turns = s.turns
     .filter((t) => !t.note)
-    .map(({ role, text, speaker, privateTo, witnesses }) => ({ role, text, speaker, privateTo, witnesses }))
+    .map(({ role, text, speaker, privateTo, witnesses }) => ({
+      role,
+      text,
+      speaker,
+      privateTo,
+      witnesses,
+    }))
   const sheets: Record<string, unknown> = {}
   const actors = s.state.actors.map(({ link, ...actor }) => {
     if (link) {
@@ -238,12 +288,18 @@ export async function act(
     }
     return actor
   })
+  const request = payload(m)
+  if (m.entries.some((e) => e.useCard || e.templateName)) {
+    const { playEntries } = await import('./npc')
+    const { characters } = await import('../../api')
+    request.module.entries = await playEntries(m, (id) => characters.get(id))
+  }
   return (await api.post(
     '/table/act',
     {
       sessionId: s.id,
       sheets,
-      ...payload(m),
+      ...request,
       session: { turns, mode: s.mode, state: { ...s.state, actors } },
       input,
       action,

@@ -60,7 +60,7 @@ class TestExport:
         )
         assert resp.status_code == 200
         bundle = resp.json()
-        assert bundle["grimoire_wiki_version"] == 1
+        assert bundle["ARKHAM_wiki_version"] == 1
         titles = [p["title"] for p in bundle["pages"]]
         assert "Dragon" in titles
 

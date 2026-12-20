@@ -21,7 +21,7 @@ __all__ = ["BOARD_FORMAT", "parse_board", "export_board", "settle"]
 
 #: The `format` an exported board declares, so a reader can tell it from an
 #: unrelated JSON file.
-BOARD_FORMAT = "grimoire://gm-screen/v1"
+BOARD_FORMAT = "ARKHAM://gm-screen/v1"
 
 
 def settle(cells: list[dict]) -> list[dict]:

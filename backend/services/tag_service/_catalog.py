@@ -49,7 +49,7 @@ def validate_tag_value(raw: str) -> Optional[str]:
     """
     if any(c in str(raw) for c in TAG_FORBIDDEN_CHARS):
         return (
-            "Tags cannot contain '/' or '\\'. Grimoire has no subtags, so use a "
+            "Tags cannot contain '/' or '\\'. ARKHAM has no subtags, so use a "
             "separate tag (or a different separator) instead."
         )
     return None

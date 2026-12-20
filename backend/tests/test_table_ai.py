@@ -40,6 +40,36 @@ def request(mode="solo", action="play"):
     )
 
 
+def test_campaign_scan_requires_real_positions_and_names(monkeypatch):
+    async def mock_ask(r, task, data, schema):
+        return t.decode_stage(schema, json.dumps({"chapters": [
+            dict(start=8, name="海港", summary="雨夜", entities=[
+                dict(kind="人物", name="琳", aliases=["医生", "船长"]), dict(kind="人物", name="王")]),
+            dict(start=99, name="虚构", summary="无")]}))
+
+    monkeypatch.setattr(t, "ask", mock_ask)
+    req = t.ParseRequest(module=request().module, prompts={}, text="【位置8】海港 琳医生")
+    result = asyncio.run(t.campaign_scan(req))
+    assert [c.start for c in result.chapters] == [8]
+    assert result.chapters[0].entities == [t.EntityName(kind="人物", name="琳", aliases=["医生"])]
+
+
+def test_campaign_memory_separates_progress_from_source(monkeypatch):
+    async def mock_ask(r, task, data, schema):
+        assert data["context"] == "救下证人"
+        if schema is t.CampaignAdvice:
+            assert data["source"] == "下一章"
+            return schema(advice="证人可以提供线索")
+        assert data["session"] == "存档记录"
+        return schema(log="获得照片", advice="检查照片")
+
+    monkeypatch.setattr(t, "ask", mock_ask)
+    req = t.ParseRequest(module=request().module, prompts={}, text="存档记录", campaign="救下证人")
+    assert asyncio.run(t.campaign_recap(req)).log == "获得照片"
+    req.text = "下一章"
+    assert asyncio.run(t.campaign_advice(req)).model_dump() == {"advice": "证人可以提供线索"}
+
+
 def test_visibility():
     r = request("party", "companion")
     content = json.dumps(t.context(r, r.session.state.actors[1]))
@@ -681,7 +711,8 @@ def test_default_section_prompt_collects_prose_without_requiring_fact_records():
 def test_dnd_prep_template_enabled():
     tools = t.tools_for("dnd")
     assert set(["怪物", "宝藏与物品", "任务", "派系", "传闻与线索", "随机表"]).issubset(tools)
-    assert "怪物" not in t.tools_for("coc")
+    assert t.tools_for("coc")["怪物"]["focus"] == "mechanics"
+    assert "自建" in t.layout_guide("coc", "all")
     dnd_prompt = t.extraction_prompt("dnd")
     assert "怪物" in dnd_prompt and "宝藏与物品" in dnd_prompt and "随机表" in dnd_prompt
     assert "困难成功" not in dnd_prompt
@@ -690,3 +721,120 @@ def test_dnd_prep_template_enabled():
 def test_prep_preserves_suggested_title():
     raw = '{"suggestedTitle":"雨夜","entries":[{"kind":"地点","name":"书房","text":"窗外有雨"}]}'
     assert t.decode_prep(raw).suggestedTitle == "雨夜"
+
+
+def test_untemplated_npc_preserves_custom_stats_and_story():
+    result = t.decode_prep('{"entries":[{"kind":"人物","name":"甲","numbers":{"移动":0,"特殊":"N/A","法术":["吞噬 90%"]},"text":"【背景与性格】\\n住在204室\\nHP：421\\n【理智损失】\\n1D8/5D10"}]}')
+    entry = result.entries[0]
+    assert entry.text == "【背景与性格】\n住在204室"
+    assert entry.numbers == "移动：0\n特殊：N/A\n法术：吞噬 90%\nHP：421\n【理智损失】\n1D8/5D10"
+    assert not entry.templateName
+
+
+@pytest.mark.parametrize("system", ["coc", "dnd"])
+def test_first_pass_separate_from_layout_review(monkeypatch, system):
+    async def answer(r, task, data, schema):
+        assert task.startswith(t.extraction_prompt(system))
+        assert "templateName" not in task and "numbers" not in task
+        assert "standalone" not in data["index"][0]
+        return t.Entries(entries=[])
+    monkeypatch.setattr(t, "ask", answer)
+    module = request().module
+    module.system = system
+    r = t.ParseRequest(module=module, prompts={}, text="甲", index=[
+        t.EntityName(name="甲", kind="人物")])
+    asyncio.run(t.parse(r))
+    assert "templateName" in t.review_guide(system)
+    assert "禁止凭记忆" not in t.review_guide(system)
+
+
+def test_browser_prep_protocol_and_evidence(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    app = FastAPI()
+    app.include_router(t.router)
+    app.dependency_overrides[t.require_admin] = lambda: True
+    calls = []
+
+    async def answer(r, task, data, schema):
+        calls.append(data)
+        return t.Entries(entries=[
+            t.Entry(kind="地点", name="书馆", text="闭馆", quote="书馆闭馆"),
+            t.Entry(kind="规则", name="无依据", text="收费", quote="票价"),
+        ])
+
+    monkeypatch.setattr(t, "ask", answer)
+    client = TestClient(app, headers={"origin": "http://localhost"})
+    body = dict(module=request().module.model_dump(), prompts={}, text="书馆闭馆")
+    for route in ("/table/prep-index", "/table/parse"):
+        assert client.post(route, json=body).status_code == 409
+    assert not calls
+    body.update(prep_protocol="baseline-3")
+    result = client.post("/table/parse", json=body)
+    assert result.status_code == 200, result.text
+    assert "existing" not in calls[0]
+    assert [row["name"] for row in result.json()["entries"]] == ["书馆", "无依据"]
+
+@pytest.mark.parametrize("name,wrong,correct", [("飞行惊惧兽", (13, 39), (16, 49)), ("思想间谍", (13, 33), (13, 27))])
+def test_stat_block_requires_page_evidence(name, wrong, correct):
+    pages = t.source_pages(f"【第6页】{name}加入战斗。\n【第14页】{name}\nAC：{correct[0]}（皮甲）\nHP：{correct[1]}（骰式）")
+    for page, stats in [(6, wrong), (14, correct)]:
+        row = t.Entry(kind="怪物", name=name, page=page, text="【特性】偷袭额外2d6【战术】加入战斗",
+                      numbers=f"护甲等级：{stats[0]}\n生命值：{stats[1]}\n【动作】攻击")
+        warnings = []
+        t.verify_stat_source(row, pages, warnings)
+        assert bool(row.numbers) == (page == 14)
+        assert bool(warnings) == (page == 6)
+        assert "加入战斗" in row.text
+        assert ("偷袭" in row.text) == (page == 14)
+
+
+def test_partial_stats_preserve_original():
+    row = t.Entry(kind="人物", name="甲", text="证人", numbers="护甲等级：12\n生命值：99")
+    t.verify_stat_source(row, t.source_pages("甲（ac12，贵族）"), [])
+    assert row.numbers == "护甲等级：12"
+
+
+def test_validate_scene_structure_flags_unlinked_scene_mentions_and_orphans():
+    entries = [
+        t.Entry(id="loc1", kind="地点", name="焦盘实验室", text="实验室"),
+        t.Entry(id="npc1", kind="人物", name="德林穆恩", text="学者"),
+        t.Entry(id="item1", kind="宝藏与物品", name="耳塞", text="防护耳塞"),
+        t.Entry(
+            id="sc1",
+            kind="场景",
+            name="启动装置",
+            text="德林穆恩戴上耳塞启动装置。",
+            links=[t.Relation(to="焦盘实验室", label="发生于"), t.Relation(to="德林穆恩", label="在场")],
+        ),
+        t.Entry(id="sc2", kind="场景", name="街头遭遇", text="无地点连接"),
+        t.Entry(id="ev1", kind="事件", name="装置过载", text="突然爆炸"),
+        t.Entry(
+            id="ev2",
+            kind="事件",
+            name="正常事件",
+            text="已关联",
+            links=[t.Relation(to="场景:启动装置", label="属于场景")],
+        ),
+    ]
+    warnings = []
+    t.validate_scene_structure(entries, warnings)
+    assert any("启动装置" in w and "耳塞" in w and "德林穆恩" not in w for w in warnings)
+    assert any("街头遭遇" in w and "未关联所属地点" in w for w in warnings)
+    assert any("装置过载" in w and "未关联所属场景" in w for w in warnings)
+    assert not any("正常事件" in w for w in warnings)
+    assert "地点>场景>事件" in t.PREP_GUIDE
+    assert "地点>场景>事件" in t.PREP_GUIDE_DND
+
+
+def test_extraction_prompt_and_tools_include_scene_hierarchy_for_both_systems():
+    for system in ("coc", "dnd"):
+        tools = t.tools_for(system)
+        assert "order" in tools["场景"]["fields"]
+        play_prompt = t.extraction_prompt(system, "play")
+        assert "地点>场景>事件" in play_prompt
+        assert "反向挂回对应场景" in play_prompt
+        assert "order" in play_prompt
+    assert "并行事件" in t.BASELINE_OUTPUT
+    assert "属于场景" in t.BASELINE_OUTPUT

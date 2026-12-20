@@ -186,7 +186,7 @@ describe('DetailsSidebarEditor', () => {
   it('fills the form from a fetched source and reports what was applied', async () => {
     mockGet.mockImplementation((path: string) => {
       if (path.endsWith('/metadata-sources'))
-        return Promise.resolve({ sources: [{ id: 'grimoire-codex', name: 'Grimoire Codex DB' }] })
+        return Promise.resolve({ sources: [{ id: 'grimoire-codex', name: 'Codex DB' }] })
       return Promise.resolve(path.includes('genres') ? { genres: [] } : { families: [] })
     })
     const { onApplied } = renderEditor()

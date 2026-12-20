@@ -184,7 +184,7 @@ def sidecar_stem(name: str) -> Optional[str]:
     """
     lowered = name.lower()
     for suffix in sorted(_COMPANION_SUFFIXES, key=len, reverse=True):
-        if lowered.endswith(suffix) and len(name) > len(suffix):
+        if lowered.endswith(suffix.lower()) and len(name) > len(suffix):
             return name[: -len(suffix)]
     return None
 
@@ -286,8 +286,8 @@ def assert_not_linked(*paths: Path) -> None:
         link = library_links.first_link(path, root)
         if link is not None:
             raise LibraryFSError(
-                f"'{_shown(link)}' is a link to a folder outside Grimoire's "
-                "own layout, so Grimoire only reads it. Change it on the host instead.",
+                f"'{_shown(link)}' is a link to a folder outside ARKHAM's "
+                "own layout, so ARKHAM only reads it. Change it on the host instead.",
                 code="read_only",
             )
 
@@ -306,7 +306,7 @@ def assert_holds_no_link(path: Path) -> None:
     if link is not None:
         raise LibraryFSError(
             f"'{_shown(str(path))}' holds a link ('{_shown(link)}'), so "
-            "Grimoire leaves it where it is. Remove or move the link on the host first.",
+            "ARKHAM leaves it where it is. Remove or move the link on the host first.",
             code="read_only",
         )
 
@@ -332,7 +332,7 @@ def not_writable(path: Path) -> LibraryFSError:
     if _on_read_only_mount(path):
         return LibraryFSError(
             "The library is mounted read-only, so it cannot be modified. "
-            "Remount it read-write to manage files from Grimoire.",
+            "Remount it read-write to manage files from ARKHAM.",
             code="read_only",
         )
     try:
@@ -343,7 +343,7 @@ def not_writable(path: Path) -> LibraryFSError:
     getuid = getattr(os, "getuid", None)
     who = f"the user it runs as (uid {getuid()})" if getuid else "the user it runs as"
     return LibraryFSError(
-        f"Grimoire doesn't have permission to write to {where}: {who} can't write "
+        f"ARKHAM doesn't have permission to write to {where}: {who} can't write "
         "there. Give that user write access on the host, or set PUID and PGID to "
         "the owner of your library files.",
         code="read_only",

@@ -277,11 +277,10 @@ def wait_for_startup_scan() -> None:
     Run serially that was always the same few files, which didn't care; under
     pytest-xdist any file can be first on a worker.
     """
-    import fcntl
+    from backend.file_locks import FileLock
 
-    with open(os.path.join(_DATA_DIR, ".scan.lock"), "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        fcntl.flock(lock, fcntl.LOCK_UN)
+    with FileLock(os.path.join(_DATA_DIR, ".scan.lock")):
+        pass
 
 
 @pytest.fixture(autouse=True)

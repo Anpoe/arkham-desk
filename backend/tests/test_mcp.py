@@ -84,7 +84,7 @@ class TestHandshake:
             "completions",
         }
         assert result["capabilities"]["resources"]["subscribe"] is False
-        assert result["serverInfo"]["name"] == "grimoire"
+        assert result["serverInfo"]["name"] == "ARKHAM"
         assert "TTRPG" in result["instructions"] or "tabletop" in result["instructions"]
 
     def test_initialize_counter_offers_latest_for_unknown_version(self, mcp_client, search_key):
@@ -490,7 +490,7 @@ def test_the_sdk_client_connects_over_http(search_key, indexed_book):
     finally:
         uv.should_exit = True
         thread.join(timeout=10)
-    assert init.server_info.name == "grimoire"
+    assert init.server_info.name == "ARKHAM"
     assert "search_library" in {t.name for t in listed.tools}
     assert found.is_error is False
     assert WORD in found.content[0].text

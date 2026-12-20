@@ -49,7 +49,7 @@ describe('PasswordAuthSection', () => {
       name: 'Turn off password sign-in?',
     })
     expect(dialog).toHaveTextContent(
-      'Everyone, admins included, will have to sign in with single sign-on. If single sign-on stops working, set the ALLOW_PASSWORD_AUTHENTICATION environment variable to true and restart Grimoire to turn password sign-in back on.'
+      'Everyone, admins included, will have to sign in with single sign-on. If single sign-on stops working, set the ALLOW_PASSWORD_AUTHENTICATION environment variable to true and restart ARKHAM to turn password sign-in back on.'
     )
     expect(settingsApi.patch).not.toHaveBeenCalled()
     expect(screen.getByLabelText(LABEL)).toBeChecked()

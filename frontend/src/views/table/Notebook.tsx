@@ -1,3 +1,4 @@
+import { NpcData } from './NpcData'
 import EntryGallery from './EntryGallery'
 import { LuLayoutGrid } from 'react-icons/lu'
 import { RecordMeta, RecordProfile } from './records'
@@ -6,7 +7,6 @@ import { getPrepTools } from './prepTemplates'
 import { PrepReport, SourceButton } from './PrepReferences'
 import { mediaUrl } from '../../api'
 import { useLayoutEffect, useRef, useState } from 'react'
-import Link from '../../components/ResourceLink'
 import {
   LuUsers,
   LuBuilding2,
@@ -36,12 +36,14 @@ import SegmentControl from '../../components/campaigns/SegmentControl'
 import PrepDialog from './PrepDialog'
 import { related } from './notes'
 import NoteMap from './NoteMap'
+import SceneDesk from './SceneDesk'
 import type { Entry, Module } from './store'
 import './notes.css'
 
 type Props = { m: Module; edit: (patch: Partial<Module>) => void }
 const cocTabs = [
   ['人物', LuUsers],
+  ['怪物', LuSkull],
   ['组织', LuBuilding2],
   ['地点', LuMapPin],
   ['事件', LuCalendar],
@@ -101,6 +103,7 @@ export function Notebook({
   const [tag, select] = useState('')
   const [people, only] = useState(false)
   const [dialog, show] = useState('')
+  const [view, setView] = useState<'desk' | 'library'>('desk')
   const entries = m.entries
   const prepTools = getPrepTools(m.system)
   const tabs = m.system === 'dnd' ? dndTabs : cocTabs
@@ -143,29 +146,84 @@ export function Notebook({
     )
     pin((prev) => [...prev.filter((id) => id !== e.id), e.id])
   }
+  const showDesk = view === 'desk' && mode !== '编辑' && mode !== '规划图' && mode !== '图片' && mode !== '地图'
   return (
     <div className="notes">
       <SegmentControl
-        label="备团视图"
-        value={activeTab}
-        options={tabs.map(([key, Icon]) => ({
-          key,
-          label: (
-            <>
-              <Icon />
-              <span title={prepTools[key]?.purpose}>{key}</span>
-            </>
-          ),
-        }))}
+        label="备团主视图"
+        value={showDesk ? 'desk' : 'library'}
+        options={[
+          {
+            key: 'desk',
+            label: (
+              <>
+                <LuFilm />
+                <span>场景总台</span>
+              </>
+            ),
+          },
+          {
+            key: 'library',
+            label: (
+              <>
+                <LuList />
+                <span>资料库</span>
+              </>
+            ),
+          },
+        ]}
         onChange={(v) => {
-          if (v === activeTab) return
           setSwitched(true)
-          select('')
-          setMode(['规划图', '时间线', '图片', '地图'].includes(v) ? v : '分类笔记')
-          filter(kinds.includes(v) ? v : '')
+          if (v === 'desk') {
+            setView('desk')
+            setMode('分类笔记')
+          } else {
+            setView('library')
+          }
         }}
       />
-      <div key={mode + ':' + kind} className={'note-content' + (switched ? ' fade-in' : '')}>
+      {showDesk ? (
+        <div key="scene-desk" className={'note-content' + (switched ? ' fade-in' : '')}>
+          <SceneDesk
+            m={m}
+            edit={edit}
+            inspect={inspect}
+            openEdit={open}
+            create={create}
+            openGraph={() => {
+              setSwitched(true)
+              setMode('规划图')
+            }}
+            onOpenLibrary={() => {
+              setSwitched(true)
+              setView('library')
+            }}
+          />
+        </div>
+      ) : (
+        <>
+          <SegmentControl
+            label="备团视图"
+            value={activeTab}
+            options={tabs.map(([key, Icon]) => ({
+              key,
+              label: (
+                <>
+                  <Icon />
+                  <span title={prepTools[key]?.purpose}>{key}</span>
+                </>
+              ),
+            }))}
+            onChange={(v) => {
+              if (v === activeTab) return
+              setSwitched(true)
+              setView('library')
+              select('')
+              setMode(['规划图', '时间线', '图片', '地图'].includes(v) ? v : '分类笔记')
+              filter(kinds.includes(v) ? v : '')
+            }}
+          />
+          <div key={mode + ':' + kind} className={'note-content' + (switched ? ' fade-in' : '')}>
         {mode === '图片' || mode === '地图' ? (
           media
         ) : mode === '编辑' ? (
@@ -302,6 +360,8 @@ export function Notebook({
           </>
         )}
       </div>
+        </>
+      )}
       {(dialog || cards.length > 0) && (
         <PrepDialog
           title={cards.length ? '关联详情' : dialog}
@@ -367,13 +427,9 @@ export function Notebook({
                   <div className="record-toolbar">
                     <RecordMeta entry={e} />
                     <SourceButton m={m} entry={e} inspect={inspect} />
-                    {e.characterId && (
-                      <Link to={'/characters/' + encodeURIComponent(e.characterId)}>
-                        查看角色卡
-                      </Link>
-                    )}
                   </div>
                   <RecordProfile entry={e} entries={entries} onOpen={inspect} />
+                  {['人物', '怪物'].includes(e.kind) && <NpcData m={m} e={e} />}
                   <NoteFacts m={m} entry={e} inspect={inspect} />
                   {m.assets
                     ?.filter((a) => a.entryId === e.id)

@@ -102,7 +102,7 @@ def read(filepath: str) -> dict[str, Any]:
         data = comics.read_comic_info(filepath, os.path.splitext(filepath)[1].lower())
         return comic_fields(data) if data else {}
     raise ValueError(
-        "only PDF, EPUB and comic archive files carry metadata Grimoire can read"
+        "only PDF, EPUB and comic archive files carry metadata ARKHAM can read"
     )
 
 

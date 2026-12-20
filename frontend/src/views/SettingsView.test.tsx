@@ -147,7 +147,7 @@ describe('SettingsView rail', () => {
 
   it('names the tab and the side panel', () => {
     renderAt('/settings/preferences', PLAYER)
-    expect(document.title).toBe('a11y.settings.pageTitle - Grimoire')
+    expect(document.title).toBe('a11y.settings.pageTitle - ARKHAM')
     expect(screen.getByRole('complementary', { name: 'settings.title' })).toBeInTheDocument()
   })
 
@@ -398,7 +398,7 @@ describe('SettingsView unsaved changes', () => {
   })
 })
 
-describe('SettingsView with Grimoire Codex DB', () => {
+describe('SettingsView with Codex DB', () => {
   it('searches its settings only when it is on', () => {
     codex.status = { enabled: true, url: 'https://db.example' }
     renderAt('/settings/overview', ADMIN)

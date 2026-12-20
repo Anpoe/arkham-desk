@@ -25,7 +25,8 @@ from pathspec import PathSpec
 logger = logging.getLogger("grimoire.indexer")
 
 # Name of the per-directory ignore file, mirroring ``.gitignore``.
-IGNORE_FILENAME = ".grimoireignore"
+IGNORE_FILENAME = ".ARKHAMignore"
+IGNORE_FILENAMES = (IGNORE_FILENAME, ".grimoireignore")
 
 
 class IgnoreMatcher:
@@ -59,6 +60,8 @@ class IgnoreMatcher:
             return self._cache[directory]
         spec: Optional[PathSpec] = None
         ignore_file = directory / IGNORE_FILENAME
+        if not ignore_file.is_file():
+            ignore_file = directory / IGNORE_FILENAMES[1]
         try:
             if ignore_file.is_file():
                 lines = ignore_file.read_text(encoding="utf-8").splitlines()

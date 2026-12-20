@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import threading
 from contextlib import closing
 from pathlib import Path
 from typing import Literal
@@ -17,6 +18,7 @@ router = APIRouter(prefix="/table", tags=["table"])
 
 
 class Change(BaseModel):
+    chapters: list[dict] | None = None
     revision: int = Field(ge=0)
     kind: Literal["modules", "sessions", "settings"]
     id: str = Field(min_length=1, max_length=128)
@@ -25,13 +27,16 @@ class Change(BaseModel):
 
 
 _INITIALIZED_PATHS: set[Path] = set()
+_INIT_LOCK = threading.Lock()
 
 
 def connect():
     db_path = Path(paths.DB_PATH).with_name("table.sqlite3").resolve()
     db = sqlite3.connect(db_path, timeout=15.0)
     db.execute("PRAGMA busy_timeout=15000")
-    if db_path not in _INITIALIZED_PATHS:
+    with _INIT_LOCK:
+        if db_path in _INITIALIZED_PATHS:
+            return db
         db.execute("PRAGMA journal_mode=WAL")
         db.execute(
             "CREATE TABLE IF NOT EXISTS library(owner TEXT, kind TEXT, id TEXT, body TEXT, PRIMARY KEY(owner, kind, id))"
@@ -105,6 +110,21 @@ def change(item: Change, user: CurrentUser = Depends(require_admin)):
             raise HTTPException(409, "其他窗口已更新跑团数据，请保留本地内容后刷新。")
         key = (user.id, item.kind, item.id)
         updates = {}
+        if item.chapters:
+            if item.kind != "settings" or not item.value:
+                raise HTTPException(422, "分章需同时保存战役。")
+            campaigns = {s["id"] for s in item.value.get("stories", [])
+                         if isinstance(s, dict) and s.get("campaign") and isinstance(s.get("id"), str)}
+            for chapter in item.chapters:
+                cid = chapter.get("id")
+                if (not isinstance(cid, str) or not 1 <= len(cid) <= 128
+                        or not isinstance(chapter.get("storyId"), str) or chapter["storyId"] not in campaigns):
+                    raise HTTPException(422, "章节或战役编号无效。")
+                try:
+                    db.execute("INSERT INTO library VALUES (?, 'modules', ?, ?)",
+                               (user.id, cid, json.dumps(chapter, ensure_ascii=False)))
+                except sqlite3.IntegrityError:
+                    raise HTTPException(409, "章节编号冲突，未保存本次分章。") from None
         if item.value is None:
             if (
                 item.kind == "modules"

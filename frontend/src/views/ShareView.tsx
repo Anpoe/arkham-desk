@@ -80,7 +80,7 @@ export default function ShareView({ token }: ShareViewProps) {
   }, [token])
 
   useEffect(() => {
-    document.title = meta?.name ? `${meta.name} - Grimoire` : 'Grimoire'
+    document.title = meta?.name ? `${meta.name} - ARKHAM` : 'ARKHAM'
   }, [meta])
 
   const unlock = async (e: FormEvent<HTMLFormElement>) => {

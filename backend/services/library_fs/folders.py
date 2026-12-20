@@ -318,7 +318,7 @@ def _write_marker(path: Path) -> None:
         # ``touch`` would follow it (issue #978): Grimoire writes no file
         # through a link, whatever it is named.
         raise LibraryFSError(
-            f"'{path.name}' is a link, so Grimoire leaves it alone.", code="read_only"
+            f"'{path.name}' is a link, so ARKHAM leaves it alone.", code="read_only"
         )
     try:
         path.touch()

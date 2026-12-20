@@ -23,11 +23,26 @@ export default function TagEditor({
   return (
     <div className="folio-tags-compact">
       <span className="folio-tags-label">标签</span>
+      {!!tags.length && (
+        <div className="folio-tag-chips">
+          {tags.map((t, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={'移除标签 ' + t}
+              onClick={() => change(tags.filter((_, j) => i !== j))}
+            >
+              {t}
+              <LuX />
+            </button>
+          ))}
+        </div>
+      )}
       <div className="folio-tag-input-row">
         {suggestions.length ? (
           <ComboInput
             options={suggestions}
-            placeholder="选择或输入自定义标签"
+            placeholder="添加标签"
             aria-label="标签"
             value={draft}
             onChange={set}
@@ -64,21 +79,6 @@ export default function TagEditor({
           <LuPlus />
         </button>
       </div>
-      {!!tags.length && (
-        <div className="folio-tag-chips">
-          {tags.map((t, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={'移除标签 ' + t}
-              onClick={() => change(tags.filter((_, j) => i !== j))}
-            >
-              {t}
-              <LuX />
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

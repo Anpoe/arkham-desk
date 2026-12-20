@@ -140,14 +140,14 @@ class TestFetchJson:
 
     def test_user_agent_substitutes_the_version(self, monkeypatch):
         holder = _patch_client(monkeypatch, response=_FakeResponse(body=b"{}"))
-        fetch.fetch_json("https://x/d.json", user_agent="Grimoire/{version} (+url)")
+        fetch.fetch_json("https://x/d.json", user_agent="ARKHAM/{version} (+url)")
         agent = holder["client"].kwargs["headers"]["User-Agent"]
-        assert "{version}" not in agent and agent.startswith("Grimoire/")
+        assert "{version}" not in agent and agent.startswith("ARKHAM/")
 
     def test_default_user_agent_identifies_grimoire(self, monkeypatch):
         holder = _patch_client(monkeypatch, response=_FakeResponse(body=b"{}"))
         fetch.fetch_json("https://x/d.json")
-        assert holder["client"].kwargs["headers"]["User-Agent"].startswith("Grimoire/")
+        assert holder["client"].kwargs["headers"]["User-Agent"].startswith("ARKHAM/")
 
 
 class TestCache:

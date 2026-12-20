@@ -123,7 +123,12 @@ function instance(e: Entry) {
   if (e.kind === '事件')
     return [e.when?.trim(), e.order, e.when || e.order != null ? undefined : e.text]
   // A different description or set of links does not imply another copy.
-  if (e.kind === '物品') return e.text.match(/^(原本|手抄本|第[一二三四五六七八九十\d]+(?:册|份|本|件))(?=[，。：「\s]|$)/)?.[1] ?? null
+  if (e.kind === '物品')
+    return (
+      e.text.match(
+        /^(原本|手抄本|第[一二三四五六七八九十\d]+(?:册|份|本|件))(?=[，。：「\s]|$)/
+      )?.[1] ?? null
+    )
   return null
 }
 
@@ -159,11 +164,7 @@ function mergeProfileLines(existing: string | undefined, incoming: string) {
 }
 
 // Only consolidate generated duplicates in the current batch. Keep hand edits intact.
-export function mergeParsed(
-  entries: Entry[],
-  supplements: Entry[] = [],
-  system: System = 'coc'
-) {
+export function mergeParsed(entries: Entry[], supplements: Entry[] = [], system: System = 'coc') {
   const result = new Map<string, Entry>()
   const seenText = new Map<string, Set<string>>()
   const idsByTitle = new Map<string, string[]>()
@@ -186,8 +187,17 @@ export function mergeParsed(
     }
     mergeReferences(prior, [...(prior.sources ?? []), ...refs])
     const texts = seenText.get(id)!
+    if (!e.templateOnly && e.numbers) prior.templateOnly = false
+    prior.templateName ||= e.templateName
+    if (e.numbers && prior.numbers !== e.numbers)
+      prior.numbers = [prior.numbers, e.numbers].filter(Boolean).join('\n')
     prior.facts = mergeFacts([...(prior.facts ?? []), ...(e.facts ?? [])])
-    if ((!proof || !e.facts?.length) && e.text && !texts.has(e.text) && !prior.text.includes(e.text)) {
+    if (
+      (!proof || !e.facts?.length) &&
+      e.text &&
+      !texts.has(e.text) &&
+      !prior.text.includes(e.text)
+    ) {
       texts.add(e.text)
       const sep = e.text.startsWith('【') ? '\n' : ''
       prior.text += '\n' + (e.page ? '【第' + e.page + '页】' + sep : '') + e.text

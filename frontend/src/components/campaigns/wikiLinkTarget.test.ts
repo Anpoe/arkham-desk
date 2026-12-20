@@ -85,7 +85,7 @@ describe('parseTarget', () => {
 })
 
 describe('isEmbed', () => {
-  it('recognises Grimoire content embeds', () => {
+  it('recognises ARKHAM content embeds', () => {
     expect(isEmbed('book:abc:5')).toBe(true)
     expect(isEmbed('MAP:xyz')).toBe(true)
     expect(isEmbed('The Bookshelf')).toBe(false)

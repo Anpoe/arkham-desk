@@ -339,7 +339,7 @@ class TestImportExport:
         document = client.get(
             f"/api/rulesets/{ruleset['id']}/export", headers=gm_headers
         ).json()
-        assert document["$schema"] == "grimoire://ruleset/v1"
+        assert document["$schema"] == "ARKHAM://ruleset/v1"
         assert document["entries"]["spell"][0]["_id"] == "hellfire-bolt"
 
         other = _create(client, gm_headers, campaign_id=gm_campaign, name="Copy").json()

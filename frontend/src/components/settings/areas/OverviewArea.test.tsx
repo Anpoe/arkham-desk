@@ -248,7 +248,7 @@ describe('OverviewArea', () => {
     })
   })
 
-  describe('Grimoire Codex DB', () => {
+  describe('Codex DB', () => {
     it('is left off while it is not on', async () => {
       renderOverview()
       await row('settings.areas.people.title', /users/)

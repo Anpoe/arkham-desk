@@ -173,7 +173,7 @@ def submit_payload(
             if not systems:
                 system = db.get(GameSystem, resource.game_system_id) if resource.game_system_id else None
                 if system is None or not system.codex_id:
-                    raise ValueError("Link this book's game system to Grimoire Codex DB first")
+                    raise ValueError("Link this book's game system to Codex DB first")
                 systems = [system.codex_id]
             payload["systems"] = systems
         if settings.send_hashes and resource.content_hash:

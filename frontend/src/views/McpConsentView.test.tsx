@@ -45,7 +45,7 @@ describe('McpConsentView', () => {
   it('names the app, the account and, prominently, the host it returns to', async () => {
     vi.mocked(mcpSignIns.get).mockResolvedValue(signIn())
     render(<McpConsentView requestId="r1" />)
-    expect(await screen.findByText('Claude wants to use your Grimoire library')).toBeInTheDocument()
+    expect(await screen.findByText('Claude wants to use your ARKHAM library')).toBeInTheDocument()
     expect(screen.getByText('Signed in as scott')).toBeInTheDocument()
     expect(screen.getByTestId('consent-host')).toHaveTextContent('claude.ai')
     expect(mcpSignIns.get).toHaveBeenCalledWith('r1')

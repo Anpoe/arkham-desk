@@ -47,7 +47,7 @@ describe('ShareView', () => {
     expect(fetch).toHaveBeenCalledWith('/api/share/tok/meta', expect.anything())
     // The title is set in an effect after the name renders, so it is waited
     // for on its own rather than assumed to have landed with the name.
-    await waitFor(() => expect(document.title).toBe('Old Tavern - Grimoire'))
+    await waitFor(() => expect(document.title).toBe('Old Tavern - ARKHAM'))
   })
 
   it('plays audio', async () => {

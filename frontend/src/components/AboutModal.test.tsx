@@ -54,9 +54,9 @@ function renderModal(props = {}) {
 // ---------------------------------------------------------------------------
 
 describe('AboutModal — rendering', () => {
-  it('renders the About Grimoire heading', () => {
+  it('renders the About ARKHAM heading', () => {
     renderModal()
-    expect(screen.getByText('About Grimoire')).toBeInTheDocument()
+    expect(screen.getByText('About ARKHAM')).toBeInTheDocument()
   })
 
   it('renders the current version', () => {
@@ -99,7 +99,7 @@ describe('AboutModal — rendering', () => {
     const link = screen.getByRole('link', { name: /view release/i })
     expect(link).toHaveAttribute(
       'href',
-      'https://github.com/hunter-read/grimoire/releases/tag/v1.2.0'
+      'https://github.com/Anpoe/arkham-desk/releases/tag/v1.2.0'
     )
   })
 
@@ -111,7 +111,7 @@ describe('AboutModal — rendering', () => {
   it('GitHub link points to the repo root', () => {
     renderModal()
     const link = screen.getByRole('link', { name: /github repository/i })
-    expect(link).toHaveAttribute('href', 'https://github.com/hunter-read/grimoire')
+    expect(link).toHaveAttribute('href', 'https://github.com/Anpoe/arkham-desk')
   })
 
   it('renders a documentation link', () => {
@@ -162,7 +162,7 @@ describe('AboutModal — update available', () => {
     const link = screen.getByRole('link', { name: 'v2.0.0' })
     expect(link).toHaveAttribute(
       'href',
-      'https://github.com/hunter-read/grimoire/releases/tag/v2.0.0'
+      'https://github.com/Anpoe/arkham-desk/releases/tag/v2.0.0'
     )
   })
 })
@@ -189,7 +189,7 @@ describe('AboutModal — close behaviour', () => {
   it('does not call onClose when clicking inside the modal card', () => {
     const onClose = vi.fn()
     renderModal({ onClose })
-    fireEvent.click(screen.getByText('About Grimoire'))
+    fireEvent.click(screen.getByText('About ARKHAM'))
     expect(onClose).not.toHaveBeenCalled()
   })
 
@@ -231,7 +231,7 @@ describe('AboutModal — accessibility', () => {
     expect(labelId).toBeTruthy()
     const label = document.getElementById(labelId!)!
     expect(label).toBeInTheDocument()
-    expect(label.textContent).toMatch(/About Grimoire/i)
+    expect(label.textContent).toMatch(/About ARKHAM/i)
   })
 
   it('both external links open in a new tab', () => {

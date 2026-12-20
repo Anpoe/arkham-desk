@@ -163,7 +163,7 @@ router.add_api_route(
     methods=["POST"],
     summary="Set an audio cover from an existing image",
     description=(
-        "Copies an image Grimoire already holds — a library map or token, book "
+        "Copies an image ARKHAM already holds — a library map or token, book "
         "cover, or another track's artwork — into this track's cover. Body: "
         "{source_type, source_id}. GM or admin role required."
     ),

@@ -34,6 +34,10 @@ NAMES: set[str] = set()
 def _raw(name: str) -> Optional[str]:
     """``os.environ[name]``, or None when unset. The one place the environment is read."""
     NAMES.add(name)
+    if name.startswith("GRIMOIRE_CODEX_DB_"):
+        alias = name.replace("GRIMOIRE_", "ARKHAM_", 1)
+        NAMES.add(alias)
+        return os.environ.get(alias, os.environ.get(name))
     return os.environ.get(name)
 
 
@@ -172,6 +176,7 @@ BASE_URL = _str_env("BASE_URL", "http://localhost:9481").rstrip("/")
 
 LIBRARY_PATH = _str_env("LIBRARY_PATH", "./library")
 DATA_PATH = _str_env("DATA_PATH", "./data")
+ARKHAM_DESKTOP = _bool_env("ARKHAM_DESKTOP", False)
 # PostgreSQL instead of the SQLite file under DATA_PATH, as a URL:
 # postgresql://user:password@host:5432/grimoire. Unset (the default) keeps SQLite.
 DATABASE_URL = _str_env("DATABASE_URL", "").strip()

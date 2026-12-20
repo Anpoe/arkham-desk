@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Module } from './store'
+import type { Module, Settings } from './store'
 import api from '../../api/client'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom'
@@ -13,6 +13,96 @@ it('preserves page references when splitting a long source', () => {
   expect(parts.every((p) => p.length <= 23000)).toBe(true)
   expect(parts[1]).toMatch(/^【第1页】/)
   expect(parts.join('').replaceAll('【第1页】', '')).toBe('a'.repeat(24000) + '【第2页】下一页')
+})
+
+it('creates a campaign from one source and keeps the book out of the prep queue', async () => {
+  const original: Module = {
+    id: 'book',
+    storyId: 's',
+    system: 'coc',
+    entries: [],
+    title: '原书',
+    source: '第一章 港口\n调查码头\n第二章 灯塔\n查看日志',
+  }
+  const saved = vi.fn()
+  function Library() {
+    const [modules, setModules] = useState([original])
+    const [settings, setSettings] = useState<Settings>({
+      stories: [{ id: 's', name: '海港旧事', campaign: true }],
+    })
+    function saveSettings(next: Settings, chapters: Module[] = []) {
+      saved(next, chapters)
+      setModules([...modules, ...chapters])
+      setSettings(next)
+    }
+    return <Outlet context={{ modules, settings, saveSettings, saveModule: vi.fn() }} />
+  }
+  render(
+    <MemoryRouter initialEntries={['/prep?module=book']}>
+      <Routes>
+        <Route element={<Library />}>
+          <Route path="/prep" element={<Prep />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  )
+  fireEvent.click(screen.getByRole('button', { name: '模组原文' }))
+  fireEvent.click(screen.getByRole('button', { name: '长模组分章' }))
+  expect(await screen.findByLabelText('第2章起始行')).toHaveValue(3)
+  fireEvent.click(screen.getByRole('button', { name: '创建章节' }))
+  fireEvent.click(await screen.findByRole('button', { name: '按章备团' }))
+  const [settings, chapters] = saved.mock.calls[0] as [Settings, Module[]]
+  expect(chapters.map((m) => m.source).join('')).toBe(original.source)
+  expect(settings.stories?.[0]).toMatchObject({ books: ['book'], order: chapters.map((m) => m.id) })
+  const dialog = within(screen.getByRole('dialog'))
+  expect(dialog.getByText('已选 2 / 2 章')).toBeVisible()
+  expect(dialog.queryByText('原书')).toBeNull()
+})
+
+it('keeps the story heading and resume target while moving chapters and changing status', async () => {
+  const initial: Module[] = ['海港', '旧塔'].map((title, i) => ({
+    title,
+    id: String(i),
+    system: 'coc',
+    storyId: 'test',
+    entries: [],
+    editedAt: 20 - i,
+  }))
+  const write = vi.fn()
+  function Library() {
+    const [modules, setModules] = useState(initial)
+    const [settings, saveSettings] = useState<Settings>({
+      stories: [{ name: '回声', id: 'test', campaign: true, order: ['0', '1'] }],
+    })
+    function saveModule(m: Module, options?: unknown) {
+      write(m, options)
+      setModules([m, ...modules.filter((x) => x.id !== m.id)])
+    }
+    return <Outlet context={{ modules, settings, saveSettings, saveModule }} />
+  }
+  const { container } = render(
+    <MemoryRouter initialEntries={['/prep?story=test']}>
+      <Routes>
+        <Route element={<Library />}>
+          <Route path="/prep" element={<Prep />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  )
+  expect(screen.getByRole('heading', { name: '回声' })).toBeVisible()
+  expect(screen.queryByText('最近备团')).toBeNull()
+  expect(screen.getAllByRole('button', { name: '全局资料' })).toHaveLength(1)
+  fireEvent.keyDown(container.querySelector('.gc-order-handle')!, { key: 'ArrowDown' })
+  expect(container.querySelector('.chapter-open strong')).toHaveTextContent('旧塔')
+  fireEvent.click(screen.getByRole('button', { name: /旧塔 章节状态/ }))
+  fireEvent.click(await screen.findByRole('menuitemradio', { name: '进行中' }))
+  expect(write).toHaveBeenCalledWith(
+    expect.objectContaining({ id: '1', chapterStatus: '进行中' }),
+    { preserveEditedAt: true }
+  )
+  expect(container.querySelector('.story-recent')).toHaveTextContent('海港')
+  fireEvent.click(screen.getByText('继续备团'))
+  expect(await screen.findByLabelText('模组名')).toHaveValue('海港')
 })
 
 it('names an empty module before adding a private manual entry', async () => {
@@ -168,11 +258,13 @@ it('resumes the saved segment after a remount without duplicating or overwriting
     .mockResolvedValueOnce({ entries: [{ kind: '人物', name: '甲', text: '原始' }] })
     .mockRejectedValueOnce(Error('模型服务限流'))
     .mockResolvedValueOnce({ entries: [{ kind: '地点', name: '乙', text: '第二段' }] })
-    .mockResolvedValue({ exposures: [], additions: [] })
+    .mockResolvedValue({ exposures: [], additions: [], changes: [] })
   try {
     const view = mount()
     expect(screen.getByText('AI 解析').closest('button')).toBeDisabled()
-    expect(within(screen.getByLabelText('AI 备团规则')).getByRole('option', { name: 'D&D 5e' })).toBeEnabled()
+    expect(
+      within(screen.getByLabelText('AI 备团规则')).getByRole('option', { name: 'D&D 5e' })
+    ).toBeEnabled()
     fireEvent.change(screen.getByLabelText('AI 备团规则'), { target: { value: 'coc' } })
     fireEvent.click(screen.getByText('AI 解析'))
     await screen.findByText(/模型服务限流/)
@@ -192,6 +284,7 @@ it('resumes the saved segment after a remount without duplicating or overwriting
       '/table/parse',
       '/table/prep-proof',
       '/table/prep-proof',
+      '/table/review',
     ])
     expect(modules[0].entries).toMatchObject([{ text: '手改' }, { name: '乙' }])
     expect(modules[0]).not.toHaveProperty('prep', expect.anything())
@@ -220,7 +313,9 @@ it('limits automatic retries and persists the smaller pending segment', async ()
       </MemoryRouter>
     )
     expect(screen.getByText('AI 解析').closest('button')).toBeDisabled()
-    expect(within(screen.getByLabelText('AI 备团规则')).getByRole('option', { name: 'D&D 5e' })).toBeEnabled()
+    expect(
+      within(screen.getByLabelText('AI 备团规则')).getByRole('option', { name: 'D&D 5e' })
+    ).toBeEnabled()
     fireEvent.change(screen.getByLabelText('AI 备团规则'), { target: { value: 'coc' } })
     fireEvent.click(screen.getByText('AI 解析'))
     await screen.findByText(/可从断点继续/, {}, { timeout: 4000 })
@@ -260,13 +355,74 @@ it.each([
   ['', '雨夜', '雨夜'],
   ['手写标题', '雨夜', '手写标题'],
   ['', '虚构标题', ''],
-])('names pasted sources with supported titles only (%s / %s)', async (title, suggestedTitle, expected) => {
-  const modules = [{ id: 'a', title, system: 'coc', entries: [], source: '雨夜\n窗外有雨。' }]
-  const saveModule = vi.fn((value) => { modules[0] = value })
+])(
+  'names pasted sources with supported titles only (%s / %s)',
+  async (title, suggestedTitle, expected) => {
+    const modules = [{ id: 'a', title, system: 'coc', entries: [], source: '雨夜\n窗外有雨。' }]
+    const saveModule = vi.fn((value) => {
+      modules[0] = value
+    })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.spyOn(api, 'post')
+      .mockResolvedValueOnce({
+        suggestedTitle,
+        entries: [{ kind: '地点', name: '书房', text: '窗外有雨' }],
+      })
+      .mockResolvedValue({ exposures: [], additions: [] })
+    try {
+      render(
+        <MemoryRouter initialEntries={['/prep?module=a&step=paste']}>
+          <Routes>
+            <Route element={<Outlet context={{ modules, saveModule, settings: {} }} />}>
+              <Route path="/prep" element={<Prep />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      )
+      fireEvent.change(screen.getByLabelText('AI 备团规则'), { target: { value: 'coc' } })
+      fireEvent.click(screen.getByText('AI 解析'))
+      await screen.findByText(/已解析 1 条/)
+      expect(modules[0].title).toBe(expected)
+    } finally {
+      vi.restoreAllMocks()
+    }
+  }
+)
+
+it('resolves typed links before polishing without automatic supplemental calls', async () => {
+  const modules = [
+    {
+      id: 'a',
+      title: '城堡',
+      system: 'coc',
+      entries: [],
+      source: '【第1页】甲走进书馆，书馆就是城堡图书馆。',
+    },
+  ]
+  const saveModule = vi.fn((next) => {
+    modules[0] = structuredClone(next)
+  })
   vi.spyOn(window, 'confirm').mockReturnValue(true)
-  vi.spyOn(api, 'post')
-    .mockResolvedValueOnce({ suggestedTitle, entries: [{ kind: '地点', name: '书房', text: '窗外有雨' }] })
-    .mockResolvedValue({ exposures: [], additions: [] })
+  const call = vi
+    .spyOn(api, 'post')
+    .mockResolvedValueOnce({
+      entries: [
+        {
+          kind: '人物',
+          name: '甲',
+          text: '读者',
+          links: [{ to: '地点：城堡图书馆', label: '前往' }],
+        },
+        {
+          kind: '地点',
+          name: '城堡图书馆',
+          text: '借阅处',
+          sources: [{ page: 1, quote: '城堡图书馆' }],
+        },
+      ],
+    })
+    .mockResolvedValueOnce({ exposures: [], additions: [] })
+    .mockResolvedValueOnce({ changes: [] })
   try {
     render(
       <MemoryRouter initialEntries={['/prep?module=a&step=paste']}>
@@ -279,8 +435,15 @@ it.each([
     )
     fireEvent.change(screen.getByLabelText('AI 备团规则'), { target: { value: 'coc' } })
     fireEvent.click(screen.getByText('AI 解析'))
-    await screen.findByText(/已解析 1 条/)
-    expect(modules[0].title).toBe(expected)
+    await screen.findByText(/已解析 2 条/)
+    expect(call.mock.calls.map((c) => c[0])).toEqual([
+      '/table/parse',
+      '/table/prep-proof',
+      '/table/review',
+    ])
+    const rows = saveModule.mock.calls.at(-1)?.[0].entries
+    expect(saveModule.mock.calls.at(-1)?.[0].prepOriginal[0].links[0].to).toBe('地点：城堡图书馆')
+    expect(rows[0].links).toEqual([{ to: rows[1].id, label: '前往' }])
   } finally {
     vi.restoreAllMocks()
   }

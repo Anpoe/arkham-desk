@@ -39,7 +39,7 @@ export default function DisclosureEditor({
             aria-label="披露条件"
             rows={5}
             value={value}
-            placeholder="[直接]进入房间→看到桌子"
+            title="[直接]进入房间→看到桌子"
             onChange={(e) => change(e.target.value)}
           />
         ) : (
@@ -51,7 +51,7 @@ export default function DisclosureEditor({
                 {match && grades.includes(grade) ? (
                   <>
                     <label className="folio-grade">
-                      检定等级
+                      <span>检定等级</span>
                       <select
                         value={grade}
                         aria-label={'检定等级 ' + (i + 1)}
@@ -65,9 +65,9 @@ export default function DisclosureEditor({
                       </select>
                     </label>
                     <label>
-                      触发条件
+                      <span>触发条件</span>
                       <input
-                        placeholder={
+                        title={
                           system === 'dnd'
                             ? grade === '直接'
                               ? '例：进入房间 / 白天接触'
@@ -86,10 +86,10 @@ export default function DisclosureEditor({
                       />
                     </label>
                     <label>
-                      可透露内容
+                      <span>可透露内容</span>
                       <textarea
                         rows={1}
-                        placeholder={
+                        title={
                           system === 'dnd'
                             ? grade === '直接'
                               ? '例：可直接念给玩家的描述'

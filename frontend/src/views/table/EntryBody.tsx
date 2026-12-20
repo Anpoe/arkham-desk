@@ -1,3 +1,4 @@
+import StatGroup from './StatGroup'
 import { useState } from 'react'
 import { LuFileText, LuLayoutTemplate, LuPlus, LuX } from 'react-icons/lu'
 import { RecordText } from './records'
@@ -49,6 +50,7 @@ export default function EntryBody({
   template,
   kind,
   system,
+  heading = '条目内容',
   sections = [],
   entries,
   currentId,
@@ -59,6 +61,7 @@ export default function EntryBody({
   template?: string
   kind?: string
   system?: System
+  heading?: string
   sections?: EntrySectionDef[]
   entries?: Entry[]
   currentId?: string
@@ -68,7 +71,7 @@ export default function EntryBody({
   const [raw, setRaw] = useState(false)
   const [customDrafts, setCustomDrafts] = useState<{ label: string; body: string }[]>([])
   const isTable = kind === '随机表'
-  const isMonster = system === 'dnd' && kind === '怪物'
+  const isMonster = system === 'dnd' && kind === '怪物' && !sections.length
   const hasStructured = isTable || isMonster || sections.length > 0
   const structured = hasStructured && !raw
   const { values, extras } =
@@ -79,7 +82,9 @@ export default function EntryBody({
   const addCustomSection = () => {
     setPreview(false)
     if (isMonster) {
-      const next = text.trim() ? `${text.trim()}\n【自定义小节】\n补充内容` : '【自定义小节】\n补充内容'
+      const next = text.trim()
+        ? `${text.trim()}\n【自定义小节】\n补充内容`
+        : '【自定义小节】\n补充内容'
       change(next)
       return
     }
@@ -89,17 +94,18 @@ export default function EntryBody({
   return (
     <div className="folio-body">
       <div className="folio-bar">
-        <LuFileText />
-        条目内容
+        <strong>
+          <LuFileText /> {heading}
+        </strong>
         {!preview && structured && !isTable && (
-          <button type="button" onClick={addCustomSection}>
+          <button type="button" aria-label="添加小节" title="添加小节" onClick={addCustomSection}>
             <LuPlus />
-            添加小节
+            小节
           </button>
         )}
         {!preview && hasStructured && (
           <button type="button" aria-pressed={raw} onClick={() => setRaw(!raw)}>
-            {raw ? '分项填写' : '原文编辑'}
+            {raw ? '分项' : '原文'}
           </button>
         )}
         {!preview && !structured && template && !text.trim() && (
@@ -109,7 +115,7 @@ export default function EntryBody({
           </button>
         )}
         <button aria-pressed={preview} onClick={() => setPreview(!preview)}>
-          {preview ? '编辑正文' : '预览正文'}
+          {preview ? '编辑' : '预览'}
         </button>
       </div>
       {preview ? (
@@ -126,32 +132,46 @@ export default function EntryBody({
       ) : structured && isMonster ? (
         <MonsterEditor text={text} change={change} entries={entries} currentId={currentId} />
       ) : structured ? (
-        <div className="folio-sections fade-in">
-          {sections.map((sec) => (
-            <label key={sec.label} className="folio-section-field">
-              <span>{sec.label}</span>
-              <MentionTextarea
-                entries={entries}
-                currentId={currentId}
-                aria-label={sec.label}
-                placeholder={(sec.hint || `填写${sec.label}…`) + '（输入 @ 可引用词条）'}
-                value={values.get(sec.label) ?? ''}
-                rows={sec.rows ?? 2}
-                onChange={(val) => {
-                  const next = new Map(values)
-                  next.set(sec.label, val)
-                  change(serializeSections(sections, next, extras))
-                }}
-              />
-            </label>
-          ))}
+        <div className="folio-sections archive-sections fade-in" data-kind={kind}>
+          {sections.map((sec) => {
+            const editor = (
+              <label key={sec.label} className="folio-section-field" data-field={sec.label}>
+                <span title={sec.hint}>{sec.label}</span>
+                <MentionTextarea
+                  entries={entries}
+                  currentId={currentId}
+                  aria-label={sec.label}
+                  title={[sec.hint, '输入 @ 引用条目'].filter(Boolean).join(' · ')}
+                  aria-description={sec.hint}
+                  value={values.get(sec.label) ?? ''}
+                  rows={sec.rows ?? 2}
+                  onChange={(val) => {
+                    const next = new Map(values)
+                    next.set(sec.label, val)
+                    change(serializeSections(sections, next, extras))
+                  }}
+                />
+              </label>
+            )
+            return kind === '怪物' && system === 'coc' && heading === '能力与战斗' ? (
+              <StatGroup
+                key={sec.label}
+                title={sec.label}
+                count={values.get(sec.label)?.trim().split('\n').filter(Boolean).length ?? 0}
+              >
+                {editor}
+              </StatGroup>
+            ) : (
+              editor
+            )
+          })}
           {extras.map((ex, i) => (
             <div key={`extra-${i}`} className="folio-section-field folio-custom-section">
               <div className="folio-custom-head">
                 <input
                   aria-label={`自定义小节标题 ${i + 1}`}
                   value={ex.label ?? ''}
-                  placeholder="小节标题（如：特殊机制、DM备注）"
+                  placeholder="小节标题"
                   onChange={(e) => {
                     const nextExtras = extras.map((x, j) =>
                       j === i ? { ...x, label: e.target.value } : x
@@ -177,9 +197,7 @@ export default function EntryBody({
                 value={ex.body}
                 rows={3}
                 onChange={(val) => {
-                  const nextExtras = extras.map((x, j) =>
-                    j === i ? { ...x, body: val } : x
-                  )
+                  const nextExtras = extras.map((x, j) => (j === i ? { ...x, body: val } : x))
                   change(serializeSections(sections, values, nextExtras))
                 }}
               />
@@ -191,12 +209,10 @@ export default function EntryBody({
                 <input
                   aria-label={`新小节标题 ${i + 1}`}
                   value={cd.label}
-                  placeholder="小节标题（如：特殊机制、DM备注）"
+                  placeholder="小节标题"
                   onChange={(e) => {
                     const label = e.target.value
-                    setCustomDrafts((prev) =>
-                      prev.map((x, j) => (j === i ? { ...x, label } : x))
-                    )
+                    setCustomDrafts((prev) => prev.map((x, j) => (j === i ? { ...x, label } : x)))
                   }}
                 />
                 <button
@@ -211,7 +227,7 @@ export default function EntryBody({
                 entries={entries}
                 currentId={currentId}
                 aria-label="新小节内容"
-                placeholder="输入内容（输入 @ 可引用词条），填写后自动保存…"
+                title="输入 @ 引用条目"
                 value={cd.body}
                 rows={2}
                 onChange={(val) => {
@@ -235,7 +251,8 @@ export default function EntryBody({
           currentId={currentId}
           className="fade-in"
           aria-label="条目内容"
-          placeholder={template || '记录细节、触发条件和关联线索…（输入 @ 可引用词条）'}
+          placeholder={template || '记录内容…'}
+          title="输入 @ 引用条目"
           value={text}
           rows={10}
           onChange={change}

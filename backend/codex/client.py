@@ -2,7 +2,7 @@
 
 Every call is synchronous, bounded (timeout, response size) and raises
 ``CodexError`` with a message safe to show the user, so a Grimoire Codex DB outage reads as
-"couldn't reach Grimoire Codex DB" in the UI rather than a 500.
+"couldn't reach Codex DB" in the UI rather than a 500.
 """
 import json
 from typing import Any, Optional
@@ -41,9 +41,9 @@ def http_error(exc: CodexError) -> HTTPException:
     if isinstance(exc, CodexDisabled):
         return HTTPException(400, str(exc))
     if exc.status == 404:
-        return HTTPException(404, "That record is not in Grimoire Codex DB")
+        return HTTPException(404, "That record is not in Codex DB")
     if exc.status == 401:
-        return HTTPException(400, "Grimoire Codex DB rejected the API token. Check GRIMOIRE_CODEX_DB_API_TOKEN.")
+        return HTTPException(400, "Codex DB rejected the API token. Check ARKHAM_CODEX_DB_API_TOKEN.")
     if exc.status is not None and 400 <= exc.status < 500:
         return HTTPException(exc.status, str(exc))
     return HTTPException(502, str(exc))
@@ -57,7 +57,7 @@ def _message(status: int, body: bytes) -> str:
             return data["error"]
     except ValueError:
         pass
-    return f"Grimoire Codex DB returned HTTP {status}"
+    return f"Codex DB returned HTTP {status}"
 
 
 def request(
@@ -77,9 +77,9 @@ def request(
     reads it applies the account's own settings, such as explicit content.
     """
     if not settings.enabled:
-        raise CodexDisabled("Grimoire Codex DB is not configured on this server")
+        raise CodexDisabled("Codex DB is not configured on this server")
     headers = {
-        "User-Agent": f"Grimoire/{config.VERSION}",
+        "User-Agent": f"ARKHAM/{config.VERSION}",
         "Accept": "application/json",
         "Authorization": f"Bearer {settings.token}",
     }
@@ -100,16 +100,16 @@ def request(
                 for chunk in response.iter_bytes():
                     total += len(chunk)
                     if total > MAX_BYTES:
-                        raise CodexError("Grimoire Codex DB sent a response that is too large")
+                        raise CodexError("Codex DB sent a response that is too large")
                     chunks.append(chunk)
                 status = response.status_code
     except httpx.TimeoutException as exc:
-        raise CodexError("Grimoire Codex DB did not answer in time") from exc
+        raise CodexError("Codex DB did not answer in time") from exc
     except httpx.InvalidURL as exc:
         # Not an ``HTTPError``: without this a malformed address would be a 500.
-        raise CodexError("Could not reach Grimoire Codex DB: the request address is not valid") from exc
+        raise CodexError("Could not reach Codex DB: the request address is not valid") from exc
     except httpx.HTTPError as exc:
-        raise CodexError(f"Could not reach Grimoire Codex DB: {exc}") from exc
+        raise CodexError(f"Could not reach Codex DB: {exc}") from exc
 
     raw = b"".join(chunks)
     if status >= 400:
@@ -117,7 +117,7 @@ def request(
     try:
         return json.loads(raw)
     except ValueError as exc:
-        raise CodexError("Grimoire Codex DB sent a response that is not JSON") from exc
+        raise CodexError("Codex DB sent a response that is not JSON") from exc
 
 
 def match_book(settings: CodexSettings, signals: dict[str, Any]) -> dict[str, Any]:
@@ -140,7 +140,7 @@ def _segment(value: str) -> str:
     percent-encoded; ``.`` and ``..`` stay unreserved under encoding, so they are refused.
     """
     if value in ("", ".", ".."):
-        raise CodexError("That is not a Grimoire Codex DB record id", 400)
+        raise CodexError("That is not a Codex DB record id", 400)
     return quote(value, safe="")
 
 
@@ -166,7 +166,7 @@ def upload_cover(settings: CodexSettings, data: bytes, content_type: str) -> str
     result = request(settings, "POST", "/uploads", content=data, content_type=content_type)
     key = result.get("key") if isinstance(result, dict) else None
     if not isinstance(key, str) or not key.startswith("covers/"):
-        raise CodexError("Grimoire Codex DB did not accept the cover")
+        raise CodexError("Codex DB did not accept the cover")
     return key
 
 

@@ -32,7 +32,7 @@ describe('ApiKeyReveal', () => {
     )
     expect(screen.getByText('Connect an AI assistant (Claude Code):')).toBeInTheDocument()
     expect(screen.getByTestId('api-key-mcp-example')).toHaveTextContent(
-      `claude mcp add --transport http grimoire ${window.location.origin}/mcp --header "X-API-Key: grim_secret"`
+      `claude mcp add --transport http ARKHAM ${window.location.origin}/mcp --header "X-API-Key: grim_secret"`
     )
     expect(screen.getByText(/at least Read on Search/)).toBeInTheDocument()
   })

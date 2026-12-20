@@ -78,7 +78,7 @@ describe('SidecarExportSection', () => {
     expect(formatBox('nfo')).not.toBeChecked()
   })
 
-  it('offers every format Grimoire can write', async () => {
+  it('offers every format ARKHAM can write', async () => {
     render(<SidecarExportSection />)
 
     await waitFor(() => expect(sidecars.get).toHaveBeenCalled())
@@ -205,7 +205,7 @@ describe('SidecarExportSection', () => {
       failed: 0,
       covers: 0,
       read_only: false,
-      errors: ['handbook.opf: exists and was not written by Grimoire'],
+      errors: ['handbook.opf: exists and was not written by ARKHAM'],
     })
     render(<SidecarExportSection />)
     await waitFor(() => expect(sidecars.get).toHaveBeenCalled())
@@ -214,7 +214,7 @@ describe('SidecarExportSection', () => {
 
     expect(await screen.findByText('maintenance.sidecars.skippedForeign')).toBeInTheDocument()
     expect(
-      screen.getByText('handbook.opf: exists and was not written by Grimoire')
+      screen.getByText('handbook.opf: exists and was not written by ARKHAM')
     ).toBeInTheDocument()
   })
 

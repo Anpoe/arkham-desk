@@ -59,7 +59,7 @@ def _send(s: CodexSettings, entity_type: EntityType, marked: set[str], unmarked:
         try:
             call(s, entity_type, codex_id)
         except CodexError as exc:
-            log.warning("Grimoire Codex DB collection update for %s %s failed: %s", entity_type, codex_id, exc)
+            log.warning("Codex DB collection update for %s %s failed: %s", entity_type, codex_id, exc)
             if exc.status is None:
                 return
 
@@ -118,7 +118,7 @@ def sync_all(db: Session, s: CodexSettings) -> dict[str, Any]:
     release_connection(db)
     result = client.collection_sync(s, books, systems)
     if not isinstance(result, dict):
-        raise CodexError("Grimoire Codex DB sent a collection sync reply Grimoire cannot read")
+        raise CodexError("Codex DB sent a collection sync reply ARKHAM cannot read")
     unknown = result.get("unknown")
     unknown = unknown if isinstance(unknown, dict) else {}
     return {

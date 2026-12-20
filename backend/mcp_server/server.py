@@ -42,7 +42,7 @@ PRINCIPAL_STATE = "mcp_principal"
 # Handed to the model on connect, alongside the tool list. Unlike API docs this
 # is read by the model, so it says when to reach for Grimoire, not how to call it.
 INSTRUCTIONS = (
-    "Grimoire is the user's self-hosted library of tabletop RPG books (PDFs and "
+    "ARKHAM is the user's self-hosted library of tabletop RPG books (PDFs and "
     "other formats), maps, tokens and audio, with full-text search over book pages. "
     "Use it when the user asks about rules, monsters, spells, setting lore or "
     "anything else that might be in a book they own, and cite the book and page "
@@ -170,7 +170,7 @@ async def _complete(ctx: Ctx, params: types.CompleteRequestParams) -> types.Comp
 def build_server() -> Server[Any]:
     """The low-level SDK server with Grimoire's handlers registered."""
     return Server(
-        "grimoire",
+        "ARKHAM",
         version=config.VERSION,
         instructions=INSTRUCTIONS,
         get_tool_input_schema=_tool_input_schema,

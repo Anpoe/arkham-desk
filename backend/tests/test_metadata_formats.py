@@ -40,13 +40,19 @@ FIELDS = {
 
 
 class TestSidecarPath:
+    def test_update_existing_legacy_sidecar_without_creating_a_second_copy(self, tmp_path):
+        existing = tmp_path / "Guide.grimoire.json"
+        existing.write_text("Grimoire metadata sidecar v1", encoding="utf-8")
+        assert sidecar_path(str(tmp_path / "Guide.pdf"), "json") == str(existing)
+        assert is_grimoire_generated(existing.read_text(encoding="utf-8"))
+
     @pytest.mark.parametrize(
         "fmt,expected",
         [
             ("opf", "/lib/books/phb.opf"),
             ("nfo", "/lib/books/phb.nfo"),
-            ("json", "/lib/books/phb.grimoire.json"),
-            ("yaml", "/lib/books/phb.grimoire.yaml"),
+            ("json", "/lib/books/phb.ARKHAM.json"),
+            ("yaml", "/lib/books/phb.ARKHAM.yaml"),
         ],
     )
     def test_path_sits_next_to_the_content(self, fmt, expected):
@@ -183,7 +189,7 @@ class TestYaml:
         assert "- Jeremy Crawford\n" in render_yaml(FIELDS)
 
     def test_leads_with_a_human_readable_marker_comment(self):
-        assert render_yaml(FIELDS).startswith("# Grimoire metadata sidecar v1\n")
+        assert render_yaml(FIELDS).startswith("# ARKHAM metadata sidecar v1\n")
 
 
 class TestDatePrecision:

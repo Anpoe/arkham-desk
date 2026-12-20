@@ -399,7 +399,7 @@ describe('TagsView - screen readers', () => {
     const forest = await screen.findByRole('link', { name: /forest/i })
     expect(forest).toHaveAttribute('aria-current', 'true')
     expect(screen.getByRole('link', { name: /strahd/i })).not.toHaveAttribute('aria-current')
-    await waitFor(() => expect(document.title).toBe('Forest - Tags - Grimoire'))
+    await waitFor(() => expect(document.title).toBe('Forest - Tags - ARKHAM'))
   })
 
   it('says what the selected tag covers once it has loaded', async () => {

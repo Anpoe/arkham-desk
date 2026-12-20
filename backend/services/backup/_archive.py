@@ -30,10 +30,10 @@ from ...config import (
 )
 from ._config import backup_settings
 from ._os_cache import ArchiveCacheRelease, IncompleteCopyError, drop_cached
-from ._store import BackupRecord, prune_backups, record_for
+from ._store import BACKUP_PREFIX, BackupRecord, prune_backups, record_for
 
 MANIFEST_NAME = "details.json"
-DB_ARCHIVE_NAME = "grimoire.db"
+DB_ARCHIVE_NAME = "ARKHAM.db"
 TABLE_DB_ARCHIVE_NAME = "table.sqlite3"
 
 # Directories copied into the archive, as (absolute source, name inside the zip).
@@ -132,7 +132,7 @@ def _create_backup(db: Any, trigger: str) -> BackupRecord:
     # Colons are illegal in filenames on Windows and awkward everywhere, so the
     # timestamp is compact: grimoire-backup-20260821T140355Z.zip
     stamp = created.strftime("%Y%m%dT%H%M%SZ")
-    filename = f"grimoire-backup-{stamp}.zip"
+    filename = f"{BACKUP_PREFIX}{stamp}.zip"
     final_path = os.path.join(config.directory, filename)
 
     # Assemble into a temp file in the same directory, then rename into place.
@@ -188,7 +188,7 @@ def _create_backup(db: Any, trigger: str) -> BackupRecord:
                 counts[arc_root] = _add_directory(copier, source, arc_root)
 
             manifest = {
-                "app": "grimoire",
+                "app": "ARKHAM",
                 "version": VERSION,
                 "created_at": created.isoformat().replace("+00:00", "Z"),
                 "trigger": trigger,

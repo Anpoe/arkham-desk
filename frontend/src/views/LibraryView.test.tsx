@@ -668,7 +668,7 @@ describe('LibraryView', () => {
     mockGet.mockResolvedValue([makeSystem()])
     renderView()
     expect(await screen.findByRole('heading', { level: 1, name: 'Library' })).toBeInTheDocument()
-    expect(document.title).toBe('Library - Grimoire')
+    expect(document.title).toBe('Library - ARKHAM')
     // The systems grid is a list, so a screen reader can say how many.
     expect(screen.getAllByRole('list').length).toBeGreaterThan(0)
   })

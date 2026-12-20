@@ -49,7 +49,7 @@ beforeEach(() => {
     themeId: '',
     installed: [THEME],
     builtIn: [
-      { id: '', name: 'Grimoire', app_mode: 'grimoire' },
+      { id: '', name: 'ARKHAM', app_mode: 'grimoire' },
       { id: 'codex', name: 'Codex', app_mode: 'codex' },
     ],
     loaded: true,
@@ -80,7 +80,7 @@ describe('AppearanceSection', () => {
   it('lists installed themes alongside the built-in ones', async () => {
     render(<AppearanceSection />)
 
-    expect(await screen.findByText('Grimoire')).toBeInTheDocument()
+    expect(await screen.findByText('ARKHAM')).toBeInTheDocument()
     expect(screen.getByText('Midnight')).toBeInTheDocument()
   })
 
@@ -220,7 +220,7 @@ describe('AppearanceSection', () => {
   })
 
   it('keeps the pasted text when the server rejects the theme', async () => {
-    vi.mocked(api.post).mockRejectedValue(new Error('sets no colours Grimoire recognises'))
+    vi.mocked(api.post).mockRejectedValue(new Error('sets no colours ARKHAM recognises'))
     render(<AppearanceSection />)
 
     await userEvent.click(await screen.findByText('appearance.import'))
@@ -259,7 +259,7 @@ describe('AppearanceSection', () => {
 
   it('groups the theme radios under their heading', async () => {
     render(<AppearanceSection />)
-    await screen.findByText('Grimoire')
+    await screen.findByText('ARKHAM')
     expect(screen.getByRole('radiogroup', { name: 'appearance.yourThemes' })).toBeInTheDocument()
   })
 

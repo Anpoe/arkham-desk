@@ -38,11 +38,11 @@ _installed: frozenset[str] | None = None
 
 
 def _probe_tesseract() -> bool:
-    """Return True if pytesseract is importable and the tesseract binary runs."""
+    """Return True if the configured OCR engine can load."""
     try:
-        import pytesseract  # local import keeps startup light on slim images
+        from . import ocr_engine
 
-        pytesseract.get_tesseract_version()
+        ocr_engine.probe()
         return True
     except Exception as exc:  # ImportError, TesseractNotFoundError, etc.
         logger.debug(f"Tesseract not available: {exc}")
@@ -136,9 +136,9 @@ def installed_languages() -> frozenset[str]:
     global _installed
     if _installed is None:
         try:
-            import pytesseract
+            from . import ocr_engine
 
-            _installed = frozenset(pytesseract.get_languages(config=""))
+            _installed = ocr_engine.languages()
         except Exception as exc:  # ImportError, TesseractNotFoundError, etc.
             logger.debug(f"Could not list Tesseract languages: {exc}")
             _installed = frozenset()
@@ -223,9 +223,9 @@ def requeue_failed_books(session: Session) -> int:
 def _ocr_task(image: Image.Image, result: list, exc: list) -> None:
     """Worker executed in a daemon thread by ocr_image."""
     try:
-        import pytesseract
+        from . import ocr_engine
 
-        result[0] = pytesseract.image_to_string(image, lang=effective_languages())
+        result[0] = ocr_engine.recognize(image, effective_languages())
     except Exception as e:
         exc[0] = e
 

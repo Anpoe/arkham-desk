@@ -22,6 +22,10 @@ def _write_ignore(directory: Path, *lines: str) -> None:
 
 
 class TestNoIgnoreFile:
+    def test_legacy_ignore_file_is_still_read(self, tmp_path):
+        (tmp_path / ".grimoireignore").write_text("*.pdf\n", encoding="utf-8")
+        assert IgnoreMatcher(str(tmp_path)).is_ignored(str(tmp_path / "book.pdf"), is_dir=False)
+
     def test_nothing_ignored_without_file(self):
         root = _mk_root()
         m = IgnoreMatcher(str(root))

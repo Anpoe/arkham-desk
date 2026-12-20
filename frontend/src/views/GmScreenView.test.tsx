@@ -301,7 +301,7 @@ describe('GmScreenView', () => {
 
   it('exports the board as a file', async () => {
     api.exportBoard.mockResolvedValue({
-      format: 'grimoire://gm-screen/v1',
+      format: 'ARKHAM://gm-screen/v1',
       name: 'The Tithe',
       panels: [],
     })

@@ -138,7 +138,7 @@ class TestSettings:
         assert body["locked"] == ["send_hashes", "url"]
         r = client.put("/api/codex/settings", json={"url": "https://x.test"}, headers=admin_headers)
         assert r.status_code == 400
-        assert "GRIMOIRE_CODEX_DB_URL" in r.json()["detail"]
+        assert "ARKHAM_CODEX_DB_URL" in r.json()["detail"]
 
     def test_an_api_key_cannot_change_the_address(self, client, admin_headers, fake):
         """Requests to the address carry the token, so moving it needs a session."""
@@ -193,7 +193,7 @@ class TestSettings:
         fake.on("GET", "/api/v1/me", status=401, body={"error": "Invalid API token"})
         r = client.post("/api/codex/test", headers=admin_headers)
         assert r.status_code == 400
-        assert "GRIMOIRE_CODEX_DB_API_TOKEN" in r.json()["detail"]
+        assert "ARKHAM_CODEX_DB_API_TOKEN" in r.json()["detail"]
 
     def test_connection_failure_is_a_502(self, client, admin_headers, fake):
         def boom(_req):

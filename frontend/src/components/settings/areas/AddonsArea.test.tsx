@@ -42,7 +42,7 @@ describe('AddonsArea', () => {
   })
 
   // Grimoire Codex DB moved to the Metadata area.
-  it('no longer holds Grimoire Codex DB', async () => {
+  it('no longer holds Codex DB', async () => {
     render(<AddonsArea />)
     await screen.findByText('addons.categories.metadata')
     expect(screen.queryByText('codex.settings.title')).toBeNull()

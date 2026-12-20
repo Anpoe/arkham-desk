@@ -77,7 +77,7 @@ def _find_campaign(ctx: ToolContext, wanted: str) -> Optional[dict[str, Any]]:
 
 
 _PREP_ASK = (
-    "Using the Grimoire tools: read the most recent session notes in its wiki and any "
+    "Using the ARKHAM tools: read the most recent session notes in its wiki and any "
     "other pages that matter, then give me a short recap of where things stand, the "
     "open threads, a few scenes I could run, and the NPCs, monsters and rules I'll "
     "need - with book and page references from my library (search_library). Don't "
@@ -123,7 +123,7 @@ def _answer_from_my_books(args: dict[str, str], ctx: ToolContext) -> list[dict[s
     return [
         _user_text(
             "For the rest of this conversation, answer my rules and lore questions from "
-            "my own books in Grimoire, not from memory. For each one: search with "
+            "my own books in ARKHAM, not from memory. For each one: search with "
             "search_library (try other words for the same thing if the first search "
             "misses), read the relevant pages in full with read_pages, and quote the "
             "text with its book and page. If my books don't cover it, say so. Ask me "

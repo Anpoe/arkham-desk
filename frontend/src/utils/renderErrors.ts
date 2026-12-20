@@ -9,7 +9,7 @@ import type { ErrorInfo } from 'react'
 export function logRenderError(kind: 'caught' | 'uncaught') {
   return (error: unknown, info: Pick<ErrorInfo, 'componentStack'>): void => {
     console.error(
-      `Grimoire: ${kind} render error on ${window.location.pathname}`,
+      `ARKHAM: ${kind} render error on ${window.location.pathname}`,
       error,
       info.componentStack ?? ''
     )

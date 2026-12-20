@@ -112,7 +112,7 @@ def clear_cache(url: Optional[str] = None) -> None:
 
 def _user_agent(template: str) -> str:
     if not template:
-        return f"Grimoire/{config.VERSION}"
+        return f"ARKHAM/{config.VERSION}"
     return template.replace("{version}", config.VERSION)
 
 
@@ -133,7 +133,7 @@ def open_client(
         timeout=timeout,
         follow_redirects=True,
         max_redirects=HTTP_MAX_REDIRECTS,
-        headers=headers or {"User-Agent": f"Grimoire/{config.VERSION}"},
+        headers=headers or {"User-Agent": f"ARKHAM/{config.VERSION}"},
         event_hooks=hooks,
     )
 

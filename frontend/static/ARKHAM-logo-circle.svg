@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Grimoire logo: an open book with an arcane circle and four-pointed star">
-  <!-- Grimoire logo (circle-safe): mark inset to survive circular avatar crops -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="ARKHAM logo: an open book with an arcane circle and four-pointed star">
+  <!-- ARKHAM logo (circle-safe): mark inset to survive circular avatar crops -->
   <g transform="translate(256 256) scale(1.0930) translate(-256.5 -258.5)">
     <g transform="translate(0,512) scale(0.1,-0.1)">
       <g id="ink" fill="#0C0D0B">

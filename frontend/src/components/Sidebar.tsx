@@ -266,7 +266,7 @@ export default function Sidebar({
         }}
       >
         <img
-          src="/grimoire-logo.svg"
+          src="/ARKHAM-logo.svg"
           alt=""
           aria-hidden="true"
           width={collapsed ? 40 : 54}

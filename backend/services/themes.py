@@ -63,12 +63,12 @@ DEFAULT_APP_MODE = "grimoire"
 #: The empty id is each app mode's own default palette.
 BUILT_IN_THEMES: dict[str, list[dict[str, str]]] = {
     "grimoire": [
-        {"id": "", "name": "Grimoire", "app_mode": "grimoire"},
+        {"id": "", "name": "ARKHAM", "app_mode": "grimoire"},
         {"id": "codex", "name": "Codex", "app_mode": "codex"},
     ],
     "codex": [
         {"id": "", "name": "Codex", "app_mode": "codex"},
-        {"id": "grimoire", "name": "Grimoire", "app_mode": "grimoire"},
+        {"id": "grimoire", "name": "ARKHAM", "app_mode": "grimoire"},
     ],
 }
 
@@ -253,7 +253,7 @@ def parse_theme(payload: Any) -> dict[str, Any]:
 
     variants = parse_variants(payload, declared)
     if not variants:
-        raise ThemeError("That theme does not set any colours Grimoire recognises")
+        raise ThemeError("That theme does not set any colours ARKHAM recognises")
 
     # The primary mode is the declared one when the theme actually ships it,
     # else whichever single variant it does ship.
@@ -348,7 +348,7 @@ def fetch_catalogue(db: Session) -> dict[str, Any]:
                 url,
                 cache_ttl=CATALOGUE_CACHE_TTL,
                 timeout=FETCH_TIMEOUT,
-                user_agent=f"Grimoire/{config.VERSION}",
+                user_agent=f"ARKHAM/{config.VERSION}",
                 credentials=creds,
             )
         except AddonFetchError as exc:
@@ -377,7 +377,7 @@ def fetch_catalogue(db: Session) -> dict[str, Any]:
                     derived_url,
                     cache_ttl=CATALOGUE_CACHE_TTL,
                     timeout=FETCH_TIMEOUT,
-                    user_agent=f"Grimoire/{config.VERSION}",
+                    user_agent=f"ARKHAM/{config.VERSION}",
                     credentials=creds,
                 )
                 if isinstance(derived_doc, dict) and isinstance(derived_doc.get("themes"), list):

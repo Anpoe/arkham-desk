@@ -49,8 +49,9 @@ it('switches exact document pages and restores keyboard focus', async () => {
   expect(sourcePage(m, { bookId: 'missing', page: 1 })).toBe('')
 })
 it('shows saved checks separately from current statistics', () => {
-  render(<PrepReport m={m} />)
+  render(<PrepReport m={{ ...m, prepOriginal: m.entries }} />)
   fireEvent.click(screen.getByText(/备团报告/))
+  expect(screen.getByRole('button', { name: /下载整理前原稿/ })).toBeEnabled()
   expect(screen.getByText('关联合并存在歧义')).toBeTruthy()
   expect(screen.getByRole('group', { name: '条目 1' })).toHaveTextContent('1条目')
 })

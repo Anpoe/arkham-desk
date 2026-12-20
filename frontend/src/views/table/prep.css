@@ -553,6 +553,64 @@
   max-width: 100%;
 }
 
+.prep .art-toolbar button {
+  padding: 6px 14px;
+  min-height: 36px;
+}
+.prep .art-card-foot {
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.prep .art-card-foot label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.prep .art-remove-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-deep);
+  color: var(--text-dim);
+  border-radius: 7px;
+  font-size: 12px;
+}
+@media (hover: hover) {
+  .prep .art-remove-btn:hover:not(:disabled) {
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+    background: color-mix(in srgb, var(--danger) 10%, var(--bg-deep));
+  }
+}
+.prep .folio-reader-tools button {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  justify-content: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-dim);
+}
+.prep .folio-reader-tools button:disabled {
+  background: var(--bg-deep);
+  border-style: dashed;
+  color: var(--text-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.prep .prep-tabs button {
+  border: 1px solid transparent;
+}
+.prep .prep-tabs button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--gold) 32%, var(--border));
+}
+
+
 .prep .prep-rule-options {
   display: grid;
   gap: 10px;
@@ -564,10 +622,19 @@
 
 .prep .prep-intro.prep-recent {
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 10px;
   min-height: 108px;
-  padding-block:20px;
+  padding-block: 30px;
   align-content: center;
+}
+.prep-recent:has(.recent-label) .prep-art {
+  top: 50%;
+  transform: translateY(-50%);
+  height: 84%;
+  max-height: 204px;
+}
+.prep-recent .row {
+  margin-top: 6px;
 }
 .prep-recent .recent-label {
   display: flex;
@@ -593,9 +660,17 @@
     min-height: 0;
     font-size:clamp(18px,4.7vw,23px);
   }
-  .prep .prep-intro.prep-recent {min-height:86px;padding:14px 16px;gap:6px}
+  .prep .prep-intro.prep-recent {
+    min-height: 86px;
+    padding: 20px 16px;
+    gap: 8px;
+  }
   .prep-recent .prep-art { top: 50%;transform:translateY(-50%);max-height:100% }
-  .prep-recent:has(.recent-label) .prep-art {top:4px;transform:none;height:76px}
+  .prep-recent:has(.recent-label) .prep-art {
+    top: 14px;
+    transform: none;
+    height: 76px;
+  }
   .prep-recent .recent-info {font-size:12px}
   .prep .prep-heading {margin:12px 0 4px}
 
@@ -639,3 +714,102 @@
 }
 .prep .story-peers button { max-width: 100%; color: var(--gold) }
 .prep .story-peers span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.prep .story-recent {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prep .chapter-sort .gc-order-block {
+  position: relative;
+  border-radius: 8px;
+  transition: background-color .15s, opacity .15s;
+}
+.prep .chapter-sort .gc-order-handle {
+  width: 32px;
+  align-self: stretch;
+  justify-content: center;
+  user-select: none;
+}
+.prep .chapter-sort .gc-order-handle svg { color: inherit }
+.prep .chapter-sort .gc-order-handle:is(:hover,:focus-visible) svg { color: var(--gold) }
+.prep .chapter-sort :is(.gc-order-block:has(.chapter-open:hover), .gc-order-dragging) {
+  background: var(--bg-card-hover);
+}
+.prep .chapter-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 14px;
+}
+.prep .chapter-row > :is(small,svg) { pointer-events: none; flex-shrink: 0; color: var(--text-dim) }
+.prep .chapter-row > svg { width: 16px; height: 16px; color: var(--gold) }
+.prep .chapter-row .chapter-open { flex: 1; min-width: 0; padding-inline: 4px; background: none }
+.prep .chapter-open::after { content: ''; position: absolute; inset: 0 }
+.prep .chapter-open small { min-width: 1.4em; text-align: center; font-variant-numeric: tabular-nums }
+.prep .chapter-row .chapter-progress {
+  position: relative;
+  flex: none;
+  width: auto;
+  min-height: 40px;
+  padding: 0;
+  background: none;
+}
+.prep .chapter-progress span {
+  --progress-color: var(--text-dim);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px 4px 10px;
+  color: color-mix(in srgb, var(--progress-color) 74%, var(--text));
+  background: color-mix(in srgb, var(--progress-color) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--progress-color) 28%, transparent);
+  border-radius: 999px;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.25;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.prep .chapter-progress [data-progress="进行中"] { --progress-color: var(--gold) }
+.prep .chapter-progress [data-progress="已完成"] { --progress-color: var(--green) }
+.prep .chapter-progress [data-progress="已备团"] { --progress-color: var(--blue) }
+.prep .chapter-progress span svg { width: 12px; height: 12px; color: inherit; transition: transform .15s ease }
+.prep .chapter-progress[aria-expanded=true] svg { transform: rotate(180deg) }
+.prep .chapter-progress:is(:hover,:focus-visible,[aria-expanded=true]) span { border-color: currentColor }
+/* Keep the measured portal focusable as soon as its visibility changes. */
+.prep.chapter-menu { transition-property: none }
+.prep.chapter-menu button { justify-content: space-between; min-height: 38px }
+.prep.chapter-menu button[aria-checked=true] { background: var(--bg-card-hover); color: var(--gold) }
+.prep.chapter-menu[data-closing=true] { pointer-events: none; animation: none }
+@media (prefers-reduced-motion: no-preference) {
+  .prep.chapter-menu[data-closing=true] { animation: chapterMenuOut .15s ease-in both }
+}
+@keyframes chapterMenuOut { to { opacity: 0; transform: scale(.98) } }
+@media (max-width: 900px) {
+  .prep .story-recent { max-width: 56% }
+}
+.prep .chapter-cut {
+  display: grid;
+  grid-template-columns: 82px minmax(0,1fr) 36px 36px;
+  align-items: center;
+  gap: 4px;
+}
+.prep .story-form button:disabled { opacity: .45 }
+.prep .story-form :is(strong, small, span) { overflow-wrap: anywhere }
+.prep .campaign-actions { margin-bottom: 10px }
+.prep .campaign-log { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7 }
+@media (max-width: 600px) {
+  .prep .chapter-row { gap: 6px; padding-right: 4px }
+  .prep .chapter-row .chapter-open { gap: 5px; padding: 12px 0 }
+  .prep .chapter-row .chapter-open > svg, .prep .chapter-row > svg { display: none }
+  .prep .chapter-row > small { font-size: 11px }
+  .prep .chapter-sort .gc-order-handle { width: 26px }
+  .prep .chapter-progress span { padding: 4px 6px; gap: 2px }
+  .prep .chapter-cut { grid-template-columns: 60px minmax(0,1fr) 34px 34px }
+  .prep .chapter-cut input { padding-inline: 5px }
+  .prep .story-form .prep-tabs { flex-wrap: wrap }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prep .story-form .fade-in, .prep .campaign-actions button, .prep .chapter-sort :is(.gc-order-block, span, svg) { animation: none; transition: none }
+}

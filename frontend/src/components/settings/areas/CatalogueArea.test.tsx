@@ -82,13 +82,13 @@ describe('CatalogueArea', () => {
     expect(screen.queryByRole('button', { name: /addons.title/i })).toBeNull()
   })
 
-  it('hides Grimoire Codex DB when the server has no GRIMOIRE_CODEX_DB_API_TOKEN', () => {
+  it('hides Codex DB when the server has no GRIMOIRE_CODEX_DB_API_TOKEN', () => {
     render(<CatalogueArea visibility={VIS} />)
     expect(screen.queryByText('codex.settings.title')).toBeNull()
     expect(api.get).not.toHaveBeenCalledWith('/codex/settings')
   })
 
-  it('shows Grimoire Codex DB settings once it is configured', async () => {
+  it('shows Codex DB settings once it is configured', async () => {
     render(<CatalogueArea visibility={{ ...VIS, codex: true }} />)
     expect(await screen.findByText('codex.settings.title')).toBeInTheDocument()
     expect(api.get).toHaveBeenCalledWith('/codex/settings')

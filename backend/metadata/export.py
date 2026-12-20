@@ -86,7 +86,7 @@ def _may_write(path: str, *, overwrite_foreign: bool) -> tuple[bool, str]:
         return False, f"could not read existing sidecar: {exc}"
     if is_grimoire_generated(head):
         return True, ""
-    return False, "exists and was not written by Grimoire"
+    return False, "exists and was not written by ARKHAM"
 
 
 def _atomic_write(path: str, text: str) -> None:

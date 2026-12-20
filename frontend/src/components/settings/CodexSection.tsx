@@ -19,10 +19,10 @@ interface TestState {
 /**
  * Admin settings for Grimoire Codex DB (issue #35), the built-in metadata source.
  *
- * Only rendered on a server with GRIMOIRE_CODEX_DB_API_TOKEN set (see AddonsTab). The token
+ * Only rendered on a server with ARKHAM_CODEX_DB_API_TOKEN set (see AddonsTab). The token
  * itself lives only in the environment and never reaches the page; setting it is
  * what turns Grimoire Codex DB on. Lookup only runs when someone fetches metadata. A setting pinned by a
- * GRIMOIRE_CODEX_DB_* environment variable shows read-only.
+ * ARKHAM_CODEX_DB_* environment variable shows read-only.
  */
 export default function CodexSection() {
   const { t } = useTranslation()
@@ -127,7 +127,7 @@ export default function CodexSection() {
             />
             <p style={hintText}>
               {locked('url')
-                ? t('codex.settings.lockedBy', { name: 'GRIMOIRE_CODEX_DB_URL' })
+                ? t('codex.settings.lockedBy', { name: 'ARKHAM_CODEX_DB_URL' })
                 : t('codex.settings.urlHint')}
             </p>
           </div>
@@ -140,7 +140,7 @@ export default function CodexSection() {
             label={t('codex.settings.sendHashes')}
             hint={
               locked('send_hashes')
-                ? t('codex.settings.lockedBy', { name: 'GRIMOIRE_CODEX_DB_SEND_HASHES' })
+                ? t('codex.settings.lockedBy', { name: 'ARKHAM_CODEX_DB_SEND_HASHES' })
                 : t('codex.settings.sendHashesHint')
             }
           />

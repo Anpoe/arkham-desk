@@ -14,7 +14,7 @@ type Draft = {
   name: string
 }
 type Props =
-  | { system: 'coc' | 'dnd'; disabled?: boolean; created: (id: string) => void }
+  | { system: 'coc' | 'dnd'; disabled?: boolean; npc?: string; created: (id: string) => void }
   | {
       schema: string
       name: string
@@ -50,7 +50,7 @@ function describe(value: unknown, entries: Draft['entries']): string {
 }
 export default function CharacterAI(props: Props) {
   const create = 'system' in props
-  const title = create ? '自动生成' : 'AI 填写'
+  const title = create ? (props.npc ? 'AI 创建并关联角色卡' : '自动生成') : 'AI 填写'
   const [open, show] = useState(false)
   const [text, input] = useState('')
   const [busy, setBusy] = useState(false)
@@ -130,7 +130,7 @@ export default function CharacterAI(props: Props) {
         onClick={() => {
           fail('')
           preview(undefined)
-          input('')
+          input(create ? (props.npc ?? '') : '')
           show(true)
         }}
       >
@@ -169,7 +169,7 @@ export default function CharacterAI(props: Props) {
                 <textarea
                   ref={ref}
                   rows={4}
-                  maxLength={3000}
+                  maxLength={create && props.npc ? 16000 : 3000}
                   disabled={busy}
                   style={{ ...fieldInput, resize: 'vertical', lineHeight: 1.6 }}
                   value={text}
@@ -186,7 +186,9 @@ export default function CharacterAI(props: Props) {
               </label>
               <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                 {create
-                  ? '要求将发给已配置的模型，确认后创建并选中角色卡。'
+                  ? props.npc
+                    ? 'NPC 资料将发给已配置的模型，确认后创建角色卡并切换关联。'
+                    : '要求将发给已配置的模型，确认后创建并选中角色卡。'
                   : '现有角色数据和要求将发给已配置的模型，仅补空白项。'}
               </span>
               {draft && (
@@ -213,12 +215,7 @@ export default function CharacterAI(props: Props) {
                 </div>
               )}
               <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                <button
-                  type="button"
-                  style={ghostBtn}
-                  disabled={busy}
-                  onClick={() => show(false)}
-                >
+                <button type="button" style={ghostBtn} disabled={busy} onClick={() => show(false)}>
                   取消
                 </button>
                 <button
@@ -230,7 +227,7 @@ export default function CharacterAI(props: Props) {
                 </button>
                 {draft && (
                   <button style={goldBtn} disabled={busy} onClick={() => void run(true)}>
-                    {create ? '创建并选中' : '填入空白项'}
+                    {create ? (props.npc ? '创建并关联' : '创建并选中') : '填入空白项'}
                   </button>
                 )}
               </div>

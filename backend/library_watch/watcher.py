@@ -27,7 +27,7 @@ from typing import Any, Callable, Optional
 from sqlalchemy.orm import Session
 
 from .. import library_links
-from ..library_ignore import IGNORE_FILENAME, IgnoreMatcher
+from ..library_ignore import IGNORE_FILENAMES, IgnoreMatcher
 from . import settings as watch_settings
 from .changes import CREATED, DELETED, MODIFIED, MOVED, Change, is_relevant, plan_scan
 
@@ -234,7 +234,7 @@ class LibraryWatcher:
             # target arrives at its real path, which the rules above the link
             # do not reach (issue #978).
             spelled = path if rel.startswith("..") else os.path.join(self.library_path, rel)
-            if os.path.basename(path) == IGNORE_FILENAME:
+            if os.path.basename(path) in IGNORE_FILENAMES:
                 # Rules changed: forget the cached ones before matching again.
                 self._ignore = IgnoreMatcher(self.library_path)
             elif self._ignore.is_ignored(spelled, is_dir=is_dir):

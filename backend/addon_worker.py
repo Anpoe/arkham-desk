@@ -83,7 +83,7 @@ _URL_WITH_PASSWORD = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://[^/@\s]*:[^/@\s]*@"
 # manifest - a source's API token, say), and those survive the scrub. Never
 # Grimoire's own: these names and prefixes cover every credential it reads.
 _RESERVED_VARS = frozenset({"SECRET_KEY", "DATABASE_URL", "VALKEY_URL"})
-_RESERVED_PREFIXES = ("GRIMOIRE_", "OIDC_", "ADDON_")
+_RESERVED_PREFIXES = ("ARKHAM_", "GRIMOIRE_", "OIDC_", "ADDON_")
 ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
 

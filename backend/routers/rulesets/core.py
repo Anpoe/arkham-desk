@@ -137,7 +137,7 @@ def create_ruleset(
     if data.license and not data.attribution:
         raise HTTPException(
             status_code=400,
-            detail="A ruleset with a licence must carry the credit Grimoire displays",
+            detail="A ruleset with a licence must carry the credit ARKHAM displays",
         )
 
     ruleset = Ruleset(

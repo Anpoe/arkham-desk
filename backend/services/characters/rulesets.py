@@ -47,7 +47,7 @@ class RulesetError(ValueError):
     """A ruleset or its content is not valid."""
 
 
-PACK_SCHEMA = "grimoire://ruleset/v1"
+PACK_SCHEMA = "ARKHAM://ruleset/v1"
 
 #: How an import resolves an entry id a ruleset already has.
 CONFLICT_MODES = ("skip", "overwrite", "rename")

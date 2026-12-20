@@ -144,18 +144,18 @@ def resolve_secret_key(env_value: Optional[str], data_path: str) -> str:
 
     if key in REJECTED_SECRET_KEYS or _looks_like_placeholder(key):
         raise InsecureSecretKeyError(
-            f"SECRET_KEY is set to {key!r}, a placeholder published in Grimoire's "
+            f"SECRET_KEY is set to {key!r}, a placeholder published in ARKHAM's "
             f"own documentation - anyone could forge admin sessions on this "
             f"instance. Set SECRET_KEY to a private random value "
             f"(generate one with: openssl rand -hex 32), or unset it entirely to "
-            f"let Grimoire generate and persist one under DATA_PATH."
+            f"let ARKHAM generate and persist one under DATA_PATH."
         )
 
     if len(key) < RECOMMENDED_SECRET_KEY_LENGTH:
         logger.warning(
             "SECRET_KEY is shorter than recommended (32 characters or more). Use a "
             "long random value (generate one with: openssl rand -hex 32), or unset "
-            "it to let Grimoire generate one. Changing it signs everyone out and "
+            "it to let ARKHAM generate one. Changing it signs everyone out and "
             "ends existing feed URLs and share links."
         )
 

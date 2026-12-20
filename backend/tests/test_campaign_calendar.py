@@ -338,7 +338,7 @@ class TestIcsWriter:
         assert body.startswith("BEGIN:VCALENDAR\r\n")
         assert body.endswith("END:VCALENDAR\r\n")
         assert "X-WR-CALNAME:My Cal" in body
-        assert "PRODID:-//Grimoire//Campaign Schedule//EN" in body
+        assert "PRODID:-//ARKHAM//Campaign Schedule//EN" in body
 
     def test_session_uid_is_stable_per_campaign_and_date(self):
         a = _calendar.session_uid("c1", "2026-03-14")
@@ -566,7 +566,7 @@ class TestAggregateFeed:
         body = client.get(f"/api/campaigns/calendar/{tok}/all.ics").text.replace("\r\n ", "")
         assert scheduled_campaign["name"] in body
         assert second["name"] in body
-        assert "X-WR-CALNAME:Grimoire - My Campaigns" in body
+        assert "X-WR-CALNAME:ARKHAM - My Campaigns" in body
 
     def test_accepted_member_sees_the_gms_campaign(
         self, client, gm_headers, player_headers, player_id, scheduled_campaign

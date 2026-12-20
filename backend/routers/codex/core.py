@@ -27,7 +27,7 @@ from ._schemas import CodexSettingsUpdate, CodexSubmit
 def require_enabled() -> None:
     """404 unless ``GRIMOIRE_CODEX_DB_API_TOKEN`` is set, so an unconfigured server shows no trace of it."""
     if not codex.settings.token():
-        raise HTTPException(404, "Grimoire Codex DB is not configured on this server")
+        raise HTTPException(404, "Codex DB is not configured on this server")
 
 
 def get_status(
@@ -58,7 +58,7 @@ def update_settings(
     """
     if data.url is not None and _changes_url(db, data.url):
         api_keys.assert_session(
-            current_user, "The Grimoire Codex DB address needs a signed-in session"
+            current_user, "The Codex DB address needs a signed-in session"
         )
     try:
         codex.save(db, url=data.url, send_hashes=data.send_hashes, sync_collection=data.sync_collection)
@@ -362,7 +362,7 @@ def sync_collection(
     """Replace every mark Grimoire made in the token owner's collection with what is linked now."""
     s = codex.load(db)
     if not s.sync_collection:
-        raise HTTPException(400, "Collection sync is off. Turn it on in the Grimoire Codex DB settings first.")
+        raise HTTPException(400, "Collection sync is off. Turn it on in the Codex DB settings first.")
     try:
         return codex_collection.sync_all(db, s)
     except codex.CodexError as exc:

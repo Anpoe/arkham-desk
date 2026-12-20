@@ -304,7 +304,7 @@ describe('WikiMarkdown', () => {
     expect(onOpenPage).toHaveBeenCalledWith(page, null, expect.anything())
   })
 
-  it('renders a Grimoire embed as a content button, not a wiki link', () => {
+  it('renders a ARKHAM embed as a content button, not a wiki link', () => {
     renderMd({ body: 'See [[book:abc123:5]] here.' })
     // Embed renders a labeled link/button; no stub wiki link created.
     expect(screen.getByRole('link')).toBeTruthy()

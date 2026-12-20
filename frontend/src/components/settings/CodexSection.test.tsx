@@ -28,7 +28,7 @@ beforeEach(() => {
 describe('CodexSection', () => {
   it('saves the address on blur only when it changed', async () => {
     render(<CodexSection />)
-    const url = await screen.findByLabelText('Grimoire Codex DB address')
+    const url = await screen.findByLabelText('Codex DB address')
     await userEvent.click(url)
     await userEvent.tab()
     expect(api.put).not.toHaveBeenCalled()
@@ -46,7 +46,7 @@ describe('CodexSection', () => {
   it('says the token comes from the environment and offers no way to change it', async () => {
     render(<CodexSection />)
     expect(
-      await screen.findByText(/Uses the API token set in GRIMOIRE_CODEX_DB_API_TOKEN/)
+      await screen.findByText(/Uses the API token set in ARKHAM_CODEX_DB_API_TOKEN/)
     ).toBeInTheDocument()
     expect(screen.queryByLabelText(/token/i)).not.toBeInTheDocument()
   })
@@ -54,9 +54,9 @@ describe('CodexSection', () => {
   it('shows settings pinned by the environment as read-only', async () => {
     vi.mocked(api.get).mockResolvedValue({ ...SETTINGS, locked: ['url', 'send_hashes'] })
     render(<CodexSection />)
-    expect(await screen.findByLabelText('Grimoire Codex DB address')).toBeDisabled()
+    expect(await screen.findByLabelText('Codex DB address')).toBeDisabled()
     expect(screen.getByLabelText('Send file hashes when looking up books')).toBeDisabled()
-    expect(screen.getByText('Set by GRIMOIRE_CODEX_DB_URL in the environment.')).toBeInTheDocument()
+    expect(screen.getByText('Set by ARKHAM_CODEX_DB_URL in the environment.')).toBeInTheDocument()
   })
 
   it('tests the connection', async () => {
@@ -73,14 +73,14 @@ describe('CodexSection', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Test connection' }))
     expect(await screen.findByRole('status')).toHaveTextContent(/^Connected\.$/)
 
-    vi.mocked(api.post).mockRejectedValueOnce(new Error('Could not reach Grimoire Codex DB'))
+    vi.mocked(api.post).mockRejectedValueOnce(new Error('Could not reach Codex DB'))
     await userEvent.click(screen.getByRole('button', { name: 'Test connection' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach')
   })
 
   it('reports a rejected save and a failed load', async () => {
     vi.mocked(api.put).mockRejectedValueOnce(
-      new Error('The Grimoire Codex DB URL must be an http(s) address')
+      new Error('The Codex DB URL must be an http(s) address')
     )
     const { unmount } = render(<CodexSection />)
     await userEvent.click(await screen.findByLabelText('Send file hashes when looking up books'))

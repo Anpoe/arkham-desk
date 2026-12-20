@@ -11,7 +11,19 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "基本信息",
+        "hint": "推荐等级 / 预计人数 / 风格基调 / 预计时长",
+        "rows": 2
+      },
+      {
+        "label": "主线梗概",
+        "hint": "用两三句话讲清本模组核心冲突与目标",
+        "rows": 3
+      }
+    ]
   },
   "导入": {
     "focus": "world",
@@ -25,7 +37,24 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "玩家背景",
+        "hint": "建卡与开团前可公开给玩家的设定",
+        "rows": 3
+      },
+      {
+        "label": "建卡说明",
+        "hint": "允许的规则书、种族/职业限制、起始装备",
+        "rows": 2
+      },
+      {
+        "label": "冒险钩子",
+        "hint": "为什么玩家愿意接下这场冒险",
+        "rows": 2
+      }
+    ]
   },
   "真相": {
     "focus": "world",
@@ -39,7 +68,19 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "幕后真相",
+        "hint": "只有主持人知道的反派计划或关键秘密",
+        "rows": 3
+      },
+      {
+        "label": "关键因果",
+        "hint": "事件背后的因果链",
+        "rows": 2
+      }
+    ]
   },
   "任务": {
     "focus": "world",
@@ -54,7 +95,34 @@
       "tags",
       "goal"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "发布者",
+        "hint": "谁发布任务、地点在哪",
+        "rows": 1
+      },
+      {
+        "label": "目标",
+        "hint": "玩家需要完成的具体事项",
+        "rows": 2
+      },
+      {
+        "label": "阶段与分支",
+        "hint": "关键推进步骤或可选做法",
+        "rows": 3
+      },
+      {
+        "label": "奖励",
+        "hint": "金币 / 经验 / 里程碑 / 声望 / 物品",
+        "rows": 2
+      },
+      {
+        "label": "失败后果",
+        "hint": "超时或失败会发生什么",
+        "rows": 2
+      }
+    ]
   },
   "人物": {
     "focus": "world",
@@ -70,9 +138,28 @@
       "disclosure",
       "identity",
       "appearance",
-      "goal"
+      "goal",
+      "numbers",
+      "templateName"
     ],
-    "gated": true
+    "gated": true,
+    "sections": [
+      {
+        "label": "态度与性格",
+        "hint": "初始态度（友善/中立/敌对），性格、理想、牵绊、缺陷",
+        "rows": 3
+      },
+      {
+        "label": "所知与服务",
+        "hint": "知道什么情报、能提供哪些交易/协助、检定 DC",
+        "rows": 3
+      },
+      {
+        "label": "扮演参考",
+        "hint": "说话语气、口头禅、习惯动作与遇敌反应",
+        "rows": 2
+      }
+    ]
   },
   "派系": {
     "focus": "world",
@@ -86,7 +173,29 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "立场与目标",
+        "hint": "信奉理念与核心诉求",
+        "rows": 2
+      },
+      {
+        "label": "成员与资源",
+        "hint": "代表人物、部队、据点或特殊资源",
+        "rows": 2
+      },
+      {
+        "label": "敌友与声望",
+        "hint": "盟友/敌对势力，以及与玩家的关系变化",
+        "rows": 2
+      },
+      {
+        "label": "当前计划",
+        "hint": "正在推进的行动或阴谋",
+        "rows": 2
+      }
+    ]
   },
   "地点": {
     "focus": "world",
@@ -101,7 +210,39 @@
       "tags",
       "disclosure"
     ],
-    "gated": true
+    "gated": true,
+    "sections": [
+      {
+        "label": "环境与布局",
+        "hint": "整体氛围、尺寸、可见特征",
+        "rows": 3
+      },
+      {
+        "label": "出入口与地形",
+        "hint": "门锁 DC、光照、掩体、困难地形",
+        "rows": 2
+      },
+      {
+        "label": "陷阱与机关",
+        "hint": "触发条件、察觉/解除 DC、豁免与伤害、是否重置",
+        "rows": 2
+      },
+      {
+        "label": "在场人物",
+        "hint": "常驻或当前在此的 NPC",
+        "rows": 2
+      },
+      {
+        "label": "驻守怪物",
+        "hint": "怪物及参战野兽（如野猪、狼）的数量与位置",
+        "rows": 2
+      },
+      {
+        "label": "宝藏与物品",
+        "hint": "可搜刮的金币、道具、魔法物品与藏匿位置",
+        "rows": 2
+      }
+    ]
   },
   "事件": {
     "focus": "world",
@@ -117,11 +258,28 @@
       "when",
       "order"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "触发条件",
+        "hint": "何时或满足什么条件时发生",
+        "rows": 2
+      },
+      {
+        "label": "事件经过",
+        "hint": "按顺序发生了什么",
+        "rows": 3
+      },
+      {
+        "label": "影响与后续",
+        "hint": "对人物、地点或任务的影响",
+        "rows": 2
+      }
+    ]
   },
   "怪物": {
     "focus": "mechanics",
-    "purpose": "可复用敌方数据块：CR、AC、HP、速度、属性与豁免、抗性/免疫/易伤、感官、动作/传奇动作、法术、战术倾向与士气/逃跑条件",
+    "purpose": "仅战斗、追逐或生存威胁的单位，含无剧情的敌人。独立剧情角色归人物。",
     "fields": [
       "name",
       "text",
@@ -129,9 +287,41 @@
       "pages",
       "quote",
       "links",
-      "tags"
+      "tags",
+      "numbers",
+      "templateName"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "基本信息",
+        "rows": 2
+      },
+      {
+        "label": "外貌与形态",
+        "rows": 2
+      },
+      {
+        "label": "背景与起源",
+        "rows": 2
+      },
+      {
+        "label": "栖息与出现条件",
+        "rows": 2
+      },
+      {
+        "label": "行为与目标",
+        "rows": 2
+      },
+      {
+        "label": "特殊机制",
+        "rows": 2
+      },
+      {
+        "label": "应对方式",
+        "rows": 2
+      }
+    ]
   },
   "宝藏与物品": {
     "focus": "mechanics",
@@ -146,7 +336,29 @@
       "tags",
       "disclosure"
     ],
-    "gated": true
+    "gated": true,
+    "sections": [
+      {
+        "label": "外观与来历",
+        "hint": "材质、外形与背景故事",
+        "rows": 2
+      },
+      {
+        "label": "效果与条件",
+        "hint": "实际用途、使用条件、检定或副作用",
+        "rows": 3
+      },
+      {
+        "label": "位置与持有者",
+        "hint": "在哪里找到、目前谁持有",
+        "rows": 1
+      },
+      {
+        "label": "魔法属性",
+        "hint": "稀有度、是否需同调、充能、诅咒、鉴定方式",
+        "rows": 2
+      }
+    ]
   },
   "规则": {
     "focus": "mechanics",
@@ -160,7 +372,19 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "规则",
+        "hint": "完整机制、数值、触发条件或表格",
+        "rows": 3
+      },
+      {
+        "label": "对策与豁免",
+        "hint": "检定/豁免 DC、破解或回避方式",
+        "rows": 3
+      }
+    ]
   },
   "遭遇": {
     "focus": "mechanics",
@@ -174,7 +398,39 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "触发条件",
+        "hint": "怎么开打或触发危机",
+        "rows": 2
+      },
+      {
+        "label": "参与单位",
+        "hint": "参战怪物与在场人物及数量",
+        "rows": 2
+      },
+      {
+        "label": "地形与环境",
+        "hint": "可利用的掩体、高台、机关、光照",
+        "rows": 2
+      },
+      {
+        "label": "波次与战术",
+        "hint": "敌人怎么打、增援时机、何时逃跑或投降",
+        "rows": 3
+      },
+      {
+        "label": "非战斗解法与结束条件",
+        "hint": "谈判/潜行/绕行条件与结束标准",
+        "rows": 2
+      },
+      {
+        "label": "奖励",
+        "hint": "经验、战利品或剧情推进",
+        "rows": 2
+      }
+    ]
   },
   "结局": {
     "focus": "mechanics",
@@ -188,7 +444,24 @@
       "links",
       "tags"
     ],
-    "gated": false
+    "gated": false,
+    "sections": [
+      {
+        "label": "达成条件",
+        "hint": "满足什么条件进入该结局",
+        "rows": 2
+      },
+      {
+        "label": "结果与奖励",
+        "hint": "最终结果、报酬与结算",
+        "rows": 2
+      },
+      {
+        "label": "后续钩子",
+        "hint": "可供后续战役延伸的线索",
+        "rows": 2
+      }
+    ]
   },
   "传闻与线索": {
     "focus": "play",
@@ -203,7 +476,24 @@
       "tags",
       "disclosure"
     ],
-    "gated": true
+    "gated": true,
+    "sections": [
+      {
+        "label": "真伪与内容",
+        "hint": "真 / 假 / 半真半假，以及具体内容",
+        "rows": 2
+      },
+      {
+        "label": "获取途径与DC",
+        "hint": "从哪获取、需要什么检定和 DC",
+        "rows": 2
+      },
+      {
+        "label": "指向",
+        "hint": "引向哪个地点、人物、任务或真相",
+        "rows": 2
+      }
+    ]
   },
   "场景": {
     "focus": "play",
@@ -217,9 +507,32 @@
       "links",
       "tags",
       "disclosure",
-      "branches"
+      "branches",
+      "order"
     ],
-    "gated": true
+    "gated": true,
+    "sections": [
+      {
+        "label": "朗读描述",
+        "hint": "可直接念给玩家听的开场画面",
+        "rows": 3
+      },
+      {
+        "label": "在场对象",
+        "hint": "本场景出现的人物、怪物与物品",
+        "rows": 2
+      },
+      {
+        "label": "互动与检定",
+        "hint": "玩家能做什么、对应检定与 DC",
+        "rows": 3
+      },
+      {
+        "label": "变化与后续",
+        "hint": "互动后发生什么变化或跳转",
+        "rows": 2
+      }
+    ]
   },
   "随机表": {
     "focus": "play",

@@ -69,7 +69,7 @@ describe('RouteAnnouncer', () => {
   it('reads the new page title out after a navigation', async () => {
     renderAt('/a')
     fireEvent.click(screen.getByText('Card to B'))
-    await waitFor(() => expect(status()).toHaveTextContent('Beta - Grimoire'))
+    await waitFor(() => expect(status()).toHaveTextContent('Beta - ARKHAM'))
   })
 
   it('moves focus to main when the clicked element went away with its page', async () => {
@@ -111,8 +111,8 @@ describe('RouteAnnouncer', () => {
     fireEvent.click(screen.getByText('Go untitled'))
     // The view names itself later, once its data has loaded.
     act(() => {
-      document.title = 'Late - Grimoire'
+      document.title = 'Late - ARKHAM'
     })
-    await waitFor(() => expect(status()).toHaveTextContent('Late - Grimoire'))
+    await waitFor(() => expect(status()).toHaveTextContent('Late - ARKHAM'))
   })
 })

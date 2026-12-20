@@ -316,7 +316,7 @@ describe('CampaignsView', () => {
     renderView()
     await waitFor(() => screen.getByText('Curse of Strahd'))
     expect(screen.getByRole('heading', { level: 1, name: /campaigns/i })).toBeInTheDocument()
-    expect(document.title).toMatch(/ - Grimoire$/)
+    expect(document.title).toMatch(/ - ARKHAM$/)
     expect(
       screen.getByRole('button', { name: 'Accept the invitation to Curse of Strahd' })
     ).toBeInTheDocument()

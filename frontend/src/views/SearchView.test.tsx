@@ -725,7 +725,7 @@ describe('SearchView - screen readers', () => {
     renderView()
     expect(screen.getByRole('heading', { level: 1, name: /search/i })).toBeInTheDocument()
     expect(within(screen.getByRole('search')).getByRole('textbox')).toBeInTheDocument()
-    expect(document.title).toBe('Search - Grimoire')
+    expect(document.title).toBe('Search - ARKHAM')
   })
 
   it('says a search is running, then what it found, and heads each section', async () => {

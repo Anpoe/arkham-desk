@@ -3,7 +3,7 @@
     "nativeName": "Nederlands (NL)"
   },
   "app": {
-    "name": "GRIMOIRE",
+    "name": "ARKHAM",
     "subtitle": "Spellenbibliotheek"
   },
   "nav": {
@@ -84,7 +84,7 @@
     "groupSizes": "Groottes"
   },
   "about": {
-    "title": "Over Grimoire",
+    "title": "Over ARKHAM",
     "subtitle": "Zelf-gehoste spellenbibliotheekbeheerder",
     "version": "Versie",
     "commitHash": "Commit-hash",
@@ -94,7 +94,7 @@
     "viewRelease": "Release bekijken",
     "github": "GitHub-repository",
     "docs": "Documentatie",
-    "openAbout": "Over Grimoire",
+    "openAbout": "Over ARKHAM",
     "changelog": "Wijzigingslogboek",
     "currentVersion": "huidig"
   },
@@ -404,7 +404,7 @@
     "listTitle": "Uitsneden ({{count}})",
     "clearAll": "Alles wissen",
     "emptyTitle": "Nog geen uitsneden",
-    "emptyBody": "Teken rond een kaart, tabel of token op de pagina, of laat Grimoire ze vinden.",
+    "emptyBody": "Teken rond een kaart, tabel of token op de pagina, of laat ARKHAM ze vinden.",
     "showPage": "Deze pagina tonen",
     "pageGroup": "Pagina {{page}}",
     "spreadGroup": "Pagina's {{first}}–{{last}}",
@@ -469,7 +469,7 @@
     "help": {
       "open": "Hulp bij zoeksyntaxis",
       "title": "Zoeksyntaxis",
-      "intro": "Typ een veld vóór je zoekopdracht om alleen in dat veld te zoeken. Zonder veld doorzoekt Grimoire titels en paginatekst samen.",
+      "intro": "Typ een veld vóór je zoekopdracht om alleen in dat veld te zoeken. Zonder veld doorzoekt ARKHAM titels en paginatekst samen.",
       "note": "Gebruik aanhalingstekens voor zinnen met spaties. Een veldzoekopdracht slaat paginatekst over; gebruik text: om alleen de pagina-inhoud te doorzoeken.",
       "fields": {
         "title": "Boektitels, bestandsnamen van kaarten en tokens",
@@ -526,7 +526,7 @@
     "addTagPlaceholder": "Tag toevoegen…",
     "removeTag": "{{tag}} verwijderen",
     "createTag": "“{{name}}” aanmaken",
-    "invalidChars": "Tags mogen geen “/” of “\\” bevatten. Grimoire heeft geen subtags — gebruik in plaats daarvan een aparte tag.",
+    "invalidChars": "Tags mogen geen “/” of “\\” bevatten. ARKHAM heeft geen subtags — gebruik in plaats daarvan een aparte tag.",
     "favoritesOnly": "Alleen favorieten",
     "favorite": "Favoriet",
     "unfavorite": "Favoriet verwijderen",
@@ -554,7 +554,7 @@
   },
   "files": {
     "title": "Bestandsbeheer",
-    "sectionDescription": "Move, rename, and organise the files in your library without leaving Grimoire. Moves keep each item's tags, favorites, reading progress, and campaign links intact.",
+    "sectionDescription": "Move, rename, and organise the files in your library without leaving ARKHAM. Moves keep each item's tags, favorites, reading progress, and campaign links intact.",
     "open": "Bestandsbeheer openen",
     "description": "Drag files and folders between the two panes to reorganise your library. Indexed items keep their metadata when moved - tags, favorites, progress, and campaign links all follow the file. Changes apply to disk immediately.",
     "backToSettings": "Terug naar instellingen",
@@ -577,14 +577,14 @@
     "link": "Koppeling",
     "brokenLink": "Verbroken koppeling",
     "linkTarget": "Verwijst naar {{target}}",
-    "linkReadOnly": "Een koppeling naar een map die ergens anders staat. Grimoire toont de inhoud, maar verplaatst, hernoemt of verwijdert hem nooit - wijzig hem op de host.",
-    "linkedReadOnly": "Dit staat in een gekoppelde map, die Grimoire alleen leest. Verplaatsen, hernoemen, verwijderen en uploaden zijn hier niet mogelijk.",
-    "brokenLinkHint": "Daar staat niets. Draait Grimoire in Docker, dan moet de map waarnaar dit verwijst ook in de container gekoppeld zijn, op het pad dat de koppeling noemt.",
-    "unreadableName": "Deze naam is geen geldige UTF-8, meestal omdat hij op Windows is gemaakt en naar een Linux-share is gekopieerd. Grimoire kan hem niet openen of wijzigen, en bibliotheekscans slaan hem over. Hernoem hem op de share zelf en scan daarna opnieuw.",
+    "linkReadOnly": "Een koppeling naar een map die ergens anders staat. ARKHAM toont de inhoud, maar verplaatst, hernoemt of verwijdert hem nooit - wijzig hem op de host.",
+    "linkedReadOnly": "Dit staat in een gekoppelde map, die ARKHAM alleen leest. Verplaatsen, hernoemen, verwijderen en uploaden zijn hier niet mogelijk.",
+    "brokenLinkHint": "Daar staat niets. Draait ARKHAM in Docker, dan moet de map waarnaar dit verwijst ook in de container gekoppeld zijn, op het pad dat de koppeling noemt.",
+    "unreadableName": "Deze naam is geen geldige UTF-8, meestal omdat hij op Windows is gemaakt en naar een Linux-share is gekopieerd. ARKHAM kan hem niet openen of wijzigen, en bibliotheekscans slaan hem over. Hernoem hem op de share zelf en scan daarna opnieuw.",
     "itemCount": "{{count}} item",
     "itemCount_other": "{{count}} items",
     "rename": "Hernoemen",
-    "renameHint": "Renames the file on disk, not just its title in Grimoire. Tags, favorites, and progress are preserved.",
+    "renameHint": "Renames the file on disk, not just its title in ARKHAM. Tags, favorites, and progress are preserved.",
     "newName": "Nieuwe naam",
     "renameFailed": "Could not rename that item",
     "renamed": "Hernoemd naar {{name}}",
@@ -675,10 +675,10 @@
     "removeTitle": "Remove from library",
     "deleteFilePromptSoft": "Remove {{name}} from your library?",
     "deleteFolderPromptSoft": "Remove the folder {{name}} from your library?",
-    "deleteSoftExplain": "The file stays on disk. Only Grimoire's record of it is removed, along with its tags, favorites, bookmarks, reading progress, and campaign links. A rescan will add it back unless it has been excluded (for example by a .grimoireignore) or is no longer on disk.",
-    "deleteFolderSoftExplain": "The files stay on disk. Only Grimoire's records of everything inside are removed, along with their tags, favorites, bookmarks, reading progress, and campaign links. A rescan will add them back unless they have been excluded (for example by a .grimoireignore) or are no longer on disk.",
+    "deleteSoftExplain": "The file stays on disk. Only ARKHAM's record of it is removed, along with its tags, favorites, bookmarks, reading progress, and campaign links. A rescan will add it back unless it has been excluded (for example by a .ARKHAMignore) or is no longer on disk.",
+    "deleteFolderSoftExplain": "The files stay on disk. Only ARKHAM's records of everything inside are removed, along with their tags, favorites, bookmarks, reading progress, and campaign links. A rescan will add them back unless they have been excluded (for example by a .ARKHAMignore) or are no longer on disk.",
     "deleteFilesCheckbox": "Also delete the files from disk",
-    "deleteFilesCheckboxHint": "Permanent. The file itself is erased, not just Grimoire's record of it.",
+    "deleteFilesCheckboxHint": "Permanent. The file itself is erased, not just ARKHAM's record of it.",
     "removeFromLibrary": "Remove from library",
     "fileRemoved": "Removed {{name}} from the library",
     "folderRemovedCount": "Removed {{name}} and {{count}} item(s) from the library",
@@ -797,7 +797,7 @@
     "otfbm": {
       "menuLabel": "Instellen voor OTFBM (Avrae)",
       "title": "Instellen voor OTFBM",
-      "intro": "OTFBM tekent je kaart op ware grootte onder een eigen raster, dus de afbeelding wordt geschaald tot elk vak klopt. Grimoire biedt de geschaalde afbeelding aan via een deellink, dus het !map-commando kan zo in Discord worden geplakt.",
+      "intro": "OTFBM tekent je kaart op ware grootte onder een eigen raster, dus de afbeelding wordt geschaald tot elk vak klopt. ARKHAM biedt de geschaalde afbeelding aan via een deellink, dus het !map-commando kan zo in Discord worden geplakt.",
       "cellSize": "Vakgrootte (px)",
       "cellHint": "{{min}}–{{max}} px. {{suggested}} px aanbevolen voor deze kaart.",
       "cellInvalid": "Voer een geheel getal in van {{min}} tot {{max}}.",
@@ -811,7 +811,7 @@
       "loadFailed": "De OTFBM-instellingen voor deze kaart konden niet worden bepaald.",
       "linkTitle": "Deellink voor OTFBM",
       "createLink": "Deellink maken",
-      "linkHint": "OTFBM haalt de achtergrond via deze link op telkens als de kaart wordt getekend, dus je Grimoire-server moet vanaf internet bereikbaar zijn.",
+      "linkHint": "OTFBM haalt de achtergrond via deze link op telkens als de kaart wordt getekend, dus je ARKHAM-server moet vanaf internet bereikbaar zijn.",
       "linkLabel": "OTFBM-achtergrond ({{cell}} px)",
       "linkUntil": "Gebruikt je deellink, die verloopt op {{when}}. Beheer hem onder Instellingen → Verbindingen.",
       "linkForever": "Gebruikt je deellink, die nooit verloopt. Beheer hem onder Instellingen → Verbindingen.",
@@ -1148,7 +1148,7 @@
       },
       "connections": {
         "title": "Verbindingen",
-        "description": "Leesapps, API-sleutels en deellinks - de manieren om van buiten Grimoire bij je bibliotheek te komen."
+        "description": "Leesapps, API-sleutels en deellinks - de manieren om van buiten ARKHAM bij je bibliotheek te komen."
       },
       "overview": {
         "title": "Overzicht",
@@ -1172,7 +1172,7 @@
       },
       "catalogue": {
         "title": "Metadata",
-        "description": "Waar details van boeken en systemen vandaan komen - Grimoire Codex DB en de keuzelijsten in de editors - en de sidecar-bestanden die naast je boeken worden geschreven."
+        "description": "Waar details van boeken en systemen vandaan komen - Codex DB en de keuzelijsten in de editors - en de sidecar-bestanden die naast je boeken worden geschreven."
       },
       "addons": {
         "title": "Add-ons",
@@ -1184,7 +1184,7 @@
       },
       "backups": {
         "title": "Back-ups",
-        "description": "Maak handmatig of volgens een schema een back-up van de database en de eigen bestanden van Grimoire, en download of verwijder oude back-ups."
+        "description": "Maak handmatig of volgens een schema een back-up van de database en de eigen bestanden van ARKHAM, en download of verwijder oude back-ups."
       },
       "logs": {
         "title": "Logboeken",
@@ -1200,14 +1200,14 @@
       "readingDesc": "Hoe boeken openen, hoe de bibliotheek dingen toont en welke inhoud je ziet.",
       "scanning": "Scannen",
       "filesAndFolders": "Bestanden en mappen",
-      "filesAndFoldersDesc": "Hoe Grimoire categorieën, titels en versies afleidt uit de indeling van je bibliotheek.",
+      "filesAndFoldersDesc": "Hoe ARKHAM categorieën, titels en versies afleidt uit de indeling van je bibliotheek.",
       "tools": "Bibliotheekhulpmiddelen",
       "sidecars": "Sidecar-bestanden"
     },
     "entries": {
       "theme": "Thema",
       "themeDesc": "Licht of donker, en welk thema - inclusief community-thema's.",
-      "apiKeysDesc": "Laat scripts en apps Grimoire als jou gebruiken, zonder je wachtwoord.",
+      "apiKeysDesc": "Laat scripts en apps ARKHAM als jou gebruiken, zonder je wachtwoord.",
       "users": "Gebruikers",
       "usersDesc": "Voeg accounts toe, wijzig rollen en rechten, en stel wachtwoorden in.",
       "guestsDesc": "Accounts met alleen een code die GM's voor hun campagnes hebben uitgenodigd. Zet ze om, voeg ze samen of verwijder ze.",
@@ -1343,7 +1343,7 @@
       "enable": "Wachtwoordverificatie inschakelen",
       "envLocked": "Vergrendeld door de omgevingsvariabele ALLOW_PASSWORD_AUTHENTICATION (huidige waarde: {{value}}).",
       "confirmOffTitle": "Aanmelden met wachtwoord uitschakelen?",
-      "confirmOffMessage": "Iedereen, ook beheerders, moet zich dan aanmelden met single sign-on. Werkt single sign-on niet meer, zet dan de omgevingsvariabele ALLOW_PASSWORD_AUTHENTICATION op true en start Grimoire opnieuw om aanmelden met wachtwoord weer in te schakelen.",
+      "confirmOffMessage": "Iedereen, ook beheerders, moet zich dan aanmelden met single sign-on. Werkt single sign-on niet meer, zet dan de omgevingsvariabele ALLOW_PASSWORD_AUTHENTICATION op true en start ARKHAM opnieuw om aanmelden met wachtwoord weer in te schakelen.",
       "confirmOff": "Aanmelden met wachtwoord uitschakelen",
       "needsOidc": "Aanmelden met wachtwoord kan pas worden uitgeschakeld als single sign-on is ingesteld - anders kan niemand zich meer aanmelden.",
       "setUpOidc": "Stel eerst single sign-on in"
@@ -1557,7 +1557,7 @@
       "profile": "Profiel",
       "profileDesc": "Hoe je verschijnt bij anderen in je spellen.",
       "appearance": "Weergave",
-      "appearanceDesc": "Taal en het uiterlijk van Grimoire.",
+      "appearanceDesc": "Taal en het uiterlijk van ARKHAM.",
       "reading": "Lezen en bibliotheek",
       "readingDesc": "Lezergedrag, bladeren door de bibliotheek en feeds.",
       "security": "Beveiliging en account",
@@ -1596,7 +1596,7 @@
     },
     "apiKeys": {
       "title": "API-sleutels",
-      "description": "Laat scripts en apps (bijv. Homepage of een opdrachtregeltool) Grimoire namens jou gebruiken, zonder je wachtwoord. Stuur een sleutel mee in de",
+      "description": "Laat scripts en apps (bijv. Homepage of een opdrachtregeltool) ARKHAM namens jou gebruiken, zonder je wachtwoord. Stuur een sleutel mee in de",
       "descriptionSuffix": "request-header. Een sleutel bereikt alleen de onderdelen die je hem toekent, en nooit meer dan je eigen account.",
       "allTitle": "Alle API-sleutels",
       "allDescription": "De API-sleutels van alle gebruikers. Trek elke sleutel in die niet meer gebruikt hoort te worden; iedere gebruiker beheert zijn eigen sleutels in de accountinstellingen.",
@@ -1746,8 +1746,8 @@
           "description": "Community-add-ons voor metadata: installeren, bijwerken, inschakelen, uitvoeren"
         },
         "codex": {
-          "label": "Grimoire Codex DB",
-          "description": "Grimoire Codex DB-verbindingsinstellingen, en records sturen en ontkoppelen"
+          "label": "Codex DB",
+          "description": "Codex DB-verbindingsinstellingen, en records sturen en ontkoppelen"
         },
         "maintenance": {
           "label": "Onderhoud",
@@ -1821,7 +1821,7 @@
       "books_one": "{{count}} boek",
       "books_other": "{{count}} boeken",
       "missing": "Map niet gevonden",
-      "missingHint": "Deze map is buiten Grimoire hernoemd of verwijderd, dus de beperking geldt voor geen enkel boek meer.",
+      "missingHint": "Deze map is buiten ARKHAM hernoemd of verwijderd, dus de beperking geldt voor geen enkel boek meer.",
       "removeLabel": "Beperking op {{path}} opheffen",
       "removeTitle": "Mapbeperking opheffen",
       "removeConfirm": "Beperking op {{path}} opheffen? De boeken erin zijn dan weer voor iedereen zichtbaar, tenzij het boek, het systeem of de categorie ze beperkt.",
@@ -1929,7 +1929,7 @@
       "library": "Bibliotheekbeheer",
       "libraryDesc": "Organiseer de bestanden in je bibliotheek en beoordeel items die op kopieën lijken.",
       "metadata": "Metadata",
-      "metadataDesc": "Schrijf de metadata van Grimoire als sidecar-bestanden terug naar je bibliotheekmap.",
+      "metadataDesc": "Schrijf de metadata van ARKHAM als sidecar-bestanden terug naar je bibliotheekmap.",
       "backups": "Back-ups",
       "backupsDesc": "Maak en download back-ups en laat ze automatisch draaien."
     },
@@ -2057,28 +2057,28 @@
     },
     "sidecars": {
       "title": "Metadatabestanden",
-      "description": "Schrijft de metadata van Grimoire naar je bibliotheekmap, als bestanden naast elk boek, zodat ze met je bestanden meereizen en andere programma's ze kunnen lezen. Uit totdat je hieronder een formaat kiest. Een boek later bewerken werkt alleen bestaande bestanden bij. Nieuwe bestanden komen er voor nieuw ingelezen boeken en via de export hieronder.",
+      "description": "Schrijft de metadata van ARKHAM naar je bibliotheekmap, als bestanden naast elk boek, zodat ze met je bestanden meereizen en andere programma's ze kunnen lezen. Uit totdat je hieronder een formaat kiest. Een boek later bewerken werkt alleen bestaande bestanden bij. Nieuwe bestanden komen er voor nieuw ingelezen boeken en via de export hieronder.",
       "formats": {
         "opf": {
           "label": "OPF (.opf)",
-          "hint": "Wordt gelezen door Calibre - en door Grimoire, dus het blijft behouden bij een nieuwe scan."
+          "hint": "Wordt gelezen door Calibre - en door ARKHAM, dus het blijft behouden bij een nieuwe scan."
         },
         "nfo": {
           "label": "NFO (.nfo)",
           "hint": "Wordt gelezen door Jellyfin, Kodi en Emby."
         },
         "json": {
-          "label": "Grimoire-JSON (.grimoire.json)",
+          "label": "ARKHAM-JSON (.ARKHAM.json)",
           "hint": "Volledige back-up van alle velden. Verliesvrij."
         },
         "yaml": {
-          "label": "Grimoire-YAML (.grimoire.yaml)",
+          "label": "ARKHAM-YAML (.ARKHAM.yaml)",
           "hint": "Dezelfde volledige back-up als JSON, in een formaat dat makkelijker te lezen en met de hand te bewerken is."
         }
       },
       "covers": "Omslagafbeeldingen exporteren",
       "coversHint": "Schrijft de omslag van elk boek als afbeeldingsbestand ernaast, zodat andere apps de cover ook tonen.",
-      "overwriteForeign": "Bestanden vervangen die Grimoire niet heeft geschreven",
+      "overwriteForeign": "Bestanden vervangen die ARKHAM niet heeft geschreven",
       "overwriteForeignHint": "Laat uit om bestanden te beschermen die je zelf beheert, zoals een .opf die je in Calibre bewerkt. Ze worden als overgeslagen gemeld.",
       "save": "Instellingen opslaan",
       "saving": "Opslaan…",
@@ -2090,8 +2090,8 @@
       "written_other": "{{count}} bestanden geschreven.",
       "coversWritten_one": "{{count}} omslag",
       "coversWritten_other": "{{count}} omslagen",
-      "skippedForeign_one": "{{count}} overgeslagen (niet door Grimoire geschreven)",
-      "skippedForeign_other": "{{count}} overgeslagen (niet door Grimoire geschreven)",
+      "skippedForeign_one": "{{count}} overgeslagen (niet door ARKHAM geschreven)",
+      "skippedForeign_other": "{{count}} overgeslagen (niet door ARKHAM geschreven)",
       "skippedLinked_one": "{{count}} overgeslagen (in een gekoppelde map)",
       "skippedLinked_other": "{{count}} overgeslagen (in een gekoppelde map)",
       "failed_one": "{{count}} mislukt",
@@ -2597,7 +2597,7 @@
     "allFeed": "Al mijn campagnes",
     "baseUrlRequired": "Voor abonnementslinks moet BASE_URL op het openbare adres van deze server staan. Vraag je beheerder.",
     "privateUrlWarning": "Deze link is persoonlijk - hij geeft toegang tot je planningen. Deel hem niet; genereer hem opnieuw als hij uitlekt.",
-    "rsvpNote": "Geabonneerde agenda's zijn alleen-lezen, dus reacties vanuit je agenda-app bereiken Grimoire niet. Elk item linkt terug om je beschikbaarheid in te stellen."
+    "rsvpNote": "Geabonneerde agenda's zijn alleen-lezen, dus reacties vanuit je agenda-app bereiken ARKHAM niet. Elk item linkt terug om je beschikbaarheid in te stellen."
   },
   "resources": {
     "title": "Gekoppelde bronnen",
@@ -2757,7 +2757,7 @@
     "removeCover": "Verwijderen",
     "coverUploadFailed": "Uploaden mislukt",
     "folderCoverInUse": "Er wordt een omslagafbeelding uit de bibliotheekmap van dit systeem gebruikt. Verwijder deze uit de map om in plaats daarvan een upload te gebruiken.",
-    "codex_id": "Grimoire Codex DB-koppeling"
+    "codex_id": "Codex DB-koppeling"
   },
   "bookEditor": {
     "title": "Boek bewerken",
@@ -2879,7 +2879,7 @@
     "untitled": "Naamloos",
     "titleLabel": "Paginatitel",
     "titlePlaceholder": "Paginatitel",
-    "bodyPlaceholder": "Schrijf in Markdown. Koppel pagina's met [[Paginatitel]] en sluit Grimoire-inhoud in met de werkbalk.",
+    "bodyPlaceholder": "Schrijf in Markdown. Koppel pagina's met [[Paginatitel]] en sluit ARKHAM-inhoud in met de werkbalk.",
     "markdown": "Markdown",
     "preview": "Voorbeeld",
     "saving": "Opslaan…",
@@ -2908,7 +2908,7 @@
     "secretHint": "Alleen GM - verborgen voor spelers",
     "diagramError": "Dit diagram kon niet worden weergegeven.",
     "diagramErrorDetails": "Fout tonen",
-    "embedPickerTitle": "Grimoire-inhoud insluiten",
+    "embedPickerTitle": "ARKHAM-inhoud insluiten",
     "embedSearchPlaceholder": "Zoek boeken, kaarten en tokens…",
     "embedCategoryTabs": "Inhoudscategorieën",
     "insert": "Invoegen",
@@ -2934,10 +2934,10 @@
     "exportMdFile": "Eén Markdown-bestand",
     "exportMdFileHint": "Alle pagina's in één document, om te lezen of printen.",
     "exportJson": "JSON-bundel",
-    "exportJsonHint": "De volledige wiki als Grimoire-JSON. Herimporteerbaar.",
+    "exportJsonHint": "De volledige wiki als ARKHAM-JSON. Herimporteerbaar.",
     "import": "Importeren",
     "importTitle": "Wikipagina's importeren",
-    "importHint": "Voeg pagina's toe vanuit Markdown, een Grimoire-JSON-bundel of een LegendKeeper-export. De nesting van pagina's blijft behouden en mappen worden bovenliggende pagina's, in een zip-archief en in een gekozen map. Bestaande pagina's worden nooit overschreven.",
+    "importHint": "Voeg pagina's toe vanuit Markdown, een ARKHAM-JSON-bundel of een LegendKeeper-export. De nesting van pagina's blijft behouden en mappen worden bovenliggende pagina's, in een zip-archief en in een gekozen map. Bestaande pagina's worden nooit overschreven.",
     "importFormats": "Accepteert .zip, .json, .lk, .md, .markdown of .txt - of kies een map met Markdown-bestanden.",
     "templates": "Sjablonen",
     "templatesTitle": "Notitiesjablonen",
@@ -3491,7 +3491,7 @@
   },
   "filenameRules": {
     "folderTitle": "Naamgevingspatronen voor mappen",
-    "folderDesc": "Vertel Grimoire hoe de boeken in een map heten, zodat het titels uit bestandsnamen kan lezen - en bestanden daarop kan hernoemen.",
+    "folderDesc": "Vertel ARKHAM hoe de boeken in een map heten, zodat het titels uit bestandsnamen kan lezen - en bestanden daarop kan hernoemen.",
     "variantTitle": "Bestandsnaamregels voor varianten",
     "variantDesc": "De eigen bestandsnaammarkeringen van je bibliotheek - GL_ voor zonder raster, -pf voor printvriendelijk - om de duplicatencontrole vooraf in te vullen.",
     "folders": {
@@ -3605,7 +3605,7 @@
     "tokenNeedsReentry": "Token moet opnieuw worden ingevoerd",
     "tokenButton": "Toegangstoken",
     "tokenTitle": "Toegangstoken voor {{name}}",
-    "tokenDesc": "Voor een privérepository. Grimoire stuurt het token alleen naar bestanden binnen deze bron, nooit naar andere sites, en toont het na opslaan niet meer.",
+    "tokenDesc": "Voor een privérepository. ARKHAM stuurt het token alleen naar bestanden binnen deze bron, nooit naar andere sites, en toont het na opslaan niet meer.",
     "tokenEnvLocked": "Het token van deze bron is op de server ingesteld met ADDON_INDEX_CREDENTIALS en kan hier niet worden gewijzigd.",
     "tokenUnreadable": "Het opgeslagen token kan niet meer worden gelezen omdat de SECRET_KEY van de server is gewijzigd. Voer het opnieuw in.",
     "tokenLabel": "Token",
@@ -3615,7 +3615,7 @@
     "tokenSave": "Token opslaan",
     "tokenRemove": "Token verwijderen",
     "tokenSaveFailed": "Het token kon niet worden opgeslagen",
-    "sourcesDesc": "Configureer waar Grimoire zoekt naar add-ons, thema's, notitiesjablonen en personagebladen.",
+    "sourcesDesc": "Configureer waar ARKHAM zoekt naar add-ons, thema's, notitiesjablonen en personagebladen.",
     "addIndexUrl": "Index-URL toevoegen (bijv. https://.../index.json of index.yaml)...",
     "githubProfile": "{{author}} op GitHub",
     "title": "Community-add-ons",
@@ -3638,7 +3638,7 @@
     "enabled": "Ingeschakeld",
     "runsCode": "Voert code uit",
     "installTitle": "{{name}} installeren?",
-    "scriptWarning": "Deze add-on voert Python-code uit op je server, als dezelfde gebruiker als Grimoire en met netwerktoegang. Hij kan alles lezen en wijzigen waar Grimoire bij kan, de database inbegrepen, dus goedkeuren geeft hem evenveel macht als een beheerdersaccount. Installeer alleen add-ons uit bronnen die je vertrouwt en lees eerst het script.",
+    "scriptWarning": "Deze add-on voert Python-code uit op je server, als dezelfde gebruiker als ARKHAM en met netwerktoegang. Hij kan alles lezen en wijzigen waar ARKHAM bij kan, de database inbegrepen, dus goedkeuren geeft hem evenveel macht als een beheerdersaccount. Installeer alleen add-ons uit bronnen die je vertrouwt en lees eerst het script.",
     "unverifiedSourceScriptWarning": "Let op: Deze add-on wordt gehost op een niet-gecontroleerde bron-repository van derden. Zorg ervoor dat je deze bron vertrouwt voordat je scripts op je server laat uitvoeren.",
     "scriptAcknowledge": "Ik begrijp dat deze add-on code uitvoert op mijn server met dezelfde macht als een beheerder.",
     "scriptEnv": "Het kan deze omgevingsvariabelen lezen: {{names}}",
@@ -3654,7 +3654,7 @@
     "updatedCount_other": "{{count}} add-ons bijgewerkt.",
     "alreadyUpToDate": "Alles is al up-to-date.",
     "updateTitle": "{{name}} bijwerken?",
-    "scriptUpdateWarning": "Deze update wijzigt het script van de add-on. Omdat de code is veranderd, is je goedkeuring opnieuw nodig voordat Grimoire het uitvoert.",
+    "scriptUpdateWarning": "Deze update wijzigt het script van de add-on. Omdat de code is veranderd, is je goedkeuring opnieuw nodig voordat ARKHAM het uitvoert.",
     "updateFromSpecificSource": "Bijwerken van specifieke bron",
     "installFromSpecificSource": "Installeren van specifieke bron",
     "categories": {
@@ -3725,7 +3725,7 @@
   },
   "appearance": {
     "title": "Appearance",
-    "description": "Choose how Grimoire looks. This applies to your account only - it does not change what anyone else sees.",
+    "description": "Choose how ARKHAM looks. This applies to your account only - it does not change what anyone else sees.",
     "mode": "Colour mode",
     "modes": {
       "light": "Light",
@@ -3781,14 +3781,14 @@
   "backups": {
     "notice": {
       "title": "What a backup covers",
-      "noDatabase": "Your database is PostgreSQL, so a backup holds the files you uploaded through Grimoire but not the database itself. Back the database up with pg_dump or your database server's own backups.",
-      "noLibrary": "Your library files are never included. A backup holds only the database and the files you uploaded through Grimoire (campaign uploads, system covers, audio covers). Back up your library separately.",
-      "threeTwoOne": "These backups live on the same machine as Grimoire. Follow a 3-2-1 strategy: three copies, on two kinds of media, with one off-site.",
-      "restore": "Restoring is done by hand, with the server stopped. See restore-from-backup.md in the Grimoire repository."
+      "noDatabase": "Your database is PostgreSQL, so a backup holds the files you uploaded through ARKHAM but not the database itself. Back the database up with pg_dump or your database server's own backups.",
+      "noLibrary": "Your library files are never included. A backup holds only the database and the files you uploaded through ARKHAM (campaign uploads, system covers, audio covers). Back up your library separately.",
+      "threeTwoOne": "These backups live on the same machine as ARKHAM. Follow a 3-2-1 strategy: three copies, on two kinds of media, with one off-site.",
+      "restore": "Restoring is done by hand, with the server stopped. See restore-from-backup.md in the ARKHAM repository."
     },
     "list": {
       "title": "Backups",
-      "description": "Each backup is a single timestamped .zip holding a consistent snapshot of the database plus the files you uploaded through Grimoire.",
+      "description": "Each backup is a single timestamped .zip holding a consistent snapshot of the database plus the files you uploaded through ARKHAM.",
       "createButton": "Back Up Now",
       "creating": "Backing up…",
       "blockingWarning": "Database writes are paused until this finishes.",
@@ -4048,7 +4048,7 @@
     "setPortrait": "Portret instellen",
     "export": "Personage exporteren",
     "importCharacter": "Personage importeren",
-    "importHelp": "Haal een personage binnen dat uit Grimoire is geëxporteerd, of een dat in een andere tool is gemaakt, via een importer.",
+    "importHelp": "Haal een personage binnen dat uit ARKHAM is geëxporteerd, of een dat in een andere tool is gemaakt, via een importer.",
     "importing": "Importeren…",
     "importDropHere": "Sleep hier een personagebestand naartoe",
     "importChooseFile": "Kies een bestand",
@@ -4058,10 +4058,10 @@
     "importLinkButton": "Link importeren",
     "importAs": "Lezen als",
     "importAuto": "Automatisch herkennen",
-    "importGrimoire": "Grimoire-personagebestand",
+    "importGrimoire": "ARKHAM-personagebestand",
     "importAsHelp": "Laat dit op automatisch staan, tenzij twee importers je bestand herkennen.",
     "importersHeading": "Geïnstalleerde importers",
-    "importersNone": "Nog geen geïnstalleerd, dus alleen Grimoires eigen personagebestanden kunnen worden geïmporteerd.",
+    "importersNone": "Nog geen geïnstalleerd, dus alleen ARKHAMs eigen personagebestanden kunnen worden geïmporteerd.",
     "importerTakesLinks": "links",
     "importerSheet": "gebruikt het blad {{sheet}}",
     "importerSheetMissing": "installeert het blad {{sheet}} bij eerste gebruik",
@@ -4079,7 +4079,7 @@
     "importInputsFor": "Voor {{name}}",
     "importInputForLinks": "Gebruikt bij het importeren van een link.",
     "importInputForFiles": "Gebruikt bij het importeren van een bestand.",
-    "importInputsNotKept": "Alleen met deze import verstuurd - Grimoire bewaart het niet.",
+    "importInputsNotKept": "Alleen met deze import verstuurd - ARKHAM bewaart het niet.",
     "importTryAgain": "Opnieuw proberen",
     "portraitOf": "Portret van {{name}}",
     "partyMember": "groepslid",
@@ -4290,66 +4290,66 @@
   },
   "codex": {
     "settings": {
-      "title": "Grimoire Codex DB",
-      "description": "De communitycatalogus van TTRPG-systemen en -boeken, ingebouwd in Grimoire. \"Metadata ophalen\" kan daar records opzoeken, en een resultaat toepassen koppelt het record eraan.",
-      "url": "Grimoire Codex DB-adres",
-      "urlHint": "Wijzig dit alleen om een zelf gehoste Grimoire Codex DB te gebruiken.",
+      "title": "Codex DB",
+      "description": "De communitycatalogus van TTRPG-systemen en -boeken, ingebouwd in ARKHAM. \"Metadata ophalen\" kan daar records opzoeken, en een resultaat toepassen koppelt het record eraan.",
+      "url": "Codex DB-adres",
+      "urlHint": "Wijzig dit alleen om een zelf gehoste Codex DB te gebruiken.",
       "sendHashes": "Bestandshashes meesturen bij het opzoeken van boeken",
-      "sendHashesHint": "Herkent een boek precies, ook met een rommelige bestandsnaam, maar vertelt Grimoire Codex DB welke bestanden deze bibliotheek bevat.",
-      "syncCollection": "Mijn Grimoire Codex DB-collectie gesynchroniseerd houden",
-      "syncCollectionHint": "Markeert de hier gekoppelde boeken en systemen als in bezit op Grimoire Codex DB, zodat je kunt filteren op wat je hebt. Alleen welke records deze bibliotheek bevat wordt verstuurd, naar het account dat eigenaar is van de API-token.",
+      "sendHashesHint": "Herkent een boek precies, ook met een rommelige bestandsnaam, maar vertelt Codex DB welke bestanden deze bibliotheek bevat.",
+      "syncCollection": "Mijn Codex DB-collectie gesynchroniseerd houden",
+      "syncCollectionHint": "Markeert de hier gekoppelde boeken en systemen als in bezit op Codex DB, zodat je kunt filteren op wat je hebt. Alleen welke records deze bibliotheek bevat wordt verstuurd, naar het account dat eigenaar is van de API-token.",
       "syncNow": "Collectie nu synchroniseren",
       "syncResult": "Gemarkeerde boeken: {{books}}. Gemarkeerde systemen: {{systems}}.",
-      "syncUnknown_one": "{{count}} gekoppeld record staat niet meer in Grimoire Codex DB.",
-      "syncUnknown_other": "{{count}} gekoppelde records staan niet meer in Grimoire Codex DB.",
-      "tokenFromEnv": "Gebruikt de API-token uit GRIMOIRE_CODEX_DB_API_TOKEN. Alles wat je stuurt staat op naam van het Grimoire Codex DB-account van die token.",
+      "syncUnknown_one": "{{count}} gekoppeld record staat niet meer in Codex DB.",
+      "syncUnknown_other": "{{count}} gekoppelde records staan niet meer in Codex DB.",
+      "tokenFromEnv": "Gebruikt de API-token uit ARKHAM_CODEX_DB_API_TOKEN. Alles wat je stuurt staat op naam van het Codex DB-account van die token.",
       "test": "Verbinding testen",
       "connected": "Verbonden.",
       "connectedAs": "Verbonden als {{name}} ({{role}})",
       "lockedBy": "Ingesteld door {{name}} in de omgeving."
     },
     "panel": {
-      "title": "Grimoire Codex DB",
-      "linked": "Gekoppeld · bekijken op Grimoire Codex DB",
-      "notLinked": "Niet gekoppeld. Gebruik \"Metadata ophalen\" om het in Grimoire Codex DB te vinden.",
+      "title": "Codex DB",
+      "linked": "Gekoppeld · bekijken op Codex DB",
+      "notLinked": "Niet gekoppeld. Gebruik \"Metadata ophalen\" om het in Codex DB te vinden.",
       "sendCorrection": "Correcties sturen",
-      "add": "Toevoegen aan Grimoire Codex DB",
+      "add": "Toevoegen aan Codex DB",
       "unlink": "Ontkoppelen",
-      "addBookHint": "Dit maakt het boek aan in Grimoire Codex DB, onder het Grimoire Codex DB-record van zijn spelsysteem, zichtbaar voor iedereen. Afhankelijk van je Grimoire Codex DB-account wacht het mogelijk op beoordeling.",
-      "addSystemHint": "Dit maakt het systeem aan in Grimoire Codex DB, zichtbaar voor iedereen. Afhankelijk van je Grimoire Codex DB-account wacht het mogelijk op beoordeling.",
+      "addBookHint": "Dit maakt het boek aan in Codex DB, onder het Codex DB-record van zijn spelsysteem, zichtbaar voor iedereen. Afhankelijk van je Codex DB-account wacht het mogelijk op beoordeling.",
+      "addSystemHint": "Dit maakt het systeem aan in Codex DB, zichtbaar voor iedereen. Afhankelijk van je Codex DB-account wacht het mogelijk op beoordeling.",
       "noteOptional": "Notitie voor beoordelaars (optioneel)",
       "notePlaceholder": "bijv. Van de productpagina van de uitgever",
       "send": "Sturen",
       "sending": "Bezig met sturen…",
       "cancel": "Annuleren",
-      "applied": "Verstuurd en live op Grimoire Codex DB.",
-      "pending": "Verstuurd. Het wacht op beoordeling in Grimoire Codex DB.",
+      "applied": "Verstuurd en live op Codex DB.",
+      "pending": "Verstuurd. Het wacht op beoordeling in Codex DB.",
       "viewEdit": "Wijziging bekijken"
     },
     "send": {
-      "loading": "Vergelijken met Grimoire Codex DB…",
+      "loading": "Vergelijken met Codex DB…",
       "changes": "Te sturen wijzigingen",
       "fields": "Te sturen velden",
-      "noChanges": "Niets wijkt af van Grimoire Codex DB.",
+      "noChanges": "Niets wijkt af van Codex DB.",
       "yours": "Deze bibliotheek: {{value}}",
-      "theirs": "Grimoire Codex DB: {{value}}",
+      "theirs": "Codex DB: {{value}}",
       "matching": "Al gelijk ({{count}})",
       "cover": "Omslag",
-      "coverNew": "Grimoire Codex DB heeft nog geen omslag.",
-      "coverDiffers": "Wijkt af van de omslag in Grimoire Codex DB.",
+      "coverNew": "Codex DB heeft nog geen omslag.",
+      "coverDiffers": "Wijkt af van de omslag in Codex DB.",
       "viewCover": "Bekijk die van hen",
-      "systemPrompt": "{{name}} is niet gekoppeld aan Grimoire Codex DB. Bij welk systeem hoort dit boek?",
-      "systemCreate": "{{name}} als nieuw systeem aan Grimoire Codex DB toevoegen",
-      "viewSystem": "Bekijk in Grimoire Codex DB",
+      "systemPrompt": "{{name}} is niet gekoppeld aan Codex DB. Bij welk systeem hoort dit boek?",
+      "systemCreate": "{{name}} als nieuw systeem aan Codex DB toevoegen",
+      "viewSystem": "Bekijk in Codex DB",
       "source": "Bron",
       "sourceNone": "Geen",
       "sourceOther": "Andere link",
       "sourceUrl": "Link naar de pagina waar dit vandaan komt",
       "sourceInvalid": "Voer een http(s)-link in.",
       "credit": "{{fields}} toeschrijven aan {{source}}",
-      "creditHint": "Tekst van een andere site is geen CC0, dus Grimoire Codex DB vermeldt de bron overal waar die verschijnt.",
+      "creditHint": "Tekst van een andere site is geen CC0, dus Codex DB vermeldt de bron overal waar die verschijnt.",
       "savedOnly": "Vergelijkt wat hier is opgeslagen. Sla je wijzigingen eerst op.",
-      "waitingForSystem": "Het spelsysteem is verstuurd en wacht op beoordeling in Grimoire Codex DB. Stuur dit boek zodra het is goedgekeurd."
+      "waitingForSystem": "Het spelsysteem is verstuurd en wacht op beoordeling in Codex DB. Stuur dit boek zodra het is goedgekeurd."
     },
     "fields": {
       "authors": "Auteurs",
@@ -4445,10 +4445,10 @@
     "expires": "Link verloopt op {{when}}",
     "download": "Downloaden",
     "open": "Openen",
-    "sharedFrom": "Gedeeld via Grimoire"
+    "sharedFrom": "Gedeeld via ARKHAM"
   },
   "mcpConsent": {
-    "title": "{{app}} wil je Grimoire-bibliotheek gebruiken",
+    "title": "{{app}} wil je ARKHAM-bibliotheek gebruiken",
     "signedInAs": "Aangemeld als {{name}}",
     "hostLabel": "Na je antwoord ga je naar",
     "hostHint": "Controleer of dit de site is die je verwacht. Een app kan zich alles noemen, maar kan niet veranderen waar hij je heen stuurt.",

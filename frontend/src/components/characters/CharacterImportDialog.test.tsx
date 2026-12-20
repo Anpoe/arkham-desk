@@ -95,7 +95,7 @@ describe('CharacterImportDialog', () => {
     expect(await screen.findByText(/None installed yet/)).toBeInTheDocument()
   })
 
-  it('sends a Grimoire export to the native import', async () => {
+  it('sends a ARKHAM export to the native import', async () => {
     mockImport.mockResolvedValue({ id: 'native' })
     const { onImported } = renderDialog()
     await screen.findByRole('option', { name: 'Forge Steel' })
@@ -150,7 +150,7 @@ describe('CharacterImportDialog', () => {
     )
   })
 
-  it('reads a file as a Grimoire export when told to', async () => {
+  it('reads a file as a ARKHAM export when told to', async () => {
     renderDialog()
     await screen.findByRole('option', { name: 'Forge Steel' })
     await userEvent.selectOptions(screen.getByLabelText('Read it as'), 'grimoire')

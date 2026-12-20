@@ -30,6 +30,18 @@ def test_admin_only(client):
     assert save(client, 0, "modules", "m", {}).status_code == 403
 
 
+def test_chapter_import_is_atomic(client):
+    body = dict(kind="settings", id="preferences", revision=0,
+                value={"stories": [{"campaign": True, "id": "s"}]},
+                chapters=[{"id": "one", "storyId": "s"}, {"id": "one", "storyId": "s"}])
+    assert client.put(url, json=body).status_code == 409
+    assert client.get(url).json() == {"modules": [], "sessions": [], "settings": {}, "revision": 0}
+    body["chapters"][1]["id"] = "two"
+    assert client.put(url, json=body).json()["revision"] == 1
+    assert {m["id"] for m in client.get(url).json()["modules"]} == {"one", "two"}
+    assert client.put(url, json=body).status_code == 409
+
+
 def test_library_lifecycle(client):
     assert save(client, 0, "sessions", "s", {"moduleId": "m"}).status_code == 422
     assert save(client, 0, "sessions", "s", {"moduleId": []}).status_code == 422

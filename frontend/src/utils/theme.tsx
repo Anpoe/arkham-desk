@@ -5,7 +5,7 @@
  *
  *   - **colour mode** — light / dark / system, stamped on `<html data-theme>`.
  *   - **app mode** — which side of the product is in use, stamped on
- *     `<html data-app-mode>`: the built-in Grimoire or Codex palette. Grimoire
+ *     `<html data-app-mode>`: the built-in ARKHAM or Codex palette. ARKHAM
  *     is the default; Codex is picked from the theme list like any other.
  *
  * They multiply: each app mode has a light and a dark palette in index.css, and
@@ -46,7 +46,7 @@ export const DEFAULT_APP_MODE = 'grimoire'
 
 /** Themes that ship with the app, per app mode. Keyed by theme id. */
 export const BUILT_IN_THEMES = {
-  grimoire: { id: '', name: 'Grimoire', app_mode: 'grimoire' },
+  grimoire: { id: '', name: 'ARKHAM', app_mode: 'grimoire' },
   codex: { id: 'codex', name: 'Codex', app_mode: 'codex' },
 }
 

@@ -26,7 +26,7 @@ void languageReady.finally(() => {
   }
   updateDocumentLanguage()
   i18n.on('languageChanged', updateDocumentLanguage)
-  document.title = `Grimoire · ${i18n.t('app.subtitle')}`
+  document.title = `ARKHAM · ${i18n.t('app.subtitle')}`
   ReactDOM.createRoot(document.getElementById('root')!, {
     onCaughtError: logRenderError('caught'),
     onUncaughtError: logRenderError('uncaught'),

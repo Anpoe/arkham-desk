@@ -1,6 +1,6 @@
 {
-  "name": "Grimoire",
-  "short_name": "Grimoire",
+  "name": "ARKHAM",
+  "short_name": "ARKHAM",
   "description": "Self-hosted TTRPG library manager for books, maps, and campaigns.",
   "start_url": "/",
   "icons": [

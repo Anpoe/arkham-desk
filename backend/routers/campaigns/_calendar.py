@@ -295,7 +295,7 @@ def build_calendar(events: List[List[str]], *, name: str) -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Grimoire//Campaign Schedule//EN",
+        "PRODID:-//ARKHAM//Campaign Schedule//EN",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         f"X-WR-CALNAME:{_escape(name)}",

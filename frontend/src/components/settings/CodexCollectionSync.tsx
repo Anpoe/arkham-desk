@@ -58,7 +58,7 @@ export default function CodexCollectionSync({ values, saving, onSave }: Props) {
         label={t('codex.settings.syncCollection')}
         hint={
           locked
-            ? t('codex.settings.lockedBy', { name: 'GRIMOIRE_CODEX_DB_SYNC_COLLECTION' })
+            ? t('codex.settings.lockedBy', { name: 'ARKHAM_CODEX_DB_SYNC_COLLECTION' })
             : t('codex.settings.syncCollectionHint')
         }
       />

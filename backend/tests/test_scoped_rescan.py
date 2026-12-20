@@ -361,8 +361,8 @@ class TestSidecarsOnScan:
 
         _scan(self.lib, self.tmp)
 
-        assert book.with_suffix(".grimoire.json").is_file()
-        assert book.with_suffix(".grimoire.yaml").is_file()
+        assert book.with_suffix(".ARKHAM.json").is_file()
+        assert book.with_suffix(".ARKHAM.yaml").is_file()
 
     def test_nothing_is_written_while_export_is_off(self):
         """Off by default: a scan must not start writing into the library."""
@@ -370,7 +370,7 @@ class TestSidecarsOnScan:
 
         _scan(self.lib, self.tmp)
 
-        assert not book.with_suffix(".grimoire.json").exists()
+        assert not book.with_suffix(".ARKHAM.json").exists()
         assert not book.with_suffix(".opf").exists()
 
     def test_an_existing_sidecar_is_not_clobbered(self):
@@ -389,7 +389,7 @@ class TestSidecarsOnScan:
         self._enable(["json"])
         book = self._add_book("stable.pdf")
         _scan(self.lib, self.tmp)
-        sidecar = book.with_suffix(".grimoire.json")
+        sidecar = book.with_suffix(".ARKHAM.json")
         sidecar.write_text("Grimoire metadata sidecar v1 -- hand edited\n")
 
         _scan(self.lib, self.tmp)

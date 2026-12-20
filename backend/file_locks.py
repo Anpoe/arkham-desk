@@ -23,13 +23,35 @@ does when a lock file can't be opened. Stdlib only, so the database layer can
 use it before anything else is set up.
 """
 import errno
-import fcntl
 import hashlib
 import os
 import stat
 import tempfile
+import time
 from types import TracebackType
 from typing import Optional, TextIO
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
+
+
+def _lock(handle: TextIO, blocking: bool) -> None:
+    if os.name != "nt":
+        fcntl.flock(handle, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        return
+    # Lock a fixed byte, even for an empty file. LK_LOCK gives up after
+    # ten attempts, whereas migrations must wait as long as necessary.
+    handle.seek(0)
+    while True:
+        try:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            return
+        except OSError as exc:
+            if not blocking or exc.errno not in (errno.EACCES, errno.EAGAIN):
+                raise
+            time.sleep(0.05)
 
 
 def twin_dir() -> str:
@@ -81,13 +103,14 @@ class FileLock:
         """
         if self._handles:
             raise RuntimeError(f"lock already held: {self.path}")
-        flags = fcntl.LOCK_EX if blocking else fcntl.LOCK_EX | fcntl.LOCK_NB
         error: Optional[OSError] = None
         lock_paths = [self.path]
-        try:
-            lock_paths.insert(0, local_twin(self.path))
-        except OSError as e:
-            error = e
+        # Native Windows uses mandatory byte-range locks on the data file.
+        if os.name != "nt":
+            try:
+                lock_paths.insert(0, local_twin(self.path))
+            except OSError as e:
+                error = e
         for lock_path in lock_paths:
             try:
                 handle = open(lock_path, "a")
@@ -95,7 +118,7 @@ class FileLock:
                 error = e
                 continue
             try:
-                fcntl.flock(handle, flags)
+                _lock(handle, blocking)
             except OSError as e:
                 handle.close()
                 if e.errno in (errno.EAGAIN, errno.EACCES, errno.EWOULDBLOCK):
@@ -113,7 +136,11 @@ class FileLock:
         while self._handles:
             handle = self._handles.pop()
             try:
-                fcntl.flock(handle, fcntl.LOCK_UN)
+                if os.name == "nt":
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(handle, fcntl.LOCK_UN)
             finally:
                 handle.close()
 

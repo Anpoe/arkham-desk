@@ -129,7 +129,7 @@ class ScriptSpec(_Strict):
             if not ENV_NAME.match(name):
                 raise ValueError(f"script.env name '{name}' must be an upper-case variable name")
             if is_reserved_env(name):
-                raise ValueError(f"script.env cannot include Grimoire's own setting '{name}'")
+                raise ValueError(f"script.env cannot include ARKHAM's own setting '{name}'")
         return v
 
     @field_validator("entry")

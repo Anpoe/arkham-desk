@@ -4,6 +4,7 @@ import { categories, classify, publish, renderSheet } from './art'
 import type { Module } from './store'
 import { discardArt, keyOf, type Attachment } from './moduleResources'
 import Floating from '../../components/Floating'
+import { disabledBtn, ghostBtn } from '../../components/characters/characterStyles'
 
 export default function ArtPanel({
   m,
@@ -95,7 +96,7 @@ export default function ArtPanel({
             <p>请重新选择本地 PDF 或关联资料库文件。</p>
           ) : (
             <>
-              <div className="row">
+              <div className="row art-toolbar">
                 <select
                   aria-label="PDF 文件"
                   value={book}
@@ -111,7 +112,11 @@ export default function ArtPanel({
                     </option>
                   ))}
                 </select>
-                <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                <button
+                  style={page <= 1 ? disabledBtn : ghostBtn}
+                  disabled={page <= 1}
+                  onClick={() => setPage(page - 1)}
+                >
                   上一页
                 </button>
                 <input
@@ -122,7 +127,11 @@ export default function ArtPanel({
                   onChange={(e) => setPage(Math.max(1, Number(e.target.value)))}
                 />{' '}
                 / {sheet?.count || '…'}
-                <button disabled={!sheet || page >= sheet.count} onClick={() => setPage(page + 1)}>
+                <button
+                  style={!sheet || page >= sheet.count ? disabledBtn : ghostBtn}
+                  disabled={!sheet || page >= sheet.count}
+                  onClick={() => setPage(page + 1)}
+                >
                   下一页
                 </button>
                 <select
@@ -134,7 +143,12 @@ export default function ArtPanel({
                     <option key={c}>{c}</option>
                   ))}
                 </select>
-                <button title="在页面拖动框选图片" disabled={!sheet} onClick={crop}>
+                <button
+                  style={!sheet ? disabledBtn : ghostBtn}
+                  title="在页面拖动框选图片"
+                  disabled={!sheet}
+                  onClick={crop}
+                >
                   {box ? '保存选区' : '保存整页'}
                 </button>
               </div>
@@ -231,8 +245,8 @@ export default function ArtPanel({
                     </option>
                   ))}
                 </select>
-                <div className="row">
-                  第 {a.page} 页
+                <div className="row art-card-foot">
+                  <span>第 {a.page} 页</span>
                   <label title="允许在跑团时自动展示">
                     <input
                       type="checkbox"
@@ -242,6 +256,7 @@ export default function ArtPanel({
                     玩家可见
                   </label>
                   <button
+                    className="art-remove-btn"
                     title="仅从模组移除，保留库文件"
                     onClick={() => {
                       discardArt([a])

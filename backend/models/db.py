@@ -825,11 +825,11 @@ def _apply_postgres_migrations(engine: Engine) -> None:
         if not insp.has_table("alembic_version"):
             if insp.has_table("books"):
                 raise RuntimeError(
-                    "The PostgreSQL database has Grimoire tables but no migration "
+                    "The PostgreSQL database has ARKHAM tables but no migration "
                     "record (alembic_version). Point DATABASE_URL at an empty database, "
-                    "or at one Grimoire created."
+                    "or at one ARKHAM created."
                 )
-            logger.info("Creating the Grimoire schema in a new PostgreSQL database.")
+            logger.info("Creating the ARKHAM schema in a new PostgreSQL database.")
             create_schema(conn)
             conn.commit()
             command.stamp(_alembic_config(conn), "head")

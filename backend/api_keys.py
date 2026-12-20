@@ -143,7 +143,7 @@ PERMISSIONS: dict[str, Permission] = {
     ),
     "codex": Permission(
         ("codex",),
-        "Grimoire Codex DB: connection settings, sending records and unlinking them",
+        "Codex DB: connection settings, sending records and unlinking them",
         "admin",
     ),
     "maintenance": Permission(("maintenance",), "Metadata sidecar settings and export", "admin"),

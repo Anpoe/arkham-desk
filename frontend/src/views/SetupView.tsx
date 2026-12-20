@@ -63,7 +63,7 @@ export default function SetupView({ onSetup }: Props) {
       <div style={{ width: '100%', maxWidth: 400 }}>
         {/* Branding */}
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
-          <h1 style={{ fontSize: 32, letterSpacing: '0.1em', marginBottom: 8 }}>{t('app.name')}</h1>
+          <h1 className="arkham-brand-title">{t('app.name')}</h1>
           <p
             style={{
               color: 'var(--text-muted)',

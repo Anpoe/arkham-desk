@@ -11,5 +11,5 @@ def codex_id_validator(value: Optional[str]) -> Optional[str]:
         return value
     value = value.strip()
     if not _CODEX_ID.match(value):
-        raise ValueError("codex_id must be a Grimoire Codex DB record id")
+        raise ValueError("codex_id must be a Codex DB record id")
     return value

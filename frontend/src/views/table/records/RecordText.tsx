@@ -96,7 +96,7 @@ function isStatBlock(body: string): boolean {
   return /(?:^|\n)护甲等级\s*[：:]/.test(body) && /(?:^|\n)生命值\s*[：:]/.test(body)
 }
 
-function StatBlockBody({ content }: { content: string }) {
+function renderStatBlock(content: string) {
   const lines = content
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -176,7 +176,7 @@ function renderRefLine(line: string, key: number) {
   return renderRichLine(line, key)
 }
 
-function ReferenceBody({ content }: { content: string }) {
+function renderReference(content: string) {
   const rawLines = content
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -345,10 +345,7 @@ export function RecordText({
 }) {
   if (!text) return null
   const ctx = entries && onOpen ? { entries, currentId, onOpen } : undefined
-  const normalized = text
-    .replace(/(^|\r?\n)【第\s*\d+\s*页】\s*/g, '$1')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
+  const normalized = text.replace(/\n{3,}/g, '\n\n').trim()
   if (!normalized) return null
 
   // Merge repeated 【小节名】 headings cleanly while preserving order.
@@ -357,6 +354,11 @@ export function RecordText({
   for (const part of normalized.split(/\r?\n(?=【[^】\n]{1,80}】)/)) {
     const heading = part.match(/^【([^】\n]{1,80})】\s*/)
     const label = heading?.[1]
+    if (label && /^第\s*\d+\s*页$/.test(label)) {
+      byLabel.clear()
+      blocks.push({ label, body: part.slice(heading![0].length).trim() })
+      continue
+    }
     const body = part.slice(heading?.[0].length ?? 0).trim()
     if (!body && !label) continue
     if (label && !label.startsWith('图鉴参考') && byLabel.has(label)) {
@@ -379,7 +381,7 @@ export function RecordText({
             <strong>图鉴参考</strong>
             {ref[1] && <span className="record-ref-source">{ref[1]}</span>}
           </div>
-          <ReferenceBody content={body} />
+          {renderReference(body)}
         </div>
       )
     }
@@ -393,7 +395,7 @@ export function RecordText({
           </div>
         )}
         {!label && isStatBlock(body) ? (
-          <StatBlockBody content={body} />
+          renderStatBlock(body)
         ) : /^(特性|动作|附赠动作|反应|传奇动作|巢穴动作)$/.test(label ?? '') ? (
           <div className="record-stat-rest">
             {body

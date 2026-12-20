@@ -22,7 +22,7 @@ from ...services.characters import rulesets as rs
 from ...services.characters.sheet_values import automatic_grants
 
 #: The file format a character exports as.
-EXPORT_SCHEMA = "grimoire://character/v1"
+EXPORT_SCHEMA = "ARKHAM://character/v1"
 
 MAX_IMPORT_BYTES = 8 * 1024 * 1024
 

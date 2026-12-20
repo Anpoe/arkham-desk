@@ -180,7 +180,7 @@ describe('ThemeProvider', () => {
  */
 describe('app modes', () => {
   const BUILT_IN = [
-    { id: '', name: 'Grimoire', app_mode: 'grimoire' },
+    { id: '', name: 'ARKHAM', app_mode: 'grimoire' },
     { id: 'codex', name: 'Codex', app_mode: 'codex' },
   ]
 

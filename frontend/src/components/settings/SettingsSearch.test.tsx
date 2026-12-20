@@ -16,7 +16,7 @@ const WORDS: Record<string, string> = {
   'maintenance.scheduledRescan.title': 'Scheduled rescan',
   'maintenance.rescan.title': 'Rescan library',
   'authSettings.oidc.title': 'Single sign-on (OIDC)',
-  'codex.settings.title': 'Grimoire Codex DB',
+  'codex.settings.title': 'Codex DB',
   'settings.entries.theme': 'Theme',
   'settings.keywords.oidc': 'sso, keycloak',
   'settings.keywords.theme': 'dark mode',
@@ -152,7 +152,7 @@ describe('SettingsSearch', () => {
     expect(titles()).toEqual(['Theme'])
   })
 
-  it('hides Grimoire Codex DB while it is off', () => {
+  it('hides Codex DB while it is off', () => {
     const input = setup({ ...ADMIN, codex: false })
     type(input, 'codex')
     expect(titles()).toEqual([])

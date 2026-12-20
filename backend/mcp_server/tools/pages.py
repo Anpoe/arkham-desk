@@ -41,7 +41,7 @@ def _too_large() -> HTTPException:
     return HTTPException(
         400,
         f"This page is over {VIEW_IMAGE_MAX_BYTES // (1024 * 1024)} MB, too large to view "
-        "here. Open it in Grimoire instead",
+        "here. Open it in ARKHAM instead",
     )
 
 

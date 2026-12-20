@@ -1,16 +1,38 @@
-import { mediaUrl } from '../../api'
+import { bookPageUrl } from '../../api'
 import api from '../../api/client'
 import type { Module } from './store'
 import { keyOf, type Attachment } from './moduleResources'
 
 export const categories = ['地图', 'NPC立绘', 'CG', '线索', '怪物', '封面', '装饰']
+
+async function loadPageImage(url: string) {
+  const image = new Image()
+  image.crossOrigin = 'use-credentials'
+  image.src = url
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve()
+    image.onerror = () => reject(new Error('无法加载此页，请检查 PDF 和页码。'))
+  })
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth || image.width
+  canvas.height = image.naturalHeight || image.height
+  canvas.getContext('2d')!.drawImage(image, 0, 0)
+  return canvas
+}
+
 export async function renderSheet(file: File | string, n: number, max = 2200) {
+  if (typeof file === 'string') {
+    const book = (await api.get('/books/' + encodeURIComponent(file))) as {
+      page_count?: number | null
+      content_token?: string | null
+    }
+    const count = Math.max(1, book.page_count || 1)
+    if (n < 1 || n > count) throw new Error('页码超出范围')
+    const url = bookPageUrl(file, n, Math.min(3000, Math.max(200, max)), book.content_token)
+    return { canvas: await loadPageImage(url), count }
+  }
   const { default: pdf, WASM_URL } = await import('../../lib/pdfjs')
-  const source =
-    typeof file === 'string'
-      ? { url: mediaUrl('/books/' + encodeURIComponent(file) + '/file'), withCredentials: true }
-      : { data: await file.arrayBuffer() }
-  const task = pdf.getDocument({ ...source, wasmUrl: WASM_URL })
+  const task = pdf.getDocument({ data: await file.arrayBuffer(), wasmUrl: WASM_URL })
   try {
     const book = await task.promise
     const page = await book.getPage(n)

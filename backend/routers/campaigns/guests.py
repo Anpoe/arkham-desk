@@ -50,7 +50,7 @@ def _share_template(campaign: Campaign, nickname: str, code: str) -> dict:
     greeting = f"Hi {nickname}," if nickname else "Hi,"
     message = (
         f"{greeting}\n\n"
-        f'You\'ve been invited as a guest to the campaign "{campaign.name}" on Grimoire.\n\n'
+        f'You\'ve been invited as a guest to the campaign "{campaign.name}" on ARKHAM.\n\n'
         f"Open this link and you're in: {link}\n"
         f"Or go to the login page and enter your invite code: {code}\n"
     )

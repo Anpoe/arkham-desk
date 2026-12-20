@@ -135,7 +135,7 @@ class TestForeignFiles:
         assert result.skipped_foreign == 1
         assert result.written == 0
         assert open(path).read() == original
-        assert any("not written by Grimoire" in e for e in result.errors)
+        assert any("not written by ARKHAM" in e for e in result.errors)
 
     def test_overwrite_foreign_takes_it_over(self, db, tmp_path):
         book = _make_book(db, tmp_path)

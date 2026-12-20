@@ -14,7 +14,7 @@ vi.mock('react-i18next', () => ({
         'wiki.exportMdFile': 'Single Markdown file',
         'wiki.exportMdFileHint': 'Every page in one document',
         'wiki.exportJson': 'JSON bundle',
-        'wiki.exportJsonHint': 'The full wiki as Grimoire JSON',
+        'wiki.exportJsonHint': 'The full wiki as ARKHAM JSON',
       })[k] || k,
   }),
 }))

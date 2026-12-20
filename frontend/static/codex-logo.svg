@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Grimoire wargaming logo: an open book with a six-sided die on the left page and crossed swords on the right page">
-  <!-- Grimoire wargaming variant — original traced book, page art replaced (d20 -> d6, map -> crossed swords), recolored gunmetal/steel/crimson -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="ARKHAM wargaming logo: an open book with a six-sided die on the left page and crossed swords on the right page">
+  <!-- ARKHAM wargaming variant — original traced book, page art replaced (d20 -> d6, map -> crossed swords), recolored gunmetal/steel/crimson -->
   <g transform="translate(0,512) scale(0.1,-0.1)">
     <g id="ink" fill="#14171B">
       <path d="M1020 3681 c-221 -9 -230 -19 -230 -247 0 -123 3 -154 15 -164 23 -19 23 -1381 0 -1400 -12 -10 -15 -43 -15 -174 0 -244 12 -256 258 -256 115 0 153 3 168 15 16 12 101 14 565 15 l546 0 23 -25 c75 -80 318 -81 424 0 l33 25 539 0 c458 -1 542 -3 558 -15 27 -21 302 -21 349 -1 68 29 72 39 75 230 3 147 1 174 -12 185 -24 20 -24 1382 -1 1401 12 10 15 41 15 164 0 170 -9 199 -72 232 -35 19 -55 19 -1693 14 -148 0 -524 1 -835 3 -311 2 -630 1 -710 -2z"/>

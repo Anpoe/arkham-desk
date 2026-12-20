@@ -55,7 +55,7 @@ export default function Play() {
   const selected = params.get('module')
   const m = modules.find((x) => x.id === selected) || modules[0]
   useEffect(() => {
-    document.title = m ? `${m.title} · AI 带团 - Grimoire` : 'AI 带团 - Grimoire'
+    document.title = m ? `${m.title} · AI 带团 - ARKHAM` : 'AI 带团 - ARKHAM'
   }, [m])
   const s = sessions.find((x) => x.id === params.get('session'))
   const creating = params.get('new') === '1'

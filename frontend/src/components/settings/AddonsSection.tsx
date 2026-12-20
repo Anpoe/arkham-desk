@@ -386,7 +386,7 @@ export default function AddonsSection() {
         title={t('addons.configuredSources', 'Add-on Sources')}
         description={t(
           'addons.sourcesDesc',
-          'Configure where Grimoire looks for add-ons, themes, and note templates.'
+          'Configure where ARKHAM looks for add-ons, themes, and note templates.'
         )}
         storageKey="grimoire:settings:addons:sources"
         defaultOpen={false}

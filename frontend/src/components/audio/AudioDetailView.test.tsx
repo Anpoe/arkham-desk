@@ -322,7 +322,7 @@ describe('AudioDetailView — screen readers', () => {
       await screen.findByRole('heading', { level: 1, name: 'Tavern Night' })
     ).toBeInTheDocument()
     // The title is set by an effect, which can land after the heading renders.
-    await waitFor(() => expect(document.title).toBe('Tavern Night - Grimoire'))
+    await waitFor(() => expect(document.title).toBe('Tavern Night - ARKHAM'))
     expect(screen.getByRole('heading', { level: 2, name: 'Track Details' })).toBeInTheDocument()
   })
 

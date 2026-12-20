@@ -29,7 +29,7 @@ ALL_FORMATS = (FORMAT_OPF, FORMAT_NFO, FORMAT_JSON, FORMAT_YAML)
 # Stamped into every file we write and checked before overwriting one. The
 # version is the marker's own, not the app's: it identifies the sidecar layout,
 # and bumping the app must not invalidate ownership of files already on disk.
-GENERATOR = "Grimoire"
+GENERATOR = "ARKHAM"
 _GENERATOR_MARKER = f"{GENERATOR} metadata sidecar v1"
 
 # Suffixes are per-format because the conventions are not ours to choose:
@@ -38,8 +38,8 @@ _GENERATOR_MARKER = f"{GENERATOR} metadata sidecar v1"
 _SUFFIXES = {
     FORMAT_OPF: ".opf",
     FORMAT_NFO: ".nfo",
-    FORMAT_JSON: ".grimoire.json",
-    FORMAT_YAML: ".grimoire.yaml",
+    FORMAT_JSON: ".ARKHAM.json",
+    FORMAT_YAML: ".ARKHAM.yaml",
 }
 
 
@@ -54,7 +54,8 @@ COVER_SUFFIX = ".cover.jpg"
 # compound suffix (``.grimoire.json``) is tested before a bare one. Consumers
 # that need to recognise a sidecar on disk - the file manager hides these, and
 # moves them with their content - read this rather than hard-coding the list.
-SIDECAR_SUFFIXES = tuple(sorted(_SUFFIXES.values(), key=len, reverse=True))
+_LEGACY_SUFFIXES = {FORMAT_JSON: ".grimoire.json", FORMAT_YAML: ".grimoire.yaml"}
+SIDECAR_SUFFIXES = tuple(sorted((*_SUFFIXES.values(), *_LEGACY_SUFFIXES.values()), key=len, reverse=True))
 
 
 def sidecar_path(content_path: str, fmt: str) -> str:
@@ -68,7 +69,12 @@ def sidecar_path(content_path: str, fmt: str) -> str:
     if fmt not in _SUFFIXES:
         raise ValueError(f"unknown sidecar format: {fmt!r}")
     stem, _ = os.path.splitext(content_path)
-    return stem + _SUFFIXES[fmt]
+    current = stem + _SUFFIXES[fmt]
+    if fmt in _LEGACY_SUFFIXES and not os.path.lexists(current):
+        legacy = stem + _LEGACY_SUFFIXES[fmt]
+        if os.path.lexists(legacy):
+            return legacy
+    return current
 
 
 def is_grimoire_generated(text: str) -> bool:
@@ -79,7 +85,7 @@ def is_grimoire_generated(text: str) -> bool:
     make us treat a file we clearly wrote as somebody else's. The inverse error
     — failing to recognise our own marker — costs only a skipped overwrite.
     """
-    return _GENERATOR_MARKER in text
+    return _GENERATOR_MARKER in text or "Grimoire metadata sidecar v1" in text
 
 
 def _clean(value: Any) -> str:

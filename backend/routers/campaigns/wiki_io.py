@@ -289,7 +289,7 @@ def export_wiki(
 
     if format == "json":
         bundle = {
-            "grimoire_wiki_version": BUNDLE_VERSION,
+            "ARKHAM_wiki_version": BUNDLE_VERSION,
             "campaign": c.name,
             "pages": [
                 {
@@ -751,7 +751,7 @@ def parse_lk_pages(objs: list) -> list:
 
 def _records_from_json_obj(obj) -> tuple:
     """Return (records, format_label) for a parsed JSON payload."""
-    if isinstance(obj, dict) and "grimoire_wiki_version" in obj:
+    if isinstance(obj, dict) and ("ARKHAM_wiki_version" in obj or "grimoire_wiki_version" in obj):
         return parse_grimoire_bundle(obj), "grimoire-json"
     if _looks_like_lk_bundle(obj):
         return parse_lk_bundle(obj), "legendkeeper"
@@ -939,7 +939,7 @@ def _records_from_zip(data: bytes) -> tuple:
                     obj = _load_json(raw)
                 except ValueError:
                     continue
-                if isinstance(obj, dict) and "grimoire_wiki_version" in obj:
+                if isinstance(obj, dict) and ("ARKHAM_wiki_version" in obj or "grimoire_wiki_version" in obj):
                     bundle = obj
                 elif _looks_like_lk_bundle(obj):
                     return parse_lk_bundle(obj), "legendkeeper"

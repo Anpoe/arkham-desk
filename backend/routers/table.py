@@ -24,7 +24,7 @@ import uuid
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, ValidationError
 
 from backend.auth import require_admin
@@ -52,6 +52,9 @@ class Fact(BaseModel):
 
 
 class Entry(BaseModel):
+    templateOnly: bool | None = None
+    numbers: str | None = None
+    templateName: str | None = None
     facts: list[Fact] = Field(default_factory=list)
     pages: list[int] | None = None
     quote: str | None = None
@@ -169,6 +172,8 @@ class EntityName(BaseModel):
 
 
 class ParseRequest(RequestBody):
+    prep_protocol: str = ""
+    campaign: str = Field(default="", max_length=6000)
     focus: Literal["all", "world", "mechanics", "play"] = "all"
     index: list[EntityName] = Field(default_factory=list)
     text: str = Field(min_length=1, max_length=80000)
@@ -490,6 +495,38 @@ def valid_record(model, row, errors, label):
         return model.model_validate(row)
 
 
+def npc_numbers(value):
+    """Accept untemplated stats without guessing a ruleset or filling defaults."""
+    if isinstance(value, dict):
+        return "\n".join(f"{k}：{npc_numbers(v)}" for k, v in value.items() if v is not None)
+    if isinstance(value, list):
+        return "\n".join(npc_numbers(v) for v in value if v is not None)
+    return "" if value is None else str(value)
+
+
+def separate_npc_numbers(row):
+    block = npc_numbers(row.get("numbers")).strip()
+    text = row.get("text")
+    if isinstance(text, str):
+        narrative, extra = [], []
+        for part in re.split(r"\r?\n(?=【)", text):
+            if re.match(r"^【(?:属性与能力|属性与数值|战斗数据|数值|数据块|技能|战斗与攻击|护甲与弱点|理智损失|法术|武器|攻击|动作|传奇动作|附赠动作|反应|特殊能力)】", part):
+                extra.append(part)
+                continue
+            for line in part.splitlines():
+                if re.match(r"^\s*(?:(?:STR|CON|SIZ|DEX|APP|INT|POW|EDU|HP|MP|SAN|MOV|DB|AC|CR)\s*[:：]?\s*(?:[+-]?\d|N/A)|(?:护甲等级|生命值|技能|豁免|攻击|伤害|理智损失|速度|挑战等级)\s*[:：].*\d)", line, re.I):
+                    extra.append(line)
+                else:
+                    narrative.append(line)
+        if extra:
+            block = "\n".join([block, *[v for v in extra if v not in block.splitlines()]]).strip()
+            row["text"] = "\n".join(narrative).strip()
+    if block:
+        row["numbers"] = block
+        if not row.get("text"):
+            row["text"] = row.get("name", "")
+
+
 def decode_prep(raw, interrupted=False):
     recovery = []
     raw = re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$", "", raw.strip(), flags=re.I)
@@ -517,6 +554,8 @@ def decode_prep(raw, interrupted=False):
             if combined and not row.get("name"):
                 aliases[row["kind"]] = combined[2]
                 row["kind"], row["name"] = combined.groups()
+            if row.get("kind") in ("人物", "怪物"):
+                separate_npc_numbers(row)
             if row.get("kind") == "人物" and not row.get("text"):
                 details = [f"{label} · {row[key]}" for key, label in (
                     ("identity", "身份"), ("appearance", "外貌"), ("goal", "动机")
@@ -582,7 +621,7 @@ async def ask(r: RequestBody, task: str, data: dict, schema: type[BaseModel]):
     }
     try:
         async with httpx.AsyncClient(timeout=120) as client:
-            if schema in (Entries, PrepIndex, Proofread, Review):
+            if schema in (Entries, PrepIndex, Proofread, Review, CampaignScan):
                 cache = None
                 try:
                     cache = prep_cache(r, payload, url)
@@ -658,6 +697,29 @@ class PrepIndex(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
+class ChapterOutline(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    start: int = Field(ge=1)
+    summary: str = Field(max_length=800)
+    entities: list[EntityName] = Field(default_factory=list)
+    continuation: bool = False
+
+
+class CampaignScan(BaseModel):
+    chapters: list[ChapterOutline]
+    warnings: list[str] = Field(default_factory=list)
+    cached: bool = False
+
+
+class CampaignRecap(BaseModel):
+    log: str
+    advice: str
+
+
+class CampaignAdvice(BaseModel):
+    advice: str = Field(min_length=1)
+
+
 class Supplement(BaseModel):
     facts: list[Fact] = Field(default_factory=list)
     page: int | None = None
@@ -687,7 +749,8 @@ class Proofread(BaseModel):
 def decode_stage(schema, raw, interrupted=False):
     if schema is Entries:
         return decode_prep(raw, interrupted)
-    fields = {PrepIndex: {"entities": EntityName}, Proofread: {"additions": Supplement, "exposures": Exposure},
+    fields = {CampaignScan: {"chapters": ChapterOutline},
+              PrepIndex: {"entities": EntityName}, Proofread: {"additions": Supplement, "exposures": Exposure},
               Review: {"changes": Revision}}[schema]
     errors = ["连接提前结束，仅保留可核对内容"] if interrupted else []
     try:
@@ -719,10 +782,54 @@ def require_coc_prep(r: ParseRequest):
         raise HTTPException(422, "暂不支持该规则系统的 AI 备团。")
 
 
-@router.post("/prep-index")
+@router.post("/campaign-scan")
+async def campaign_scan(r: ParseRequest) -> CampaignScan:
+    require_coc_prep(r)
+    result = await ask(r, """通读长篇冒险的这批原文。按正文大章划分，忽略目录、页眉、页脚和小节。
+返回 {"chapters":[{"start":1,"name":"章名","continuation":false,"summary":"背景、真相、时间和跨章线索去向",
+"entities":[{"kind":"人物","name":"全名","aliases":["别名"]}]}]}。
+start 必须用该章起始行前的【位置N】整数。首段若承接上批也要返回，continuation 为 true。
+每段摘要限200字。只收录原文明确的核心人物、组织、地点、物品与别名。""",
+                       {"source": r.text, "previous": r.campaign}, CampaignScan)
+    positions = {int(i) for i in re.findall(r"^【位置(\d{1,8})】", r.text, re.M)}
+    result.chapters = [c for c in result.chapters if c.start in positions and c.name.strip()]
+    for chapter in result.chapters:
+        chapter.entities = [e for e in chapter.entities if e.name in r.text]
+        for entity in chapter.entities:
+            entity.aliases = [a for a in entity.aliases if a.strip() and a in r.text]
+    if not result.chapters:
+        raise HTTPException(502, "未识别到有效章节起点，请重试或手动分章。")
+    return result
+
+
+@router.post("/campaign-advice")
+async def campaign_advice(r: ParseRequest) -> CampaignAdvice:
+    require_coc_prep(r)
+    return await ask(r, """对照本章资料和已确认的战役进度，给守秘人整理接续本章时需要调整的场景、
+人物状态、已获和可能缺失的线索。区分已发生的事实、原著预设和推演，不替玩家作决定。
+只返回 {"advice":"建议及简短依据"}。资料不足应明确说明。""",
+                     {"chapter": r.module.title, "source": r.text, "context": r.campaign}, CampaignAdvice)
+
+
+@router.post("/campaign-recap")
+async def campaign_recap(r: ParseRequest) -> CampaignRecap:
+    require_coc_prep(r)
+    return await ask(r, """根据本次跑团记录整理战役进度。返回 {"log":"实际进度","advice":"后续建议"}。
+log 只记录确实发生的玩家行动、物品、已知线索和人物状态变化。区分推测和事实。
+advice 对照原著设定与已确认进度，提示后续章节可能受影响的事件和调整方案，标明推测。""",
+                     {"session": r.text, "context": r.campaign}, CampaignRecap)
+
+
+def require_current_prep(request: Request, r: ParseRequest):
+    # A loaded tab may outlive a local service upgrade. Stop before billing.
+    if (request.headers.get("sec-fetch-mode") or request.headers.get("origin")) and r.prep_protocol != "baseline-3":
+        raise HTTPException(409, "备团页面版本已过期，请保存编辑并刷新页面后继续。本次请求未调用模型。")
+
+
+@router.post("/prep-index", dependencies=[Depends(require_current_prep)])
 async def prep_index(r: ParseRequest) -> PrepIndex:
     require_coc_prep(r)
-    result = await ask(r, """只建实体索引。通读本批原文，按原文最长无歧义全名统一人物、地点、组织、物品。
+    result = await ask(r, """只建实体索引。通读本批原文，按原文最长无歧义全名统一人物、派系/组织、地点、场景、事件、怪物、遭遇、物品、线索（传闻与线索）。
 仅收录原文明确等同且实际出现的简称、房号、称呼。不同副本、上下级地点、同姓人物不能混为一体。
 已有索引仅供统一命名，输出本批涉及的实体。只返回{"entities":[{"kind":"人物","name":"全名","aliases":["简称"]}]}。""",
                        {"source": r.text, "prior": relevant_index(r)}, PrepIndex)
@@ -818,7 +925,8 @@ async def prep_proof(r: ParseRequest) -> Proofread:
     grades = "直接、成功" if r.module.system == "dnd" else "直接、成功、困难成功、极难成功、大成功"
     result = await ask(r, """你是独立校对员。逐页比对source和整合后的notes，检查漏掉的调查方法、关键证据、
 证词来源、知情边界、时间变化、分支、失败代价、评分表每一行、奖惩、骰式和结局。仅补实质遗漏，已覆盖不重复。
-时间节点只建事件，附when与整数order。原文冲突、模型虚构、无法确认的数字或关联放warnings，注明页码和条目名。禁止把猜测写成事实。
+同时重点核查「地点>场景>事件」三层骨架：每个场景是否关联所属地点（发生于）并填整数order；每个事件是否关联所属场景（属于场景）并填整数order（同时发生的并行事件使用相同order）；场景正文提及的人物、怪物、遭遇、可互动物、线索是否漏建links（标准角色词：子地点位于/发生于/属于场景/包含事件/在场/驻守/可互动/触发/线索或秘密/提及）。
+时间节点只建事件，附when与整数order。原文冲突、骨架断裂、漏连关联、模型虚构或无法确认的数字放warnings，注明页码和条目名。禁止把猜测写成事实。
 优先逐个检查missing列出的编号，为缺少披露条件的条目填写exposures。ref为notes中的编号。
 每项quote必须是对应原文连续短引，disclosure为一行[等级]条件→能感知的具体事实。等级只用""" + grades + """。
 看见物品不代表知道用途。角色内心与真相不能当场公开。无原文依据就跳过，不能编造技能或检定。
@@ -878,6 +986,25 @@ FACT_GUIDE = ('不论信息出现在哪里，判断它说明了哪些对象的�
               '条件与反应写全谁在场、谁触发和结果。跨卡共用的事实只写一次，related填也应展示此事实的卡名。')
 
 
+def layout_guide(system, focus):
+    names = [kind + "：" + "、".join(s["label"] for s in v["sections"])
+             for kind, v in tools_for(system).items()
+             if v.get("sections") and focus in ("all", v["focus"])]
+    format_hint = ("COC 的 numbers 开头每行一个字段，键按 STR、CON、SIZ、DEX、APP、INT、POW、EDU、幸运、HP、MP、SAN、MOV、DB、体格、每轮攻击次数、护甲，例 HP：0。之后按【技能】【战斗与攻击】【护甲与弱点】【特殊能力】【法术】【理智损失】填写。" if system == "coc" else "D&D 的 numbers 使用标准中文数据块格式，属性、护甲等级、生命值、速度、特性和动作按原文填写。")
+    stat_words = ("技能、攻击、装备、护甲、法术、能力、理智损失" if system == "coc"
+                  else "属性、护甲等级、生命值、速度、豁免、技能、抗性免疫、感官、语言、挑战等级、特性、动作、反应与法术")
+    empty_rule = ("" if system == "coc"
+                  else "即使只有一项实质数值也保留；只有体型、类别、阵营时留在正文，不编造数值。")
+    return format_hint + """
+正文按以下固定小节写【标题】换行接内容，无内容略去。无法匹配就自建具体小节，复用同义标题，不用页码分段。
+""" + "\n".join(names) + f"""
+人物与怪物按模组实际互动职能区分。可交涉、提供线索或具有独立剧情的生物（含失语者）归人物。纯战斗、追逐、威胁单位（含无剧情敌兵）归怪物。
+人物和怪物的数值、{stat_words}只写入独立字符串 numbers，每行一项，必要时用【小节】。不在text或facts重复数值块。{empty_rule}
+无标准模板也逐项写全所有独有数据。保留骰式、零、N/A、条件、例外与冲突，不推算缺失值。模板名称只在原文明确引用时填templateName，个体差异写numbers。
+仅附录模板且无独立遭遇用途时填templateOnly:true，kind怪物。附录数据块用其原名，结合索引在对应人物上标注templateName。不能因拥有数据而把剧情人物列为怪物。
+"""
+
+
 def tool_guide(system, focus):
     tools = tools_for(system)
     lines = [PURPOSE, FACT_GUIDE]
@@ -905,25 +1032,26 @@ EXTRACTION = (
 
 PREP_GUIDE = (
     "原文【第N页】对应整数page，例如【第4页】写成\"page\":4，禁止页码字符串，无页码省略page。禁止虚构。"
-    "kind取概览、真相、导入、场景、地点、人物、组织、事件、线索、遭遇、物品、结局、规则。"
+    "kind取概览、真相、导入、场景、地点、人物、怪物、组织、事件、线索、遭遇、物品、结局、规则。"
     "先通读并建立唯一名称索引，再按事实拆分实体、时间、可玩流程，最后逐条核查关联。"
-    "地点是能去的空间，公寓、房间、办公室、图书馆等各建地点，写布局、出入口、可调查物，子地点链接所属建筑。"
-    "场景是玩家能做的事，用动作命名，写触发、调查方式、成功失败和后续，必须关联有依据的地点、在场人物和线索。仅有空间描述时只建地点。"
+    "地点是能去的空间，公寓、房间、办公室、图书馆等各建地点，写布局、出入口、可调查物，子地点用links（label=子地点位于）链接所属建筑。"
+    "整体采用「地点>场景>事件」三层骨架：地点大于场景，一个地点可包含多个场景；一个场景可包含多个事件，事件用整数order表示先后顺序，同时发生的并行事件使用相同order。"
+    "场景是玩家能做的事，用动作命名，填整数order，写触发、调查方式、成功失败和后续，必须用links直接关联有依据的地点（发生于）、在场人物（在场）、怪物或遭遇（驻守/触发）、可调查物品（可互动）、线索或秘密（线索或秘密）和所属事件（包含事件）。仅有空间描述时只建地点。"
     "组织是以集体身份行动的机构、部门、社团、公司、教团或派系。逐段核对人物职业、任职、命令、报案、调查、档案归属、委托和冲突，避免漏掉隐含在行动中的组织。"
     "例如警方封锁现场、警员奉命调查，有集体行动依据时建组织；原文只称警方就用警方，不补造城市、部门或上级。仅凭一人职业是警察不推定所属警局。"
     "同一机构的简称合并，分局和总局有明确区分才拆开。组织写职责、目标、立场、行动和可提供信息。警局办公楼、办公室等可探索空间单建地点，与组织分名。"
     "用links连接人物→组织（任职于）、组织→地点（驻地）、组织→事件（调查）、组织→线索（保管）、组织→组织（隶属或对立），仅保留有依据的边。"
     "场景、地点、物品、线索和人物用disclosure字符串逐行写明[等级]条件→可透露内容，等级限直接、成功、困难成功、极难成功、大成功，例[困难成功]检查地板→有划痕，直接也要满足条件，区分初见、关注、具体操作、检定等级与剧情解锁。人物另注明亲知、误解、谎言、隐瞒及开口条件。只按原文，缺失勿编造。"
     "人物填identity身份、appearance外貌、goal动机，直接连接恋人、亲属、雇主、目击对象等人物，不能仅写在正文中。"
-    "事件按发生顺序写when和整数order，关联参与者和发生地。线索写获取条件、内容及指向，链接来源和目标。tags是字符串数组。"
-    "links为事实关系，to逐字复制目标name，label写具体动词或关系。branches同格式，仅表示可玩的流程跳转，label写触发条件。"
+    "事件按发生顺序写when和整数order（同时发生的并行事件用相同order），用links关联所属场景（属于场景）、发生地（发生于）、参与者（在场/触发）、掉落物或线索（可互动/线索或秘密）。线索写获取条件、内容及指向，链接来源和目标。tags是字符串数组。"
+    "links为事实关系，to逐字复制目标name，label优先使用标准角色词：子地点位于、发生于、属于场景、包含事件、在场、驻守、可互动、触发、线索或秘密、提及，或其它具体动词/关系。branches同格式，仅表示可玩的流程跳转，label写触发条件。"
 )
 
 
 BASELINE_OUTPUT = (
         "从原文提取备团条目。"
-        '输出示例（仅示范结构，严禁套用示例事实）{"entries":[{"kind":"人物","name":"甲","text":"乙的妹妹","links":[{"to":"乙","label":"兄长为"}]},{"kind":"人物","name":"乙","text":"值守灯塔","links":[{"to":"北塔","label":"值守"}]},{"kind":"地点","name":"北塔","text":"塔顶有钟"},{"kind":"场景","name":"登塔询问","text":"登顶后可询问乙","links":[{"to":"北塔","label":"发生于"},{"to":"乙","label":"可询问"}]}]}。'
-        "自检每个场景是否漏建地点，每个人物正文中的关系是否有直接连线，每条边的目标是否存在且唯一。禁止因同处一地猜测关系。除可公开导入外secret为true。未知字段省略。"
+        '输出示例（仅示范三层骨架结构，严禁套用示例事实）{"entries":[{"kind":"地点","name":"北塔","text":"塔顶有钟"},{"kind":"人物","name":"乙","text":"值守灯塔","links":[{"to":"北塔","label":"驻守"}]},{"kind":"场景","name":"登塔询问","order":1,"text":"登顶后可询问乙","links":[{"to":"北塔","label":"发生于"},{"to":"乙","label":"在场"},{"to":"钟声异响","label":"包含事件"},{"to":"暗门松动","label":"包含事件"}]},{"kind":"事件","name":"钟声异响","order":1,"when":"登顶瞬间","text":"同时发生的并行事件A","links":[{"to":"场景:登塔询问","label":"属于场景"}]},{"kind":"事件","name":"暗门松动","order":1,"when":"登顶瞬间","text":"同时发生的并行事件B","links":[{"to":"场景:登塔询问","label":"属于场景"}]}]}。'
+        "自检每个场景是否关联地点并填order，每个事件是否关联场景并填order（同时发生的事件用相同order），每个人物正文中的关系是否有直接连线，场景提到的实体是否都建了标准label的links，每条边的目标是否存在且唯一。禁止因同处一地猜测关系。除可公开导入外secret为true。未知字段省略。"
 )
 
 
@@ -942,14 +1070,17 @@ PREP_GUIDE_DND = (
     "下一行写齐六维「力量X（±X） 敏捷X（±X） 体质X（±X） 智力X（±X） 感知X（±X） 魅力X（±X）」；"
     "随后按需各占一行写「豁免：」「技能：」「伤害易伤：」「伤害抗性：」「伤害免疫：」「状态免疫：」「感官：」「语言：」「挑战等级：X（XP）」；"
     "再依次用【特性】【动作】【附赠动作】【反应】【传奇动作】【战术与士气】分节，每条写成「名称：效果」。"
-    "若本页确无数据块，首行写「待补数据块。」后跟简短说明。"
+    "若本页确无数据块，留空勿填半截信息，仅在正文简短说明，交由系统自动补全。"
     "遭遇正文统一小节：【触发条件】【参与单位】【地形与环境】【波次与战术】【非战斗解法与结束条件】【奖励】，且必须用links关联所有参战怪物、在场人物及发生地点。"
     "宝藏与物品正文统一小节：【外观与来历】【效果与条件】【位置与持有者】，魔法物品另写【魔法属性】（稀有度、是否需同调、充能、诅咒、鉴定方式），并用tags区分魔法物品、金币宝藏、普通道具、消耗品、任务物品。"
     "规则（含通用陷阱、环境危害、诅咒疾病、特殊法术/仪式、休息与旅行）正文统一用【规则】【对策与豁免】（有则写），并用links挂回所属地点或场景。"
     "随机表：必须使用标准Markdown表格「| dN | 结果 | 说明 |」完整保留每一行骰子范围与条目，禁止只写用途说明。"
-    "传闻与线索：标注真伪、获取途径、DC与指向。场景：写明可玩演出与流程分支（branches）。结局：统一写【达成条件】【结果与奖励】【后续钩子】。"
+    "传闻与线索：标注真伪、获取途径、DC与指向。"
+    "整体采用「地点>场景>事件」三层骨架：地点大于场景（子地点用label=子地点位于链接所属地点）；一个地点可包含多个场景（场景用label=发生于链接所属地点）；一个场景可包含多个事件（事件用label=属于场景链接所属场景，并用整数order排顺序，同时发生的并行事件使用相同order）。"
+    "场景：填整数order，写明可玩演出与流程分支（branches），并须用links直接关联本幕涉及的地点（发生于）、在场人物（在场）、怪物与遭遇（驻守/触发）、可互动物与宝藏（可互动）、传闻与线索（线索或秘密）及事件（包含事件），不得只把它们挂在地点上。"
+    "结局：统一写【达成条件】【结果与奖励】【后续钩子】。"
     "地点、场景、人物、宝藏与物品、传闻与线索用disclosure逐行写[等级]条件→可知内容，等级限直接、成功（例[直接]进入房间→朗读描述，[成功]DC15察觉→发现暗门）。"
-    "links为事实关系，to逐字复制目标name，label写具体动词或关系。branches仅表示流程跳转，label写触发条件。"
+    "links为事实关系，to逐字复制目标name，label优先使用标准角色词：子地点位于、发生于、属于场景、包含事件、在场、驻守、可互动、触发、线索或秘密、提及，或其它具体动词/关系。branches仅表示流程跳转，label写触发条件。"
 )
 
 
@@ -962,18 +1093,25 @@ def extraction_prompt(system, focus="all"):
             ) + BASELINE_OUTPUT
         return PREP_GUIDE + EXTRACTION + BASELINE_OUTPUT
     allowed = "、".join(k for k, v in tools.items() if focus == "all" or v["focus"] == focus)
-    return tool_guide(system, focus) + "\n本轮 kind 仅限 " + allowed + """。index供统一命名，原文涉及的已有对象也按同名补录新资料。links记事实关系，与branches同用[{"to":"完整卡名","label":"关系"}]，同名加分类前缀区分。
+    guide = PREP_GUIDE_DND if system == "dnd" else PREP_GUIDE
+    play_extra = (
+        "\n本轮为play阶段，须结合index把已建好的地点（发生于）、人物（在场）、怪物/遭遇（驻守/触发）、"
+        "物品/宝藏（可互动）、线索（线索或秘密）和事件（包含事件）反向挂回对应场景，并为每个场景填整数order与branches。"
+        if focus == "play"
+        else ""
+    )
+    return tool_guide(system, focus) + "\n" + guide + play_extra + "\n本轮 kind 仅限 " + allowed + """。index供统一命名，原文涉及的已有对象也按同名补录新资料。links记事实关系，与branches同用[{"to":"完整卡名","label":"关系"}]，同名加分类前缀区分。
 只返回{"entries":[{"kind":"分类","name":"标题","text":"正文","page":1,"quote":"原文连续短引"}]}，无内容返回空数组。
 page取【第N页】整数，无页码省略。多处来源用sources数组，每项含page和quote。"""
 
 
 def review_guide(system):
-    return tool_guide(system, "all") + "\n"
+    return tool_guide(system, "all") + layout_guide(system, "all")
 
 
 def relevant_index(r):
     # Canonicalization still uses the entire index. Limit only what is sent upstream.
-    rows = [e.model_dump() for e in r.index]
+    rows = [e.model_dump(exclude_none=True) for e in r.index]
     if len(encode(rows)) <= 12000:
         return rows
     compact = re.sub(r"\s+", "", r.text)
@@ -1073,13 +1211,117 @@ def entirely_off_topic(r, result):
     )
 
 
-@router.post("/parse", response_model_exclude_none=True)
+# Check each extraction against its own source before cross-page merging.
+# A combat mention does not authorize borrowing a stat block from a different page.
+_STAT = re.compile(
+    r"(?<![A-Za-z])(?P<label>护甲等级|生命值|AC|HP|MP|STR|DEX|CON|INT|APP|POW|EDU|SIZ|MOV)"
+    r"\s*[:：]?\s*(?P<value>\d+|N/A)", re.I)
+_LABELS = {"护甲等级": "AC", "生命值": "HP"}
+
+
+def stat_pairs(text):
+    return {(_LABELS.get(m[1], m[1].upper()), m[2].upper())
+            for m in _STAT.finditer(unicodedata.normalize("NFKC", text))}
+
+
+def verify_stat_source(item, pages, warnings):
+    if item.kind not in ("人物", "怪物"):
+        return
+    values = stat_pairs(item.numbers or "")
+    if not values:
+        return
+    refs = {item.page, *(item.pages or [])} - {None}
+    candidates = [body for page, body in pages.items() if not refs or page in refs]
+    # Never combine values from two different monsters printed on one page.
+    if {"AC", "HP"} <= {label for label, _ in values}:
+        candidates = [block for body in candidates
+                      for block in re.split(r"(?=(?:AC|护甲等级)[:：]?\d)", body, flags=re.I)]
+        if candidates:
+            candidates = [max(candidates, key=lambda block: len(stat_pairs(block) & values))]
+    if any(values <= stat_pairs(body) for body in candidates):
+        return
+    # Do not discard genuine individual overrides when the source only
+    # supports part of a block. Keep explicitly supported fields.
+    supported = set().union(*(stat_pairs(body) for body in candidates))
+    warnings.append(f"{item.name} 的战斗数值未匹配本段原文，已排除无依据数据，请核对")
+    if not any(label in ("AC", "HP") for label, _ in values - supported):
+        item.numbers = "\n".join(line for line in item.numbers.splitlines()
+                                if stat_pairs(line) <= supported) or None
+        return
+    # In a synthetic D&D block type, alignment and attack details are unsafe too.
+    if item.kind == "怪物":
+        narrative = re.sub(r"【(?:特性|特殊能力|动作|传奇动作|附赠动作|反应|攻击|施法)】.*?(?=【|$)",
+                           "", item.text, flags=re.S)
+        details = re.compile(
+            r"^(?:[微小中大巨超特袖].{0,18}[，,].{0,8}(?:邪恶|中立|善良|无阵营)|"
+            r"力量\s*\d|体型[:：]|阵营[:：]|类别[:：]|状态免疫|伤害(?:抗性|免疫|易伤)|感官[:：]|语言[:：])")
+        item.text = "\n".join(line for line in narrative.splitlines()
+                              if not details.match(line.strip())).strip() or item.name
+    item.numbers = "\n".join(line for line in item.numbers.splitlines()
+                            if stat_pairs(line) and stat_pairs(line) <= supported) or None
+
+
+def validate_scene_structure(entries, warnings):
+    """Warn about missing 地点>场景>事件 links and unlinked entity mentions inside scenes."""
+    scenes = [e for e in entries if e.kind == "场景"]
+    if not scenes:
+        return
+    by_name = {e.name: e for e in entries if e.name}
+    loc_names = {e.name for e in entries if e.kind == "地点"}
+    scene_names = {e.name for e in scenes}
+
+    # Incoming targets mapped by normalized name/kind prefix stripping
+    def edge_targets(item):
+        out = set()
+        for edge in (item.links or []) + (item.branches or []):
+            raw = edge.to.replace("：", ":").strip()
+            _, sep, name = raw.partition(":")
+            out.add(name.strip() if sep else raw)
+        return out
+
+    linked_to_scene = set()
+    for item in entries:
+        for t in edge_targets(item):
+            if t in scene_names:
+                linked_to_scene.add(item.name)
+
+    for scene in scenes:
+        targets = edge_targets(scene)
+        incoming = {e.name for e in entries if scene.name in edge_targets(e)}
+        connected = targets | incoming
+        if loc_names and not (connected & loc_names):
+            warnings.append(f"场景「{scene.name}」未关联所属地点")
+        mentions = []
+        body = scene.text or ""
+        for name, target in by_name.items():
+            if name == scene.name or len(name) < 2 or name in connected:
+                continue
+            if target.kind in ("概览", "导入", "真相", "结局", "时间线", "随机表"):
+                continue
+            if name in body:
+                mentions.append(name)
+        if mentions:
+            sample = "、".join(mentions[:5])
+            warnings.append(f"场景「{scene.name}」正文提及但未连线 · {sample}")
+
+    for event in entries:
+        if event.kind != "事件":
+            continue
+        targets = edge_targets(event)
+        if not (targets & scene_names) and event.name not in linked_to_scene and not (event.when or "").strip():
+            warnings.append(f"事件「{event.name}」未关联所属场景")
+
+
+@router.post("/parse", response_model_exclude_none=True, dependencies=[Depends(require_current_prep)])
 async def parse(r: ParseRequest) -> Entries:
     require_coc_prep(r)
     tools = tools_for(r.module.system)
     data = {"title": r.module.title, "source": r.text, "index": relevant_index(r)}
     markers = timeline_markers(r.text) if r.focus in ("world", "all") else []
     task = extraction_prompt(r.module.system, r.focus)
+    if r.campaign:
+        data["campaign"] = r.campaign
+        task += "\n战役概览 campaign 只用于理解前后文。只提取本章 source 有依据的事实，禁止把其他章节的事件或秘密写入本章。"
     if not r.module.title.strip():
         task += "\n如开头明确给出模组总标题，在 JSON 顶层增加 suggestedTitle，逐字摘取标题。不得用章节名或自行拟名，无法确认则省略。"
     if markers:
@@ -1121,6 +1363,7 @@ async def parse(r: ParseRequest) -> Entries:
             item.disclosure = item.disclosure.replace("[普通成功]", "[成功]")
             if not valid_gates(item.disclosure, r.module.system):
                 result.warnings.append(item.name + " 的披露条件需要核对")
+    validate_scene_structure(result.entries, result.warnings)
     return result
 
 
@@ -1130,6 +1373,10 @@ class ReviewRequest(ParseRequest):
 
 
 class Revision(BaseModel):
+    templateOnly: bool | None = None
+    mergeInto: str | None = None
+    numbers: str | None = None
+    templateName: str | None = None
     ref: str
     kind: Literal["概览","真相","导入","任务","场景","地点","人物","组织","派系","事件","便签","怪物","线索","传闻与线索","时间线","遭遇","物品","宝藏与物品","随机表","结局","规则"] | None = None
     name: str | None = Field(default=None, min_length=1)
@@ -1167,9 +1414,11 @@ async def review(r: ReviewRequest):
     answer = await ask(
         r,
         review_guide(r.module.system) + "二次整理已有备团笔记。instruction是用户的整理范围和要求，非空时只做指定调整。"
-        "为空时重点复核分类、遗漏实体、人物直接关系、组织及场景与地点的关联。优先保留手写细节。"
-        "仅输出增量，已有条目用原ref，新增用N1、N2等，禁止删除。可修改kind、name、text、identity、appearance、goal、disclosure、when、order，tags只追加，未改字段省略。不能将秘密写入公开条目。"
-        "新增须含kind、name、text，可填page。links与branches只能追加，to必须使用ref。不要重复已有关系或实体。"
+        "为空时重点复核「地点>场景>事件」三层骨架：确保子地点连向父地点（子地点位于）、场景连向所属地点（发生于）并填整数order、"
+        "事件连向所属场景（属于场景）并填整数order（同时发生的并行事件用相同order），"
+        "并把仅挂在地点或写在正文里的在场人物（在场）、怪物/遭遇（驻守/触发）、可互动物与宝藏（可互动）、线索（线索或秘密）补连到对应场景或事件；同时复核分类、遗漏实体、人物直接关系和组织。优先保留手写细节。"
+        "仅输出增量，已有条目用原ref，新增用N1、N2等，禁止删除。可修改numbers、templateName、templateOnly、kind、name、text、identity、appearance、goal、disclosure、when、order，tags只追加，未改字段省略。不能将秘密写入公开条目。"
+        "仅用户指定重复条目检查时，可在重复项用mergeInto提出目标ref，不许跨权限合并。新增须含kind、name、text，可填page。links与branches只能追加，to必须使用ref。不要重复已有关系或实体。"
         '示例格式{"changes":[{"ref":"E1","links":[{"to":"N1","label":"任职于"}]},'
         '{"ref":"N1","name":"机构名","kind":"组织","text":"原文证实的职责"}]}。无需改动返回{"changes":[]}。',
         {"title": r.module.title, "instruction": r.instruction, "entries": records, "source": r.text},
@@ -1197,6 +1446,19 @@ async def review(r: ReviewRequest):
     for c in accepted:
         patch = c.model_dump(exclude={"ref", "page"}, exclude_none=True)
         patch["id"] = ids[c.ref]
+        old = next((e for e in r.module.entries if e.id == patch["id"]), None)
+        if (c.kind or (old and old.kind)) in ("人物", "怪物") and c.text:
+            cleaned = {"text": c.text, "name": c.name or (old and old.name),
+                       "numbers": c.numbers if c.numbers is not None else old and old.numbers}
+            separate_npc_numbers(cleaned)
+            patch["text"] = cleaned["text"]
+            if cleaned.get("numbers"):
+                patch["numbers"] = cleaned["numbers"]
+        if c.mergeInto:
+            if c.mergeInto in refs.values() and c.mergeInto != c.ref and c.ref in refs.values():
+                patch["mergeInto"] = ids[c.mergeInto]
+            else:
+                patch.pop("mergeInto", None)
         if c.ref.startswith("N"):
             patch["secret"] = True
             if str(c.page) in pages:
@@ -1502,7 +1764,7 @@ share仅填本轮明确转述给在场队友的旧笔记名。stalled连续调�
 你负责幕后裁定。遵循条目disclosure，旧模组从原文判断条件。分清初见、关注、操作、专业理解和剧情解锁。
 泛搜考虑时间与风险，不自动搜尽。具体有效行动可直接发现，显然事实不设障。检定名不能暗示秘密。
 按实际骰点和成功等级只给证据支持的细节，失败不变相给出答案。卡关可通过环境变化或其他合理途径提供机会。
-NPC只说自己知道且愿说的事，考虑利益、信任、误解与谎言。npcMemory为对象，按人物名更新有变化人物的完整私密记忆，保留态度、已说内容和隐瞒。
+NPC只说自己知道且愿说的事，考虑利益、信任、误解与谎言。npcMemory为对象，按人物名更新有变化人物的完整私密记忆，保留态度、已说内容和隐瞒。人物与怪物的numbers为本场采用的数据，个体明确差异优先。使用npcMemory分开记录每一实例的状态、HP、资源、消耗、伤势和死亡。同名单位用条目名加场景及序号区分。只修改当前存档，不改基础值。
 玩家猜测即使正确也不确认。known.kind只用观察事实、证词、推测、已验证结论，证词注明来源。场景名、目标、物品名和笔记也不得剧透。
 有队友时必须给witnesses数组，仅包含亲历整段行动和结果的队友id，未在场或仅玩家感知时用[]，玩家明确分享时包含听者。
 涉及新发现、进入未知区域、NPC交涉、检定或剧情推进时，使用brief，只写准许玩家看到的感官事实和可听台词，禁止写隐藏内容或裁定理由。
@@ -1820,7 +2082,7 @@ class SheetDraft(BaseModel):
     name: str = Field(default="", max_length=200)
     data: dict = Field(default_factory=dict)
     reference_names: dict = Field(default_factory=dict)
-    requirements: str = Field(default="", max_length=3000)
+    requirements: str = Field(default="", max_length=16000)
     create: bool = False
 
 

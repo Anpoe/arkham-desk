@@ -107,7 +107,7 @@ export default function TableSettings() {
   const [confirmOpts, setConfirmOpts] = useState<ConfirmOptions | null>(null)
   const [tab, setTab] = useState(params.get('tab') === 'model' ? '模型服务' : '带团风格')
   useEffect(() => {
-    document.title = 'AI 跑团设置 - Grimoire'
+    document.title = 'AI 跑团设置 - ARKHAM'
   }, [])
   useEffect(() => {
     const q = params.get('tab')

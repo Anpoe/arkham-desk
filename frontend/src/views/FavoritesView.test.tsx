@@ -186,7 +186,7 @@ describe('FavoritesView - screen readers', () => {
     expect(screen.getByRole('heading', { level: 1, name: /favorites/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: /maps/i })).toBeInTheDocument()
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
-    expect(document.title).toBe('Favorites - Grimoire')
+    expect(document.title).toBe('Favorites - ARKHAM')
   })
 
   it('names each heart with its item', () => {

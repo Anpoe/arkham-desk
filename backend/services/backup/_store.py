@@ -13,12 +13,12 @@ from typing import Optional
 from ...config import logger
 from ._config import BackupConfig
 
-BACKUP_PREFIX = "grimoire-backup-"
+BACKUP_PREFIX = "ARKHAM-backup-"
 BACKUP_SUFFIX = ".zip"
 
 # grimoire-backup-20260821T140355Z.zip — the id is the timestamp portion, which
 # is unique per second and sorts lexicographically in chronological order.
-_NAME_RE = re.compile(r"^grimoire-backup-(\d{8}T\d{6}Z)\.zip$")
+_NAME_RE = re.compile(r"^(?:ARKHAM|grimoire)-backup-(\d{8}T\d{6}Z)\.zip$")
 
 _GB = 1024**3
 
@@ -108,7 +108,11 @@ def find_backup(config: BackupConfig, backup_id: str) -> Optional[BackupRecord]:
     """
     if not _NAME_RE.match(f"{BACKUP_PREFIX}{backup_id}{BACKUP_SUFFIX}"):
         return None
-    return record_for(os.path.join(config.directory, f"{BACKUP_PREFIX}{backup_id}{BACKUP_SUFFIX}"))
+    for prefix in (BACKUP_PREFIX, "grimoire-backup-"):
+        record = record_for(os.path.join(config.directory, f"{prefix}{backup_id}{BACKUP_SUFFIX}"))
+        if record:
+            return record
+    return None
 
 
 def delete_backup(config: BackupConfig, backup_id: str) -> bool:

@@ -1,6 +1,6 @@
 """Grimoire Codex DB connection settings (issue #35).
 
-The integration is on exactly when ``GRIMOIRE_CODEX_DB_API_TOKEN`` is set; there
+The integration is on exactly when ``ARKHAM_CODEX_DB_API_TOKEN`` is set; there
 is no separate switch. Without it Grimoire Codex DB is not offered anywhere, its
 settings are hidden and its endpoints answer 404. The token comes only from the
 environment, never the database, so it is never written to app data or a backup.
@@ -26,7 +26,7 @@ from ..models import AppSetting
 
 DEFAULT_URL = "https://db.grimoirecodex.org"
 
-TOKEN_ENV_VAR = "GRIMOIRE_CODEX_DB_API_TOKEN"
+TOKEN_ENV_VAR = "ARKHAM_CODEX_DB_API_TOKEN"
 
 _DEFAULTS = {
     "codex_url": DEFAULT_URL,
@@ -35,9 +35,9 @@ _DEFAULTS = {
 }
 
 ENV_VARS = {
-    "codex_url": "GRIMOIRE_CODEX_DB_URL",
-    "codex_send_hashes": "GRIMOIRE_CODEX_DB_SEND_HASHES",
-    "codex_sync_collection": "GRIMOIRE_CODEX_DB_SYNC_COLLECTION",
+    "codex_url": "ARKHAM_CODEX_DB_URL",
+    "codex_send_hashes": "ARKHAM_CODEX_DB_SEND_HASHES",
+    "codex_sync_collection": "ARKHAM_CODEX_DB_SYNC_COLLECTION",
 }
 
 
@@ -53,7 +53,7 @@ class CodexSettings:
 
     @property
     def enabled(self) -> bool:
-        """``GRIMOIRE_CODEX_DB_API_TOKEN`` is set. That alone turns the integration on."""
+        """``ARKHAM_CODEX_DB_API_TOKEN`` is set. That alone turns the integration on."""
         return bool(self.token)
 
     def public(self) -> dict:
@@ -74,9 +74,9 @@ def normalize_url(value: str) -> str:
     url = value.strip().rstrip("/")
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.netloc:
-        raise ValueError("The Grimoire Codex DB URL must be an http(s) address")
+        raise ValueError("The Codex DB URL must be an http(s) address")
     if parts.query or parts.fragment:
-        raise ValueError("The Grimoire Codex DB URL must not have a query or fragment")
+        raise ValueError("The Codex DB URL must not have a query or fragment")
     return url
 
 
@@ -87,7 +87,7 @@ def _env(key: str) -> Optional[str]:
 
 
 def token() -> str:
-    """The API token from ``GRIMOIRE_CODEX_DB_API_TOKEN``, or "" when it is unset or blank."""
+    """The API token from ``ARKHAM_CODEX_DB_API_TOKEN``, or "" when it is unset or blank."""
     return config.CODEX_DB_API_TOKEN
 
 

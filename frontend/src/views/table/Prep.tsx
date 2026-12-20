@@ -1,7 +1,9 @@
 import PrepMeter from './PrepMeter'
 import SourceReader from './SourceReader'
+import { finalize, collectTemplates } from './finalize'
 import EntryBody from './EntryBody'
 import './folio.css'
+import './archiveEditor.css'
 import {
   getPrepKinds,
   getFocusLabels,
@@ -32,10 +34,18 @@ import {
 import { indexModule, proofModule } from './store'
 import { createPortal } from 'react-dom'
 import useAnchoredMenu from '../../hooks/useAnchoredMenu'
-import { StoryEditor, StoryPicker } from './StoryDialogs'
+import ChapterImport from './ChapterImport'
+import CampaignDesk from './CampaignDesk'
+import ChapterOrder from './ChapterOrder'
+import ChapterProgress from './ChapterProgress'
+import { chapterOrder, globalNames, statusOf } from './campaign'
+import type { Story } from './story'
+import { StoryEditor } from './StoryDialogs'
+import { StoryPicker } from './StoryPicker'
+import NewModuleDialog from './NewModuleDialog'
 import { reference, storyChoices, storyKey } from './story'
 import PrepDialog from './PrepDialog'
-import { NoteFields } from './NoteFields'
+import { archiveHeading, NoteFields } from './NoteFields'
 import { Notebook } from './Notebook'
 import { resolveLinks, removeNote } from './notes'
 import PrepArt from './PrepArt'
@@ -118,45 +128,13 @@ function availableName(name: string, existing: string[], extension = '') {
     candidate = base + ' (' + n + ')' + extension
   return candidate
 }
-function blank(): Module {
-  return { id: uid(), title: '', system: 'coc', entries: [] }
+function cover(m: Module) {
+  const image = m.assets?.find((a) => a.category === '封面')
+  return image ? <img width={38} height={48} alt="" src={resourceThumb(image)} /> : <LuBookOpen />
 }
 
-function NewModuleDialog({ close }: { close: (title: string) => void }) {
-  const input = useRef<HTMLInputElement>(null)
-  const submitted = useRef('')
-  const [name, setName] = useState('')
-  return (
-    <PrepDialog
-      title="新建模组"
-      width={420}
-      initialFocusRef={input}
-      close={() => close(submitted.current)}
-    >
-      {(dismiss) => (
-        <form
-          className="story-form"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!name.trim()) return
-            submitted.current = name.trim()
-            dismiss()
-          }}
-        >
-          <input
-            ref={input}
-            aria-label="模组名称"
-            placeholder="模组名称"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <button style={name.trim() ? goldBtn : disabledBtn} disabled={!name.trim()}>
-            创建
-          </button>
-        </form>
-      )}
-    </PrepDialog>
-  )
+function blank(): Module {
+  return { id: uid(), title: '', system: 'coc', entries: [] }
 }
 
 // Only the most recently visited prep view is held in memory. Never serialize
@@ -182,7 +160,7 @@ export default function Prep() {
       : undefined
   )
 
-  const { modules, settings, saveModule, deleteModule, saveSettings } = useTable()
+  const { modules, settings, sessions = [], saveModule, deleteModule, saveSettings } = useTable()
   const [params, setParams] = useSearchParams()
 
   const [draft, setDraft] = useState<Module | null>(prior?.draft ?? null)
@@ -192,12 +170,55 @@ export default function Prep() {
     : modules.find((x) => x.id === (params.get('module') || empty.id))
   const stories = settings?.stories ?? []
   const story = stories.find((s) => s.id === (current ? current.storyId : params.get('story')))
-  const members = modules.filter((x) =>
+  const grouped = modules.filter((x) =>
     story ? x.storyId === story.id : !stories.some((s) => s.id === x.storyId)
   )
+  const books = story?.campaign ? grouped.filter((x) => story.books?.includes(x.id)) : []
+  const members = story?.campaign
+    ? chapterOrder(
+        story,
+        grouped.filter((x) => !books.includes(x))
+      )
+    : grouped
+  const [splitting, split] = useState(false)
+  const startSplit = useRef(false)
+  const [desk, showDesk] = useState('')
+  function saveStory(next: Story, chapters?: Module[]) {
+    saveSettings(
+      {
+        ...settings,
+        stories: stories.some((s) => s.id === next.id)
+          ? stories.map((s) => (s.id === next.id ? next : s))
+          : [...stories, next],
+      },
+      chapters
+    )
+  }
+  function importChapters(target: Story, chapters: Module[]) {
+    const books = [
+      ...new Set([...(target.books ?? []), ...(m.storyId === target.id ? [m.id] : [])]),
+    ]
+    const present = chapterOrder(
+      target,
+      modules.filter((x) => x.storyId === target.id && !books.includes(x.id))
+    )
+    const overview = [
+      target.overview,
+      ...chapters.flatMap((c) => c.chapterIndex?.map((o) => c.title + ' · ' + o.summary) ?? []),
+    ]
+      .filter(Boolean)
+      .join('\n')
+    saveStory(
+      { ...target, books, overview, order: [...present, ...chapters].map((c) => c.id) },
+      chapters
+    )
+    split(false)
+    setSourceOpen(false)
+    visitStory(target.id)
+  }
   const m = draft ?? current ?? (story ? { ...empty, storyId: story.id } : empty)
   const [storyDialog, showStory] = useState<'manage' | 'reuse' | 'link' | null>(null)
-  const choices = story ? storyChoices(m, members) : []
+  const choices = story && params.has('module') ? storyChoices(m, members) : []
   const reuse = choices.length ? (
     <button onClick={() => showStory('reuse')}>
       <LuLibrary />
@@ -214,7 +235,7 @@ export default function Prep() {
   const [startAction, setStartAction] = useState<'paste' | 'file' | 'library' | null>(null)
   const [chosenFor, chooseRule] = useState('')
   const supported = true
-  const ruleSelected = chosenFor === m.id || !!m.prep
+  const ruleSelected = chosenFor === m.id || !!m.prep || !!story?.campaign
   const kinds = getPrepKinds(m.system)
   const focusLabels = getFocusLabels(m.system)
   const [mode, setMode] = useState(prior?.mode ?? '分类笔记')
@@ -224,6 +245,7 @@ export default function Prep() {
   const [shelf, showShelf] = useState(prior?.shelf ?? '')
   const [error, fail] = useState('')
   const [progress, status] = useState('')
+  const setProgress = status
   const [picking, setPicking] = useState(false)
   const [documentId, selectDocument] = useState('')
   const [feedback, notify] = useState('')
@@ -270,6 +292,8 @@ export default function Prep() {
   const archiveHint = 'PDF、TXT、Markdown 原件将自动保存到共享资料库 · ' + archiveDir
   const upload = useRef<HTMLInputElement>(null)
   const [reviewing, review] = useState(false)
+  const [targetReview, target] = useState<string>()
+  const [undo, remember] = useState<{ before: Module; after: Entry[] }>()
   const [sourceOpen, setSourceOpen] = useState(false)
   const controller = useRef<AbortController | null>(null)
   const run = useCallback(async (task: (signal: AbortSignal) => Promise<void>) => {
@@ -314,15 +338,22 @@ export default function Prep() {
     fail('')
   }
   function open(id: string) {
+    const target = modules.find((x) => x.id === id)
+    const nextStory = stories.find((s) => s.id === target?.storyId)
+    if (nextStory && !nextStory.books?.includes(id)) {
+      saveStory({ ...nextStory, resume: { id, at: Date.now() } })
+    }
     setMode('分类笔记')
     lastPrep = undefined
     setDraft(null)
     setEmpty(blank())
     setSourceOpen(false)
-    selectDocument('')
+    selectDocument(target?.documents?.[0]?.id ?? '')
     local.current = null
     notify('')
-    setParams(id ? { module: id } : story ? { story: story.id } : {}, { replace: !!current || !!step })
+    setParams(id ? { module: id } : story ? { story: story.id } : {}, {
+      replace: !!current || !!step,
+    })
     setResume('edit')
     setSelected('')
     filter('人物')
@@ -446,24 +477,64 @@ export default function Prep() {
       const { documents: docs, warnings } = await collect(m, items, status, signal)
       signal.throwIfAborted()
       const first = items.find((r) => r.kind === 'book') ?? items[0]
+      const title = m.title || first?.title || ''
+      const priorBooks = (m.resources ?? []).filter((r) => r.kind === 'book')
+      const addedBooks = items.filter(
+        (r) =>
+          r.kind === 'book' &&
+          !priorBooks.some((p) => p.id === r.id && p.first === r.first && p.last === r.last)
+      )
+      let assets = m.assets ?? []
+      let mediaWarnings: string[] = []
+      if (addedBooks.length) {
+        mediaWarnings = await archiveMedia(
+          { ...m, title, resources: addedBooks, assets },
+          undefined,
+          status,
+          signal,
+          (nextAssets) => {
+            assets = nextAssets
+          }
+        )
+        signal.throwIfAborted()
+      }
       enter('library')
       selectDocument(docs.find((d) => !d.local)?.id ?? '')
-      edit({ resources: items, documents: docs, title: m.title || first?.title || '' })
+      edit({ resources: items, documents: docs, title, assets })
       showShelf('')
       setSourceOpen(mode !== '图片' && mode !== '地图' && (!!docs.length || !!m.source))
-      if (warnings.length) fail('已关联文件，以下原文未读入。' + warnings.join('；'))
+      const notes = [
+        warnings.length ? '已关联文件，以下原文未读入。' + warnings.join('；') : '',
+        ...mediaWarnings,
+      ].filter(Boolean)
+      if (notes.length) fail(notes.join('；'))
+      else if (addedBooks.length) notify('已导入原文 · ' + assets.length + ' 张图片')
     })
   }
   const [view, setView] = useState('原文')
   const [vision, setVision] = useState('本地')
   const archived = useRef<File | null>(null)
-  async function enrichDndEntries(entries: Entry[]) {
+  async function enrichDndEntries(
+    entries: Entry[],
+    catalog: Record<string, string> = m.templates ?? {}
+  ) {
+    const hasStatBlock = (value?: string) => /(护甲等级|生命值|\bAC\b|\bHP\b)/.test(value ?? '')
     const targets = entries
       .filter(
         (e) =>
-          ['怪物', '宝藏与物品', '规则'].includes(e.kind) && !e.text.includes('【图鉴参考')
+          (['怪物', '人物'].includes(e.kind)
+            ? !hasStatBlock(e.numbers) &&
+              !hasStatBlock(e.text) &&
+              !e.numbers?.trim() &&
+              (!e.templateName || !catalog[e.templateName]) &&
+              (e.kind === '怪物' || !!e.templateName)
+            : ['宝藏与物品', '规则'].includes(e.kind)) && !e.text.includes('【图鉴参考')
       )
-      .map((e) => ({ id: e.id, kind: e.kind, name: e.name }))
+      .map((e) => ({
+        id: e.id,
+        kind: e.kind === '人物' ? '怪物' : e.kind,
+        name: e.templateName || e.name,
+      }))
     let matches: Record<
       string,
       { contentType: string; name: string; source: string; text: string; tags: string[] }
@@ -479,16 +550,21 @@ export default function Prep() {
       const hit = matches[e.id]
       let text = e.text
       let tags = e.tags
+      if (hit && ['怪物', '人物'].includes(e.kind))
+        return {
+          ...e,
+          numbers: hit.text,
+          statSource: '图鉴 · ' + hit.source + ' · ' + hit.name,
+          text: text.replace(/^待补数据块[。：:\s]*/, ''),
+          tags: [...new Set([...(e.tags ?? []), ...(hit.tags ?? [])])],
+        }
       if (hit) {
         const block = `【图鉴参考 · ${hit.source}】\n${hit.text}`
         text = text.trim() ? `${text.trim()}\n\n${block}` : block
         const merged = [...new Set([...(e.tags ?? []), ...(hit.tags ?? [])])]
         if (merged.length) tags = merged
       }
-      if (
-        e.kind === '怪物' &&
-        (hit || /(护甲等级|生命值|\bAC\b|\bHP\b)/.test(text))
-      ) {
+      if (e.kind === '怪物' && (hit || /(护甲等级|生命值|\bAC\b|\bHP\b)/.test(text))) {
         text = text.replace(/^待补数据块[。：:\s]*/, '').trim()
       }
       return text === e.text && tags === e.tags ? e : { ...e, text, tags }
@@ -496,18 +572,55 @@ export default function Prep() {
     return { next, count }
   }
 
+  function batch(chapters: Module[]) {
+    if (
+      !confirm(
+        '将按顺序发送 ' +
+          chapters.length +
+          ' 章原文、全局名称索引及战役概览给备团模型，分批请求最终整理，可能计费。仅解析文字，逐章自动保存，失败后暂停。'
+      )
+    )
+      return
+    void run(async (signal) => {
+      for (const [i, chapter] of chapters.entries()) {
+        signal.throwIfAborted()
+        try {
+          await parseChapter(
+            false,
+            chapter,
+            signal,
+            '第 ' + (i + 1) + '/' + chapters.length + ' 章 · ' + chapter.title + ' · '
+          )
+        } catch (e) {
+          throw Error(chapter.title + ' · ' + String(e))
+        }
+      }
+      notify('已备团 ' + chapters.length + ' 章')
+    })
+  }
   function parse(imagesOnly = false) {
+    void parseChapter(imagesOnly, m)
+  }
+  async function parseChapter(
+    imagesOnly: boolean,
+    m: Module,
+    batchSignal?: AbortSignal,
+    prefix = ''
+  ) {
+    const status = (label: string) => setProgress(prefix + label)
     if (!imagesOnly && !ruleSelected) return
     const original = imagesOnly ? [] : sources(m)
     const reviews = proofTasks(original)
-    const source = sourceKey(m, settings, original)
+    const source =
+      sourceKey(m, settings, original) +
+      (story?.campaign ? JSON.stringify(story.overview ?? '') : '')
     const resume = !imagesOnly && m.prep?.source === source ? structuredClone(m.prep) : undefined
     const job: Progress = resume ?? {
       source,
       parts: prepTasks(original),
       batches: original.length > 1 ? indexBatches(original) : [],
       indexed: 0,
-      index: [],
+      index: story?.campaign ? globalNames(members.filter((x) => x.system === m.system)) : [],
       rows: [],
       checked: 0,
       supplements: [],
@@ -516,12 +629,14 @@ export default function Prep() {
     }
     const { parts, batches, index, rows: batchesOfEntries, supplements } = job
     const extract =
+      !batchSignal &&
       canArchive &&
       !resume &&
       (imagesOnly || archived.current !== pdf || m.resources?.some((r) => r.kind === 'book'))
-    const recognize = vision !== '本地' && (canArchive || !!m.assets?.length)
+    const recognize = !batchSignal && vision !== '本地' && (canArchive || !!m.assets?.length)
     const message = [
       imagesOnly ? '' : m.system === 'dnd' ? 'D&D 5e · ' : 'CoC 7 版 · ',
+      story?.campaign && !imagesOnly ? '将发送本章原文、全局名称索引和战役概览。' : '',
       recognize
         ? vision === '深度'
           ? '将发送较高清图片、可用的 PDF 原页、原文片段和条目名称至视觉服务，可能计费。'
@@ -544,12 +659,12 @@ export default function Prep() {
             job.indexed -
             job.rows.length -
             job.checked) +
-          ' 次。断连时最多自动重试一次，拆分可能增加请求。24 小时内优先复用相同请求，其他请求可能计费。结果将追加并自动保存。'
+          ' 次，另按条目分批请求 AI 最终整理。断连时最多自动重试一次，拆分可能增加请求。24 小时内优先复用相同请求，其他请求可能计费。结果将追加并自动保存。'
         : '',
     ].join('')
-    if (!message || !confirm(message)) return
+    if (!batchSignal && (!message || !confirm(message))) return
     setSourceOpen(false)
-    void run(async (signal) => {
+    const execute = async (signal: AbortSignal) => {
       const entries = batchesOfEntries.flat()
       let warningsText = job.warnings
       let reused = 0
@@ -577,8 +692,10 @@ export default function Prep() {
           entries: reconcile(m, job.preview),
           prep: structuredClone(job),
         }
-        sent.current = draft
-        setDraft(draft)
+        if (!batchSignal) {
+          sent.current = draft
+          setDraft(draft)
+        }
         saveModule(draft)
       }
       let retried = false
@@ -679,6 +796,7 @@ export default function Prep() {
           id: uid(),
           bookId: part.bookId,
           sources: entrySources(e, part),
+          statSource: e.numbers ? '模组提取' : undefined,
           name: e.kind === '待核对' ? '待核对 · 第 ' + (i + 1) + ' 段' : e.name,
         }))
         if (parts.length > 1) {
@@ -753,16 +871,29 @@ export default function Prep() {
         job.checked++
         checkpoint()
       }
-      const merged = mergeParsed(entries, supplements, m.system)
+      const unresolved: string[] = []
+      // Keep an independent snapshot, including unresolved targets, for the GM.
+      const raw = structuredClone(mergeParsed(entries, supplements, m.system))
+      const linked = resolveLinks(imagesOnly ? m.entries : reconcile(m, []), raw, unresolved)
+      const polished = imagesOnly
+        ? []
+        : await finalize(m, settings, linked, status, signal, unresolved)
+      const { templates, rows: merged } = collectTemplates(m, polished, unresolved)
+      // Only a confirmed, unused template may disappear as a standalone row.
+      const retained = new Set(merged.map((e) => e.id))
+      for (const original of linked) {
+        if (!retained.has(original.id) && !Object.hasOwn(templates, original.name)) {
+          merged.push(structuredClone(original))
+          unresolved.push(original.name + ' 整理后缺少条目，已恢复原稿')
+        }
+      }
       if (!imagesOnly && !merged.length) throw Error('未提取到条目，请检查原文。')
       const pending = merged.filter((e) => e.kind === '待核对').length
-      const unresolved: string[] = []
-      const linked = resolveLinks(imagesOnly ? m.entries : reconcile(m, []), merged, unresolved)
-      let all = imagesOnly ? m.entries : reconcile(m, linked)
+      let all = imagesOnly ? m.entries : reconcile(m, merged)
       if (!imagesOnly && m.system === 'dnd' && all.length) {
         try {
           status('自动关联本地 D&D 图鉴数据…')
-          const { next: enriched } = await enrichDndEntries(all)
+          const { next: enriched } = await enrichDndEntries(all, templates)
           all = enriched
         } catch {
           // Keep parsed entries intact if local lookup is unavailable.
@@ -777,17 +908,27 @@ export default function Prep() {
                 .map((line) => line.trim())
                 .filter(Boolean),
               ...unresolved,
-              ...qualityIssues(original.map((p) => p.text).join('\n'), linked, all, m.system),
+              ...qualityIssues(original.map((p) => p.text).join('\n'), merged, all, m.system),
             ]),
           ]
       const next = {
         ...m,
+        ...(story?.campaign && !imagesOnly && statusOf(m) === '未备团'
+          ? { chapterStatus: '已备团' as const }
+          : {}),
         title: m.title.trim() ? m.title : job.suggestedTitle || m.title,
         entries: all,
+        templates,
         prepReport,
+        prepOriginal: imagesOnly ? m.prepOriginal : raw,
         prep: imagesOnly ? m.prep : undefined,
       }
       assets = assets.map((a) => associate(next, a))
+      signal.throwIfAborted()
+      if (batchSignal) {
+        saveModule({ ...next, assets })
+        return
+      }
       setDraft({ ...next, assets })
       if (recognize) {
         for (const [i, a] of assets.entries()) {
@@ -829,7 +970,9 @@ export default function Prep() {
       setDraft({ ...next, assets })
       setMode('分类笔记')
       setSourceOpen(false)
-    })
+    }
+    if (batchSignal) await execute(batchSignal)
+    else await run(execute)
   }
   const [more, setMore] = useState(false)
   const [confirmOpts, setConfirmOpts] = useState<ConfirmOptions | null>(null)
@@ -860,7 +1003,21 @@ export default function Prep() {
       document.removeEventListener('keydown', escape)
     }
   }, [more, panelRef, triggerRef])
-  const recent = story ? members[0] : modules[0]
+  const resumed = members.find((x) => x.id === story?.resume?.id)
+  const lastEdit = members.reduce<Module | undefined>(
+    (latest, item) => ((item.editedAt ?? 0) > (latest?.editedAt ?? 0) ? item : latest),
+    undefined
+  )
+  const recent = !story
+    ? modules[0]
+    : resumed && (story.resume?.at ?? 0) >= (lastEdit?.editedAt ?? 0)
+      ? resumed
+      : (lastEdit ?? members.find((x) => x.chapterStatus === '进行中') ?? members[0])
+  const storyResume = resumed
+    ? story?.resume
+    : recent
+      ? { id: recent.id, at: recent.editedAt ?? 0 }
+      : undefined
   const sharedWith =
     story && entry
       ? members.filter(
@@ -998,7 +1155,7 @@ export default function Prep() {
         />
       )}
       <div
-        key={fresh ? story?.id ?? 'home' : m.id}
+        key={fresh ? (story?.id ?? 'home') : m.id}
         onClickCapture={(e) => {
           if (
             e.button !== 0 ||
@@ -1024,23 +1181,58 @@ export default function Prep() {
         }}
         className={'prep fade-in ' + (fresh ? '' : 'notes-workspace')}
       >
+        {splitting && (
+          <ChapterImport
+            m={m}
+            doc={doc}
+            stories={stories}
+            uid={uid}
+            save={importChapters}
+            close={() => {
+              split(false)
+              setSourceOpen(true)
+            }}
+          />
+        )}
+        {story && desk && (
+          <CampaignDesk
+            story={story}
+            initial={desk}
+            members={members}
+            sessions={sessions}
+            save={saveStory}
+            saveModule={saveModule}
+            close={() => showDesk('')}
+            batch={batch}
+            open={(id, entry) => {
+              open(id)
+              if (entry) {
+                setSelected(entry)
+                filter('')
+                setMode('编辑')
+              }
+            }}
+          />
+        )}
         {storyDialog === 'manage' && (
           <StoryEditor
             story={story}
             stories={stories}
-            modules={modules}
+            modules={modules.filter((x) => !books.includes(x))}
             close={() => showStory(null)}
-            save={(name, ids) => {
+            save={(name, ids, campaign) => {
               const id = story?.id ?? uid()
-              saveSettings({
-                ...settings,
-                stories: story
-                  ? stories.map((s) => (s === story ? { id, name } : s))
-                  : [...stories, { id, name }],
+              saveStory({
+                ...story,
+                id,
+                name,
+                campaign,
+                order: campaign ? [...ids] : undefined,
+                resume: storyResume && ids.has(storyResume.id) ? storyResume : undefined,
               })
               for (const x of modules) {
                 if (ids.has(x.id) && !x.storyId) saveModule({ ...x, storyId: id })
-                else if (x.storyId === id && !ids.has(x.id))
+                else if (x.storyId === id && !ids.has(x.id) && !books.includes(x))
                   saveModule({
                     ...x,
                     storyId: undefined,
@@ -1055,11 +1247,12 @@ export default function Prep() {
         {(storyDialog === 'reuse' || storyDialog === 'link') && (
           <StoryPicker
             choices={choices}
+            campaign={story?.campaign}
             link={storyDialog === 'link'}
             close={() => showStory(null)}
             choose={(choice) => {
               showStory(null)
-              const item = reference(choice, uid())
+              const item = reference(choice, uid(), story?.campaign)
               if (storyDialog === 'link' && entry) {
                 const links = [...(entry.links ?? []), { to: item.id, label: '关联' }]
                 edit({
@@ -1125,35 +1318,60 @@ export default function Prep() {
                   <button
                     disabled={!!progress}
                     title="从本地 D&D 5e 图鉴匹配并补全怪物、宝藏与物品、规则数据"
-                    onClick={async () => {
-                      const hasCandidate = m.entries.some(
-                        (e) =>
-                          ['怪物', '宝藏与物品', '规则'].includes(e.kind) &&
-                          (!e.text.includes('【图鉴参考') || /^待补数据块/.test(e.text))
-                      )
-                      if (!hasCandidate) {
-                        notify('没有待补全的怪物、宝藏与物品或规则条目')
-                        return
-                      }
-                      fail('')
-                      status('匹配本地 D&D 图鉴数据…')
-                      try {
-                        const { next, count } = await enrichDndEntries(m.entries)
-                        edit({ entries: next })
-                        notify(count ? `已关联并补全 ${count} 条图鉴数据` : '本地图鉴未命中可补全的新条目')
-                      } catch (err) {
-                        fail(err instanceof Error ? err.message : '匹配本地图鉴失败')
-                      } finally {
-                        status('')
-                      }
-                    }}
+                    onClick={() =>
+                      void (async () => {
+                        const hasCandidate = m.entries.some(
+                          (e) =>
+                            ((e.kind === '人物' && !!e.templateName) ||
+                              ['怪物', '宝藏与物品', '规则'].includes(e.kind)) &&
+                            (!e.text.includes('【图鉴参考') || /^待补数据块/.test(e.text))
+                        )
+                        if (!hasCandidate) {
+                          notify('没有待补全的怪物、宝藏与物品或规则条目')
+                          return
+                        }
+                        fail('')
+                        status('匹配本地 D&D 图鉴数据…')
+                        try {
+                          const { next, count } = await enrichDndEntries(m.entries)
+                          edit({ entries: next })
+                          notify(
+                            count
+                              ? `已关联并补全 ${count} 条图鉴数据`
+                              : '本地图鉴未命中可补全的新条目'
+                          )
+                        } catch (err) {
+                          fail(err instanceof Error ? err.message : '匹配本地图鉴失败')
+                        } finally {
+                          status('')
+                        }
+                      })()
+                    }
                   >
                     <LuBookMarked />
                     关联图鉴数据
                   </button>
                 )}
+                {undo?.before.id === m.id && undo?.after === m.entries && (
+                  <button
+                    onClick={() => {
+                      if (undo) {
+                        edit({ entries: undo.before.entries, assets: undo.before.assets })
+                        remember(undefined)
+                      }
+                    }}
+                  >
+                    撤销整理
+                  </button>
+                )}
                 {!!m.entries.length && (
-                  <button disabled={!!progress || !supported} onClick={() => review(true)}>
+                  <button
+                    disabled={!!progress || !supported}
+                    onClick={() => {
+                      target(undefined)
+                      review(true)
+                    }}
+                  >
                     <LuSparkles />
                     {supported ? 'AI 二次整理' : 'D&D AI 整理暂未开放'}
                   </button>
@@ -1255,7 +1473,32 @@ export default function Prep() {
           {fresh && (
             <section className="prep-meta prep-intro prep-recent">
               <PrepArt />
-              {recent ? (
+              {story ? (
+                <>
+                  <span className="recent-label">
+                    <LuLibrary />
+                    {story.campaign ? '长篇战役' : '故事集'}
+                  </span>
+                  <h2 title={story.name}>{story.name}</h2>
+                  {recent && (
+                    <div className="recent-info story-recent" title={recent.title}>
+                      {recent.title.trim() || '未命名模组'}
+                    </div>
+                  )}
+                  <div className="row">
+                    {recent && (
+                      <button style={goldBtn} onClick={() => open(recent.id)}>
+                        <LuBookOpen />
+                        继续备团
+                      </button>
+                    )}
+                    <button style={ghostBtn} onClick={() => showDesk('全局资料')}>
+                      <LuLibrary />
+                      全局资料
+                    </button>
+                  </div>
+                </>
+              ) : recent ? (
                 <>
                   <span className="recent-label">
                     <LuNotebookPen />
@@ -1332,15 +1575,28 @@ export default function Prep() {
                 </button>
               </div>
               <div className="prep-choices">
-                <button onClick={() => setStartAction('library')}
-                  title="从书架导入模组 PDF 和地图" aria-description="从书架导入模组 PDF 和地图">
-                  <LuLibrary /><span>从资料库选择</span><LuChevronRight />
+                <button
+                  onClick={() => setStartAction('library')}
+                  title="从书架导入模组 PDF 和地图"
+                  aria-description="从书架导入模组 PDF 和地图"
+                >
+                  <LuLibrary />
+                  <span>从资料库选择</span>
+                  <LuChevronRight />
                 </button>
-                <button onClick={() => setStartAction('file')} title={archiveHint} aria-description={archiveHint}>
-                  <LuFileUp /><span>导入本地文件</span><LuChevronRight />
+                <button
+                  onClick={() => setStartAction('file')}
+                  title={archiveHint}
+                  aria-description={archiveHint}
+                >
+                  <LuFileUp />
+                  <span>导入本地文件</span>
+                  <LuChevronRight />
                 </button>
                 <button onClick={() => setNaming(true)} aria-haspopup="dialog">
-                  <LuFeather /><span>新建模组</span><LuChevronRight />
+                  <LuFeather />
+                  <span>新建模组</span>
+                  <LuChevronRight />
                 </button>
               </div>
               <div className="prep-heading story-heading">
@@ -1353,12 +1609,24 @@ export default function Prep() {
                     <LuChevronLeft />
                   </button>
                 )}
-                <h2>{story?.name ?? '已保存模组'}</h2>
+                <h2>{story ? (story.campaign ? '章节列表' : '收录模组') : '已保存模组'}</h2>
                 <button onClick={() => showStory('manage')}>
                   {story ? <LuSettings /> : <LuPlus />}
                   {story ? '管理故事集' : '创建故事集'}
                 </button>
               </div>
+              {story?.campaign && (
+                <div className="row prep-tabs campaign-actions">
+                  <button onClick={() => showDesk('战役记忆')}>
+                    <LuNotebookPen />
+                    战役记忆
+                  </button>
+                  <button onClick={() => showDesk('按章备团')}>
+                    <LuSparkles />
+                    按章备团
+                  </button>
+                </div>
+              )}
               {(!!members.length || !!stories.length) && (
                 <div className="prep-saved">
                   {!story &&
@@ -1366,30 +1634,64 @@ export default function Prep() {
                       <button key={s.id} onClick={() => visitStory(s.id)}>
                         <LuLibrary />
                         <strong>{s.name}</strong>
-                        <small>{modules.filter((x) => x.storyId === s.id).length} 个模组</small>
+                        <small>
+                          {
+                            modules.filter(
+                              (x) => x.storyId === s.id && !(s.campaign && s.books?.includes(x.id))
+                            ).length
+                          }{' '}
+                          {s.campaign ? '章 · 长篇战役' : '个模组'}
+                        </small>
                         <LuChevronRight />
                       </button>
                     ))}
                   {story && !members.length && <div className="prep-empty">暂无模组</div>}
-                  {members.map((x) => (
+                  {books.map((x) => (
                     <button key={x.id} onClick={() => open(x.id)}>
-                      {x.assets?.find((a) => a.category === '封面') ? (
-                        <img
-                          width={38}
-                          height={48}
-                          alt=""
-                          src={resourceThumb(x.assets.find((a) => a.category === '封面')!)}
-                        />
-                      ) : (
-                        <LuBookOpen />
-                      )}
-                      <strong>{x.title.trim() || '未命名模组'}</strong>
-                      <small>
-                        {x.system === 'coc' ? 'COC' : 'D&D'} · {x.entries.length} 条
-                      </small>
+                      <LuLibrary />
+                      <strong>{x.title || '整书原文'}</strong>
+                      <small>原书</small>
                       <LuChevronRight />
                     </button>
                   ))}
+                  {story?.campaign ? (
+                    <ChapterOrder
+                      chapters={members}
+                      reorder={(order) => saveStory({ ...story, order, resume: storyResume })}
+                      render={(x, i) => (
+                        <div className="chapter-row">
+                          <button className="chapter-open" onClick={() => open(x.id)}>
+                            <small>{i + 1}</small>
+                            {cover(x)}
+                            <strong title={x.title}>{x.title.trim() || '未命名模组'}</strong>
+                          </button>
+                          <ChapterProgress
+                            chapter={x}
+                            change={(chapterStatus) => {
+                              if (!resumed && !lastEdit)
+                                saveStory({ ...story, resume: storyResume })
+                              saveModule({ ...x, chapterStatus }, { preserveEditedAt: true })
+                            }}
+                          />
+                          <small>
+                            {x.system === 'coc' ? 'COC' : 'D&D'} · {x.entries.length} 条
+                          </small>
+                          <LuChevronRight aria-hidden="true" />
+                        </div>
+                      )}
+                    />
+                  ) : (
+                    members.map((x) => (
+                      <button key={x.id} onClick={() => open(x.id)}>
+                        {cover(x)}
+                        <strong>{x.title.trim() || '未命名模组'}</strong>
+                        <small>
+                          {x.system === 'coc' ? 'COC' : 'D&D'} · {x.entries.length} 条
+                        </small>
+                        <LuChevronRight />
+                      </button>
+                    ))
+                  )}
                 </div>
               )}
             </>
@@ -1414,15 +1716,27 @@ export default function Prep() {
               m={m}
               settings={settings}
               close={() => review(false)}
-              apply={(entries) => {
-                edit({ entries })
+              initial={targetReview}
+              locked={sessions.some((s) => s.moduleId === m.id)}
+              apply={(entries, assets) => {
+                remember({ before: m, after: entries })
+                edit({ entries, assets })
                 review(false)
                 notify('已应用整理结果')
               }}
             />
           )}
           {!fresh && sourceOpen && !picking && (
-            <PrepDialog title={'模组原文 · ' + length + ' 字'} close={() => setSourceOpen(false)}>
+            <PrepDialog
+              title={'模组原文 · ' + length + ' 字'}
+              close={() => {
+                setSourceOpen(false)
+                if (startSplit.current) {
+                  startSplit.current = false
+                  split(true)
+                }
+              }}
+            >
               {(dismiss) => (
                 <div className="note-source">
                   <div className="row">
@@ -1457,8 +1771,22 @@ export default function Prep() {
                       </select>
                     )}
                     {view === '图片素材' && (canArchive || vision !== '本地') && (
-                      <button onClick={() => parse(true)}>
+                      <button style={ghostBtn} onClick={() => parse(true)}>
                         {vision === '本地' ? '提取图片' : '识别图片'}
+                      </button>
+                    )}
+                    {(doc?.text ?? m.source)?.trim() && (
+                      <button
+                        style={ghostBtn}
+                        disabled={!ruleSelected}
+                        title="按当前原文创建长篇战役章节"
+                        onClick={() => {
+                          startSplit.current = true
+                          dismiss()
+                        }}
+                      >
+                        <LuBookMarked />
+                        长模组分章
                       </button>
                     )}
                     {!ruleSelected && (
@@ -1666,119 +1994,176 @@ export default function Prep() {
                     </section>
                   )}
                   {entry && (
-                    <section key={entry.id} className="prep-entry fade-in">
-                      <div className="record-heading">
-                        <LuPencilLine />
-                        {entry.kind}档案
+                    <section key={entry.id} className="prep-entry archive-editor fade-in">
+                      <div className="archive-head">
+                        <input
+                          placeholder="未命名条目"
+                          title="编辑名称"
+                          aria-label="条目名称"
+                          value={entry.name}
+                          onChange={(e) => update({ name: e.target.value })}
+                        />
+                        <select
+                          aria-label="条目分类"
+                          value={entry.kind}
+                          onChange={(e) => {
+                            const nextKind = e.target.value
+                            const patch: Partial<Entry> = { kind: nextKind }
+                            if (isDefaultEntryTemplate(m.system, entry.text)) {
+                              patch.text =
+                                nextKind === '随机表' ||
+                                (m.system === 'dnd' && nextKind === '怪物') ||
+                                getEntrySections(m.system, nextKind).length
+                                  ? ''
+                                  : getEntryTemplate(m.system, nextKind)
+                            }
+                            update(patch)
+                          }}
+                        >
+                          {Array.from(new Set([...kinds, entry.kind])).map((k) => (
+                            <option key={k}>{k}</option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          disabled={!!progress}
+                          title="AI 整理当前条目"
+                          aria-label="AI 整理当前条目"
+                          onClick={() => {
+                            target(entry.id)
+                            review(true)
+                          }}
+                        >
+                          <LuSparkles /> <span>AI 整理</span>
+                        </button>
+                      </div>
+                      <div className="archive-meta">
+                        <div className="archive-flags">
+                          <label className="archive-secret">
+                            <input
+                              type="checkbox"
+                              checked={!!entry.secret}
+                              onChange={(e) => update({ secret: e.target.checked })}
+                            />{' '}
+                            <LuLock />
+                            主持人秘密
+                          </label>
+                          <label className="archive-page-number">
+                            原文页
+                            <input
+                              aria-label="原文页"
+                              type="number"
+                              min={1}
+                              value={entry.page ?? ''}
+                              onChange={(e) =>
+                                update({
+                                  page: Math.max(0, Math.floor(+e.target.value)) || undefined,
+                                })
+                              }
+                            />
+                          </label>
+                          <SourceButton
+                            m={m}
+                            entry={entry}
+                            inspect={(e) => {
+                              setSelected(e.id)
+                              filter('')
+                              search('')
+                            }}
+                          />
+                        </div>
+                        {story?.campaign &&
+                          !sharedWith.length &&
+                          choices
+                            .filter(
+                              (c) =>
+                                c.entry.kind === entry.kind &&
+                                c.entry.name === entry.name &&
+                                entry.name.trim()
+                            )
+                            .map((c) => (
+                              <button
+                                key={c.key}
+                                onClick={() => {
+                                  if (
+                                    confirm(
+                                      '与「' +
+                                        c.title +
+                                        '」的同名条目关联？将采用对方的身份和外貌，本章正文和目标保留。'
+                                    )
+                                  )
+                                    update({
+                                      storyKey: c.key,
+                                      identity: c.entry.identity,
+                                      appearance: c.entry.appearance,
+                                    })
+                                }}
+                              >
+                                关联同名条目 · {c.title}
+                              </button>
+                            ))}
                         {!!sharedWith.length && (
-                          <small>与其他 {sharedWith.length} 个模组同步</small>
+                          <small>
+                            {story?.campaign
+                              ? '跨章同步分类、名称、身份和外貌'
+                              : '同步至 ' + sharedWith.length + ' 个模组'}
+                          </small>
+                        )}
+                        {!!sharedWith.length && (
+                          <div className="row story-peers">
+                            {sharedWith.map((peer) => (
+                              <button
+                                key={peer.id}
+                                onClick={() => {
+                                  const target = peer.entries.find(
+                                    (e) => storyKey(peer, e) === storyKey(m, entry)
+                                  )
+                                  if (!target) return
+                                  open(peer.id)
+                                  setSelected(target.id)
+                                  filter('')
+                                  setMode('编辑')
+                                }}
+                              >
+                                <LuBookOpen />
+                                <span>{peer.title || '未命名模组'}</span>
+                                <LuChevronRight />
+                              </button>
+                            ))}
+                          </div>
                         )}
                       </div>
-                      {!!sharedWith.length && (
-                        <div className="row story-peers">
-                          {sharedWith.map((peer) => (
-                            <button
-                              key={peer.id}
-                              onClick={() => {
-                                const target = peer.entries.find(
-                                  (e) => storyKey(peer, e) === storyKey(m, entry)
-                                )
-                                if (!target) return
-                                open(peer.id)
-                                setSelected(target.id)
-                                filter('')
-                                setMode('编辑')
-                              }}
-                            >
-                              <LuBookOpen />
-                              <span>{peer.title || '未命名模组'}</span>
-                              <LuChevronRight />
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      <div className="row folio-title">
-                        <label>
-                          分类
-                          <select
-                            aria-label="条目分类"
-                            value={entry.kind}
-                            onChange={(e) => {
-                              const nextKind = e.target.value
-                              const patch: Partial<Entry> = { kind: nextKind }
-                              if (isDefaultEntryTemplate(m.system, entry.text)) {
-                                patch.text =
-                                  nextKind === '随机表' ||
-                                  (m.system === 'dnd' && nextKind === '怪物') ||
-                                  getEntrySections(m.system, nextKind).length
-                                    ? ''
-                                    : getEntryTemplate(m.system, nextKind)
-                              }
-                              update(patch)
-                            }}
-                          >
-                            {Array.from(new Set([...kinds, entry.kind])).map((k) => (
-                              <option key={k}>{k}</option>
-                            ))}
-                          </select>
-                        </label>
-                        <label>
-                          名称
-                          <input
-                            aria-label="条目名称"
-                            value={entry.name}
-                            onChange={(e) => update({ name: e.target.value })}
-                          />
-                        </label>
-                      </div>
                       <NoteFields
+                        saveTemplate={(name, value) =>
+                          edit({
+                            templates: { ...m.templates, [name]: value },
+                            entries: m.entries.map((x) =>
+                              x === entry ? { ...x, numbers: '', templateName: name } : x
+                            ),
+                          })
+                        }
                         linkStory={reuse ? () => showStory('link') : undefined}
                         key={entry.id}
                         entry={entry}
                         m={m}
                         update={update}
-                      />
-                      <EntryBody
-                        text={entry.text}
-                        kind={entry.kind}
-                        system={m.system}
-                        template={getEntryTemplate(m.system, entry.kind)}
-                        sections={getEntrySections(m.system, entry.kind)}
-                        entries={m.entries}
-                        currentId={entry.id}
-                        onOpen={(target) => {
-                          setSelected(target.id)
-                        }}
-                        change={(text) => update({ text })}
-                      />
-                      <div className="row">
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={!!entry.secret}
-                            onChange={(e) => update({ secret: e.target.checked })}
-                          />{' '}
-                          主持人秘密
-                        </label>
-                        原文页
-                        <input
-                          aria-label="原文页"
-                          type="number"
-                          min={1}
-                          value={entry.page ?? ''}
-                          onChange={(e) =>
-                            update({ page: Math.max(0, Math.floor(+e.target.value)) || undefined })
-                          }
-                        />
-                        <SourceButton
-                          m={m}
-                          entry={entry}
-                          inspect={(e) => {
-                            setSelected(e.id)
-                            filter('')
-                            search('')
+                      >
+                        <EntryBody
+                          heading={archiveHeading(entry.kind)}
+                          text={entry.text}
+                          kind={entry.kind}
+                          system={m.system}
+                          template={getEntryTemplate(m.system, entry.kind)}
+                          sections={getEntrySections(m.system, entry.kind)}
+                          entries={m.entries}
+                          currentId={entry.id}
+                          onOpen={(target) => {
+                            setSelected(target.id)
                           }}
+                          change={(text) => update({ text })}
                         />
+                      </NoteFields>
+                      <div className="archive-danger">
                         <button
                           onClick={() =>
                             setConfirmOpts({

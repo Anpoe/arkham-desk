@@ -15,6 +15,7 @@ import {
 } from './store'
 
 type Change = {
+  chapters?: Module[]
   cleanup?: boolean
   kind: 'modules' | 'sessions' | 'settings'
   id: string
@@ -115,7 +116,12 @@ export default function TableLayout() {
     }
     setLibrary((prev) => {
       if (!prev) return prev
-      if (c.kind === 'settings') return { ...prev, settings: c.value as Settings }
+      if (c.kind === 'settings')
+        return {
+          ...prev,
+          settings: c.value as Settings,
+          modules: c.chapters ? [...c.chapters, ...prev.modules] : prev.modules,
+        }
       const rest = prev[c.kind].filter((v) => v.id !== c.id)
       return { ...prev, [c.kind]: c.value ? [c.value, ...rest] : rest }
     })
@@ -124,7 +130,7 @@ export default function TableLayout() {
     const pending = queue.current
     for (let i = pending.length - 1; i >= (saving.current ? 1 : 0); i--) {
       const prior = pending[i]
-      if (!c.value || !prior.value || prior.kind !== c.kind) break
+      if (prior.chapters || c.chapters || !c.value || !prior.value || prior.kind !== c.kind) break
       if (prior.id === c.id) {
         pending.splice(i, 1)
         break
@@ -173,7 +179,10 @@ export default function TableLayout() {
       </span>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {conflict ? (
-          <button style={{ ...btnStyle, borderColor: 'var(--gold)', color: 'var(--gold)' }} onClick={() => void loadLibrary()}>
+          <button
+            style={{ ...btnStyle, borderColor: 'var(--gold)', color: 'var(--gold)' }}
+            onClick={() => void loadLibrary()}
+          >
             拉取最新版本
           </button>
         ) : (
@@ -204,15 +213,39 @@ export default function TableLayout() {
   const table: Table = {
     ...library,
     modules: library.modules.map((m) => bindSettings(m, library.settings)),
-    saveModule: (value) => {
-      for (const peer of sharedUpdates(library.modules, value))
+    saveModule: (value, options) => {
+      const story = library.settings.stories?.find((s) => s.id === value.storyId)
+      const campaign = story?.campaign
+      if (
+        story &&
+        campaign &&
+        !story.order?.includes(value.id) &&
+        !library.modules.some((m) => m.id === value.id)
+      ) {
+        change({
+          kind: 'settings',
+          id: 'preferences',
+          value: {
+            ...library.settings,
+            stories: library.settings.stories?.map((s) =>
+              s === story ? { ...s, order: [...(s.order ?? []), value.id] } : s
+            ),
+          },
+        })
+      }
+      for (const peer of sharedUpdates(library.modules, value, campaign))
         change({ kind: 'modules', id: peer.id, value: peer })
-      change({ kind: 'modules', id: value.id, value: { ...value, editedAt: Date.now() } })
+      change({
+        kind: 'modules',
+        id: value.id,
+        value: options?.preserveEditedAt ? value : { ...value, editedAt: Date.now() },
+      })
     },
     saveSession: (value) => change({ kind: 'sessions', id: value.id, value }),
     deleteModule: (id, cleanup) => change({ cleanup, kind: 'modules', id, value: null }),
     deleteSession: (id) => change({ kind: 'sessions', id, value: null }),
-    saveSettings: (value) => change({ kind: 'settings', id: 'preferences', value }),
+    saveSettings: (value, chapters) =>
+      change({ kind: 'settings', id: 'preferences', value, chapters }),
   }
   return (
     <>

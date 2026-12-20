@@ -82,7 +82,7 @@ export default function Game({ m, s: original, save, start }: Props) {
   }, [ids])
   useEffect(() => () => abortRef.current?.abort(), [])
   useEffect(() => {
-    document.title = `${original.title} · ${m.title} - Grimoire`
+    document.title = `${original.title} · ${m.title} - ARKHAM`
   }, [original.title, m.title])
   const s = {
     ...original,

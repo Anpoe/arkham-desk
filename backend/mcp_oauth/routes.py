@@ -308,7 +308,7 @@ def build_routes() -> list[Route]:
         resource_url=AnyHttpUrl(resource_url()),
         authorization_servers=[issuer],
         scopes_supported=[SCOPE],
-        resource_name="Grimoire",
+        resource_name="ARKHAM",
     )
     out: list[Route] = []
     for route in routes:

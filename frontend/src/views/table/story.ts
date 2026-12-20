@@ -1,6 +1,15 @@
 import type { Entry, Module } from './store'
 
-export type Story = { id: string; name: string }
+export type Story = {
+  id: string
+  name: string
+  campaign?: boolean
+  order?: string[]
+  resume?: { id: string; at: number }
+  books?: string[]
+  overview?: string
+  map?: Entry[]
+}
 export type Choice = { key: string; title: string; entry: Entry }
 
 export function storyKey(m: Module, entry: Entry) {
@@ -27,8 +36,9 @@ export function storyChoices(m: Module, members: Module[]) {
 }
 
 // Graph edges, source pages, reveal state and layout belong to the individual adventure.
-function content(e: Entry) {
+function content(e: Entry, campaign = false): Partial<Entry> {
   const { kind, name, text, tags, identity, appearance, goal, facts, disclosure } = e
+  if (campaign) return { kind, name, identity, appearance }
   return {
     kind,
     name,
@@ -42,19 +52,33 @@ function content(e: Entry) {
   }
 }
 
-export function reference(choice: Choice, id: string): Entry {
-  return { ...content(choice.entry), id, storyKey: choice.key, secret: true }
+export function reference(choice: Choice, id: string, campaign = false): Entry {
+  const { kind, name } = choice.entry
+  return {
+    kind,
+    name,
+    text: '',
+    ...content(choice.entry, campaign),
+    id,
+    storyKey: choice.key,
+    secret: true,
+  }
 }
 
-export function sharedUpdates(modules: Module[], next: Module): Module[] {
+export function sharedUpdates(modules: Module[], next: Module, campaign = false): Module[] {
   if (!next.storyId) return []
   const before = modules.find((m) => m.id === next.id)
   const previous = new Map(before?.entries.map((e) => [e.id, e]))
   const changes = new Map<string, ReturnType<typeof content>>()
   for (const e of next.entries) {
     const old = previous.get(e.id)
-    if (old && old !== e && JSON.stringify(content(old)) !== JSON.stringify(content(e)))
-      changes.set(storyKey(next, e), content(e))
+    if (
+      old &&
+      old !== e &&
+      storyKey(before!, old) === storyKey(next, e) &&
+      JSON.stringify(content(old, campaign)) !== JSON.stringify(content(e, campaign))
+    )
+      changes.set(storyKey(next, e), content(e, campaign))
   }
   if (!changes.size) return []
   const updates: Module[] = []
@@ -65,6 +89,7 @@ export function sharedUpdates(modules: Module[], next: Module): Module[] {
       const patch = changes.get(storyKey(peer, e))
       if (!patch) return e
       changed = true
+      if (campaign) return { ...e, ...patch }
       // Keep local citations and related IDs only for matching facts.
       const facts = patch.facts?.map((fact, index) => {
         const prior = e.facts?.[index]

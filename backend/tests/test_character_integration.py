@@ -359,6 +359,7 @@ class TestSeveralCharactersPerCampaign:
             f"/api/characters/{created['id']}/export", headers=admin_headers
         ).json()
         assert exported["status"] == "retired"
+        exported["$schema"] = "grimoire://character/v1"  # Existing exports still import.
         imported = client.post(
             "/api/characters/import", json={"payload": exported}, headers=admin_headers
         ).json()
@@ -381,7 +382,7 @@ class TestPortraits:
         result = client.post(url, headers=admin_headers, files={"file":("hero-art.png", _png(), "image/png")})
         assert result.status_code == 200, result.text
         with SessionLocal() as db:
-            item = db.query(GenericMap).filter(GenericMap.relative_path.like("gallery/char/hero-art-%")).one()
+            item = db.query(GenericMap).filter_by(relative_path=f"gallery/char/{SCHEMA['name']}/Hero.png").one()
             assert Path(item.filepath).read_bytes() == _png()
             assert item.has_thumbnail
             count = db.query(GenericMap).count()
@@ -584,7 +585,7 @@ class TestExportImport:
             f"/api/characters/{created['id']}/export", headers=admin_headers
         ).json()
 
-        assert pack["$schema"] == "grimoire://character/v1"
+        assert pack["$schema"] == "ARKHAM://character/v1"
         assert pack["schema"]["id"] == "p5-demo"
         # Denormalised: the referenced entry travels with the character.
         assert pack["entries"]["my-spell"]["data"]["level"] == 4

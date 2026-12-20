@@ -12,9 +12,9 @@ describe('LoginView', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders the GRIMOIRE heading', () => {
+  it('renders the ARKHAM heading', () => {
     render(<LoginView onLogin={vi.fn()} />)
-    expect(screen.getByText('GRIMOIRE')).toBeInTheDocument()
+    expect(screen.getByText('ARKHAM')).toBeInTheDocument()
   })
 
   it('renders username and password fields', () => {

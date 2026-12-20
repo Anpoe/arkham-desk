@@ -1,6 +1,6 @@
-# Restoring Grimoire from a backup
+# Restoring ARKHAM from a backup
 
-Grimoire can **create** backups, but it deliberately cannot restore them. Restoring
+ARKHAM can **create** backups, but it deliberately cannot restore them. Restoring
 means replacing the live database underneath a running application - the kind of
 operation that is safe when a human does it deliberately with the server stopped, and
 genuinely dangerous when a web request can trigger it. So the restore is manual, and
@@ -11,27 +11,27 @@ It takes about five minutes.
 ## What is in a backup
 
 Each backup is a single `.zip` named for the moment it was taken, e.g.
-`grimoire-backup-20260821T140355Z.zip`:
+`ARKHAM-backup-20260821T140355Z.zip`:
 
 ```
-grimoire-backup-20260821T140355Z.zip
+ARKHAM-backup-20260821T140355Z.zip
 ├── details.json        manifest: app version, timestamp, what is inside
-├── grimoire.db         the SQLite database
+├── ARKHAM.db         the SQLite database
 ├── campaign_uploads/   banners, character art, sheets, campaign files
 ├── system_covers/      custom game-system cover images
 └── audio_covers/       custom audio cover art
 ```
 
-That is everything Grimoire cannot rebuild by itself.
+The archive can also include table.sqlite3 and encrypted settings. Keep a private copy of the original secret_key separately. The archive does not include it.
 
 ### What is *not* in a backup
 
 **Your library is not backed up.** None of your PDFs, maps, tokens, or audio files are
-in the archive. Grimoire treats the library as read-only content that belongs to you and
+in the archive. ARKHAM treats the library as read-only content that belongs to you and
 is usually far too large to copy on a schedule. **You must back your library up
 separately.**
 
-Also excluded, because Grimoire regenerates both on demand:
+Also excluded, because ARKHAM regenerates both on demand:
 
 - `thumbnails/` - rebuilt as items are viewed, or all at once by triggering a rescan
 - `page_cache/` - rendered PDF pages, re-rendered on next view
@@ -41,20 +41,20 @@ little slower while thumbnails and pages are re-rendered. Nothing is lost.
 
 ## Before you start
 
-- **Stop Grimoire.** Restoring into a running server will corrupt the database. This is
+- **Stop ARKHAM.** Restoring into a running server will corrupt the database. This is
   the one step you cannot skip.
 - **Keep the backup you are restoring from.** Copy it somewhere outside `DATA_PATH`
   first, so a mistake halfway through does not leave you with neither copy.
-- **Check the version.** `details.json` records the Grimoire version that wrote the
+- **Check the version.** `details.json` records the ARKHAM version that wrote the
   archive. Restoring into the *same* version is always safe. Restoring into a *newer*
-  Grimoire is normally fine - migrations run automatically on startup and bring the
-  schema forward. Restoring into an *older* Grimoire is not supported: the database may
+  ARKHAM is normally fine - migrations run automatically on startup and bring the
+  schema forward. Restoring into an *older* ARKHAM is not supported: the database may
   carry a schema that version does not understand.
 
 Read the manifest without unpacking the whole archive:
 
 ```bash
-unzip -p grimoire-backup-20260821T140355Z.zip details.json
+unzip -p ARKHAM-backup-20260821T140355Z.zip details.json
 ```
 
 ## Restoring
@@ -81,13 +81,24 @@ mkdir data
 ### 3. Unpack the backup
 
 ```bash
-unzip grimoire-backup-20260821T140355Z.zip -d data/
+unzip ARKHAM-backup-20260821T140355Z.zip -d data/
 ```
 
-You should now have `data/grimoire.db`, plus `campaign_uploads/`, `system_covers/`, and
+Check which database name your previous installation used in the folder you moved aside.
+Desktop profiles normally use `ARKHAM.db`. The Docker image uses `grimoire.db`.
+Older archives may also use the latter name. Before starting the app, match the restored
+file to the old name. For Docker only, in an otherwise empty restore directory, run
+
+```bash
+mv -n data/ARKHAM.db data/grimoire.db
+```
+
+Use your actual database name in the integrity check below. Keep the server stopped
+and restore your original secret_key from your own private copy if you need to read
+encrypted settings. Check for `campaign_uploads/`, `system_covers/`, and
 `audio_covers/` if the backup carried any.
 
-`details.json` can be left in place - Grimoire ignores it - or deleted.
+`details.json` can be left in place - ARKHAM ignores it - or deleted.
 
 ### 4. Check the database is intact
 
@@ -111,7 +122,7 @@ sudo chown -R 1000:1000 data
 
 Use whatever `PUID`/`PGID` your `docker-compose.yml` sets.
 
-### 6. Start Grimoire
+### 6. Start ARKHAM
 
 ```bash
 docker compose up -d
@@ -157,7 +168,7 @@ Then try an older backup.
 
 ## Please do not rely on these backups alone
 
-Grimoire's backups are written to the same machine Grimoire runs on. A disk failure, a
+ARKHAM's backups are written to the same machine ARKHAM runs on. A disk failure, a
 ransomware event, or an accidental `rm -rf` takes the backups along with the original.
 They protect you against *application-level* mistakes - a bad rescan, a cleanup that
 removed more than you meant - and that is genuinely worth having. They are not disaster
@@ -169,10 +180,10 @@ The usual guidance is **3-2-1**:
 - **2** different kinds of storage (internal disk and an external drive, or a NAS)
 - **1** copy off-site (another building, or a cloud sync target)
 
-In practice, for Grimoire: point `BACKUP_DIR` at a mounted volume on a different disk,
+In practice, for ARKHAM: point `BACKUP_DIR` at a mounted volume on a different disk,
 and sync that directory somewhere off-site on a schedule (`rclone`, `restic`,
 `Syncthing`, or your NAS's own backup job all work). Do the same for your library
-directory, which Grimoire never touches.
+directory, which ARKHAM never touches.
 
 ## Configuration reference
 
@@ -223,11 +234,11 @@ Creating a backup pauses database writes for as long as the snapshot takes.
 
 ### Why not just copy the database file?
 
-Because it can produce a broken copy. Grimoire runs SQLite in WAL mode, where recent
+Because it can produce a broken copy. ARKHAM runs SQLite in WAL mode, where recent
 commits may still live in a separate `-wal` file. A plain `cp` of `grimoire.db` can catch
 a torn state - a database missing its most recent writes, or inconsistent between them.
 
-Grimoire's backups use SQLite's online backup API, which reads under a lock and folds the
+ARKHAM's backups use SQLite's online backup API, which reads under a lock and folds the
 WAL in, producing a single self-consistent file. If you take snapshots by hand, use the
 same mechanism:
 

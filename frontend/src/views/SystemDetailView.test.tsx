@@ -652,7 +652,7 @@ describe('SystemDetailView — in-system search persistence', () => {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify('fireball'))
     // System has a book whose title matches the query.
     serveSystem(
-      makeSystem([makeBook({ id: 'fb', title: 'Fireball Grimoire' }), makeBook({ title: 'PHB' })]),
+      makeSystem([makeBook({ id: 'fb', title: 'Fireball ARKHAM' }), makeBook({ title: 'PHB' })]),
       (url: string) => {
         if (url.includes('/search')) {
           return Promise.resolve({
@@ -678,7 +678,7 @@ describe('SystemDetailView — in-system search persistence', () => {
     renderView({ restoreView: true })
 
     // The matching book title appears (from the book grid, not the page hit).
-    await waitFor(() => expect(screen.getByText('Fireball Grimoire')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('Fireball ARKHAM')).toBeInTheDocument())
     // The "matching books" heading is shown.
     expect(screen.getByRole('heading', { name: /matching book/i })).toBeInTheDocument()
     // Page results still render below.

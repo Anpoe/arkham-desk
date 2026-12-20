@@ -1212,7 +1212,7 @@ class TestUserInstallApi:
         assert listed["available"] == []
         resp = client.post("/api/characters/importers/import-demo/install", headers=player_headers)
         assert resp.status_code == 400
-        assert "needs Grimoire 9.0.0" in resp.json()["detail"]
+        assert "needs ARKHAM 9.0.0" in resp.json()["detail"]
 
     def test_the_server_copy_wins(
         self, client, player_headers, index, addons_dir, clean_state

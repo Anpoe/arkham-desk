@@ -135,7 +135,7 @@ class TestCreateBackup:
             db.close()
 
         assert os.path.isfile(record.path)
-        assert record.filename.startswith("grimoire-backup-")
+        assert record.filename.startswith("ARKHAM-backup-")
         assert record.filename.endswith(".zip")
 
         with zipfile.ZipFile(record.path) as zf:
@@ -145,15 +145,15 @@ class TestCreateBackup:
 
         if ON_POSTGRES:
             # The database is on another server: left out, and the archive says so.
-            assert "grimoire.db" not in names
+            assert "ARKHAM.db" not in names
             assert manifest["database_engine"] == "postgresql"
             assert manifest["contents"]["database"] is None
             assert any("pg_dump" in x for x in manifest["excludes"])
         else:
-            assert "grimoire.db" in names
+            assert "ARKHAM.db" in names
             assert manifest["database_engine"] == "sqlite"
-            assert manifest["contents"]["database"] == "grimoire.db"
-        assert manifest["app"] == "grimoire"
+            assert manifest["contents"]["database"] == "ARKHAM.db"
+        assert manifest["app"] == "ARKHAM"
         assert manifest["trigger"] == "manual"
         assert manifest["version"]
         # The manifest states what is deliberately absent.

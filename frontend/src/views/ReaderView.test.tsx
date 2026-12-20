@@ -842,7 +842,7 @@ describe('ReaderView — screen readers', () => {
 
   it('names the tab after the book', async () => {
     renderReader()
-    await waitFor(() => expect(document.title).toBe('Test Book - Grimoire'))
+    await waitFor(() => expect(document.title).toBe('Test Book - ARKHAM'))
   })
 
   it('says which page is showing', async () => {

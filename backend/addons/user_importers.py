@@ -74,8 +74,8 @@ def install_for_user(
         raise AddonError(f"'{importer_id}' is not a character importer in the add-on index")
     if server_install.needs_newer_grimoire(entry):
         raise AddonError(
-            f"'{entry.name}' needs Grimoire {entry.grimoire_min_version} or newer - "
-            "ask an admin to update Grimoire"
+            f"'{entry.name}' needs ARKHAM {entry.grimoire_min_version} or newer - "
+            "ask an admin to update ARKHAM"
         )
 
     source = entry.index_url or server_install.get_cached_index(db).get("_url") or ""

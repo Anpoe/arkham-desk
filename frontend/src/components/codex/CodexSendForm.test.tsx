@@ -85,13 +85,13 @@ describe('CodexSendForm', () => {
   it('pre-selects what differs and sends it with the cover and the credited scraper', async () => {
     api.get.mockResolvedValue(LINKED)
     const { onSent } = renderForm('systems', true)
-    expect(screen.getByText(/Comparing with Grimoire Codex DB/)).toBeInTheDocument()
+    expect(screen.getByText(/Comparing with Codex DB/)).toBeInTheDocument()
 
     const edition = await screen.findByRole('checkbox', { name: /Edition/ })
     expect(api.get).toHaveBeenCalledWith('/codex/systems/r1/compare')
     expect(edition).toBeChecked()
     expect(screen.getByText('This library: 2e')).toBeInTheDocument()
-    expect(screen.getByText('Grimoire Codex DB: 1e')).toBeInTheDocument()
+    expect(screen.getByText('Codex DB: 1e')).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: /License/ })).toBeChecked()
     // A cover that differs is offered but not chosen: theirs may be the better scan.
     expect(screen.getByRole('checkbox', { name: /Cover/ })).not.toBeChecked()
@@ -156,14 +156,14 @@ describe('CodexSendForm', () => {
     api.get.mockResolvedValue(NEW_BOOK)
     const { onSent } = renderForm('books', false)
     expect(await screen.findByText(/This creates the book/)).toBeInTheDocument()
-    expect(screen.getByText(/Cairn is not linked to Grimoire Codex DB/)).toBeInTheDocument()
+    expect(screen.getByText(/Cairn is not linked to Codex DB/)).toBeInTheDocument()
     // The exact name match is chosen, ignoring case.
     expect(screen.getByRole('radio', { name: /Cairn · 2020/ })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: /Title/ })).toBeChecked()
     expect(screen.getByText('osr, nsr')).toBeInTheDocument()
     expect(screen.getByText('https://shop.test/cairn')).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: /Cover/ })).toBeChecked()
-    expect(screen.getByText('Grimoire Codex DB has no cover yet.')).toBeInTheDocument()
+    expect(screen.getByText('Codex DB has no cover yet.')).toBeInTheDocument()
     expect(document.querySelector('img')).toHaveAttribute('src', '/api/books/r1/page/1?w=240')
     expect(screen.getByLabelText('Source')).toHaveValue('')
 
@@ -193,7 +193,7 @@ describe('CodexSendForm', () => {
     renderForm('books', false)
     await screen.findByRole('radio', { name: /Cairn 2e/ })
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
-    await userEvent.click(screen.getByRole('radio', { name: /Add Cairn to Grimoire Codex DB/ }))
+    await userEvent.click(screen.getByRole('radio', { name: /Add Cairn to Codex DB/ }))
     expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
     // A new record cannot be just a cover.
     for (const name of [/Title/, /Tags/, /Links/]) {
@@ -222,11 +222,11 @@ describe('CodexSendForm', () => {
     )
   })
 
-  it('picks a new system when Grimoire Codex DB has nothing like it', async () => {
+  it('picks a new system when Codex DB has nothing like it', async () => {
     api.get.mockResolvedValue({ ...NEW_BOOK, system: { ...NEW_BOOK.system, candidates: [] } })
     renderForm('books', false)
     expect(
-      await screen.findByRole('radio', { name: /Add Cairn to Grimoire Codex DB/ })
+      await screen.findByRole('radio', { name: /Add Cairn to Codex DB/ })
     ).toBeChecked()
   })
 
@@ -239,7 +239,7 @@ describe('CodexSendForm', () => {
     })
     api.post.mockRejectedValue(new Error('Name is required'))
     const { onSent, onCancel } = renderForm('systems', true)
-    expect(await screen.findByText('Nothing differs from Grimoire Codex DB.')).toBeInTheDocument()
+    expect(await screen.findByText('Nothing differs from Codex DB.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
     await userEvent.click(screen.getByText('Already the same (1)'))
     await userEvent.click(screen.getByRole('checkbox', { name: /Name/ }))
@@ -251,9 +251,9 @@ describe('CodexSendForm', () => {
   })
 
   it('shows a compare failure', async () => {
-    api.get.mockRejectedValue(new Error('That record is not in Grimoire Codex DB'))
+    api.get.mockRejectedValue(new Error('That record is not in Codex DB'))
     const { onCancel } = renderForm('books', true)
-    expect(await screen.findByRole('alert')).toHaveTextContent('not in Grimoire Codex DB')
+    expect(await screen.findByRole('alert')).toHaveTextContent('not in Codex DB')
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(onCancel).toHaveBeenCalled()
   })

@@ -129,7 +129,7 @@ def fetch_catalogue(db: Session, force: bool = False) -> dict:
         try:
             doc = fetch_document(
                 url,
-                user_agent=f"Grimoire/{config.VERSION}",
+                user_agent=f"ARKHAM/{config.VERSION}",
                 cache_ttl=CATALOGUE_CACHE_TTL,
                 force=force,
                 timeout=FETCH_TIMEOUT,
@@ -165,7 +165,7 @@ def fetch_catalogue(db: Session, force: bool = False) -> dict:
             try:
                 derived_doc = fetch_document(
                     derived_url,
-                    user_agent=f"Grimoire/{config.VERSION}",
+                    user_agent=f"ARKHAM/{config.VERSION}",
                     cache_ttl=CATALOGUE_CACHE_TTL,
                     force=force,
                     timeout=FETCH_TIMEOUT,

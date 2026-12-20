@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 
-export const APP_TITLE = 'Grimoire'
+export const APP_TITLE = 'ARKHAM'
 
 /**
- * Name the browser tab after the page: "Dungeon World - Grimoire".
+ * Name the browser tab after the page: "Dungeon World - ARKHAM".
  *
  * The title is the first thing a screen reader says about a page, and what
  * RouteAnnouncer reads out after an in-app navigation, so a view sets it once

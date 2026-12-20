@@ -106,7 +106,7 @@ from .render import pool as render_pool
 from .seed_users import seed_users
 
 _DESCRIPTION = """
-**Grimoire** is a self-hosted TTRPG library manager. All endpoints except
+**ARKHAM** is a self-hosted TTRPG library manager. All endpoints except
 `/api/auth/status`, `/api/auth/setup`, and `/api/auth/login` require a valid
 JWT passed as `Authorization: Bearer <token>`, or an `X-API-Key`. Browser
 `GET`s for embedded images and downloads authenticate with the HttpOnly
@@ -371,7 +371,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Grimoire",
+    title="ARKHAM",
     version=VERSION,
     description=_DESCRIPTION,
     openapi_tags=_TAGS,

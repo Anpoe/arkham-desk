@@ -67,7 +67,7 @@ def begin() -> bool:
     started = float(state.get("started", 0))
     if deaths >= MAX_DEATHS and time.time() - started < RETRY_AFTER:
         logger.error(
-            f"The library scan stopped unexpectedly the last {deaths} times Grimoire "
+            f"The library scan stopped unexpectedly the last {deaths} times ARKHAM "
             f"started, so it will not start on its own now. Start one with Rescan on "
             f"the admin page when ready; it will also try again at startup after "
             f"{RETRY_AFTER // 60} minutes. To find the file it stops on, set "
@@ -79,7 +79,7 @@ def begin() -> bool:
         return False
     if deaths:
         logger.warning(
-            "The last library scan stopped unexpectedly as Grimoire started; "
+            "The last library scan stopped unexpectedly as ARKHAM started; "
             "starting it again."
         )
     _write({"running": True, "started": time.time(), "deaths": deaths})

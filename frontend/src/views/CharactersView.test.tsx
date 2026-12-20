@@ -74,7 +74,7 @@ describe('CharactersView', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Your characters' })).toHaveClass(
       'sr-only'
     )
-    expect(document.title).toBe('Characters - Grimoire')
+    expect(document.title).toBe('Characters - ARKHAM')
   })
 
   it('keeps a fallen character beside their successor, after the one being played', async () => {

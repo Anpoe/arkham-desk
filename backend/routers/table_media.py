@@ -1,6 +1,7 @@
 """Archive module artwork into the native map and gallery collections."""
 
 import hashlib
+import logging
 import time
 import uuid
 import shutil
@@ -29,6 +30,7 @@ from ..services.library_fs.paths import assert_not_linked
 from .books.export import _exportable
 
 router = APIRouter(prefix="/table", tags=["table"])
+logger = logging.getLogger("grimoire.table_media")
 _slots = BoundedSemaphore(2)
 _worker = Path(__file__).resolve().parents[1] / "table_extract.py"
 
@@ -117,6 +119,7 @@ def _archive(user, db, src, work, module_id, title, first, last):
     if not _slots.acquire(blocking=False):
         raise HTTPException(429, "已有素材正在提取，请稍后重试。")
     try:
+        started = time.monotonic()
         try:
             subprocess.run(
                 [
@@ -129,13 +132,34 @@ def _archive(user, db, src, work, module_id, title, first, last):
                     str(last or 0),
                 ],
                 check=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 timeout=120,
+                stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
             )
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
+            detail = (exc.stderr or b"").decode("utf-8", errors="replace").strip()[-500:]
+            logger.warning(
+                "Table media extract timed out after %.1fs: %s pages %s-%s%s",
+                time.monotonic() - started,
+                src.name,
+                first,
+                last or "end",
+                f" | {detail}" if detail else "",
+            )
             raise HTTPException(408, "素材提取超时，请缩小页码范围。") from None
-        except subprocess.CalledProcessError:
+        except subprocess.CalledProcessError as exc:
+            detail = (exc.stderr or b"").decode("utf-8", errors="replace").strip()[-500:]
+            logger.warning(
+                "Table media extract failed (rc=%s) after %.1fs: %s pages %s-%s%s",
+                exc.returncode,
+                time.monotonic() - started,
+                src.name,
+                first,
+                last or "end",
+                f" | {detail}" if detail else "",
+            )
             raise HTTPException(
                 422, "无法提取 PDF 素材，请检查加密、文件格式或缩小范围。"
             ) from None

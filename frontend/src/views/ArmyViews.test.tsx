@@ -64,7 +64,7 @@ describe('ArmiesView', () => {
     api.importRoster.mockResolvedValue(army)
     at('/armies')
     expect(await screen.findByText('Bones')).toBeInTheDocument()
-    expect(document.title).toBe('Armies - Grimoire')
+    expect(document.title).toBe('Armies - ARKHAM')
     const file = new File(['<roster/>'], 'list.ros')
     fireEvent.change(screen.getByTestId('roster-input'), { target: { files: [file] } })
     await waitFor(() => expect(api.importRoster).toHaveBeenCalledWith(file))

@@ -423,7 +423,7 @@ router.add_api_route(
     methods=["POST"],
     summary="Set the banner from an existing image",
     description=(
-        "Copies an image Grimoire already holds — a campaign file, library map "
+        "Copies an image ARKHAM already holds — a campaign file, library map "
         "or token, book cover, or audio artwork — into the campaign banner. "
         "Body: {source_type, source_id}. The caller must be able to read the "
         "source in its own right. Campaign owner or GM required."

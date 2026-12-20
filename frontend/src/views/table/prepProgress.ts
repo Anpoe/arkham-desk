@@ -78,11 +78,7 @@ export function divide(text: string) {
   return [left, (/^【第\d+页】/.test(right) ? '' : page) + right]
 }
 
-export function previewEntries(
-  job: Progress,
-  existing: Entry[] = [],
-  system: System = 'coc'
-) {
+export function previewEntries(job: Progress, existing: Entry[] = [], system: System = 'coc') {
   return resolveLinks(existing, mergeParsed(job.rows.flat(), job.supplements, system))
 }
 
@@ -145,7 +141,11 @@ export function qualityIssues(
     if (/挑战等级|\bCR\b|数据块/.test(text) && !kinds.has('怪物')) issues.push('请核对怪物数据块')
     if (/魔法物品|战利品|需要同调/.test(text) && !kinds.has('宝藏与物品'))
       issues.push('请核对宝藏与物品')
-    if (/随机遭遇|漫游怪物表|1d\d+|d100/.test(text) && /^\s*\|/m.test(text) && !kinds.has('随机表'))
+    if (
+      !kinds.has('随机表') &&
+      (/随机表|(?:骰子|掷骰|随机).{0,12}(?:下表|表中)/.test(text.replace(/\s+/g, '')) ||
+        (/随机遭遇|漫游怪物表|1d\d+|d100/.test(text) && /^\s*\|/m.test(text)))
+    )
       issues.push('请核对随机表')
   } else {
     if (/^\s*(?:关键)?线索[：:\s]/m.test(text) && !kinds.has('线索')) issues.push('请核对独立线索')
@@ -194,6 +194,12 @@ export function qualityIssues(
       connected.add(l.to)
     }
   }
+  if (
+    entries.filter((e) => e.kind === '结局').length > 1 &&
+    entries.some((e) => e.kind === '场景') &&
+    !entries.some((e) => e.branches?.some((b) => ids.get(b.to)?.kind === '结局'))
+  )
+    issues.push('多个结局尚未接入剧情分支，请核对场景与结局的对应条件')
   if (entries.length > 1)
     for (const e of entries) {
       if (

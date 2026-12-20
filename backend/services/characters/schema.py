@@ -59,7 +59,7 @@ class SchemaError(ValueError):
 _UNEVALUATED = object()
 
 
-SCHEMA_VERSION = "grimoire://character-schema/v1"
+SCHEMA_VERSION = "ARKHAM://character-schema/v1"
 
 #: Every field type the engine renders. Keeping the table closed means an
 #: unknown type is caught at install rather than rendering as nothing.

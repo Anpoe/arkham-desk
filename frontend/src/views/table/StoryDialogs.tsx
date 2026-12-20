@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
-import { LuBookOpen, LuCheck, LuChevronRight } from 'react-icons/lu'
+import { LuBookOpen, LuCheck } from 'react-icons/lu'
 import { goldBtn } from '../../components/characters/characterStyles'
 import PrepDialog from './PrepDialog'
 import type { Module } from './store'
-import type { Choice, Story } from './story'
+import type { Story } from './story'
+import { chapterOrder } from './campaign'
+import ChapterOrder from './ChapterOrder'
 
 export function StoryEditor({
   story,
@@ -16,21 +18,56 @@ export function StoryEditor({
   stories: Story[]
   modules: Module[]
   close: () => void
-  save: (name: string, ids: Set<string>) => void
+  save: (name: string, ids: Set<string>, campaign: boolean) => void
 }) {
   const [name, rename] = useState(story?.name ?? '')
+  const [campaign, setCampaign] = useState(!!story?.campaign)
   const [ids, select] = useState(
-    () => new Set(modules.filter((m) => story && m.storyId === story.id).map((m) => m.id))
+    () =>
+      new Set(
+        story
+          ? chapterOrder(
+              story,
+              modules.filter((m) => m.storyId === story.id)
+            ).map((m) => m.id)
+          : []
+      )
   )
   const confirmed = useRef(false)
   const available = modules.filter((m) => !m.storyId || m.storyId === story?.id)
+  const order = [...ids]
+  if (campaign)
+    available.sort(
+      (a, b) =>
+        (ids.has(a.id) ? order.indexOf(a.id) : Infinity) -
+        (ids.has(b.id) ? order.indexOf(b.id) : Infinity)
+    )
   const duplicate = stories.some((s) => s !== story && s.name === name.trim())
+  function option(m: Module) {
+    return (
+      <button
+        key={m.id}
+        type="button"
+        aria-pressed={ids.has(m.id)}
+        onClick={() => {
+          const next = new Set(ids)
+          if (!next.delete(m.id)) next.add(m.id)
+          select(next)
+        }}
+      >
+        <LuBookOpen />
+        <strong>{m.title || '未命名模组'}</strong>
+        <small>{m.entries.length} 条</small>
+        {ids.has(m.id) && <LuCheck />}
+      </button>
+    )
+  }
   const removing = story && available.some((m) => m.storyId === story.id && !ids.has(m.id))
   return (
     <PrepDialog
       width={520}
       title={story ? '管理故事集' : '创建故事集'}
-      close={() => (confirmed.current ? save(name.trim(), ids) : close())}
+      close={() => (confirmed.current ? save(name.trim(), ids, campaign) : close())}
     >
       {(dismiss) => (
         <form
@@ -50,29 +87,33 @@ export function StoryEditor({
             value={name}
             onChange={(e) => rename(e.target.value)}
           />
+          <select
+            aria-label="故事集类型"
+            value={campaign ? 'campaign' : 'collection'}
+            onChange={(e) => setCampaign(e.target.value === 'campaign')}
+          >
+            <option value="collection">独立短篇合集</option>
+            <option value="campaign">长篇战役</option>
+          </select>
+          {campaign && !story?.campaign && (
+            <span role="status">战役只同步分类、名称、身份和外貌，各章正文独立。</span>
+          )}
+          {!campaign && story?.campaign && (
+            <span role="alert">切回短篇后，编辑共享条目会覆盖其他模组的正文、目标与披露条件。</span>
+          )}
           {duplicate && <span role="alert">已有同名故事集</span>}
           {!!available.length && (
             <>
-              <h2>收录模组</h2>
+              <h2>{campaign ? '章节顺序' : '收录模组'}</h2>
               <div className="prep-saved story-options">
-                {available.map((m) => (
-                  <button
-                    type="button"
-                    key={m.id}
-                    aria-pressed={ids.has(m.id)}
-                    onClick={() => {
-                      const next = new Set(ids)
-                      if (ids.has(m.id)) next.delete(m.id)
-                      else next.add(m.id)
-                      select(next)
-                    }}
-                  >
-                    <LuBookOpen />
-                    <strong>{m.title || '未命名模组'}</strong>
-                    <small>{m.entries.length} 条</small>
-                    {ids.has(m.id) && <LuCheck />}
-                  </button>
-                ))}
+                {campaign && (
+                  <ChapterOrder
+                    chapters={available.filter((x) => ids.has(x.id))}
+                    render={option}
+                    reorder={(next) => select(new Set(next))}
+                  />
+                )}
+                {available.filter((x) => !campaign || !ids.has(x.id)).map(option)}
               </div>
             </>
           )}
@@ -81,79 +122,6 @@ export function StoryEditor({
             {story ? '保存' : '创建'}
           </button>
         </form>
-      )}
-    </PrepDialog>
-  )
-}
-
-export function StoryPicker({
-  choices,
-  link,
-  close,
-  choose,
-}: {
-  choices: Choice[]
-  link: boolean
-  close: () => void
-  choose: (choice: Choice) => void
-}) {
-  const [query, search] = useState('')
-  const [kind, filter] = useState('')
-  const selected = useRef<Choice | null>(null)
-  const results = choices.filter(
-    ({ entry, title }) =>
-      (!kind || entry.kind === kind) &&
-      (entry.name + title).toLowerCase().includes(query.trim().toLowerCase())
-  )
-  return (
-    <PrepDialog
-      width={600}
-      title={link ? '从故事集关联' : '引用故事集条目'}
-      close={() => (selected.current ? choose(selected.current) : close())}
-    >
-      {(dismiss) => (
-        <div className="story-form">
-          <div className="row">
-            <input
-              aria-label="搜索故事集条目"
-              placeholder="搜索条目或模组"
-              value={query}
-              onChange={(e) => search(e.target.value)}
-            />
-            <select
-              aria-label="故事集条目分类"
-              value={kind}
-              onChange={(e) => filter(e.target.value)}
-            >
-              <option value="">全部分类</option>
-              {[...new Set(choices.map((c) => c.entry.kind))].map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
-          </div>
-          <small>引用后，修改条目内容会同步到故事集内使用它的模组。</small>
-          <div className="prep-saved story-options">
-            {results.map((c) => (
-              <button
-                key={c.key}
-                onClick={() => {
-                  selected.current = c
-                  dismiss()
-                }}
-              >
-                <small>{c.entry.kind}</small>
-                <strong>{c.entry.name || '未命名'}</strong>
-                <span title={c.title}>{c.title}</span>
-                <LuChevronRight />
-              </button>
-            ))}
-            {!results.length && (
-              <div className="prep-empty">
-                {choices.length ? '无匹配条目' : '其他模组暂无可引用条目'}
-              </div>
-            )}
-          </div>
-        </div>
       )}
     </PrepDialog>
   )

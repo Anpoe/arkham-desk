@@ -282,7 +282,7 @@ class TestCompatibility:
         _seed_index(db, [_index_entry(body, grimoire_min_version="1.7.2")])
         files["https://example.com/scrapers/demo/demo.yml"] = body
 
-        with pytest.raises(AddonError, match="needs Grimoire 1.7.2"):
+        with pytest.raises(AddonError, match="needs ARKHAM 1.7.2"):
             install.install(db, "demo")
         assert not os.path.isdir(addons_dir / "demo")
 

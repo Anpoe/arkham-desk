@@ -7,7 +7,7 @@ import os
 
 from . import env
 
-DB_PATH = os.path.join(env.DATA_PATH, "grimoire.db")
+DB_PATH = os.path.join(env.DATA_PATH, "ARKHAM.db" if env.ARKHAM_DESKTOP else "grimoire.db")
 THUMB_DIR = os.path.join(env.DATA_PATH, "thumbnails")
 PAGE_CACHE_DIR = os.path.join(env.DATA_PATH, "page_cache")
 CAMPAIGN_UPLOAD_DIR = os.path.join(env.DATA_PATH, "campaign_uploads")

@@ -97,7 +97,7 @@ def refresh_index(db: Session, url: Optional[str] = None) -> dict:
             continue
 
         try:
-            raw = fetch_json(index_url, user_agent=f"Grimoire/{config.VERSION}", credentials=creds)
+            raw = fetch_json(index_url, user_agent=f"ARKHAM/{config.VERSION}", credentials=creds)
             if isinstance(raw, dict) and ("themes" in raw or "templates" in raw or "folders" in raw) and "addons" not in raw and "plugins" not in raw:
                 logger.debug("Skipping add-on index fetch for explicit theme/template index %s", index_url)
                 continue
@@ -280,8 +280,8 @@ def install(db: Session, addon_id: str, approve_script: bool = False, index_url:
         )
     if needs_newer_grimoire(entry):
         raise AddonError(
-            f"'{addon_id}' v{entry.version} needs Grimoire {entry.grimoire_min_version} "
-            f"or newer (this is {config.VERSION}) - update Grimoire first"
+            f"'{addon_id}' v{entry.version} needs ARKHAM {entry.grimoire_min_version} "
+            f"or newer (this is {config.VERSION}) - update ARKHAM first"
         )
 
     index_urls = get_index_url(db).split(",")

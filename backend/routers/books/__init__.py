@@ -191,7 +191,7 @@ router.add_api_route(
     methods=["POST"],
     summary="Set a book cover from an existing image",
     description=(
-        "Copies an image Grimoire already holds - a library map or token, book "
+        "Copies an image ARKHAM already holds - a library map or token, book "
         "cover, or audio artwork - into the book's cover. Body: {source_type, "
         "source_id}. GM or admin role required."
     ),

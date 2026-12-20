@@ -53,7 +53,7 @@ class TestSetting:
         assert body["sync_collection"] is True and "sync_collection" in body["locked"]
         r = client.put("/api/codex/settings", json={"sync_collection": False}, headers=admin_headers)
         assert r.status_code == 400
-        assert "GRIMOIRE_CODEX_DB_SYNC_COLLECTION" in r.json()["detail"]
+        assert "ARKHAM_CODEX_DB_SYNC_COLLECTION" in r.json()["detail"]
 
 
 class TestLiveUpdates:
@@ -194,7 +194,7 @@ class TestLiveUpdates:
 
         def unreachable(_settings, _kind, codex_id):
             made.append(codex_id)
-            raise codex.CodexError("Could not reach Grimoire Codex DB")
+            raise codex.CodexError("Could not reach Codex DB")
 
         monkeypatch.setattr(codex_collection.client, "collection_mark", unreachable)
         db = SessionLocal()

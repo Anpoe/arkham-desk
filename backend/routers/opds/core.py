@@ -239,7 +239,7 @@ def _root_feed(root: str, entries: str, updated: str, page_size: Optional[int]) 
         f'<link rel="self" href="{home}" type="{_CONTENT_TYPE}"/>'
         f'<link rel="start" href="{home}" type="{_CONTENT_TYPE}"/>'
     )
-    body = _feed_wrapper("Grimoire Library", root, updated, links, entries)
+    body = _feed_wrapper("ARKHAM Library", root, updated, links, entries)
     return Response(content=body, media_type=_CONTENT_TYPE)
 
 

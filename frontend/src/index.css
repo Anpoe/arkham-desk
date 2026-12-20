@@ -392,6 +392,15 @@ p {
   text-wrap: pretty;
 }
 
+/* Preserve the original title face offline, including before the service starts. */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('./cinzel-latin-600-normal.woff2') format('woff2');
+}
+
 h1,
 h2,
 h3,
@@ -401,6 +410,12 @@ h4 {
   color: var(--gold);
   letter-spacing: 0.02em;
   text-wrap: balance;
+}
+
+.arkham-brand-title {
+  font-size: 32px;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
 }
 
 mark {

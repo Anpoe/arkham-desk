@@ -11,7 +11,7 @@ describe('logRenderError', () => {
     const error = new Error('boom')
     logRenderError('uncaught')(error, { componentStack: '\n    at Broken' })
     expect(consoleError).toHaveBeenCalledWith(
-      `Grimoire: uncaught render error on ${window.location.pathname}`,
+      `ARKHAM: uncaught render error on ${window.location.pathname}`,
       error,
       '\n    at Broken'
     )
