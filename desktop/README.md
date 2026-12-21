@@ -18,14 +18,6 @@ ARKHAM 使用 Tauri 2 管理本地服务。启动管理面板后，服务在 htt
 
 关闭应用后再复制资料目录。分享时只发送原始安装包或未使用过的便携压缩包。**请勿分享自己的 profile、data 或日志**。便携版更新时先备份 profile，再替换程序文件和 service 目录，保留 portable.flag。安装版和便携版各自保存数据。当前构建没有自动更新、远程访问或云同步。
 
-## 首次从 Docker 导入
-
-在安装版第一次启动前执行。先从原站导出备份，另行备份 library。保持原 compose 服务运行，导入期间暂停编辑和资源整理。要求本地 SQLite 数据库、文件形式的 secret_key，原资源库挂载为 /library。
-
-在仓库根目录运行 `python desktop/import_docker.py ..`，最后一个参数为包含 compose.yaml 和 library 的目录。工具使用 SQLite 在线备份复制两个数据库，另行复制资源库、角色内容包、上传文件、缩略图、扩展、密钥和加密配置到当前用户的安装版资料目录。它检查数据库完整性、重新定位资源路径，并拒绝覆盖已有目录。不复制缓存页、旧备份、历史临时目录或外部 .env。若有通过环境变量提供的 AI 配置，请在应用内核对。同步前后两边的新增编辑不会相互传递。
-
-原 Docker 服务和数据卷保持原状。回退时退出 ARKHAM，使用原浏览器地址。旧的手机隧道仍指向 Docker。
-
 ## 本机构建
 
 需要 Rust stable、Node.js 24、Python 3.12+ 和 uv。Windows 需要 MSVC C++ 构建工具和 WebView2。macOS 需要 Xcode 命令行工具，Intel Mac 额外需要 Homebrew 的 openssl@3 和 swig 编译原生依赖。在仓库根目录运行以下命令。

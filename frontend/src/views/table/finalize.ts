@@ -166,6 +166,67 @@ export function normalizeSceneOrder(entries: Entry[]): Entry[] {
   const nextOrder = new Map(ordered.map(({ entry }, i) => [entry.id, i + 1]))
   return entries.map((e) => (nextOrder.has(e.id) ? { ...e, order: nextOrder.get(e.id) } : e))
 }
+
+const SCENE_SKELETON_INSTRUCTION = [
+  '本轮仅做「地点>场景>事件」三层骨架与关联整理，绝对不要删除、缩写或改写已有正文、数值与手写细节。',
+  '1. 子地点用links(label=子地点位于)连向父地点。',
+  '2. 每个场景用links(label=发生于)连向所属地点，并补充流程跳转branches。',
+  '3. 每个事件用links(label=属于场景)连向所属场景，并填整数order（同时发生的并行事件使用相同order）。',
+  '4. 将仅挂在地点或写在正文里的在场人物(在场)、怪物/遭遇(驻守/触发)、可互动物与宝藏(可互动)、线索(线索或秘密)、任务/规则(触发)与随机表(提及)补连到对应场景或事件。',
+  '5. 仅输出links、branches与order等增量字段，不要重复已有边，不要编造无依据的关系。',
+].join('\n')
+
+/** Run an automatic, lossless scene-skeleton pass after initial extraction completes. */
+export async function organizeScenes(
+  m: Module,
+  settings: Settings,
+  entries: Entry[],
+  status: (s: string) => void,
+  signal: AbortSignal,
+  warnings: string[]
+): Promise<Entry[]> {
+  if (!entries.some((e) => e.kind === '场景')) return normalizeSceneOrder(entries)
+  status('第 6 步 · 自动整理场景骨架')
+  try {
+    const { changes, warnings: replyWarnings } = await reviewModule(
+      bindSettings({ ...m, entries }, settings),
+      SCENE_SKELETON_INSTRUCTION,
+      '',
+      signal
+    )
+    if (replyWarnings?.length) warnings.push(...replyWarnings.map((w) => '场景骨架 · ' + w))
+    const byId = new Map(entries.map((e) => [e.id, e]))
+    for (const c of changes) {
+      const old = byId.get(c.id)
+      if (!old) continue // Never inject unexpected new entries during automatic skeleton pass.
+      const next: Entry = { ...old }
+      if (typeof c.order === 'number' && Number.isFinite(c.order)) {
+        next.order = c.order
+      }
+      for (const field of ['links', 'branches'] as const) {
+        const incoming = c[field]
+        if (!incoming?.length) continue
+        const edges = [...(old[field] ?? [])]
+        for (const edge of incoming) {
+          if (!byId.has(edge.to) || edge.to === old.id) continue
+          if (!edges.some((x) => x.to === edge.to && x.label === edge.label)) {
+            edges.push(edge)
+          }
+        }
+        next[field] = edges
+      }
+      byId.set(old.id, next)
+    }
+    return normalizeSceneOrder([...byId.values()])
+  } catch (err) {
+    if (signal.aborted) throw err
+    warnings.push(
+      '自动整理场景骨架未完成（已保留初提取结果）：' +
+        (err instanceof Error ? err.message : String(err))
+    )
+    return normalizeSceneOrder(entries)
+  }
+}
 export function collectTemplates(m: Module, entries: Entry[], warnings: string[]) {
   const templates = { ...m.templates }
   const key = (name: string) => name.replace(/[\s（）()]/g, '').toLowerCase()

@@ -514,7 +514,7 @@ def separate_npc_numbers(row):
                 extra.append(part)
                 continue
             for line in part.splitlines():
-                if re.match(r"^\s*(?:(?:STR|CON|SIZ|DEX|APP|INT|POW|EDU|HP|MP|SAN|MOV|DB|AC|CR)\s*[:：]?\s*(?:[+-]?\d|N/A)|(?:护甲等级|生命值|技能|豁免|攻击|伤害|理智损失|速度|挑战等级)\s*[:：].*\d)", line, re.I):
+                if re.match(r"^\s*(?:(?:STR|CON|SIZ|DEX|APP|INT|POW|EDU|HP|MP|SAN|MOV|DB|AC|CR)\s*[:：]?\s*(?:[+-]?\d|N/A)|(?:护甲等级|生命值|技能|豁免|攻击|伤害|理智损失|速度|挑战等级|力量|敏捷|体质|智力|感知|魅力)\s*[:：]?\s*[+-]?\d|(?:体型|类别|阵营|感官|语言|伤害易伤|伤害抗性|伤害免疫|状态免疫)\s*[:：]\s*\S)", line, re.I):
                     extra.append(line)
                 else:
                     narrative.append(line)
@@ -1065,7 +1065,7 @@ PREP_GUIDE_DND = (
     "人物：填identity身份、appearance外貌、goal动机；正文统一小节：【态度与性格】（含初始态度友善/中立/敌对及性格/理想/牵绊/缺陷）【所知与服务】【扮演参考】。"
     "派系正文统一小节：【立场与目标】【成员与资源】【敌友与声望】【当前计划】。用links连接人物→派系（隶属于）、派系→地点（驻地）、派系→任务（发布）。"
     "地点正文统一小节：【环境与布局】【出入口与地形】（含上锁DC/光照/掩体）【陷阱与机关】（触发、察觉/解除DC、豁免与伤害、重置）【在场人物】【驻守怪物】【宝藏与物品】（所有在场人物、怪物含野猪/狼/熊等参战野兽、以及宝藏均须同时用links关联）。"
-    "怪物（含参战野兽，如野猪、狼、熊等）：统一使用标准中文数据块，禁止混用AC/HP等英文缩写或===分隔线。格式如下："
+    "怪物（含参战野兽，如野猪、狼、熊等）：统一将完整中文数据块连续写在同一处（勿拆进【基本信息】等其他小节），禁止混用AC/HP等英文缩写或===分隔线。格式如下："
     "前三行分开写「体型：...」「类别：...」「阵营：...」；紧接三行「护甲等级：数值（来源）」「生命值：数值（骰式）」「速度：...」；"
     "下一行写齐六维「力量X（±X） 敏捷X（±X） 体质X（±X） 智力X（±X） 感知X（±X） 魅力X（±X）」；"
     "随后按需各占一行写「豁免：」「技能：」「伤害易伤：」「伤害抗性：」「伤害免疫：」「状态免疫：」「感官：」「语言：」「挑战等级：X（XP）」；"
@@ -1412,6 +1412,7 @@ async def parse(r: ParseRequest) -> Entries:
             item.kind = "待核对"
         validate_sources(item, pages, result.warnings)
         validate_facts(item, pages, result.warnings)
+        verify_stat_source(item, pages, result.warnings)
         if item.disclosure:
             item.disclosure = re.sub(r"【(直接|成功|困难成功|极难成功|大成功)】", r"[\1]", item.disclosure)
             item.disclosure = item.disclosure.replace("[普通成功]", "[成功]")
@@ -1468,11 +1469,7 @@ async def review(r: ReviewRequest):
     answer = await ask(
         r,
         review_guide(r.module.system) + "二次整理已有备团笔记。instruction是用户的整理范围和要求，非空时只做指定调整。"
-        "为空时重点复核「地点>场景>事件」三层骨架：确保子地点连向父地点（子地点位于）、场景连向所属地点（发生于）并填整数order、"
-        "事件连向所属场景（属于场景）并填整数order（同时发生的并行事件用相同order），"
-        "并把仅挂在地点或写在正文里的在场人物（在场）、怪物/遭遇/附录怪物（驻守/触发）、可互动物与宝藏（可互动）、线索（线索或秘密）、任务（触发）、规则（触发）与随机表（提及）补连到对应场景或事件；"
-        "若跨批提取把同地点同剧情段拆成两个重复场景，可在重复项用mergeInto合并到更完整的那条（不许跨权限合并）；"
-        "同时复核分类、遗漏实体、人物直接关系和组织，并统一核对各场景的全局order顺序（事件order仍为场景内局部顺序，同值表示同时发生）。优先保留手写细节。"
+        "为空时重点复核分类、遗漏实体、人物直接关系、组织及场景与地点的关联。优先保留手写细节。"
         "仅输出增量，已有条目用原ref，新增用N1、N2等，禁止删除。可修改numbers、templateName、templateOnly、kind、name、text、identity、appearance、goal、disclosure、when、order，tags只追加，未改字段省略。不能将秘密写入公开条目。"
         "仅用户指定重复条目检查时，可在重复项用mergeInto提出目标ref，不许跨权限合并。新增须含kind、name、text，可填page。links与branches只能追加，to必须使用ref。不要重复已有关系或实体。"
         '示例格式{"changes":[{"ref":"E1","links":[{"to":"N1","label":"任职于"}]},'

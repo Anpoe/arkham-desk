@@ -51,7 +51,7 @@ function linkify(text: string, ctx: WikiLinkContext | undefined, keyPrefix: stri
 
 const STAT_KEYS =
   /^(体型|类别|阵营|护甲等级|生命值|速度|豁免|技能|伤害易伤|伤害抗性|伤害免疫|状态免疫|感官|语言|挑战等级|熟练加值)\s*[：:]\s*(.+)$/
-const ABILITY_PAIR = /(力量|敏捷|体质|智力|感知|魅力)\s*(\d+)\s*[（(]\s*([+-]?\d+)\s*[）)]/g
+const ABILITY_PAIR = /(力量|敏捷|体质|智力|感知|魅力)\s*[：:]?\s*(\d+)\s*[（(]\s*([+-]?\d+)\s*[）)]/g
 
 function renderRichLine(line: string, key: number, ctx?: WikiLinkContext) {
   const lead = line.match(ATTACK_LEAD)
@@ -92,11 +92,33 @@ function renderRichLine(line: string, key: number, ctx?: WikiLinkContext) {
   )
 }
 
+function parsePureAbilities(body: string): { label: string; score: string; mod: string }[] | null {
+  const lines = body
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+  if (!lines.length) return null
+  const out: { label: string; score: string; mod: string }[] = []
+  for (const line of lines) {
+    const abil = [...line.matchAll(ABILITY_PAIR)]
+    const remainder = line
+      .replace(/^(?:属性|六维|能力值?)\s*[：:]\s*/, '')
+      .replace(ABILITY_PAIR, '')
+      .replace(/[\s·、，,;；|]/g, '')
+    if (!abil.length || remainder) return null
+    out.push(...abil.map((m) => ({ label: m[1], score: m[2], mod: m[3] })))
+  }
+  return out.length >= 6 ? out : null
+}
+
 function isStatBlock(body: string): boolean {
   return /(?:^|\n)护甲等级\s*[：:]/.test(body) && /(?:^|\n)生命值\s*[：:]/.test(body)
 }
 
-function renderStatBlock(content: string) {
+function renderStatBlock(
+  content: string,
+  extraAbilities: { label: string; score: string; mod: string }[] = []
+) {
   const lines = content
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -111,8 +133,12 @@ function renderStatBlock(content: string) {
   for (const line of lines) {
     if (!inRest) {
       const abil = [...line.matchAll(ABILITY_PAIR)]
-      if (abil.length === 6) {
-        abilities = abil.map((m) => ({ label: m[1], score: m[2], mod: m[3] }))
+      const remainder = line
+        .replace(/^(?:属性|六维|能力值?)\s*[：:]\s*/, '')
+        .replace(ABILITY_PAIR, '')
+        .replace(/[\s·、，,;；|]/g, '')
+      if (abil.length === 6 || (abil.length > 0 && !remainder)) {
+        abilities = [...abilities, ...abil.map((m) => ({ label: m[1], score: m[2], mod: m[3] }))]
         continue
       }
       const stat = line.match(STAT_KEYS)
@@ -129,6 +155,10 @@ function renderStatBlock(content: string) {
       inRest = true
     }
     rest.push(line)
+  }
+
+  if (!abilities.length && extraAbilities.length) {
+    abilities = extraAbilities
   }
 
   return (
@@ -370,7 +400,22 @@ export function RecordText({
     }
   }
 
-  return blocks.map(({ label, body }, i) => {
+  // Hoist standalone pure-ability sections (e.g. 【补充说明】) into the main stat block.
+  const hasMainStat = blocks.some((b) => !b.label && isStatBlock(b.body))
+  let hoistedAbilities: { label: string; score: string; mod: string }[] = []
+  const displayBlocks = hasMainStat
+    ? blocks.filter((b) => {
+        if (!b.label || hoistedAbilities.length) return true
+        const ab = parsePureAbilities(b.body)
+        if (ab) {
+          hoistedAbilities = ab
+          return false
+        }
+        return true
+      })
+    : blocks
+
+  return displayBlocks.map(({ label, body }, i) => {
     const ref = label?.match(/^图鉴参考(?:\s*[·•]\s*(.+))?$/)
     const page = label?.match(/^第\s*(\d+)\s*页$/)
     if (ref) {
@@ -395,7 +440,25 @@ export function RecordText({
           </div>
         )}
         {!label && isStatBlock(body) ? (
-          renderStatBlock(body)
+          renderStatBlock(body, hoistedAbilities)
+        ) : parsePureAbilities(body) ? (
+          <div className="record-stat-abilities">
+            {parsePureAbilities(body)!.map((a) => (
+              <div key={a.label}>
+                <span>{a.label}</span>
+                <strong>{a.score}</strong>
+                <em>{a.mod}</em>
+              </div>
+            ))}
+          </div>
+        ) : !label && /(?:^|\n)(?:出处|翻译)\s/.test(body) ? (
+          <div className="record-ref">
+            <div className="record-ref-head">
+              <LuBookMarked />
+              <strong>图鉴参考</strong>
+            </div>
+            {renderReference(body)}
+          </div>
         ) : /^(特性|动作|附赠动作|反应|传奇动作|巢穴动作)$/.test(label ?? '') ? (
           <div className="record-stat-rest">
             {body

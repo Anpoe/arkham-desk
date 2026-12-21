@@ -7,7 +7,7 @@ export default function PrepMeter({ label }: { label: string }) {
     <span className="folio-meter">
       {!!step && (
         <span>
-          {['索引', '提取', '整合', '核对', '整理'].map((name, i) => (
+          {['索引', '提取', '整合', '核对', '整理', '骨架'].map((name, i) => (
             <span
               key={name}
               aria-current={i + 1 === step ? 'step' : undefined}

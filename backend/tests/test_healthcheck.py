@@ -65,7 +65,7 @@ class TestScript:
         assert exit_info.value.code == 1
 
     def test_runs_isolated_without_site_packages(self):
-        # How the Dockerfile runs it: -I -S, so it may import only the stdlib.
+        # Run with -I -S so it stays limited to the stdlib.
         result = subprocess.run(
             [sys.executable, "-I", "-S", "-c",
              f"import runpy, sys; m = runpy.run_path({str(SCRIPT)!r}); "
@@ -73,10 +73,6 @@ class TestScript:
             capture_output=True, timeout=30,
         )
         assert result.returncode == 0, result.stderr.decode()
-
-    def test_the_dockerfile_uses_it(self):
-        dockerfile = (SCRIPT.parent.parent / "Dockerfile").read_text()
-        assert 'CMD ["python", "-I", "-S", "/app/backend/healthcheck.py"]' in dockerfile
 
 
 def _refuse(*args, **kwargs):

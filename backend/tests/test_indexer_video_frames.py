@@ -74,8 +74,7 @@ class TestFfmpegPath:
             with patch("backend.indexer.video_frames.shutil.which", return_value=None):
                 assert ffmpeg_path() is None
 
-    def test_default_binary_path_matches_dockerfile(self):
-        # The Dockerfile COPYs the built binary to exactly this path.
+    def test_default_binary_path_is_ffmpeg(self):
         assert FFMPEG_BINARY.endswith("ffmpeg")
 
 

@@ -1,6 +1,6 @@
 import PrepMeter from './PrepMeter'
 import SourceReader from './SourceReader'
-import { finalize, collectTemplates } from './finalize'
+import { finalize, collectTemplates, organizeScenes } from './finalize'
 import EntryBody from './EntryBody'
 import './folio.css'
 import './archiveEditor.css'
@@ -890,6 +890,9 @@ export default function Prep() {
       if (!imagesOnly && !merged.length) throw Error('未提取到条目，请检查原文。')
       const pending = merged.filter((e) => e.kind === '待核对').length
       let all = imagesOnly ? m.entries : reconcile(m, merged)
+      if (!imagesOnly && all.length) {
+        all = await organizeScenes(m, settings, all, status, signal, unresolved)
+      }
       if (!imagesOnly && m.system === 'dnd' && all.length) {
         try {
           status('自动关联本地 D&D 图鉴数据…')

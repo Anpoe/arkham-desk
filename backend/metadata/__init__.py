@@ -27,9 +27,9 @@ marker, and a file without one is left alone unless the caller passes
 Grimoire's to clobber.
 
 **Writes never break the thing that triggered them.** The library may be a
-read-only bind mount — that is a supported way to run Grimoire, and the default
-in ``docker-compose.dev.yml``. Failures are reported per item and logged, never
-raised into a metadata save that has already been committed.
+read-only directory — that is a supported way to run Grimoire. Failures are
+reported per item and logged, never raised into a metadata save that has
+already been committed.
 
 See ``docs/sidecars.md`` for the field mapping per format and how export
 precedence pairs with the importer's ``missing``/``replace`` modes.

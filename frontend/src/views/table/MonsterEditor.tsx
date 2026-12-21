@@ -107,12 +107,13 @@ function parseMonster(text: string) {
   for (const raw of coreLines) {
     const line = raw.trim()
     if (!line) continue
-    const abils = [...line.matchAll(/(力量|敏捷|体质|智力|感知|魅力)\s*(\d+)/g)]
-    if (
-      abils.length &&
-      abils.every((a) => !scores[a[1]]) &&
-      /^(?:(?:力量|敏捷|体质|智力|感知|魅力)\s*\d+(?:（[+-]?\d+）)?\s*)+$/.test(line)
-    ) {
+    const abilRe = /(力量|敏捷|体质|智力|感知|魅力)\s*[：:]?\s*(\d+)(?:\s*[（(]\s*[+-]?\d+\s*[）)])?/g
+    const abils = [...line.matchAll(abilRe)]
+    const abilRem = line
+      .replace(/^(?:属性|六维|能力值?)\s*[：:]\s*/, '')
+      .replace(abilRe, '')
+      .replace(/[\s·、，,;；|]/g, '')
+    if (abils.length && abils.every((a) => !scores[a[1]]) && !abilRem) {
       for (const a of abils) scores[a[1]] = a[2]
       continue
     }
@@ -122,6 +123,17 @@ function parseMonster(text: string) {
     if (stat && !kv.has(stat[1])) {
       kv.set(stat[1], stat[2])
       continue
+    }
+    // Accept combined D&D summary lines like "中型类人生物（任意种族），守序善良" or "小型 · 植物 · 无阵营".
+    if (!kv.has('体型') && !kv.has('类别') && !kv.has('阵营')) {
+      const cleanedLine = line.replace(/[。.]$/, '').trim()
+      const sizeMatch = cleanedLine.match(/^(微型|小型|中型|大型|巨型|超巨型)\s*[·•,，]?\s*(.+?)\s*[，,·•]\s*(.+)$/)
+      if (sizeMatch && sizeMatch[2].length <= 24 && sizeMatch[3].length <= 16) {
+        kv.set('体型', sizeMatch[1])
+        kv.set('类别', sizeMatch[2].trim())
+        kv.set('阵营', sizeMatch[3].trim())
+        continue
+      }
     }
     extraCore.push(line)
   }

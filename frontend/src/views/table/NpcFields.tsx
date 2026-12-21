@@ -131,27 +131,30 @@ export function NpcFields({
           <div className="archive-values">
             <Values m={m} e={e} update={update} />
           </div>
-          {saveTemplate && !!e.numbers && (
-            <div className="row">
-              <input
-                aria-label="新模板名称"
-                value={name}
-                placeholder="新模板名称"
-                onChange={(ev) => rename(ev.target.value)}
-              />
-              <button
-                type="button"
-                title="将当前标准数据保存为共用模板并引用"
-                disabled={!name.trim() || name.trim() in (m.templates ?? {})}
-                onClick={() => {
-                  saveTemplate(name.trim(), standard(m, e))
-                  rename('')
-                }}
-              >
-                另存为模板
-              </button>
-            </div>
-          )}
+          {saveTemplate && !!e.numbers && (() => {
+            const templateTitle = name.trim() || e.name.trim()
+            return (
+              <div className="row">
+                <input
+                  aria-label="新模板名称"
+                  value={name}
+                  placeholder={`默认：${e.name}`}
+                  onChange={(ev) => rename(ev.target.value)}
+                />
+                <button
+                  type="button"
+                  title="将当前标准数据保存为共用模板并引用"
+                  disabled={!templateTitle || templateTitle in (m.templates ?? {})}
+                  onClick={() => {
+                    saveTemplate(templateTitle, standard(m, e))
+                    rename('')
+                  }}
+                >
+                  另存为模板
+                </button>
+              </div>
+            )
+          })()}
         </div>
       )}
     </>

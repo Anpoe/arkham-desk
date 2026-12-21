@@ -1,4 +1,4 @@
-import { NpcData } from './NpcData'
+import { NpcData, stripHoistedMonsterMeta } from './NpcData'
 import EntryGallery from './EntryGallery'
 import { LuLayoutGrid } from 'react-icons/lu'
 import { RecordMeta, RecordProfile } from './records'
@@ -428,7 +428,15 @@ export function Notebook({
                     <RecordMeta entry={e} />
                     <SourceButton m={m} entry={e} inspect={inspect} />
                   </div>
-                  <RecordProfile entry={e} entries={entries} onOpen={inspect} />
+                  <RecordProfile
+                    entry={
+                      m.system === 'dnd' && e.kind === '怪物' && !e.useCard
+                        ? { ...e, text: stripHoistedMonsterMeta(e.text ?? '') }
+                        : e
+                    }
+                    entries={entries}
+                    onOpen={inspect}
+                  />
                   {['人物', '怪物'].includes(e.kind) && <NpcData m={m} e={e} />}
                   <NoteFacts m={m} entry={e} inspect={inspect} />
                   {m.assets

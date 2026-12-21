@@ -851,3 +851,40 @@ def test_normalize_kind_maps_cross_system_synonyms():
     assert t.normalize_kind("宝藏与物品", "coc", coc_tools) == "物品"
     assert t.normalize_kind("传闻与线索", "coc", coc_tools) == "线索"
     assert t.normalize_kind("完全未知分类", "dnd", dnd_tools) == "完全未知分类"
+
+
+def test_parse_calls_verify_stat_source_and_clears_hallucinated_stats(monkeypatch):
+    async def fake_ask(r, task, data, schema):
+        return t.Entries(entries=[
+            t.Entry(
+                id="fake",
+                kind="怪物",
+                name="思想间谍",
+                page=6,
+                text="擅长伪装。",
+                numbers="护甲等级：13（镶嵌皮甲）\n生命值：33（6d8+6）\n挑战等级：2（450 XP）",
+            ),
+            t.Entry(
+                id="real",
+                kind="怪物",
+                name="思想间谍",
+                page=16,
+                text="【特性】\n灵巧动作：附赠动作疾走。",
+                numbers="护甲等级：13（皮甲）\n生命值：27（6d8）\n挑战等级：1（200XP）",
+            ),
+        ])
+
+    monkeypatch.setattr(t, "ask", fake_ask)
+    module = request().module
+    module.system = "dnd"
+    req = t.ParseRequest(
+        module=module,
+        prompts={},
+        text="【第6页】思想间谍擅长伪装。\n【第16页】思想间谍 护甲等级：13（皮甲） 生命值：27（6d8）",
+    )
+    res = asyncio.run(t.parse(req))
+    by_page = {e.page: e for e in res.entries}
+    assert by_page[6].numbers is None
+    assert "擅长伪装" in by_page[6].text
+    assert by_page[16].numbers is not None and "27" in by_page[16].numbers
+    assert any("未匹配本段原文" in w for w in res.warnings)

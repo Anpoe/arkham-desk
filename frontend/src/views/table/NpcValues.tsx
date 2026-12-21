@@ -1,4 +1,5 @@
 import type { Entry, Module } from './store'
+import { withFallbackMeta } from './NpcData'
 import StatGroup from './StatGroup'
 import EntryBody from './EntryBody'
 type Props = { e: Entry; m: Module }
@@ -42,7 +43,7 @@ export function Values({ e, m, update }: Props & { update: (p: Partial<Entry>) =
   const { data, other } =
     m.system === 'coc'
       ? splitCoc(e.numbers ?? '')
-      : { data: new Map<string, string>(), other: e.numbers ?? '' }
+      : { data: new Map<string, string>(), other: withFallbackMeta(e.numbers ?? '', e.text ?? '') }
   function save(body: string) {
     update({
       statSource: undefined,
