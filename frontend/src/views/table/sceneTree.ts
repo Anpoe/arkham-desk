@@ -389,6 +389,49 @@ export function reorderScenes(entries: Entry[], orderedSceneIds: string[]): Entr
   return entries.map((e) => (rank.has(e.id) ? { ...e, order: rank.get(e.id) } : e))
 }
 
+export function unlinkEntryFromScene(
+  entries: Entry[],
+  sceneId: string,
+  targetId: string
+): Entry[] {
+  return entries.map((e) => {
+    if (e.id === sceneId) {
+      const next = (e.links ?? []).filter((l) => l.to !== targetId)
+      return next.length === (e.links ?? []).length ? e : { ...e, links: next }
+    }
+    if (e.id === targetId) {
+      const next = (e.links ?? []).filter((l) => l.to !== sceneId)
+      return next.length === (e.links ?? []).length ? e : { ...e, links: next }
+    }
+    return e
+  })
+}
+
+export function addSceneBranch(
+  entries: Entry[],
+  sceneId: string,
+  targetId: string,
+  label: string
+): Entry[] {
+  if (!sceneId || !targetId || sceneId === targetId) return entries
+  const text = label.trim() || '下一幕'
+  return entries.map((e) => {
+    if (e.id !== sceneId) return e
+    const existing = e.branches ?? []
+    if (existing.some((b) => b.to === targetId && b.label === text)) return e
+    return { ...e, branches: [...existing, { to: targetId, label: text }] }
+  })
+}
+
+export function removeSceneBranch(entries: Entry[], sceneId: string, index: number): Entry[] {
+  return entries.map((e) => {
+    if (e.id !== sceneId) return e
+    const existing = e.branches ?? []
+    if (index < 0 || index >= existing.length) return e
+    return { ...e, branches: existing.filter((_, i) => i !== index) }
+  })
+}
+
 export function linkEntryToScene(
   entries: Entry[],
   sceneId: string,

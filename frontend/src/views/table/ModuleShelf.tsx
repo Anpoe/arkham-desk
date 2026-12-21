@@ -7,9 +7,12 @@ import {
   LuMap,
   LuPaperclip,
   LuScanLine,
+  LuTrash2,
 } from 'react-icons/lu'
+import api from '../../api/client'
 import { resourceThumb } from './ResourcePicker'
-import { combine, keyOf, labels, resourceLink } from './moduleResources'
+import { categories, classify } from './art'
+import { combine, keyOf, labels, resourceLink, type Attachment } from './moduleResources'
 import type { Module } from './store'
 import { ghostBtn } from '../../components/characters/characterStyles'
 
@@ -17,6 +20,7 @@ export default function ModuleShelf({
   inline = false,
   initial,
   m,
+  edit,
   choose,
   archive,
   canArchive,
@@ -24,13 +28,60 @@ export default function ModuleShelf({
   inline?: boolean
   initial: string
   m: Module
+  edit?: (patch: Partial<Module>) => void
   choose: () => void
   archive: () => void
   canArchive: boolean
 }) {
   const [failed, setFailed] = useState<Set<string>>(() => new Set())
+  const [busyKey, setBusyKey] = useState('')
   const [tab, setTab] = useState(initial)
   const list = combine([...(m.resources ?? []), ...(m.assets ?? [])])
+  const assetKeys = new Set((m.assets ?? []).map(keyOf))
+
+  async function handleCategoryChange(r: Attachment, nextCategory: string) {
+    if (!edit || !assetKeys.has(keyOf(r))) return
+    if (
+      (nextCategory === '地图') !== (r.kind === 'map') &&
+      !r.id.startsWith('draft-') &&
+      !window.confirm('切换为该类型后将自动关联对应共享库，原文件保留。继续吗？')
+    ) {
+      return
+    }
+    const k = keyOf(r)
+    setBusyKey(k)
+    try {
+      const updated = await classify(m, r, nextCategory)
+      edit({
+        assets: (m.assets ?? []).map((item) =>
+          keyOf(item) === k ? { ...updated, recognized: '手动' } : item
+        ),
+      })
+    } catch (e) {
+      window.alert(String(e))
+    } finally {
+      setBusyKey('')
+    }
+  }
+
+  async function handleRemove(r: Attachment) {
+    if (!edit) return
+    if (!window.confirm(`确定永久删除「${r.title}」及其源文件吗？此操作无法撤销。`)) return
+    const k = keyOf(r)
+    setBusyKey(k)
+    try {
+      await api.post('/table/media/delete', { id: r.id, kind: r.kind })
+      if (assetKeys.has(k)) {
+        edit({ assets: (m.assets ?? []).filter((item) => keyOf(item) !== k) })
+      } else {
+        edit({ resources: (m.resources ?? []).filter((item) => keyOf(item) !== k) })
+      }
+    } catch (e) {
+      window.alert(String(e))
+    } finally {
+      setBusyKey('')
+    }
+  }
 
   const filters = [...new Set(['全部', '地图', '画廊', ...list.map((r) => labels[r.kind])])]
   const active = filters.includes(tab) ? tab : '全部'
@@ -94,9 +145,12 @@ export default function ModuleShelf({
             ]
               .filter(Boolean)
               .join(' · ')
-            return (
+            const k = keyOf(r)
+            const isAsset = assetKeys.has(k)
+            const currentCat = r.category || (r.kind === 'map' ? '地图' : 'CG')
+            const linkEl = (
               <Link
-                key={keyOf(r)}
+                key={inline && edit ? undefined : k}
                 to={resourceLink(r)}
                 reloadDocument={r.id.startsWith('draft-')}
                 onClick={(event) => {
@@ -105,7 +159,6 @@ export default function ModuleShelf({
                   const image = event.currentTarget.querySelector('img')
                   if (image) void image.requestFullscreen?.().catch(() => undefined)
                 }}
-
                 title={r.title + ' · ' + caption}
               >
                 {thumb && !failed.has(thumb) ? (
@@ -126,6 +179,41 @@ export default function ModuleShelf({
                 </span>
                 <LuExternalLink />
               </Link>
+            )
+            if (!inline || !edit) return linkEl
+            return (
+              <div className="prep-media-card" key={k}>
+                {linkEl}
+                <div className="prep-media-card-actions">
+                  {isAsset ? (
+                    <select
+                      aria-label={`${r.title}的类型`}
+                      disabled={busyKey === k}
+                      value={categories.includes(currentCat) ? currentCat : 'CG'}
+                      onChange={(e) => void handleCategoryChange(r, e.target.value)}
+                    >
+                      {categories.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <small>{labels[r.kind]}</small>
+                  )}
+                  <button
+                    type="button"
+                    className="prep-media-del-btn"
+                    disabled={busyKey === k}
+                    aria-label={`删除${r.title}`}
+                    title="永久删除源文件及模组关联"
+                    onClick={() => void handleRemove(r)}
+                  >
+                    <LuTrash2 size={13} />
+                    删除
+                  </button>
+                </div>
+              </div>
             )
           })}
         </div>

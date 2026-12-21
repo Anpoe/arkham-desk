@@ -1704,6 +1704,7 @@ export default function Prep() {
               <ModuleShelf
                 initial={shelf}
                 m={m}
+                edit={edit}
                 choose={library}
                 archive={() => {
                   showShelf('')
@@ -1910,6 +1911,7 @@ export default function Prep() {
                     inline
                     initial={mode === '图片' ? '画廊' : '地图'}
                     m={m}
+                    edit={edit}
                     choose={library}
                     archive={() => parse(true)}
                     canArchive={canArchive}

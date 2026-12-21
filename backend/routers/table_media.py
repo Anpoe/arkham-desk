@@ -472,3 +472,56 @@ def reference_pdfs(body: PdfLookup, db: Session = Depends(get_db), user: Current
             continue
         results.append(dict(id=book.id, title=book.title, path=path, pages=book.page_count))
     return results
+
+
+class DeleteMedia(BaseModel):
+    id: str = Field(min_length=1, max_length=256)
+    kind: str = Field(default="gallery", max_length=32)
+
+
+@router.post("/media/delete")
+def delete_media(
+    body: DeleteMedia,
+    user: CurrentUser = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Permanently delete a module image/map source file, its thumbnail, and DB record."""
+    if body.id.startswith("draft-"):
+        _draft_path(user.id, body.id).unlink(missing_ok=True)
+        return {"ok": True, "deletedSource": True}
+
+    row = db.get(GenericMap, body.id)
+    if not row:
+        return {"ok": True, "deletedSource": False}
+
+    deleted_source = False
+    if row.relative_path:
+        try:
+            src = fs.safe_join(row.relative_path, must_exist=False)
+            assert_not_linked(src)
+            if src.exists() and src.is_file():
+                src.unlink()
+                deleted_source = True
+            slug = slugify(src.stem.replace("-", " "))
+            suffix = hashlib.md5(str(src).encode()).hexdigest()[:8]
+            thumb = Path(THUMB_DIR) / "maps" / f"{slug}_{suffix}.webp"
+            thumb.unlink(missing_ok=True)
+        except fs.LibraryFSError as exc:
+            raise HTTPException(400, exc.message) from None
+        except OSError as exc:
+            raise HTTPException(500, f"删除源文件失败：{exc}") from None
+
+    db.delete(row)
+    db.commit()
+
+    try:
+        from contextlib import closing
+        from .table_data import connect as connect_table
+
+        with closing(connect_table()) as store:
+            store.execute("DELETE FROM managed_art WHERE id=?", (body.id,))
+            store.commit()
+    except Exception:
+        logger.warning("Failed to clean managed_art receipt for %s", body.id)
+
+    return {"ok": True, "deletedSource": deleted_source}

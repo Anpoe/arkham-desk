@@ -20,16 +20,20 @@ import {
   LuPencilLine,
   LuPlus,
   LuRotateCcw,
+  LuX,
 } from 'react-icons/lu'
 import { mediaUrl } from '../../api'
 import PrepDialog from './PrepDialog'
 import type { Attachment } from './moduleResources'
 import {
+  addSceneBranch,
   buildSceneBundle,
   buildSceneTree,
   getLocationPath,
   linkEntryToScene,
+  removeSceneBranch,
   reorderScenes,
+  unlinkEntryFromScene,
   type SceneLocationNode,
 } from './sceneTree'
 import type { Entry, Module } from './store'
@@ -138,6 +142,14 @@ export default function SceneDesk({
   const [secretOpen, setSecretOpen] = useState(false)
   const [attachOpen, setAttachOpen] = useState(false)
   const [attachQuery, setAttachQuery] = useState('')
+  const [quickKind, setQuickKind] = useState(() => '人物')
+  const [quickName, setQuickName] = useState('')
+  const [branchOpen, setBranchOpen] = useState(false)
+  const [branchTarget, setBranchTarget] = useState('')
+  const [branchLabel, setBranchLabel] = useState('')
+  const [editingOrderKey, setEditingOrderKey] = useState<string | null>(null)
+  const [editingOrderValue, setEditingOrderValue] = useState('')
+  const [assetAttachOpen, setAssetAttachOpen] = useState(false)
   const [railOpen, setRailOpen] = useState(false)
   const [dragId, setDragId] = useState<string | null>(null)
   const [dropId, setDropId] = useState<string | null>(null)
@@ -147,7 +159,18 @@ export default function SceneDesk({
   const [newEventOrder, setNewEventOrder] = useState('1')
   const [newEventWhen, setNewEventWhen] = useState('')
   const [newEventText, setNewEventText] = useState('')
+  const [undoState, setUndoState] = useState<{
+    label: string
+    entries?: Entry[]
+    assets?: Attachment[]
+  } | null>(null)
   const [progress, setProgress] = useState<RunProgress>(() => loadProgress(m.id))
+
+  useEffect(() => {
+    if (!undoState) return
+    const timer = window.setTimeout(() => setUndoState(null), 4000)
+    return () => window.clearTimeout(timer)
+  }, [undoState])
 
   useEffect(() => {
     setProgress(loadProgress(m.id))
@@ -372,6 +395,7 @@ export default function SceneDesk({
     setSelected(id)
     setSecretOpen(false)
     setAttachOpen(false)
+    setAssetAttachOpen(false)
     setNewEventOpen(false)
     setRailOpen(false)
   }
@@ -410,6 +434,95 @@ export default function SceneDesk({
   function handleAttach(sceneId: string, targetId: string) {
     edit({ entries: linkEntryToScene(entries, sceneId, targetId) })
   }
+
+  function handleAttachAsset(sceneId: string, asset: Attachment) {
+    const targetKey = `${asset.kind}:${asset.id}`
+    edit({
+      assets: (m.assets ?? []).map((a) =>
+        `${a.kind}:${a.id}` === targetKey ? { ...a, entryId: sceneId } : a
+      ),
+    })
+  }
+
+  function handleUnlinkAsset(asset: Attachment) {
+    const prevAssets = m.assets ?? []
+    const targetKey = `${asset.kind}:${asset.id}`
+    setUndoState({ label: `已移出图片「${asset.title}」`, assets: prevAssets })
+    edit({
+      assets: prevAssets.map((a) =>
+        `${a.kind}:${a.id}` === targetKey ? { ...a, entryId: undefined } : a
+      ),
+    })
+  }
+
+  function handleUnlinkFromSource(sourceId: string, targetId: string, targetName?: string) {
+    setUndoState({ label: targetName ? `已移出「${targetName}」` : '已移出关联', entries })
+    edit({ entries: unlinkEntryFromScene(entries, sourceId, targetId) })
+  }
+
+  function handleUnlink(sceneId: string, targetId: string, targetName?: string) {
+    setUndoState({ label: targetName ? `已移出「${targetName}」` : '已移出关联', entries })
+    edit({ entries: unlinkEntryFromScene(entries, sceneId, targetId) })
+  }
+
+  function startEditOrder(key: string, current: number | undefined | null) {
+    setEditingOrderKey(key)
+    setEditingOrderValue(current != null ? String(current) : '')
+  }
+
+  function commitOrder(targetIds: string[]) {
+    const raw = editingOrderValue.trim()
+    setEditingOrderKey(null)
+    if (!raw) return
+    const nextOrder = Number.parseInt(raw, 10)
+    if (!Number.isFinite(nextOrder) || nextOrder < 1) return
+    const idSet = new Set(targetIds)
+    edit({
+      entries: entries.map((e) => (idSet.has(e.id) ? { ...e, order: nextOrder } : e)),
+    })
+  }
+
+  function handleQuickCreateAndAttach(sceneId: string) {
+    const name = quickName.trim()
+    if (!name) return
+    const id =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `entry-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    const created: Entry = { id, kind: quickKind, name, text: '', secret: true }
+    edit({ entries: linkEntryToScene([...entries, created], sceneId, id) })
+    setQuickName('')
+  }
+
+  function handleAddBranch(sceneId: string) {
+    if (!branchTarget) return
+    edit({ entries: addSceneBranch(entries, sceneId, branchTarget, branchLabel) })
+    setBranchLabel('')
+    setBranchTarget('')
+    setBranchOpen(false)
+  }
+
+  function handleRemoveBranch(sceneId: string, index: number, targetName?: string) {
+    setUndoState({ label: targetName ? `已删除分支「${targetName}」` : '已删除分支', entries })
+    edit({ entries: removeSceneBranch(entries, sceneId, index) })
+  }
+
+  useEffect(() => {
+    function onKeyDown(ev: KeyboardEvent) {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return
+      const tag = (ev.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      if (ev.key === '[' && prevScene) {
+        ev.preventDefault()
+        selectItem(prevScene.id)
+      } else if (ev.key === ']' && nextScene) {
+        ev.preventDefault()
+        selectItem(nextScene.id)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [prevScene, nextScene])
 
   function handleDropScene(targetId: string) {
     if (!dragId || dragId === targetId) {
@@ -592,42 +705,35 @@ export default function SceneDesk({
           </div>
         )}
 
-        {(overviewEntries.length > 0 || filteredIntro.length > 0) && (
-          <div className="scene-rail-group">
-            <div className="scene-rail-head">
-              {filteredIntro.length > 0 ? (
-                <button
-                  type="button"
-                  className="scene-rail-fold"
-                  aria-expanded={introOpen || !!q}
-                  onClick={() => setIntroOpen(!introOpen)}
-                >
-                  {introOpen || q ? <LuChevronDown size={13} /> : <LuChevronRight size={13} />}
-                  <LuBookOpen size={12} />
-                  <span>开场</span>
-                  <small>{filteredIntro.length}</small>
-                </button>
-              ) : (
-                <div className="scene-rail-loc">
-                  <LuBookOpen size={12} />
-                  <span>开场</span>
-                </div>
-              )}
-              {overviewEntries.length > 0 && (
-                <button
-                  type="button"
-                  className="scene-rail-overview-btn"
-                  aria-current={
-                    overviewEntries.some((e) => e.id === activeKey) ? 'true' : undefined
-                  }
-                  onClick={() => selectItem(overviewEntries[0].id)}
-                >
-                  概览
-                </button>
-              )}
-            </div>
-            {(introOpen || !!q) &&
-              filteredIntro.map((e) => (
+        <div className="scene-rail-group">
+          <div className="scene-rail-head">
+            <button
+              type="button"
+              className="scene-rail-fold"
+              aria-expanded={introOpen || !!q}
+              onClick={() => setIntroOpen(!introOpen)}
+            >
+              {introOpen || q ? <LuChevronDown size={13} /> : <LuChevronRight size={13} />}
+              <LuBookOpen size={12} />
+              <span>开场</span>
+              {filteredIntro.length > 0 && <small>{filteredIntro.length}</small>}
+            </button>
+            <button
+              type="button"
+              className="scene-rail-overview-btn"
+              aria-current={
+                overviewEntries.some((e) => e.id === activeKey) ? 'true' : undefined
+              }
+              onClick={() =>
+                overviewEntries.length > 0 ? selectItem(overviewEntries[0].id) : create('概览')
+              }
+            >
+              概览
+            </button>
+          </div>
+          {(introOpen || !!q) && (
+            <>
+              {filteredIntro.map((e) => (
                 <button
                   type="button"
                   key={e.id}
@@ -641,8 +747,19 @@ export default function SceneDesk({
                   <small>{e.kind}</small>
                 </button>
               ))}
-          </div>
-        )}
+              {!filteredIntro.length && !q && (
+                <button
+                  type="button"
+                  className="scene-rail-sub-add"
+                  onClick={() => create('导入')}
+                >
+                  <LuPlus size={12} />
+                  新建导入
+                </button>
+              )}
+            </>
+          )}
+        </div>
 
         {railMode === 'order' ? (
           <div className="scene-rail-group">
@@ -658,23 +775,23 @@ export default function SceneDesk({
           filteredLocationTree.map((node) => renderLocationNode(node, 0))
         )}
 
-        {filteredEndings.length > 0 && (
-          <div className="scene-rail-group">
-            <div className="scene-rail-head">
-              <button
-                type="button"
-                className="scene-rail-fold"
-                aria-expanded={endingsOpen || !!q}
-                onClick={() => setEndingsOpen(!endingsOpen)}
-              >
-                {endingsOpen || q ? <LuChevronDown size={13} /> : <LuChevronRight size={13} />}
-                <LuFlag size={12} />
-                <span>结局</span>
-                <small>{filteredEndings.length}</small>
-              </button>
-            </div>
-            {(endingsOpen || !!q) &&
-              filteredEndings.map((e) => (
+        <div className="scene-rail-group">
+          <div className="scene-rail-head">
+            <button
+              type="button"
+              className="scene-rail-fold"
+              aria-expanded={endingsOpen || !!q}
+              onClick={() => setEndingsOpen(!endingsOpen)}
+            >
+              {endingsOpen || q ? <LuChevronDown size={13} /> : <LuChevronRight size={13} />}
+              <LuFlag size={12} />
+              <span>结局</span>
+              {filteredEndings.length > 0 && <small>{filteredEndings.length}</small>}
+            </button>
+          </div>
+          {(endingsOpen || !!q) && (
+            <>
+              {filteredEndings.map((e) => (
                 <button
                   type="button"
                   key={e.id}
@@ -688,8 +805,19 @@ export default function SceneDesk({
                   <small>{e.kind}</small>
                 </button>
               ))}
-          </div>
-        )}
+              {!filteredEndings.length && !q && (
+                <button
+                  type="button"
+                  className="scene-rail-sub-add"
+                  onClick={() => create('结局')}
+                >
+                  <LuPlus size={12} />
+                  新建结局
+                </button>
+              )}
+            </>
+          )}
+        </div>
 
         {!filteredIntro.length &&
           !filteredEndings.length &&
@@ -812,6 +940,15 @@ export default function SceneDesk({
                             </button>
                           </span>
                         ))}
+                        <button
+                          type="button"
+                          className="scene-hover-remove scene-crumb-remove scene-floating-x"
+                          aria-label={`移出地点${loc.name}`}
+                          title={`从当前场景移出「${loc.name}」`}
+                          onClick={() => handleUnlink(bundle.scene.id, loc.id, loc.name)}
+                        >
+                          <LuX size={11} />
+                        </button>
                       </span>
                     )
                   })}
@@ -895,33 +1032,125 @@ export default function SceneDesk({
                     <small style={{ color: 'var(--text-dim)' }}>没有更多可关联条目</small>
                   )}
                 </div>
+                <div className="scene-quick-create">
+                  <select
+                    aria-label="新建条目类型"
+                    value={quickKind}
+                    onChange={(e) => setQuickKind(e.target.value)}
+                  >
+                    {(m.system === 'dnd'
+                      ? ['人物', '怪物', '地点', '宝藏与物品', '传闻与线索', '规则', '任务', '遭遇']
+                      : ['人物', '怪物', '地点', '物品', '线索', '规则', '组织', '遭遇']
+                    ).map((k) => (
+                      <option key={k} value={k}>
+                        {k}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    aria-label="新建并关联条目名称"
+                    placeholder="或直接新建并关联到此场景…"
+                    value={quickName}
+                    onChange={(e) => setQuickName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && quickName.trim()) {
+                        e.preventDefault()
+                        handleQuickCreateAndAttach(bundle.scene.id)
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={!quickName.trim()}
+                    onClick={() => handleQuickCreateAndAttach(bundle.scene.id)}
+                  >
+                    <LuPlus size={13} />
+                    新建并关联
+                  </button>
+                </div>
               </div>
             )}
 
             {bundle.scene.text && renderFormattedBody(bundle.scene.text)}
 
-            {sceneAssets.length > 0 && (
+            {(sceneAssets.length > 0 || (m.assets?.length ?? 0) > 0) && (
               <div className="scene-section">
                 <div className="scene-section-head">
                   <h3>
                     <LuImage size={14} />
                     关联地图与图片
+                    {sceneAssets.length > 0 && <small>{sceneAssets.length}</small>}
                   </h3>
-                  <small>{sceneAssets.length}</small>
-                </div>
-                <div className="scene-media-grid">
-                  {sceneAssets.map((a) => (
+                  {(m.assets?.length ?? 0) > 0 && (
                     <button
                       type="button"
-                      key={a.id}
-                      className="scene-media-card"
-                      onClick={() => setLightbox(a)}
+                      className="scene-inline-add-btn"
+                      aria-expanded={assetAttachOpen}
+                      onClick={() => setAssetAttachOpen(!assetAttachOpen)}
                     >
-                      <img loading="lazy" src={assetSrc(a)} alt={a.title} />
-                      <span>{a.title}</span>
+                      <LuPlus size={13} />
+                      关联图片
                     </button>
-                  ))}
+                  )}
                 </div>
+                {assetAttachOpen && (() => {
+                  const linkedKeys = new Set(sceneAssets.map((a) => `${a.kind}:${a.id}`))
+                  const candidates = (m.assets ?? []).filter(
+                    (a) => !linkedKeys.has(`${a.kind}:${a.id}`)
+                  )
+                  return (
+                    <div className="scene-attach-panel" role="region" aria-label="选择要关联到当前场景的图片">
+                      {candidates.length > 0 ? (
+                        <div className="scene-asset-picker-grid">
+                          {candidates.map((a) => (
+                            <button
+                              type="button"
+                              key={`${a.kind}:${a.id}`}
+                              className="scene-asset-pick-btn"
+                              onClick={() => handleAttachAsset(bundle.scene.id, a)}
+                            >
+                              <img loading="lazy" src={assetSrc(a)} alt={a.title} />
+                              <span>
+                                <strong>{a.title}</strong>
+                                <small>{a.category || (a.kind === 'map' ? '地图' : '图片')}</small>
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <small style={{ color: 'var(--text-dim)' }}>
+                          模组里的图片都已关联到当前场景
+                        </small>
+                      )}
+                    </div>
+                  )
+                })()}
+                {sceneAssets.length > 0 && (
+                  <div className="scene-media-grid">
+                    {sceneAssets.map((a) => (
+                      <div className="scene-media-wrap" key={`${a.kind}:${a.id}`}>
+                        <button
+                          type="button"
+                          className="scene-media-card"
+                          onClick={() => setLightbox(a)}
+                        >
+                          <img loading="lazy" src={assetSrc(a)} alt={a.title} />
+                          <span>{a.title}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="scene-hover-remove scene-floating-x"
+                          aria-label={`取消关联${a.title}`}
+                          title="取消与当前场景的关联（不删除图片）"
+                          onClick={() => handleUnlinkAsset(a)}
+                        >
+                          <LuX size={12} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1043,21 +1272,80 @@ export default function SceneDesk({
                 <div className="scene-timeline">
                   {bundle.eventLanes.map((lane) => {
                     const parallel = lane.events.length > 1
+                    const laneKey = `lane:${String(lane.order ?? 'none')}`
+                    const laneIds = lane.events.map((item) => item.entry.id)
                     return (
                       <div className="scene-lane" key={String(lane.order ?? 'none')}>
-                        <span className={'scene-lane-badge' + (parallel ? ' parallel' : '')}>
-                          {lane.order != null ? `#${lane.order}` : '待排序'}
-                          {parallel ? ' · 同时' : ''}
-                        </span>
+                        {editingOrderKey === laneKey ? (
+                          <input
+                            type="number"
+                            min={1}
+                            autoFocus
+                            className="scene-lane-badge-input"
+                            aria-label="输入事件顺序号"
+                            value={editingOrderValue}
+                            onChange={(e) => setEditingOrderValue(e.target.value)}
+                            onBlur={() => commitOrder(laneIds)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault()
+                                commitOrder(laneIds)
+                              } else if (e.key === 'Escape') {
+                                setEditingOrderKey(null)
+                              }
+                            }}
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            className={'scene-lane-badge' + (parallel ? ' parallel' : '')}
+                            title="点击输入顺序号（输入相同数字会并入同一行同时发生）"
+                            onClick={() => startEditOrder(laneKey, lane.order)}
+                          >
+                            {lane.order != null ? `#${lane.order}` : '待排序'}
+                            {parallel ? ' · 同时' : ''}
+                          </button>
+                        )}
                         <div className="scene-lane-cards">
                           {lane.events.map(({ entry: ev, refs }) => {
                             const triggered = progress.triggeredEvents.includes(ev.id)
+                            const evOrderKey = `ev:${ev.id}`
                             return (
                               <div
                                 key={ev.id}
                                 className={'scene-event-card' + (triggered ? ' is-triggered' : '')}
                               >
                                 <div className="scene-event-top">
+                                  {parallel &&
+                                    (editingOrderKey === evOrderKey ? (
+                                      <input
+                                        type="number"
+                                        min={1}
+                                        autoFocus
+                                        className="scene-event-order-input"
+                                        aria-label={`修改${ev.name}顺序号`}
+                                        value={editingOrderValue}
+                                        onChange={(e) => setEditingOrderValue(e.target.value)}
+                                        onBlur={() => commitOrder([ev.id])}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') {
+                                            e.preventDefault()
+                                            commitOrder([ev.id])
+                                          } else if (e.key === 'Escape') {
+                                            setEditingOrderKey(null)
+                                          }
+                                        }}
+                                      />
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        className="scene-event-order-pill"
+                                        title="点击单独修改此事件顺序号（拆开或换到其他行）"
+                                        onClick={() => startEditOrder(evOrderKey, ev.order)}
+                                      >
+                                        {ev.order != null ? `#${ev.order}` : '#'}
+                                      </button>
+                                    ))}
                                   <button
                                     type="button"
                                     className="scene-event-open"
@@ -1078,6 +1366,15 @@ export default function SceneDesk({
                                     {triggered ? '已触发' : '触发'}
                                   </button>
                                 </div>
+                                <button
+                                  type="button"
+                                  className="scene-hover-remove scene-floating-x"
+                                  aria-label={`移出事件${ev.name}`}
+                                  title="从当前场景移出（不删除条目）"
+                                  onClick={() => handleUnlink(bundle.scene.id, ev.id, ev.name)}
+                                >
+                                  <LuX size={12} />
+                                </button>
                                 <p onClick={() => inspect(ev)}>
                                   {ev.when ? `${ev.when} · ` : ''}
                                   {ev.text}
@@ -1125,25 +1422,51 @@ export default function SceneDesk({
                           !!q &&
                           (item.name.toLowerCase().includes(q) ||
                             (item.identity ?? '').toLowerCase().includes(q))
+                        const viaEntry =
+                          layer !== 'scene' && via
+                            ? entries.find(
+                                (e) =>
+                                  e.name === via &&
+                                  (layer === 'event' ? e.kind === '事件' : e.kind === '地点')
+                              )
+                            : undefined
+                        const removeSourceId = viaEntry?.id ?? bundle.scene.id
+                        const removeTitle =
+                          viaEntry && layer !== 'scene'
+                            ? `从「${viaEntry.name}」移出（不删除条目）`
+                            : '从当前场景移出（不删除条目）'
                         return (
-                          <button
-                            type="button"
+                          <div
                             key={item.id}
-                            className={'scene-entity-card' + (hit ? ' is-match' : '')}
-                            onClick={() => inspect(item)}
+                            className={'scene-entity-card scene-entity-wrap' + (hit ? ' is-match' : '')}
                           >
-                            <div className="scene-entity-card-top">
-                              <strong>{item.name}</strong>
-                              {layer !== 'scene' && via && (
-                                <span className="scene-entity-source">
-                                  {layer === 'event' ? `事件·${via}` : `地点·${via}`}
-                                </span>
-                              )}
-                            </div>
-                            <span>
-                              {item.identity || item.appearance || item.text || '点击查看详情'}
-                            </span>
-                          </button>
+                            <button
+                              type="button"
+                              className="scene-unassigned-open"
+                              onClick={() => inspect(item)}
+                            >
+                              <div className="scene-entity-card-top">
+                                <strong>{item.name}</strong>
+                                {layer !== 'scene' && via && (
+                                  <span className="scene-entity-source">
+                                    {layer === 'event' ? `事件·${via}` : `地点·${via}`}
+                                  </span>
+                                )}
+                              </div>
+                              <span>
+                                {item.identity || item.appearance || item.text || '点击查看详情'}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              className="scene-hover-remove scene-floating-x"
+                              aria-label={`移出${item.name}`}
+                              title={removeTitle}
+                              onClick={() => handleUnlinkFromSource(removeSourceId, item.id, item.name)}
+                            >
+                              <LuX size={12} />
+                            </button>
+                          </div>
                         )
                       })}
                     </div>
@@ -1178,12 +1501,11 @@ export default function SceneDesk({
               </div>
             )}
 
-            {bundle.branches.length > 0 && (
-              <div className="scene-branches" aria-label="下一幕与分支跳转">
-                {bundle.branches.map((b, i) => (
+            <div className="scene-branches" aria-label="下一幕与分支跳转">
+              {bundle.branches.map((b, i) => (
+                <span className="scene-branch-chip" key={`${b.to.id}-${i}`}>
                   <button
                     type="button"
-                    key={`${b.to.id}-${i}`}
                     className="scene-branch-btn"
                     onClick={() =>
                       b.to.kind === '场景' || b.to.kind === '结局'
@@ -1196,7 +1518,59 @@ export default function SceneDesk({
                     <LuArrowRight size={13} />
                     <span>{b.to.name}</span>
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    className="scene-hover-remove scene-floating-x"
+                    aria-label={`删除分支${b.to.name}`}
+                    title="移除分支"
+                    onClick={() => handleRemoveBranch(bundle.scene.id, i, b.to.name)}
+                  >
+                    <LuX size={11} />
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                className="scene-branch-add"
+                aria-expanded={branchOpen}
+                onClick={() => setBranchOpen(!branchOpen)}
+              >
+                <LuPlus size={13} />
+                分支
+              </button>
+            </div>
+            {branchOpen && (
+              <div className="scene-attach-panel" role="region" aria-label="添加分支跳转">
+                <div className="scene-branch-form">
+                  <select
+                    aria-label="分支目标"
+                    value={branchTarget}
+                    onChange={(e) => setBranchTarget(e.target.value)}
+                  >
+                    <option value="">选择目标场景或结局…</option>
+                    {[...tree.scenes, ...endingEntries]
+                      .filter((t) => t.id !== bundle.scene.id)
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.kind} · {t.name}
+                        </option>
+                      ))}
+                  </select>
+                  <input
+                    type="text"
+                    aria-label="分支条件"
+                    placeholder="触发条件（如：追踪脚印）"
+                    value={branchLabel}
+                    onChange={(e) => setBranchLabel(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    disabled={!branchTarget}
+                    onClick={() => handleAddBranch(bundle.scene.id)}
+                  >
+                    添加
+                  </button>
+                </div>
               </div>
             )}
           </section>
@@ -1224,6 +1598,24 @@ export default function SceneDesk({
             <img src={assetSrc(lightbox)} alt={lightbox.title} />
           </div>
         </PrepDialog>
+      )}
+
+      {undoState && (
+        <div className="scene-undo-toast" role="status" aria-live="polite">
+          <span>{undoState.label}</span>
+          <button
+            type="button"
+            onClick={() => {
+              const patch: Partial<Module> = {}
+              if (undoState.entries) patch.entries = undoState.entries
+              if (undoState.assets) patch.assets = undoState.assets
+              edit(patch)
+              setUndoState(null)
+            }}
+          >
+            撤销
+          </button>
+        </div>
       )}
     </div>
   )

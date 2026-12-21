@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  addSceneBranch,
   buildSceneBundle,
   buildSceneTree,
   getLocationPath,
   linkEntryToScene,
+  removeSceneBranch,
   reorderScenes,
   sortScenes,
+  unlinkEntryFromScene,
 } from './sceneTree'
 import type { Entry } from './store'
 
@@ -152,5 +155,16 @@ describe('sceneTree', () => {
     expect(root?.children.find((c) => c.location?.id === 'loc2')?.scenes.map((s) => s.id)).toEqual([
       'sc3',
     ])
+  })
+
+  it('unlinks entries bidirectionally and manages scene branches cleanly', () => {
+    const unlinked = unlinkEntryFromScene(entries, 'sc1', 'ev1')
+    expect(unlinked.find((e) => e.id === 'ev1')?.links).toEqual([])
+    expect(unlinked.find((e) => e.id === 'sc1')?.links?.some((l) => l.to === 'ev1')).toBe(false)
+
+    const withBranch = addSceneBranch(entries, 'sc1', 'loc1', '返回实验室')
+    expect(withBranch.find((e) => e.id === 'sc1')?.branches).toHaveLength(2)
+    const removed = removeSceneBranch(withBranch, 'sc1', 1)
+    expect(removed.find((e) => e.id === 'sc1')?.branches).toHaveLength(1)
   })
 })

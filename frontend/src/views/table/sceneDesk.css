@@ -372,11 +372,13 @@
   align-items: start;
 }
 
-.prep .scene-lane-badge {
+.prep .scene-desk button.scene-lane-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
+  width: 100%;
+  min-height: 28px;
   padding: 4px 8px;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -385,11 +387,59 @@
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, color 140ms ease-out, background-color 140ms ease-out;
 }
 
-.prep .scene-lane-badge.parallel {
+.prep .scene-desk button.scene-lane-badge.parallel {
   border-color: var(--gold);
   color: var(--gold);
+}
+
+.prep .scene-lane-badge-input {
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--gold);
+  background: var(--bg-card);
+  color: var(--gold);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+}
+
+.prep .scene-desk button.scene-event-order-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, color 140ms ease-out;
+}
+
+.prep .scene-event-order-input {
+  width: 44px;
+  min-height: 22px;
+  padding: 0 4px;
+  border-radius: 5px;
+  border: 1px solid var(--gold);
+  background: var(--bg-card);
+  color: var(--gold);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  flex-shrink: 0;
+  outline: none;
 }
 
 .prep .scene-lane-cards {
@@ -679,6 +729,103 @@
   border-color: var(--gold);
   color: var(--gold);
   background: var(--bg-card-hover);
+}
+
+.prep .scene-media-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.prep .scene-media-wrap .scene-media-card {
+  width: 100%;
+}
+
+.prep .scene-media-wrap:hover button.scene-floating-x,
+.prep .scene-media-wrap:focus-within button.scene-floating-x {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.prep .scene-desk button.scene-inline-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, color 140ms ease-out;
+}
+
+.prep .scene-asset-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.prep .scene-desk button.scene-asset-pick-btn {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.prep .scene-asset-pick-btn img {
+  width: 44px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--bg-panel);
+}
+
+.prep .scene-asset-pick-btn span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prep .scene-asset-pick-btn strong {
+  font-size: 12px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prep .scene-asset-pick-btn small {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+@media (hover: hover) {
+  .prep .scene-desk button.scene-inline-add-btn:hover,
+  .prep .scene-desk button.scene-asset-pick-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--bg-card-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prep .scene-desk button.scene-inline-add-btn,
+  .prep .scene-desk button.scene-asset-pick-btn {
+    transition: none;
+  }
 }
 
 .prep .scene-media-grid {
@@ -1134,5 +1281,272 @@
   .prep .scene-disclosure-result {
     grid-column: 1 / -1;
     padding-top: 2px;
+  }
+}
+
+
+/* Clean manual prep controls: hover-only unlink, quick-create, branch editor */
+.prep .scene-desk button.scene-hover-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  opacity: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 140ms ease-out, color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.prep .scene-entity-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: default;
+}
+
+.prep .scene-entity-wrap > .scene-unassigned-open {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.prep .scene-branch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.prep .scene-event-card:hover .scene-hover-remove,
+.prep .scene-event-card:focus-within .scene-hover-remove,
+.prep .scene-entity-wrap:hover .scene-hover-remove,
+.prep .scene-entity-wrap:focus-within .scene-hover-remove,
+.prep .scene-branch-chip:hover .scene-hover-remove,
+.prep .scene-branch-chip:focus-within .scene-hover-remove {
+  opacity: 1;
+}
+
+.prep .scene-quick-create {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.prep .scene-quick-create > button,
+.prep .scene-branch-form > button {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--gold);
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.prep .scene-branch-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.prep .scene-desk button.scene-branch-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.prep .scene-desk button.scene-rail-sub-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (hover: none) {
+  .prep .scene-desk button.scene-hover-remove {
+    opacity: 0.72;
+  }
+}
+
+@media (hover: hover) {
+  .prep .scene-desk button.scene-hover-remove:hover {
+    color: var(--gold);
+    background: var(--bg-card-hover);
+  }
+  .prep .scene-desk button.scene-branch-add:hover,
+  .prep .scene-desk button.scene-rail-sub-add:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+}
+
+@media (max-width: 720px) {
+  .prep .scene-quick-create,
+  .prep .scene-branch-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prep .scene-desk button.scene-hover-remove {
+    transition: none;
+  }
+}
+
+
+/* Fix entity grid vertical stretch & inline hover remove alignment */
+.prep .scene-entity-grid {
+  align-items: start;
+}
+
+.prep .scene-desk div.scene-entity-card.scene-entity-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prep .scene-desk div.scene-entity-card.scene-entity-wrap > button.scene-unassigned-open {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.prep .scene-loc-crumb:hover .scene-hover-remove,
+.prep .scene-loc-crumb:focus-within .scene-hover-remove {
+  opacity: 1;
+}
+
+.prep .scene-desk button.scene-crumb-remove {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin-left: 2px;
+}
+
+
+/* Floating corner X badge (zero layout shift), parallel order toggle & undo toast */
+.prep .scene-loc-crumb,
+.prep .scene-branch-chip,
+.prep .scene-event-card,
+.prep .scene-desk div.scene-entity-card.scene-entity-wrap {
+  position: relative;
+}
+
+.prep .scene-desk button.scene-floating-x {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+}
+
+.prep .scene-desk button.scene-floating-x.scene-crumb-remove {
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin-left: 0;
+}
+
+.prep .scene-loc-crumb:hover button.scene-floating-x,
+.prep .scene-loc-crumb:focus-within button.scene-floating-x,
+.prep .scene-branch-chip:hover button.scene-floating-x,
+.prep .scene-branch-chip:focus-within button.scene-floating-x,
+.prep .scene-event-card:hover button.scene-floating-x,
+.prep .scene-event-card:focus-within button.scene-floating-x,
+.prep .scene-entity-wrap:hover button.scene-floating-x,
+.prep .scene-entity-wrap:focus-within button.scene-floating-x {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.prep .scene-undo-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--gold);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: scenePopIn 150ms ease-out;
+}
+
+.prep .scene-undo-toast button {
+  min-height: 26px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--gold);
+  background: var(--bg-card-hover);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (hover: none) {
+  .prep .scene-desk button.scene-floating-x {
+    opacity: 0.9;
+    pointer-events: auto;
+  }
+}
+
+@media (hover: hover) {
+  .prep .scene-desk button.scene-floating-x:hover,
+  .prep .scene-desk button.scene-lane-badge:hover,
+  .prep .scene-desk button.scene-event-order-pill:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--bg-card-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prep .scene-undo-toast {
+    animation: none;
+  }
+  .prep .scene-desk button.scene-lane-badge,
+  .prep .scene-desk button.scene-event-order-pill {
+    transition: none;
   }
 }
