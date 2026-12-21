@@ -1,426 +1,240 @@
 <div align="center">
-  <img src="frontend/static/grimoire-logo.svg" alt="Arkham Desk" width="144">
+  <img src="frontend/static/ARKHAM-logo.svg" width="96" alt="ARKHAM">
 
-# Arkham Desk（阿卡姆案头）
+# Arkham Desk · 阿卡姆案头
 
-**基于 [hunter-read/grimoire](https://github.com/hunter-read/grimoire) 二次开发的桌面跑团与调查员管理平台**
+**在自己的电脑上管理角色、读模组、准备场景，或让 AI 陪你跑完一场冒险。**
 
-加入简体中文本地化、CoC 角色卡管理、AI 带团与 3D 掷骰等功能，遵循原项目的 **GPL-3.0** 协议。
-
-[![Python](https://img.shields.io/badge/python-3.12-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![React](https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+[下载正式版](https://github.com/Anpoe/arkham-desk/releases/latest) · [查看所有版本](https://github.com/Anpoe/arkham-desk/releases) · [桌面端构建说明](desktop/README.md) · [反馈问题](https://github.com/Anpoe/arkham-desk/issues)
 
 </div>
 
-> [!NOTE]
-> 本项目独立维护，不再作为原库的 GitHub fork 同步更新。以下保留原项目功能说明与文档索引，并在此向原作者及社区贡献者致谢。
+ARKHAM 把规则书、角色卡、主持笔记和冒险存档放在一起。你可以只用它记录调查员的经历，也可以把一部长模组拆成章节，在场景里查人物、翻原文、追踪线索。跑团工具面向 **《克苏鲁的呼唤》七版（CoC 7）** 和 **《龙与地下城》五版（D&D 5e）**。
 
----
+桌面程序负责启动本机服务，操作界面在默认浏览器里打开。已有资料的阅读、手动备团和角色管理无需配置 AI。自动解析、角色生成和 AI 回应需要自行提供模型服务。
 
-<div align="center">
+> 本文按 `main` 分支编写。**v1.12.1** 提供 Windows x64 安装版和便携版。场景总台的新增操作、资源源文件删除等改动晚于该版本。请以下载页实际附件为准。
 
-## Grimoire - Self-Hosted Tabletop Library Manager
+![单人冒险界面，左侧为沈遥的角色状态，中间是调查对话，右侧列出三条已知线索](docs/screenshots/play.png)
 
-[![Discord](https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/9Sd4CGZC63)
-[![Python](https://img.shields.io/badge/python-3.12-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![React](https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-[![License](https://img.shields.io/github/license/hunter-read/grimoire)](LICENSE)
+## 从这里开始
 
-**[Website](https://grimoirecodex.org)** · **[Documentation](https://docs.grimoirecodex.org)** · **[Live Demo](https://demo.grimoirecodex.org)** · **[Join our Discord](https://discord.gg/9Sd4CGZC63)**
+| 你想做什么 | 建议入口 |
+| --- | --- |
+| 先看看一场团怎么玩 | [安装与首次运行](#安装与首次运行) → [打开示例存档](#打开示例存档) |
+| 建一张调查员卡，长期记录成长 | [角色卡与冒险记录](#角色卡与冒险记录) |
+| 明晚要主持，手上只有一份 PDF | [从原文到场景](#从原文到场景) → [场景总台](#场景总台) |
+| 管理多章模组和反复出场的 NPC | [故事集与长篇战役](#故事集与长篇战役) |
+| 想独自冒险，或让 AI 辅助主持 | [配置模型](#配置模型) → [开团与存档](#开团与存档) |
+| 换电脑、升级或恢复资料 | [备份与迁移](#备份与迁移) |
 
-</div>
+## 安装与首次运行
 
-> [!TIP]
-> **Looking for a group to play with?** I also built [findtabletop.games](https://findtabletop.games), a free way to find tabletop RPG groups and players. Grimoire handles your library; findtabletop.games helps you find the table.
+1. 前往 [Releases](https://github.com/Anpoe/arkham-desk/releases/latest)，展开 **Assets**。下载带有平台名称的文件。GitHub 附带的两个 **Source code** 压缩包用于源码开发。
+2. 按下表启动程序。Windows 用户无需另装 Python、Node.js 或 Docker。
+3. 等待面板显示服务已启动，点击 **打开 ARKHAM**。也可以在同一台电脑上访问 [http://127.0.0.1:19481/](http://127.0.0.1:19481/)。
+4. 第一次使用空资料目录时，按页面提示创建管理员账号。以后使用这个账号登录。每个资料目录有自己的一套账号和数据。
 
-A self-hosted web app for your tabletop library - role-playing games and wargames. Point it
-at a folder of PDFs, maps, tokens, audio, and 3D models, and Grimoire turns it into a
-searchable library you can read from any device - every page of every book indexed,
-including scanned ones.
+| 下载文件 | 怎么打开 | 默认资料目录 |
+| --- | --- | --- |
+| Windows x64 · `Setup.exe` | 安装后从开始菜单打开 ARKHAM | `%LOCALAPPDATA%\com.anpoe.arkham` |
+| Windows x64 · `Portable.zip` | 完整解压到可写目录，保留 `service` 和 `portable.flag`，运行 `ARKHAM.exe` | 程序旁的 `profile` |
+| macOS 15+ · `.dmg` 或 `.zip`（有对应附件时） | Apple 芯片选 `arm64`，Intel 选 `x86_64`。将 ARKHAM.app 拖入「应用程序」 | `~/Library/Application Support/com.anpoe.arkham` |
 
-It runs as a single Docker container against a directory you already own, and by default
-never writes to it.
+Windows 管理面板依赖 WebView2，缺少时可联网使用安装版。当前 Windows 程序没有发布者签名，Mac 包未经过 Apple 公证。请从本仓库下载，并对照同一版本的 `SHA256SUMS.txt` 核验文件。
 
-## Features
+**日常启动**　勾选「服务启动后打开浏览器」可以省去手动点击。「开机自动启动」可单独开启。默认关闭面板后程序仍在托盘运行。要彻底退出，请先保存编辑，再从托盘退出。停止或重启服务会断开当前网页连接。
 
-### Library
+### 打开示例存档
 
-- **Library browser** - Organizes your collection by game system from the folder structure, with card, compact, and list layouts. Keep your own folder layout by [linking it into place](docs/library-structure.md#symbolic-links---keeping-your-own-layout).
-- **Full-text search** - Every page of every PDF is indexed for full-text search. Also finds books by title, author, or publisher, and maps, tokens, audio, and models by filename, folder, or tag. Narrow with `title:`, `author:`, `tag:` and friends - see [Searching your library](docs/search.md).
-- **Sort, filter, and saved presets** - Filter on genre, system family, edition, dice/materials, tags, favourites, and explicit content. Tag filters are boolean groups (`Building` AND `store OR shop`), and named presets save to your account with one default per view.
-- **Shared tags** - One tag catalog across every resource type, with a Tags page to rename, merge, delete, and browse by tag, and per-tag downloads.
-- **Metadata editor** - Rich metadata for systems and books, drawn from curated lists you manage in **Settings → Metadata**. Parent systems group related lines ("Cyberpunk" + "Red" → "Cyberpunk Red").
-- **Bulk actions** - Multi-select books, maps, tokens, audio, and models, then bulk tag, add to a campaign, or edit metadata via a carousel.
-- **Duplicate detection** - An admin scan finds byte-identical files, near-identical titles, overlapping page text, and gridded/gridless map pairs. Nothing is ever deleted automatically; you review each group side by side and merge copies without losing bookmarks, favourites or campaign links.
-- **Library stats** - Counts and sizes for role-playing and wargame books, maps, tokens, audio, and models, at the foot of the sidebar in the order you choose, all of them a click away, and on a [Homepage](https://gethomepage.dev) dashboard through the stats API.
+用管理员账号进入侧栏 **跑团 → AI 带团 → 创建示例档案**。程序会添加《雾号里的第十七人 · 示例》和三份玩法不同的存档。已有示例时可查看档案，缺少存档时可选择「补齐示例档案」。
 
-### Reading
+![示例档案中可选择剪断蓝线、两盏信号灯和熄灯后的判定三份存档](docs/screenshots/lobby.png)
 
-- **Page-by-page viewer** - PDFs rendered server-side as images for fast mobile viewing, with pinch-to-zoom, swipe navigation, and spread mode.
-- **PDF view** - The PDF itself, with selectable text and working links, on a phone or tablet too. Highlight, add text, and draw on the pages, then save a copy with those annotations in it.
-- **Bookmarks** - Per-user page and text-selection bookmarks with inline highlights.
-- **Favorites** - Star systems, books, maps, tokens, audio, and models from a card, a list row, or the item's own page.
-- **OPDS catalog** - A personal feed URL per user, to connect e-reader apps directly to your library.
+1. 从「继续冒险」打开 **剪断蓝线**，阅读已有的对话和检定。
+2. 打开线索侧栏，找出「半张船票」和「红蜡筒」的共同点。在推理板选择两条线索，写下关系名称和自己的推测。
+3. 返回列表，打开 **熄灯后的判定** 或 **两盏信号灯**，对比辅助主持和 AI 队友的玩法。
+4. 想让主持人回应时，先[配置模型](#配置模型)，再尝试发送行动，例如「我用侧光照向票背，观察针孔边缘有没有红蜡。」
 
-### Maps
+浏览已有示例不需要先上传模组。想保留原来的故事走向，可以从历史消息创建分支。
 
-- **Map gallery** - Browse battlemaps by folder with tag filtering, grid metadata, and full-res download. Image, PDF, animated (`.webm`/`.mp4`), and Universal VTT maps all display in-app; large maps load through a downscaled preview while downloads stay untouched.
-- **UVTT editor** - Export any image map as a Universal VTT file, drawing the walls, doors, and lights a virtual tabletop uses for dynamic lighting. Opens existing `.uvtt` files on the geometry they already carry.
+## 角色卡与冒险记录
 
-### Tokens
+### 建立第一张卡
 
-- **Token browser** - Browse and tag character tokens and portrait assets.
-- **Token editor** - Turn any picture into a VTT-ready token: position the art, pick a frame and output size, and export it. Tokens saved to a campaign can be reopened and changed later. See [Token editor](docs/token-editor.md).
+1. 打开 **角色 → 管理角色卡模板**。浏览目录安装适用的模板，或导入已有模板。若「新建角色」不可用，先确认至少有一张模板已安装。
+2. 选择 **新建角色**，填写姓名，选择规则系统和模板。已有角色文件可从 **导入角色** 进入。模板定义栏位，角色文件保存具体人物，两者用途不同。
+3. 填写基础数值，再检查衍生数值、技能、装备和战斗信息。不同模板提供的栏目和计算方式会有差异。等页面显示「已保存」再离开。
+4. 需要 AI 帮忙时，在创建流程选择「自动生成」，或在已有卡片中使用「AI 填写」。描述年代、职业、人物目标和限制，检查生成结果后再确认。
 
-### Audio
+| 使用场景 | 卡上可以记录什么 |
+| --- | --- |
+| CoC 调查员 | 属性、技能、生命值、理智和随身装备。检定时核对普通、困难、极难阈值 |
+| D&D 冒险者 | 职业与等级、子职业、特性、专长、装备和法术。战斗时跟踪已消耗的资源和临时效果 |
+| 模组中的人物 | 在备团条目中写身份、外貌、动机和数值。需要完整属性时可关联角色卡，或让 AI 创建并关联 |
+| 长期游玩的角色 | 在「冒险记录」按场次记录经历，整理装备、财宝和下一场要追查的事 |
 
-- **Audio library** - Ambient tracks, soundscapes, music, and effects (MP3, OGG, Opus, FLAC, WAV, M4A, AAC) and audiobooks (M4B) with chapter navigation, reading embedded duration, tags, and album art.
-- **Global player** - A persistent pop-out player that keeps playing as you navigate, with a queue you can reorder and a repeat toggle.
-- **Soundboard** - A floating, draggable grid of one-tap pads that play _over_ the player and each other, with per-pad loop toggles and a configurable grid up to 8×15.
-- **Saved sets** - Name and keep playlists and boards. They live on your account rather than one browser, so a board built at home is there at the table.
+**跑完一场后**，打开角色的「冒险记录」，选择「新建冒险」，填写次数和标题，再用「添加条目」分开记录重要决定、得到的物品和未解问题。笔记支持 Markdown 编辑和预览。需要回看整场战役时，可关联战役。
 
-### Campaigns
+### 规则书和素材放在哪里
 
-- **Campaigns** - Track GM-run and personal campaigns with character art and sheets, linked resources, and scheduling, including rotating weeks.
-- **Wiki** - A markdown notes wiki with deep linking, map pages with pins that link to other pages, Mermaid diagrams, and Markdown/JSON/LegendKeeper import and export.
-- **GM screen** - A GM-only board of tools for each campaign: party stats, counters, clocks, an initiative tracker, a rules reference and random tables, with community presets. See [GM screen](docs/gm-screen.md).
-- **Wiki note templates** - Start a page from a community template, write your own, or upload a Markdown file or `.zip`. Templates belong to the campaign, so downloaded ones are yours to edit. See [Wiki note templates](docs/wiki-templates.md).
-- **Character sheets** - A schema-driven character builder: install a sheet for your system, build characters against it, browse a content catalogue, and give each table its own ruleset of allowed content. Sheets can carry buttons and step-by-step questions, such as for a level gained. Anyone can install their own, and an admin can install one for everyone. Import characters from Forge Steel, Pathbuilder and other tools through community importers. See [Character sheets](docs/characters.md).
-- **Compendium** - Link content packs to a game system to browse and search its spells, conditions, monsters, and rules, outside any character. See [Compendium](docs/compendium.md).
+- **资料库**按规则系统和书籍组织资料。阅读 PDF 时可使用目录、书签和搜索。扫描件搜索不到内容时，先检查 OCR 处理结果。桌面包包含简体中文和英文 OCR 数据。
+- **地图、画廊、棋子、音频、模型**分别管理场景地图、人物立绘、标记、音乐音效和 3D 资源。书籍与媒体可通过标签和收藏夹整理。
+- **战役**用于组织团员、场次、日程、笔记和资源。想整理模组章节及跨章人物，请使用「备团」里的故事集。
+- **图鉴与内容包**为对应规则系统提供可检索的资料。需要自动关联 D&D 怪物等条目时，先确认本机已有匹配的内容。安装程序不会替你准备所有规则书和模组。
 
-### Wargames
+## 从原文到场景
 
-- **Armory** - Wargame books get a shelf of their own beside the library, read from an `armory/` folder: armies from `Factions/<Faction>/` folders with sub-factions inside, and wargame categories such as army books, rules updates, mission packs and unit references. See [Library structure](docs/library-structure.md#the-armory---wargame-books).
-- **Leagues** - Run a league with a points limit, log games, follow the standings, and track each unit's experience and honours as it goes. Share books with the league and invite guests by code, as for a campaign.
-- **Armies** - Import a BattleScribe or New Recruit roster, or build a list by hand, and open each unit's rules at the right page in your own books. Grimoire ships no points or rules text. See [Armies and leagues](docs/armies.md).
+### 导入模组
 
-### Administration
+在 **跑团 → 备团 → 新建模组** 输入名称并创建。根据手头材料选择入口。
 
-- **Book restrictions** - Restrict a book, folder, system, or category to _GMs and admins_ or _admins only_. Restricted content is hidden outright - from library, search, downloads, favourites, and OPDS - since the title and cover are the spoiler. See [Restricting books](docs/users-and-permissions.md#restricting-books).
-- **Grimoire Codex DB** - Look books and systems up in the built-in community catalogue, link them, and send corrections back. Turned on with a Grimoire Codex DB API token. See [Grimoire Codex DB](docs/codex.md).
-- **Community add-ons** - Install community metadata scrapers to fill in system and book details from external sources, reviewing a field-by-field diff before anything is written. See [Community add-ons](docs/addons.md).
-- **MCP server** - Let an AI assistant such as Claude search and read your library, with an API key whose permissions you choose, or by signing in from hosted apps such as claude.ai. Off unless you turn it on. See [MCP server](docs/mcp.md).
+| 入口 | 适合的材料 | 建议操作 |
+| --- | --- | --- |
+| 从资料库选择 | 已经收录的规则书、模组或附录 | 选择书籍和页码，核对读入的原文 |
+| 导入本地文件 | PDF、TXT、Markdown（.md） | 检查是否成功存入共享资料库。PDF 可同时提取图片 |
+| 粘贴原文 | 自写内容、勘误或少量补充材料 | 保留标题和页码，方便以后查证 |
+| 添加条目 | 完全自创的场景或临时 NPC | 直接填写分类、名称和内容，不必先做 AI 解析 |
 
-### Everywhere
+在「原文」里检查页序、乱码和扫描页。单次原文超过 100 万字符时请分段导入。**移除书籍或调整页码可能丢失相应原文的手工修改**，请先另存重要内容。
 
-- **Themes and light mode** - Light, dark, or system, the steel-on-gunmetal **Codex** palette beside Grimoire's own gold (with a crimson Codex Red among the community themes), and installable colour themes (including a WCAG AAA **High Contrast** palette). Themes are per user, so no admin approval is involved. See [Themes](docs/themes.md).
-- **Docker ready** - One command to run, mount your library directory, done. Works on desktop, tablet, and phone.
+### 手动备团示例
 
----
+假设模组从一座停运的灯塔开始。先写出玩家能做什么，再补主持人需要查的资料。
 
-## Who it's for
+| 分类 | 名称 | 记录和关联方式 |
+| --- | --- | --- |
+| 地点 | 灯塔值班室 | 写入口、照明、通往机房的楼梯 |
+| 场景 | 午夜的第二声雾号 | 关联值班室，写开场可朗读的描述 |
+| 人物 | 代班守塔人 | 关联到现场，写明他希望玩家离开，以及他隐瞒的原因 |
+| 线索 | 沾蜡的船票 | 写发现位置。把肉眼可见的红蜡和检定后才能发现的针孔分开 |
+| 事件 | 备用电源耗尽 | 关联到该场景，记录触发条件、先后顺序和可能分支 |
 
-Grimoire is for people who have **bought a lot of tabletop material and want it in one
-place**. If your collection is a folder of PDFs from twenty Humble Bundles and three
-Kickstarters, spread across a NAS and a laptop, this is the problem it solves.
-
-- **Players and GMs** who want their books searchable from the table - on a phone, a
-  tablet, or the laptop already open for notes.
-- **GMs running a campaign**, who need the map, the token, the statblock, and last
-  session's notes in the same place, and who need some of it hidden from the players.
-- **Wargamers**, who want the codexes, rules updates and mission packs for every army
-  they play on one shelf, their army lists beside them, and a league to play them in.
-- **Self-hosters**, who would rather run one Docker container against a folder they own
-  than upload their library to somebody else's service.
-
-It is **not** a store, a pirate tool, or a PDF editor. Grimoire reads a library you
-already have, and by default never writes to it.
-
-## Requirements
-
-Docker, a folder of RPG or wargame files, and somewhere to run it - a NAS, a home server, a spare
-mini-PC, or your desktop. It is happy on a Raspberry Pi and scales up to libraries of
-thousands of books.
-
-## Screenshots
-
-### Library and browsing
-
-| Systems                                         | System detail                                                 |
-| ----------------------------------------------- | ------------------------------------------------------------- |
-| ![Systems view](docs/images/Systems%20View.png) | ![System detail view](docs/images/System%20Detail%20View.png) |
-
-| Search                                         | Tag browser                                   |
-| ---------------------------------------------- | --------------------------------------------- |
-| ![Search your library](docs/images/Search.png) | ![Tag browser](docs/images/Tag%20Browser.png) |
-
-| Favourites                                           |     |
-| ---------------------------------------------------- | --- |
-| ![Favourites page](docs/images/Favorites%20Page.png) |     |
-
-### Reading
-
-| Book view with table of contents                                | In-book search                                            |
-| --------------------------------------------------------------- | --------------------------------------------------------- |
-| ![Book view with ToC](docs/images/Book%20View%20with%20ToC.png) | ![Book view search](docs/images/Book%20View%20Search.png) |
-
-### Maps, tokens, and models
-
-| Maps                                      | Tokens                                      |
-| ----------------------------------------- | ------------------------------------------- |
-| ![Maps page](docs/images/Maps%20Page.png) | ![Token page](docs/images/Token%20Page.png) |
-
-| Token editor                                    | 3D models                                     |
-| ----------------------------------------------- | --------------------------------------------- |
-| ![Token editor](docs/images/Token%20Editor.png) | ![Models page](docs/images/Models%20Page.png) |
-
-| Universal VTT map editor                                | Token vision preview                                                                                    |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| ![UVTT map editor](docs/images/UVTT%20Map%20Editor.png) | ![UVTT map editor token vision preview](docs/images/UVTT%20Map%20Editor%20Token%20Vision%20Preview.png) |
-
-### Audio
-
-| Audio page with soundboard and playlist                                                                       |     |
-| ------------------------------------------------------------------------------------------------------------- | --- |
-| ![Audio page with soundboard and playlist](docs/images/Audio%20page%20with%20soundboard%20and%20playlist.png) |     |
-
-### Campaigns
-
-| Campaign overview                                         | Campaign notes wiki                                             |
-| --------------------------------------------------------- | --------------------------------------------------------------- |
-| ![Campaign overview](docs/images/Campaign%20Overview.png) | ![Campaign notes page](docs/images/Campaign%20Notes%20Page.png) |
-
----
-
-## Quick Start
-
-> New to Docker? See the [Docker Installation Guide](docs/docker-install.md) for a step-by-step walkthrough for Windows, macOS, and Linux.
-
-### 1. Organize your library
-
-Create a `library/` folder with this structure:
-
-```
-library/
-├── books/
-│   └── Dungeons and Dragons 5e/
-│       ├── core/
-│       │   ├── Players Handbook.pdf
-│       │   ├── Dungeon Masters Guide.pdf
-│       │   └── monsters/              ← subfolder within a category
-│       │       ├── Monster Manual.pdf
-│       │       └── Mordenkainen's Monsters.pdf
-│       ├── supplements/
-│       ├── adventures/
-│       │   ├── Curse of Strahd/       ← adventure path subfolder
-│       │   │   ├── Curse of Strahd.pdf
-│       │   │   └── Strahd DM Screen.pdf
-│       │   └── Lost Mine of Phandelver/
-│       │       └── Lost Mine of Phandelver.pdf
-│       ├── character-sheets/
-│       ├── handouts/
-│       └── homebrew/
-├── armory/                         ← wargames, laid out the same way
-│   └── Warhammer 40,000/
-│       ├── Core/
-│       └── Factions/
-│           └── Necrons/
-│               └── Codex - Necrons.pdf
-├── maps/
-│   └── Sunken Temple (22x22)/
-│       ├── Sunken Temple Basement.png
-│       └── The Sunken Temple.png
-├── tokens/
-│   └── Monsters/
-│       └── goblin.png
-├── audio/
-│   └── Ambient/
-│       ├── cover.jpg
-│       └── tavern-night.mp3
-└── models/
-    └── Goblins/
-        ├── Presupported/
-        │   └── goblin-archer.stl
-        └── Unsupported/
-            └── goblin-archer.stl
-```
-
-See [Library structure](docs/library-structure.md) for the full layout, category rules, and the marker files that group systems together.
+把真相标为「主持人秘密」，用披露条件区分直接可见和检定成功后才能获得的信息。为关键条目填写「原文页」，临场有争议时即可对照原书。秘密标记控制叙事披露，调用外部模型时仍需考虑原文会发给谁。
 
-### 2. Run with Docker Compose
-
-Copy the default compose file, set your volume paths, then start:
+### AI 解析与校对
 
-```bash
-cp docs/docker/docker-compose.yml docker-compose.yml
-# Edit docker-compose.yml and set the volume paths
-docker compose up -d
-open http://localhost:9481
-```
-
-On first launch you'll be prompted to create an admin account, or you can pre-seed users automatically (see [Pre-seeding users](docs/users-and-permissions.md#pre-seeding-users)).
-
-### 3. Pull from DockerHub (or GHCR)
-
-```bash
-docker pull hunterreadca/grimoire:latest
-```
-
-Or pin to a specific release:
-
-```bash
-docker pull hunterreadca/grimoire:1.12.0
-```
-
-Release and `nightly` tags are mirrored to the GitHub Container Registry, if you'd rather pull from there:
-
-```bash
-docker pull ghcr.io/hunter-read/grimoire:latest
-```
-
-**Image variants:** the default tags (`latest`, `1.12.0`, …) include the Tesseract OCR engine, so image-only PDFs are searchable (see [OCR](docs/performance.md#ocr)). If you don't need OCR and want a smaller image, use the `-slim` tag that matches - `:slim` for `:latest`, or `:1.12.0-slim` for a pinned release. See [Docker image tags](docs/dockerhub.md).
-
-### 4. Minimal `docker-compose.yml`
-
-```yaml
-services:
-  grimoire:
-    image: hunterreadca/grimoire:latest
-    ports:
-      - "9481:9481"
-    volumes:
-      - /path/to/your/library:/app/library   # add ":ro" to keep it read-only
-      - /path/to/grimoire/data:/app/data
-```
-
-### 5. Example compose files
-
-Ready-to-use compose files for common setups are in [`docs/docker/`](docs/docker/):
-
-| File                                                                                       | What it runs                                                   |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| [`docs/docker/docker-compose.yml`](docs/docker/docker-compose.yml)                         | Grimoire (default, no extras)                                  |
-| [`docs/docker/docker-compose.valkey.yml`](docs/docker/docker-compose.valkey.yml)           | Grimoire + Valkey page cache (recommended for large libraries) |
-| [`docs/docker/docker-compose.calibre.yml`](docs/docker/docker-compose.calibre.yml)         | Grimoire + Calibre full desktop (metadata editing, OPF export) |
-| [`docs/docker/docker-compose.calibre-web.yml`](docs/docker/docker-compose.calibre-web.yml) | Grimoire + Calibre-Web (lightweight Calibre browser UI)        |
-| [`docs/docker/docker-compose.postgres.yml`](docs/docker/docker-compose.postgres.yml)       | Grimoire + PostgreSQL instead of SQLite                        |
-
-Each file has inline comments explaining the options. Copy and edit the one that fits your setup:
-
-```bash
-cp docs/docker/docker-compose.valkey.yml docker-compose.yml
-# Edit the volume paths, then:
-docker compose up -d
-```
-
-The image reports its own health, so `docker ps` shows `(healthy)` once Grimoire is
-serving - see [Container health](docs/docker-install.md#container-health).
-
----
-
-## Persistent data
-
-The database, search index, and rendered thumbnails are all stored under `DATA_PATH` (the `/app/data` volume). Back this directory up to preserve your library metadata and user accounts.
-
-## Upgrading
-
-Back up `DATA_PATH`, then pull the new image and restart (`docker compose pull && docker compose up -d`). Database changes are applied automatically on startup, from any earlier version - there is nothing to run by hand.
-
-## Running from source
-
-Prefer to build the image yourself or run Grimoire directly on the host (Python 3.12+, Node 22+) without Docker? See [Running from source](docs/running-from-source.md).
-
----
-
-## Documentation
-
-> ### 📖 [docs.grimoirecodex.org](https://docs.grimoirecodex.org)
->
-> The **documentation site** is the best place to read all of this - searchable, with a
-> sidebar, and including an interactive
-> [Compose Generator](https://docs.grimoirecodex.org/compose-generator) that builds a
-> `docker-compose.yml`, a Podman Compose file, or systemd Quadlet units from your answers.
->
-> See also the [website](https://grimoirecodex.org), the
-> [live demo](https://demo.grimoirecodex.org), and
-> [our Discord](https://discord.gg/9Sd4CGZC63).
-
-This page covers what Grimoire is and how to install it. Everything else lives in
-[`docs/`](docs/) alongside the code - the same material the documentation site publishes,
-kept in the repo so it versions with the release you are running:
-
-### Setting up
-
-| Guide                                              | What's in it                                                                                 |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [Docker installation](docs/docker-install.md)      | Step-by-step first install for Windows, macOS, and Linux                                     |
-| [Library structure](docs/library-structure.md)     | How folders become systems and categories, supported formats, `tags.json`, `.grimoireignore` |
-| [Configuration](docs/configuration.md)             | Every environment variable, and read-only vs writable mounts                                 |
-| [Running from source](docs/running-from-source.md) | Building the image yourself, or running without Docker                                       |
-| [PostgreSQL](docs/postgresql.md)                   | Keeping the database in PostgreSQL instead of SQLite, and moving an existing install across  |
-| [Docker image tags](docs/dockerhub.md)             | `latest`, `nightly`, `-slim`, and the supported architectures                                |
-
-### Using it
-
-| Guide                                         | What's in it                                                                    |
-| --------------------------------------------- | ------------------------------------------------------------------------------- |
-| [Settings](docs/settings.md)                  | Where each setting lives, searching for one, and the admin overview             |
-| [Searching your library](docs/search.md)      | Field searches (`title:`, `tag:`, `year:`) and how ranking works                |
-| [Browsing a large library](docs/browsing.md)  | The letter rail, folder pages, pins, and addresses you can bookmark             |
-| [File management](docs/file-management.md)    | The in-app file manager, duplicates and versions, and adding files from outside |
-| [Metadata sidecars](docs/sidecars.md)         | Reading `.opf` in, and writing metadata back out to your library                |
-| [Filename rules](docs/filename-rules.md)      | Reading titles from structured filenames, renaming files to a scheme            |
-| [Campaigns](docs/campaigns.md)                | Characters, resources, the notes wiki, scheduling, and calendar export          |
-| [Wiki note templates](docs/wiki-templates.md) | Starting a campaign page from a template                                        |
-| [GM screen](docs/gm-screen.md)                | A board of trackers for the GM: Fear, countdowns, initiative, the party         |
-| [Token editor](docs/token-editor.md)          | Turning any picture into a VTT-ready token                                      |
-| [Universal VTT editor](docs/uvtt-editor.md)   | Drawing walls, doors, and lights for dynamic lighting                           |
-| [Share links](docs/sharing.md)                | Public links to library items for people without an account                     |
-| [OTFBM and Avrae](docs/otfbm.md)              | Setting a map up as an OTFBM background for Avrae's `!map` on Discord           |
-| [Setting images](docs/setting-images.md)      | Campaign banners, system and book covers, and audio artwork                     |
-| [Character sheets](docs/characters.md)        | The schema-driven character builder, content packs, and rulesets                |
-| [Compendium](docs/compendium.md)              | A system's rules content - spells, conditions, monsters - to browse and search  |
-| [Armies and leagues](docs/armies.md)          | Wargame army lists from BattleScribe or by hand, and leagues with standings     |
-| [Themes](docs/themes.md)                      | Light, dark, and installable colour themes                                      |
-
-### Administration
-
-| Guide                                                  | What's in it                                                    |
-| ------------------------------------------------------ | --------------------------------------------------------------- |
-| [Users and permissions](docs/users-and-permissions.md) | Roles, pre-seeding accounts, and restricting books              |
-| [Security hardening](docs/security.md)                 | Rate limiting, security headers, sessions, and revocation       |
-| [OpenID Connect](docs/oidc.md)                         | Delegating sign-in to Keycloak, Authentik, Authelia, and others |
-| [Performance and indexing](docs/performance.md)        | OCR tuning, page rendering, caching, and large galleries        |
-| [Backups](docs/backups.md)                             | Scheduling, retention, and what is _not_ included               |
-| [Restoring from a backup](docs/restore-from-backup.md) | The by-hand restore procedure                                   |
-| [Grimoire Codex DB](docs/codex.md)                     | The built-in community catalogue: lookup, linking, sending      |
-| [Community add-ons](docs/addons.md)                    | Installable metadata scrapers                                   |
-| [OPDS catalog](docs/opds.md)                           | Connecting e-reader apps to your library                        |
-| [MCP server](docs/mcp.md)                              | Letting AI assistants like Claude Code use your library         |
-
-### Reference
-
-| Guide                                | What's in it                                                                                                        |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| [FAQ](docs/faq.md)                   | Common problems (including folders skipped for a non-UTF-8 name), and worked OIDC examples for Authentik and Google |
-| [API reference](docs/api.md)         | Every endpoint, with roles and request bodies                                                                       |
-| [Architecture](docs/architecture.md) | Module map, request lifecycle, auth flow - for contributors                                                         |
-| [Data model](docs/data-model.md)     | ER diagram and table-by-table schema                                                                                |
-| [CI/CD pipelines](docs/pipelines.md) | Workflows, coverage gates, and the release checklist                                                                |
-| [TypeScript](docs/typescript.md)     | The frontend's TypeScript setup, API types generated from the backend, and house conventions                        |
-
-The live API is also self-documenting while the server is running:
-[`/api/docs`](http://localhost:9481/api/docs) (Swagger UI),
-[`/api/redoc`](http://localhost:9481/api/redoc), and
-[`/api/openapi.json`](http://localhost:9481/api/openapi.json).
-
-## Contributing
-
-Grimoire is open source and contributions are welcome - bug reports, feature ideas, docs, and code.
-
-See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for full details on reporting issues, submitting pull requests, and setting up a local development environment.
-
-To report a security vulnerability privately, see [SECURITY.md](.github/SECURITY.md).
-
----
-
-## Credits / 致谢
-
-本项目（**Arkham Desk / 阿卡姆案头**）基于 [hunter-read/grimoire](https://github.com/hunter-read/grimoire)（v1.12.0）进行二次开发与修改，新增了简体中文本地化、CoC 角色卡管理、AI 带团、3D 掷骰等功能，并作为独立仓库继续维护。
-
-感谢 [Grimoire](https://github.com/hunter-read/grimoire) 原作者及所有贡献者的开源工作。
-
-## License
-
-GNU General Public License v3.0 - see [LICENSE](LICENSE) for details.
+1. 在「设置 → AI 跑团设置 → 模型服务」配置备团模型。回到模组，选择对应规则，点击 **AI 解析**。
+2. 阅读发送范围和费用提示。长文会分批处理，中断后如显示「继续解析」即可续跑。原文或设置改变后，留意重新追加导致的重复条目。
+3. 查看解析报告和「待核对」内容。优先检查专有名词、页码、人物关系、怪物生命值和护甲等级。原文无法支持的数值可能被清除并给出警告。图鉴数据也要与模组中的特殊版本核对。
+4. 打开 **AI 二次整理**，写清范围，例如「只检查守塔人和机房之间缺失的关联，保留原文措辞」。选择「生成预览」，逐项对照新旧内容，勾选需要的建议，再点「应用并自动保存」。有关联依赖时要同时选择目标条目。
+
+**只需要图片时**，可以从模组资源使用「提取图片」，无需先做文字解析。可按地图、封面、人物等用途整理，也可从已有资源中选择。本地提取、智能识别与深度识别发送的数据量不同。深度识别可能向视觉模型发送高清图片、PDF 原页和文字片段。
+
+> 提取的图片可能进入共享地图或画廊。看到「永久删除源文件」时，操作会影响磁盘上的文件和其他引用它的地方。只想调整当前场景时，请先确认选择的是移出或解除关联。
+
+### 场景总台
+
+模组内的 **资料库** 适合集中编辑人物、地点和线索，**场景总台** 适合主持时按场景查阅。它们使用同一批条目。
+
+- **开团前**，按顺序或按地点浏览场景目录。长按拖动调整场景次序，检查「未归属条目」，把遗漏的人物或线索归到相应场景。
+- **主持时**，用「上一幕」「下一幕」切换，或搜索地点、人物和线索，找到它们出现过的场景。玩家临时改道时，可直接跳到目的地。
+- **复盘时**，用规划图检查关联，用时间线核对事件顺序。「重置本场进度」只清理本场标记，保留备团原文。进度标记存在当前浏览器的本地存储中，换浏览器或清除站点数据后可能看不到。
+
+![场景总台，左侧按顺序列出四幕，右侧展示午夜的第二声雾号、事件流和关联人物](docs/screenshots/desk.png)
+
+*演示画面在内置模组上补入了四幕灯塔场景。选中第一幕，就能同时查看守塔人、船票和备用电源事件。*
+
+## 故事集与长篇战役
+
+在备团页选择 **创建故事集**。最重要的选择是同一人物在不同篇章中是否应该共用正文。
+
+| 类型 | 适合情况 | 引用条目后的修改范围 |
+| --- | --- | --- |
+| 独立短篇合集 | 多个短篇共用同一地点、组织或人物档案 | 修改被引用的条目内容会同步给故事集中使用它的模组 |
+| 长篇战役 | 同一 NPC 在不同章节有不同处境、情报与立场 | 只同步分类、名称、身份和外貌。正文与进度各章独立 |
+
+**把一本长模组分成章节**
+
+1. 导入原文后选「长模组分章」。按页或行指定各章起点和章名，也可用「AI 通读分章」生成建议。检查边界，必要时拆分或并入上一章，再创建章节。
+2. 在「全局资料」写战役概览，把核心真相和贯穿全书的人物放在前面。备团会取概览前 6,000 字作为背景参考。
+3. 进入「按章备团」，选择有原文的章节。程序逐章追加并保存，失败时暂停。已存在的条目会保留。
+4. 在后续章节引用已有条目，用「跨章关联」核对同名人物。通过关系图、时间线和战役记忆检查上一章的决定如何影响后文。
+
+## 配置模型
+
+打开 **设置 → AI 跑团设置 → 模型服务**。先设置「全局默认」，测试通过后，再按需为备团、带团、角色卡生成和图片识别分别指定模型。
+
+| 字段 | 填写方法 |
+| --- | --- |
+| 服务地址 | OpenAI 兼容服务的基础地址，通常以 `/v1` 结尾。请按服务商给出的地址填写 |
+| 模型名称 | 点击「拉取可用模型」后选择，也可手动填写服务支持的模型 ID |
+| 访问密钥 | 填入服务商提供的密钥。免鉴权服务可留空。地址改变后需要重新填写密钥 |
+| 配置方式 | 沿用全局、仅更换模型，或单独设置地址和密钥。图片识别需要能处理图像的模型 |
+
+等待自动保存完成，再点 **测试连接**。测试也可能产生少量费用。若测试通过但图片识别失败，请检查所选模型能否接收图片。
+
+在「带团风格」中调节信息披露、规则严格度、叙事篇幅、剧情自由度和队友主动性。可先套用「经典守秘人」或「经典地下城主」，再到「生效预览」检查最终配置。下级留空时继承上级设置。常用组合可在「预设管理」保存，提示词支持 JSON 导入和导出。
+
+![AI 跑团设置中的带团风格，展示主持预设、信息披露、规则严格度和叙事篇幅等选项](docs/screenshots/style.png)
+
+**数据发送范围**　使用外部模型时，相关模组原文、图片、角色卡数据、故事背景或对话可能发送至该服务，并按其规则计费。请先确认你有权发送这些资料。无需 AI 时可跳过配置。
+
+## 开团与存档
+
+进入 **AI 带团**，选择已准备的模组并点击「新存档」，也可用「快速开团」开始。选择玩法、填写存档名称，按需选择角色卡和队友，点击「进入跑团」。
+
+| 玩法 | 谁来主持 | 第一条消息可以怎么写 |
+| --- | --- | --- |
+| 单人冒险 | AI 描述世界，你控制主角 | 我先绕灯塔走一圈，观察近期有人出入的痕迹。 |
+| 辅助主持 | 你主持，AI 帮忙查资料和整理现场 | 列出值班室内直接可见的线索，把需要检定的部分单列。 |
+| AI 队友 | 你带着队友行动 | 我检查配电箱，请队友守住楼梯。听到脚步就通知我。 |
+
+- **行动与对话**　用「行动」说明打算做什么，用「对话」表达角色说的话。「询问」适合查规则和背景。「笔记」用于记录自己的想法。阅读时可在气泡视图与小说视图之间切换。
+- **检定与骰盘**　自由投掷可自行组合骰子和调整值。CoC 检定选择技能与难度，D&D 检定核对 DC 或攻击目标 AC，并选择正常、优势或劣势。骰盘可切换皮肤、物理滚动和简洁弹跳。
+- **线索与推理**　在推理板上选两条线索，给关系命名，保存私人推测。移除连线仍保留推测记录，方便回顾之前的判断。
+- **分支存档**　对某次回应不满意可选「重新生成分支」。要改变自己的行动，选「编辑重试」。想退到更早的选择点，选「回溯分支」。这些操作会创建新存档，原进度保留。回到「继续冒险」可比较不同结果。
+
+### 在同一场冒险中掷骰和推理
+
+点击输入栏上方的 **骰子** 打开骰盘。图中已选中一枚 D100，点击「开始投掷」即可掷骰。
+
+![自由投掷骰盘，提供 D100、D4、D6、D8、D10、D12 和 D20 以及调整值](docs/screenshots/dice.png)
+
+在右侧点击 **线索关联与推测**。选择「半张船票」和「红蜡筒」，输入关系名称「相同编号」，写下猜想后点「保存私人推测」。图中的连线来自这次操作。
+
+![推理板上的半张船票和红蜡筒通过相同编号连接，配线图仍单独保留](docs/screenshots/board.png)
+
+## 备份与迁移
+
+| 要做的事 | 操作 |
+| --- | --- |
+| 日常备份 | 管理面板 → 数据备份 → 打开备份目录。备份保存在资料目录的 `backups` 下 |
+| 完整迁移 | 点击「打开资料目录」确认位置，从托盘彻底退出，再复制整个资料目录。保留 `data`、`library` 和配置文件 |
+| 更新安装版 | 点击「检查更新」。发现新版后可选「备份并前往下载」，再手动安装 |
+| 更新便携版 | 退出程序，备份整个 `profile`，解压新版，保留原资料和新版的 `portable.flag`，再启动 |
+| 分享给其他人 | 发送正式版下载链接或未用过的原始压缩包。不要发送自己的 `profile`、`data`、备份或日志 |
+
+**面板的「数据备份」只包含数据库和密钥，不包含上传内容和媒体库。** 换机前请完整复制资料目录，并在新机器上核对角色、模组、存档和图片后再处理旧副本。安装版和便携版各自保存资料，两者不会自动同步。
+
+## 常见问题
+
+**打开后只有管理面板，在哪里操作？**
+
+等服务启动后点击「打开 ARKHAM」。浏览器打不开时，确认面板显示的地址和服务状态，查看「运行日志」。同一台机器已有实例时先检查托盘。若旧版启动器占用了端口，保存工作后再选择「接管服务」。
+
+**为什么又让我创建管理员？**
+
+先检查是否换用了便携版、安装版或新的解压目录。通过「打开资料目录」核对原来的 `profile` 或安装版资料位置。需要旧资料时，先退出程序再迁移。
+
+**看不到「备团」或「AI 带团」？**
+
+这两个侧栏入口需要管理员账号。确认角色扮演分组可见，窄屏下展开「更多」查看。
+
+**两个标签页都在编辑，出现「同步受阻」怎么办？**
+
+先点「导出本地副本」，保留当前未同步的内容。暂停其他窗口的编辑，再拉取最新版本并核对差异。若只是暂时断线，等本机服务恢复后重试。
+
+**为什么无法删除模组？**
+
+检查 AI 带团中是否还有绑定该模组的存档。先备份，再转移或删除相应存档。永久删除前请确认分支中也没有要保留的记录。
+
+## 开发与发布
+
+桌面端使用 Tauri 2，前端使用 React 和 TypeScript，后端使用 Python 和 FastAPI。构建依赖、运行时准备、测试及打包命令见 [desktop/README.md](desktop/README.md)。
+
+普通分支推送不发布版本。推送与应用版本一致的 `vX.Y.Z` 标签后，[Release 工作流](.github/workflows/release.yml) 调用[桌面构建工作流](.github/workflows/desktop.yml)，生成 Windows x64、Mac Apple Silicon 和 Mac Intel 包。全部产物上传并通过 SHA-256 核验后才公开正式版。
+
+## 来源与许可
+
+Arkham Desk 基于 [hunter-read/grimoire](https://github.com/hunter-read/grimoire) v1.12.0 独立开发和维护。感谢 Grimoire 原作者及社区贡献者。项目沿用 [GNU GPL v3.0](LICENSE)。
