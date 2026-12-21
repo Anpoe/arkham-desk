@@ -1,60 +1,45 @@
 name: Release
-
-# Trigger by pushing a version tag: git tag v1.9.2 && git push origin v1.9.2
 on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
 
-jobs:
-  # Check the tag matches VERSION before creating the release.
-  prepare:
-    name: Check version
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    outputs:
-      version: ${{ steps.ver.outputs.version }}
-      major: ${{ steps.ver.outputs.major }}
-      minor: ${{ steps.ver.outputs.minor }}
+permissions:
+  contents: read
 
+concurrency:
+  group: arkham-release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - run: python desktop/release.py check
 
-      # Parse v1.9.2 → major=1, minor=1.9, patch=1.9.2
-      - name: Parse version from tag
-        id: ver
-        run: |
-          TAG="${GITHUB_REF_NAME}"           # e.g. v1.9.2
-          VERSION="${TAG#v}"                 # e.g. 1.9.2
-          MAJOR="${VERSION%%.*}"             # e.g. 1
-          MINOR="${VERSION%.*}"              # e.g. 1.9
-          echo "version=$VERSION"   >> "$GITHUB_OUTPUT"
-          echo "major=$MAJOR"       >> "$GITHUB_OUTPUT"
-          echo "minor=$MINOR"       >> "$GITHUB_OUTPUT"
+  build:
+    needs: check
+    uses: ./.github/workflows/desktop.yml
 
-      - name: Check VERSION file matches the tag
-        run: |
-          FILE_VERSION="$(tr -d '[:space:]' < VERSION)"
-          if [ "$FILE_VERSION" != "${{ steps.ver.outputs.version }}" ]; then
-            echo "::error::VERSION file says '$FILE_VERSION' but the tag says '${{ steps.ver.outputs.version }}'. Bump VERSION and re-tag."
-            exit 1
-          fi
-
-  github-release:
-    name: Create GitHub Release
+  publish:
+    needs: build
     runs-on: ubuntu-latest
-    needs: prepare
     permissions:
       contents: write
-
     steps:
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
-          prerelease: false
-          generate_release_notes: true
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: ARKHAM-*
+          merge-multiple: true
+          path: packages
+      - name: Verify and publish all desktop packages
+        run: python desktop/release.py publish
+        env:
+          GH_TOKEN: ${{ github.token }}
