@@ -34,6 +34,40 @@ def _blank(text: str, spans: list[tuple[int, int]]) -> str:
     return "".join(out)
 
 
+def _mask_empty_cells(body: str) -> str:
+    """Ignore table separators while preserving offsets for secret merging.
+
+    Mirror wikiTables.ts. Extra pipes (including inline secrets) do not
+    qualify as blank cells. Code fences retain their own pairing rules.
+    """
+    if "||" not in body:
+        return body
+    rows = body.split("\n")
+    width = 0
+    fenced = iter(FENCE_RE.finditer(body))
+    fence = next(fenced, None)
+    pos = 0
+    for i, raw in enumerate(rows):
+        while fence and fence.end() <= pos:
+            fence = next(fenced, None)
+        in_code = fence and fence.start() <= pos < fence.end()
+        pos += len(raw) + 1
+        line = raw.strip()
+        if in_code or "|" not in line:
+            width = 0
+        elif i and "|" in rows[i - 1] and re.fullmatch(
+            r"\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?", line
+        ):
+            width = len(line.strip("|").split("|"))
+        elif (
+            width and line.startswith("|") and line.endswith("|")
+            and "\\|" not in line and line.count("|") == width + 1
+            and not re.search(r"\|\|[^|\n]+\|\|", line)
+        ):
+            rows[i] = re.sub(r"\|(?=\|)", "\x00", raw)
+    return "\n".join(rows)
+
+
 def _secret_spans(body: str) -> list[tuple[int, int]]:
     """The ``(start, end)`` of every ||...|| GM-only span in ``body``, in order.
 
@@ -50,6 +84,7 @@ def _secret_spans(body: str) -> list[tuple[int, int]]:
     different stretches. Pairing the leftovers hides it anyway. A single
     leftover stays literal, which is what keeps one ER ``||`` drawn.
     """
+    body = _mask_empty_cells(body)
     fences = [m.span() for m in FENCE_RE.finditer(body)]
     spans = [m.span() for m in _GM_SECRET_RE.finditer(_blank(body, fences))]
     prose = list(spans)

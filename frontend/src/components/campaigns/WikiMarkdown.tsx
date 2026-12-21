@@ -1,15 +1,16 @@
 import { Fragment, useMemo, useCallback, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import ReactMarkdown, { defaultUrlTransform, type Components } from 'react-markdown'
-import remarkGfm from 'remark-gfm'
+import MarkdownBody from '../MarkdownBody'
+import { defaultUrlTransform, type Components } from 'react-markdown'
+import { normalizeTables } from './wikiTables'
 import { LuFileQuestion } from 'react-icons/lu'
 import EmbedCard from './EmbedCard'
 import LazyImg from '../LazyImg'
 import { isModifiedClick } from '../CardLink'
 import { isEmbed, parseTarget, resolvePage } from './wikiLinkTarget'
 import { buildHeadingComponents, headingDomId } from './wikiHeadings'
-import { rehypeInlineSecrets, SECRET_MARK, standsAlone } from './wikiSecrets'
+import { SECRET_MARK, standsAlone } from './wikiSecrets'
 import { CODE_BLOCK_STYLE, maskFences } from './wikiFences'
 import MermaidDiagram from './MermaidDiagram'
 import type { Element } from 'hast'
@@ -56,7 +57,9 @@ export const MAX_PREFETCHED_EMBEDS = 8
 // a code fence is literal text, not an embed.
 export function prefetchedBookEmbeds(body: string | null | undefined): Set<string> {
   const out = new Set<string>()
-  for (const m of maskFences(body || '').text.matchAll(LINK_RE)) {
+  for (const m of maskFences(body || '')
+    .text.replace(/\x60+[^\x60\n]+\x60+/g, '')
+    .matchAll(LINK_RE)) {
     if (out.size >= MAX_PREFETCHED_EMBEDS) break
     const target = m[1].trim()
     if (/^book:[^:]+:\d+$/.test(target)) out.add(target)
@@ -81,17 +84,24 @@ function escapeLinkText(text: string): string {
 
 // Rewrite [[...]] page links and Grimoire embeds into our private link schemes.
 function rewriteLinks(text: string): string {
-  return text.replace(LINK_RE, (_match, target: string, label: string | undefined) => {
-    const t = target.trim()
-    if (isEmbed(t)) {
-      return `[embed](${EMBED_SCHEME}${encodeURIComponent(t)})`
-    }
-    // The visible text is the label if given, else the title alone — the :id- and
-    // :#Heading suffixes are addressing, not something the reader should see.
-    const { title } = parseTarget(t)
-    const linkText = escapeLinkText((label || title || t).trim())
-    return `[${linkText}](${WIKI_SCHEME}${encodeURIComponent(t)})`
-  })
+  return text
+    .split(/(\x60+[^\x60\n]+\x60+)/g)
+    .map((chunk, index) =>
+      index % 2
+        ? chunk
+        : chunk.replace(LINK_RE, (_match, target: string, label: string | undefined) => {
+            const t = target.trim()
+            if (isEmbed(t)) {
+              return `[embed](${EMBED_SCHEME}${encodeURIComponent(t)})`
+            }
+            // The visible text is the label if given, else the title alone — the :id- and
+            // :#Heading suffixes are addressing, not something the reader should see.
+            const { title } = parseTarget(t)
+            const linkText = escapeLinkText((label || title || t).trim())
+            return `[${linkText}](${WIKI_SCHEME}${encodeURIComponent(t)})`
+          })
+    )
+    .join('')
 }
 
 // Split a body into ordered segments, isolating block ||GM secrets|| so they can
@@ -106,6 +116,7 @@ function rewriteLinks(text: string): string {
 // `[[...]]` in code is literal, and Mermaid uses both. A secret wrapped around a
 // whole fence still works - the fence travels inside it.
 interface Segment {
+  offset: number
   block: boolean
   text: string
 }
@@ -113,10 +124,11 @@ interface Segment {
 function splitSecrets(body: string | null | undefined): Segment[] {
   const { text: src, restore } = maskFences(body || '')
   const segments: Segment[] = []
+  let offset = 0
   let buf = '' // accumulates ordinary text + inline secrets up to the next block
   const flush = () => {
     if (buf) {
-      segments.push({ block: false, text: restore(rewriteLinks(buf)) })
+      segments.push({ offset, block: false, text: restore(rewriteLinks(buf)) })
       buf = ''
     }
   }
@@ -129,8 +141,11 @@ function splitSecrets(body: string | null | undefined): Segment[] {
     if (/[\r\n]/.test(inner) || standsAlone(src, m.index, m.index + m[0].length)) {
       // Block secret: flush the inline run, then emit the secret on its own with
       // its inner markdown intact for a separate render pass.
+      const precedingLines = restore(buf).split('\n').length - 1
       flush()
-      segments.push({ block: true, text: restore(rewriteLinks(inner)) })
+      offset += precedingLines
+      segments.push({ offset, block: true, text: restore(rewriteLinks(inner)) })
+      offset += restore(inner).split('\n').length - 1
     } else {
       // Inline secret: keep it in the flow of the paragraph it lives in.
       buf += `${SECRET_MARK}${inner}${SECRET_MARK}`
@@ -139,6 +154,12 @@ function splitSecrets(body: string | null | undefined): Segment[] {
   }
   buf += src.slice(last)
   flush()
+  const defs = segments
+    .filter((s) => segments.length > 1 && !s.block)
+    .flatMap((s) => maskFences(s.text).text.match(/^\[\^[^\]\n]+\]:[^\n]+/gm) ?? [])
+  for (const s of segments)
+    if (!s.block && defs.length && s.text.includes('[^'))
+      s.text += '\n\n' + defs.filter((d) => !s.text.includes(d)).join('\n')
   return segments
 }
 
@@ -167,6 +188,7 @@ interface WikiMarkdownProps {
    * How many heading levels the page around the body already uses, so the
    * body's `#` headings continue the outline (see buildHeadingComponents).
    */
+  onBodyChange?: (body: string) => void
   headingLevelOffset?: number
 }
 
@@ -178,10 +200,11 @@ export default function WikiMarkdown({
   pages = [],
   currentPageId = null,
   onOpenPage,
+  onBodyChange,
   headingLevelOffset = 0,
 }: WikiMarkdownProps) {
   const { t } = useTranslation()
-  const segments = useMemo(() => splitSecrets(body), [body])
+  const segments = useMemo(() => splitSecrets(normalizeTables(body ?? '')), [body])
   // Keyed on its contents, not on `body`: `components` depends on it, and a new
   // `components` remounts every link and embed - on each keystroke while the
   // body is being edited, refetching every embedded book.
@@ -256,7 +279,7 @@ export default function WikiMarkdown({
               <Link
                 to={`/campaigns/${campaignId}/notes?note=${encodeURIComponent(target.id)}`}
                 onClick={(e) => {
-                  if (isModifiedClick(e)||!onOpenPage) return
+                  if (isModifiedClick(e) || !onOpenPage) return
                   e.preventDefault()
                   openLink(rawTarget)
                 }}
@@ -322,6 +345,26 @@ export default function WikiMarkdown({
           const spec = safeDecodeURIComponent(href.slice(EMBED_SCHEME.length))
           return <EmbedCard spec={spec} campaignId={campaignId} prefetch={prefetched.has(spec)} />
         }
+        if (href?.startsWith('#') && !href.startsWith('#user-content-')) {
+          const id = headingDomId(safeDecodeURIComponent(href.slice(1)))
+          return (
+            <a
+              {...props}
+              href={href}
+              onClick={(e) => {
+                const target = Array.from(
+                  e.currentTarget.closest('.wiki-markdown')?.querySelectorAll('[id]') ?? []
+                ).find((n) => n.id === id)
+                if (target) {
+                  e.preventDefault()
+                  target.scrollIntoView?.({ block: 'start' })
+                }
+              }}
+            >
+              {children}
+            </a>
+          )
+        }
         // Ordinary external/internal links.
         const external = href && /^https?:\/\//.test(href)
         return (
@@ -360,11 +403,11 @@ export default function WikiMarkdown({
           </div>
         )
       },
-      th({ children }) {
-        return <th style={cellStyle(true)}>{children}</th>
+      th({ children, style }) {
+        return <th style={{ ...cellStyle(true), ...style }}>{children}</th>
       },
-      td({ children }) {
-        return <td style={cellStyle(false)}>{children}</td>
+      td({ children, style }) {
+        return <td style={{ ...cellStyle(false), ...style }}>{children}</td>
       },
       blockquote({ children }) {
         return (
@@ -418,7 +461,7 @@ export default function WikiMarkdown({
         )
       },
     }),
-    [pages, openLink,onOpenPage, t, campaignId, prefetched, headingLevelOffset]
+    [pages, openLink, onOpenPage, t, campaignId, prefetched, headingLevelOffset]
   )
 
   if (!body?.trim()) {
@@ -434,18 +477,20 @@ export default function WikiMarkdown({
     )
   }
 
-  const renderMarkdown = (text: string): ReactNode => (
-    <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
-      rehypePlugins={[rehypeInlineSecrets]}
+  const renderMarkdown = ({ text, offset }: Segment): ReactNode => (
+    <MarkdownBody
+      wiki
       components={components}
+      source={body ?? ''}
+      lineOffset={offset}
+      change={onBodyChange}
       // Preserve our private grimoire-wiki:/grimoire-embed: schemes, which
       // react-markdown's default urlTransform would otherwise strip, without
       // letting any other unsafe scheme through.
       urlTransform={wikiUrlTransform}
     >
       {text}
-    </ReactMarkdown>
+    </MarkdownBody>
   )
 
   return (
@@ -463,10 +508,10 @@ export default function WikiMarkdown({
             aria-label={t('a11y.campaignNotes.secretLabel')}
             style={secretBlockStyle}
           >
-            {renderMarkdown(seg.text)}
+            {renderMarkdown(seg)}
           </section>
         ) : (
-          <Fragment key={i}>{renderMarkdown(seg.text)}</Fragment>
+          <Fragment key={i}>{renderMarkdown(seg)}</Fragment>
         )
       )}
     </div>

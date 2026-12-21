@@ -42,6 +42,7 @@ import { chapterOrder, globalNames, statusOf } from './campaign'
 import type { Story } from './story'
 import { StoryEditor } from './StoryDialogs'
 import { StoryPicker } from './StoryPicker'
+import useStoryDrop from './useStoryDrop'
 import NewModuleDialog from './NewModuleDialog'
 import { reference, storyChoices, storyKey } from './story'
 import PrepDialog from './PrepDialog'
@@ -259,6 +260,18 @@ export default function Prep() {
   const raw = params.get('step')
   const step = raw && Object.hasOwn(steps, raw) ? (raw as Step) : null
   const fresh = !step && (!params.get('module') || !current || params.has('home'))
+  const canDrop = fresh && !story && stories.length > 0 && members.length > 0
+  const savedList = useStoryDrop(canDrop, (moduleId, storyId) => {
+    const item = members.find((x) => x.id === moduleId)
+    const target = stories.find((s) => s.id === storyId)
+    if (!item || !target) return
+    if (target.campaign) {
+      const chapters = modules.filter((x) => x.storyId === storyId && !target.books?.includes(x.id))
+      const order = chapterOrder(target, chapters).map((x) => x.id)
+      saveStory({ ...target, order: [...order, moduleId] })
+    }
+    saveModule({ ...item, storyId }, { preserveEditedAt: true })
+  })
   const heading = step ? steps[step] : '编辑模组'
   usePageTitle(fresh ? '备团' : '备团 · ' + heading)
   const [resume, setResume] = useState<Step>('edit')
@@ -1631,10 +1644,10 @@ export default function Prep() {
                 </div>
               )}
               {(!!members.length || !!stories.length) && (
-                <div className="prep-saved">
+                <div className="prep-saved" ref={savedList}>
                   {!story &&
                     stories.map((s) => (
-                      <button key={s.id} onClick={() => visitStory(s.id)}>
+                      <button key={s.id} data-story-id={s.id} onClick={() => visitStory(s.id)}>
                         <LuLibrary />
                         <strong>{s.name}</strong>
                         <small>
@@ -1685,7 +1698,11 @@ export default function Prep() {
                     />
                   ) : (
                     members.map((x) => (
-                      <button key={x.id} onClick={() => open(x.id)}>
+                      <button
+                        key={x.id}
+                        data-module-id={canDrop ? x.id : undefined}
+                        onClick={() => open(x.id)}
+                      >
                         {cover(x)}
                         <strong>{x.title.trim() || '未命名模组'}</strong>
                         <small>

@@ -54,7 +54,7 @@ def test_temporary_maximum_can_be_cleared_without_changing_other_hp():
     fields.update({name: {"type": "number"} for name in hp})
     raw = {"id": "dnd-5e-2014", "name": "Test", "fields": fields}
     document = validate_schema(with_class_options(raw), stored=True)
-    for value in (31, 18, 0, None):
+    for value in (5, -5, 0, None):
         data = {**hp, "hp_max_temp": value}
         assert _coerce_all(document, data) == data
 

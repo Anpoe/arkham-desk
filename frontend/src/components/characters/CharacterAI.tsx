@@ -125,6 +125,7 @@ export default function CharacterAI(props: Props) {
         type="button"
         title={title}
         aria-label={title}
+        className={create ? undefined : 'character-ai-fill'}
         style={create ? ghostBtn : { ...ghostBtn, padding: 8 }}
         disabled={create && props.disabled}
         onClick={() => {

@@ -1,3 +1,5 @@
+import TextMarkdown from '../../../components/TextMarkdown'
+import { hasMarkdown } from '../../../components/markdownExtras'
 import type { Entry } from '../store'
 import { LuBookMarked, LuBookOpen, LuDrama, LuFileText } from 'react-icons/lu'
 
@@ -364,11 +366,13 @@ function mergeSectionBody(prev: string, next: string): string {
 
 export function RecordText({
   text,
+  change,
   entries,
   currentId,
   onOpen,
 }: {
   text: string
+  change?: (s: string) => void
   entries?: Entry[]
   currentId?: string
   onOpen?: (e: Entry) => void
@@ -468,7 +472,14 @@ export function RecordText({
               .map((line, idx) => renderRichLine(line, idx, ctx))}
           </div>
         ) : (
-          renderTextOrTables(body, ctx)
+          hasMarkdown(body) ? (
+            <TextMarkdown
+              className="wiki-markdown"
+              change={body === text ? change : undefined}
+              text={body}
+              render={(s, k) => linkify(s, ctx, k)}
+            />
+          ) : renderTextOrTables(body, ctx)
         )}
       </div>
     )

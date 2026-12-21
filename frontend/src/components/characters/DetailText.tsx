@@ -1,3 +1,4 @@
+import {hasMarkdown} from '../markdownExtras'
 import TextMarkdown from '../TextMarkdown'
 import { linkScope, referenceHints, relatedTerms } from './termMatching'
 import { SheetFormulaContext } from './sheetFormulaContext'
@@ -119,13 +120,8 @@ export default function DetailText({
     return { parts, standalone: label.length <= 16 && linked.has(label) }
   }
 
-  if (
-    /^(?:#{1,6}\s|> |[-*+] |\d+\. |\x60\x60\x60|~~~|---$)|(?:\*[^*\n]+\*|~~.+~~|\[.+?\]\(.+?\)|\x60[^\x60]+\x60|(?:^|\s)_[^_]+_)/m.test(
-      body
-    )
-  )
-    return <TextMarkdown text={body} className="wiki-markdown" />
-  const raw = body.split(/\n+/)
+  const markdown = hasMarkdown(body)
+  const raw = markdown ? [] : body.split(/\n+/)
   const lines = raw.map((line) => (line.includes('|') ? null : renderLine(line)))
   const blocks = []
   for (let i = 0; i < lines.length;) {
@@ -182,7 +178,7 @@ export default function DetailText({
   }
   return (
     <>
-      {blocks}
+      {markdown ? <TextMarkdown className="wiki-markdown" text={body} render={(text)=>renderLine(text).parts}/> : blocks}
       {choices && schemaId && index && (
         <TermDialog
           choices={choices}

@@ -40,6 +40,8 @@ const EMPTY: TemplateForm = {
 // frontmatter block on the body, but shown here as ordinary form controls —
 // the server splits the block out on read and rebuilds it on save, so a GM
 // never has to see or write YAML.
+import MarkdownTools from '../MarkdownTools'
+import { normalizeTables } from './wikiTables'
 export default function WikiTemplateEditor({
   campaignId,
   templateId,
@@ -115,7 +117,7 @@ export default function WikiTemplateEditor({
       name: form.name,
       category: (newCategory ?? form.category) || '',
       description: form.description,
-      body: form.body,
+      body: normalizeTables(form.body),
       defaults: form.defaults,
     }
     try {
@@ -234,16 +236,20 @@ export default function WikiTemplateEditor({
         </div>
       </div>
 
-      <label style={label}>
-        {t('wiki.templateBody')}
+      <div style={label}>
+        <label htmlFor="wiki-template-md">{t('wiki.templateBody')}</label>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+          <MarkdownTools change={(body) => setForm((f) => ({ ...f, body }))} />
+        </div>
         <textarea
+          id="wiki-template-md"
           value={form.body}
           onChange={set('body')}
           rows={12}
           placeholder={t('wiki.templateBodyPlaceholder')}
           style={{ ...input, fontFamily: 'monospace', resize: 'vertical' }}
         />
-      </label>
+      </div>
 
       {/* Right-aligned, where a form's confirming action belongs. */}
       <button

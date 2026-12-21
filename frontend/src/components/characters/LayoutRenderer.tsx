@@ -27,6 +27,9 @@ import { SheetFormulaContext } from './sheetFormulaContext'
 import OrderedBlocks from './OrderedBlocks'
 import { withUniqueKeys } from './sheetOrder'
 import type { OrderBlock } from './sheetOrder'
+import { LuMinus, LuPlus } from 'react-icons/lu'
+import { CoinCalcControl } from './AmountCalcDialog'
+import HitDiceCard from './HitDiceCard'
 import TextMarkdown from '../TextMarkdown'
 
 /**
@@ -345,9 +348,82 @@ export default function LayoutRenderer({
   )
 }
 
+function collectAstFieldNames(nodes: LayoutNode[]): string[] {
+  return nodes.flatMap((child) => [
+    ...(child.tag === 'g-field' && child.attrs?.name ? [child.attrs.name] : []),
+    ...(child.children ? collectAstFieldNames(child.children) : []),
+  ])
+}
+
+function isBoxNode(node: LayoutNode | undefined): boolean {
+  return Boolean(node?.children?.length && node.attrs?.class?.split(/\s+/).includes('box'))
+}
+
+function findHpMaxNode(nodes: LayoutNode[]): LayoutNode | null {
+  for (const node of nodes) {
+    if (node.attrs?.class?.split(/\s+/).includes('hp-max')) return node
+    if (node.children) {
+      const found = findHpMaxNode(node.children)
+      if (found) return found
+    }
+  }
+  return null
+}
+
+function findFieldNode(nodes: LayoutNode[], fieldName: string): LayoutNode | null {
+  for (const node of nodes) {
+    if (node.tag === 'g-field' && node.attrs?.name === fieldName) return node
+    if (node.children) {
+      const found = findFieldNode(node.children, fieldName)
+      if (found) return found
+    }
+  }
+  return null
+}
+
 function renderChildren(children: LayoutNode[] | undefined, ctx: RenderContext): ReactNode {
   if (!Array.isArray(children)) return null
-  return children.map((child, index) => renderNode(child, { ...ctx, key: `${ctx.key}-${index}` }))
+  const out: ReactNode[] = []
+  for (let index = 0; index < children.length; index++) {
+    const child = children[index]
+    const next = children[index + 1]
+    if (isBoxNode(child) && isBoxNode(next)) {
+      const firstFields = collectAstFieldNames(child.children ?? [])
+      const nextFields = collectAstFieldNames(next.children ?? [])
+      const isHpCurrentBox =
+        firstFields.includes('hp_current') &&
+        !firstFields.includes('hp_temp') &&
+        firstFields.every((n) => n === 'hp_current' || n === 'hp_max' || n === 'hp_max_temp')
+      const isHpTempBox = nextFields.length === 1 && nextFields[0] === 'hp_temp'
+      if (isHpCurrentBox && isHpTempBox) {
+        const hpMaxNode = findHpMaxNode(child.children ?? [])
+        const hpCurrentField = findFieldNode(child.children ?? [], 'hp_current')
+        const hpTempField = findFieldNode(next.children ?? [], 'hp_temp')
+        if (hpCurrentField && hpTempField) {
+          out.push(
+            <div key={`${ctx.key}-hp-merged-${index}`} className="box hp-merged-box">
+              {hpMaxNode ? renderNode(hpMaxNode, { ...ctx, key: `${ctx.key}-hp-max-${index}` }) : null}
+              <div className="hp-merged-grid">
+                <div className="hp-merged-col hp-merged-current">
+                  <span className="hp-merged-label">当前生命值</span>
+                  {renderNode(hpCurrentField, { ...ctx, key: `${ctx.key}-hp-cur-${index}` })}
+                </div>
+                <div className="hp-merged-col hp-merged-temp">
+                  <span className="hp-merged-label">临时生命值</span>
+                  {renderNode(hpTempField, { ...ctx, key: `${ctx.key}-hp-tmp-${index}` })}
+                </div>
+              </div>
+              <div className="box-caption hp-merged-caption">生命值</div>
+            </div>
+          )
+          index++
+          continue
+        }
+      }
+    }
+    out.push(renderNode(child, { ...ctx, key: `${ctx.key}-${index}` }))
+  }
+  return out
 }
 
 function battlePanel(ctx: RenderContext, spells: boolean, mobileCombat = false) {
@@ -487,6 +563,105 @@ function renderNode(node: LayoutNode, ctx: RenderContext): ReactNode {
       </Fragment>
     )
   }
+  if (
+    !ctx.readOnly &&
+    ctx.onChange &&
+    node.attrs?.class?.split(/\s+/).includes('box') &&
+    node.children?.some((child) => child.attrs?.class?.split(/\s+/).includes('coins'))
+  ) {
+    const coinKeys = ['cp', 'sp', 'ep', 'gp', 'pp']
+    const fields = ctx.schemaDocument?.fields ?? {}
+    const coinFallbackLabels: Record<string, string> = {
+      cp: '铜币',
+      sp: '银币',
+      ep: '银金币',
+      gp: '金币',
+      pp: '铂金币',
+    }
+    const coinTargets = coinKeys
+      .filter((coin) => coin in fields)
+      .map((coin) => ({
+        key: coin,
+        label: fields[coin]?.label || coinFallbackLabels[coin] || coin.toUpperCase(),
+        current: Number(ctx.data?.[coin]) || 0,
+      }))
+    if (coinTargets.length > 0) {
+      const headingIndex = node.children.findIndex((child) => {
+        if (child.attrs?.class?.split(/\s+/).includes('coins')) return false
+        if (child.tag === 'g-field') return false
+        if (collectAstFieldNames(child.children ?? []).length > 0) return false
+        return Boolean(child.tag || child.text?.trim())
+      })
+      const defaultCoin = coinTargets.some((t) => t.key === 'gp') ? 'gp' : coinTargets[0].key
+      const control = (
+        <CoinCalcControl
+          targets={coinTargets}
+          defaultTarget={defaultCoin}
+          onApply={(coinKey, nextValue) => ctx.onChange?.(coinKey, nextValue)}
+        />
+      )
+      if (headingIndex >= 0) {
+        const headingNode = node.children[headingIndex]
+        const rest = node.children.filter((_, i) => i !== headingIndex)
+        return createElement(
+          tag,
+          props,
+          <div className="calc-coins-bar">
+            {renderNode(headingNode, { ...ctx, key: `${ctx.key}-head` })}
+            {control}
+          </div>,
+          renderChildren(rest, ctx)
+        )
+      }
+      return createElement(
+        tag,
+        props,
+        <div className="calc-coins-bar">
+          <span />
+          {control}
+        </div>,
+        renderChildren(node.children, ctx)
+      )
+    }
+  }
+  if (node.children?.length && node.attrs?.class?.split(/\s+/).some((c) => c === 'box' || c === 'battle-dice')) {
+    const collectFieldNames = (nodes: LayoutNode[]): string[] =>
+      nodes.flatMap((child) => [
+        ...(child.tag === 'g-field' && child.attrs?.name ? [child.attrs.name] : []),
+        ...(child.children ? collectFieldNames(child.children) : []),
+      ])
+    const names = collectFieldNames(node.children)
+    if (
+      names.includes('hit_dice') &&
+      names.includes('hit_dice_spent') &&
+      names.every((n) => n === 'hit_dice' || n === 'hit_dice_spent')
+    ) {
+      const isInline = Boolean(node.attrs?.class?.split(/\s+/).includes('battle-dice'))
+      const baseMax = Number(ctx.context.hp_max)
+      const tempMaxRaw = ctx.data?.hp_max_temp
+      const tempMaxDelta = tempMaxRaw == null || tempMaxRaw === '' ? 0 : Number(tempMaxRaw)
+      const effectiveMax = Number.isFinite(baseMax)
+        ? Math.max(0, baseMax + (Number.isFinite(tempMaxDelta) ? tempMaxDelta : 0))
+        : undefined
+      const conMod = Number(ctx.context.constitution_mod)
+      const fallback = renderChildren(node.children, ctx)
+      return createElement(
+        tag,
+        props,
+        <HitDiceCard
+          totalRaw={ctx.context.hit_dice ?? ctx.data?.hit_dice}
+          spentRaw={ctx.data?.hit_dice_spent}
+          currentHp={Math.max(0, Number(ctx.data?.hp_current) || 0)}
+          maxHp={effectiveMax}
+          conMod={Number.isFinite(conMod) ? Math.trunc(conMod) : 0}
+          inline={isInline}
+          editable={!ctx.readOnly && !!ctx.onChange}
+          onChange={(fieldName, value) => ctx.onChange?.(fieldName, value)}
+          fallback={fallback}
+        />
+      )
+    }
+  }
   if (VOID_TAGS.has(tag)) return createElement(tag, props)
   return createElement(tag, props, renderChildren(node.children, ctx))
 }
@@ -554,9 +729,21 @@ function renderDirective(node: LayoutNode, ctx: RenderContext): ReactNode {
       if (!isVisible(definition.visible_if, context)) return null
       const gearShield = name === 'shield' && !!context.cn_shield
       const slowed = name === 'speed' && !!context.cn_slow
+      const tempMaxRaw = data?.hp_max_temp
+      const tempMaxDelta = tempMaxRaw == null || tempMaxRaw === '' ? 0 : Number(tempMaxRaw)
+      const hasTempMax =
+        tempMaxRaw != null &&
+        tempMaxRaw !== '' &&
+        Number.isFinite(tempMaxDelta) &&
+        tempMaxDelta !== 0
+      const baseMaxHp = Number(context.hp_max)
+      const effectiveMaxHp = Number.isFinite(baseMaxHp)
+        ? Math.max(0, baseMaxHp + (hasTempMax ? tempMaxDelta : 0))
+        : undefined
+      const isHpMax = name === 'hp_max' && hasTempMax && effectiveMaxHp != null
       const state = fieldState(name, definition, data, context)
       const editable = !readOnly && attrs.readonly === undefined
-      return (
+      const fieldNode = (
         <FieldRenderer
           key={key}
           name={name}
@@ -565,8 +752,16 @@ function renderDirective(node: LayoutNode, ctx: RenderContext): ReactNode {
             ...(attrs.featureGroup ? { featureGroup: attrs.featureGroup } : {}),
             ...(attrs.label ? { label: attrs.label } : {}),
           }}
-          value={gearShield ? true : slowed ? context.cn_speed : state.value}
-          derivedValue={slowed ? context.cn_speed : context?.[name]}
+          value={
+            gearShield
+              ? true
+              : slowed
+                ? context.cn_speed
+                : isHpMax
+                  ? effectiveMaxHp
+                  : state.value
+          }
+          derivedValue={slowed ? context.cn_speed : isHpMax ? effectiveMaxHp : context?.[name]}
           derived={editable && state.derived}
           onReset={editable && state.overridden && onReset ? () => onReset(name) : undefined}
           onChange={
@@ -574,6 +769,8 @@ function renderDirective(node: LayoutNode, ctx: RenderContext): ReactNode {
               ? undefined
               : (...args: [unknown, unknown?]) => {
                   if (slowed && args[0] != null && args[0] !== '') args[0] = Number(args[0]) + 10
+                  if (isHpMax && args[0] != null && args[0] !== '')
+                    args[0] = Math.max(0, Number(args[0]) - tempMaxDelta)
                   onChange?.(name, ...args)
                 }
           }
@@ -585,6 +782,63 @@ function renderDirective(node: LayoutNode, ctx: RenderContext): ReactNode {
           contentTypes={schemaDocument?.content_types || {}}
         />
       )
+      if (name === 'hp_current' && editable && onChange) {
+        const currentNum =
+          state.value == null || state.value === '' ? 0 : Number(state.value)
+        const tempHpRaw = data?.hp_temp
+        const tempHpNum =
+          tempHpRaw == null || tempHpRaw === '' ? 0 : Math.max(0, Number(tempHpRaw) || 0)
+        const atMin =
+          (!Number.isFinite(currentNum) || currentNum <= 0) && tempHpNum <= 0
+        const atMax =
+          effectiveMaxHp != null &&
+          effectiveMaxHp > 0 &&
+          Number.isFinite(currentNum) &&
+          currentNum >= effectiveMaxHp
+        const adjustHp = (delta: number) => {
+          if (delta < 0 && tempHpNum > 0) {
+            const absorb = Math.min(tempHpNum, -delta)
+            onChange('hp_temp', tempHpNum - absorb)
+            const overflow = -delta - absorb
+            if (overflow > 0) {
+              const base = Number.isFinite(currentNum) ? currentNum : 0
+              onChange('hp_current', Math.max(0, base - overflow))
+            }
+            return
+          }
+          const base = Number.isFinite(currentNum) ? currentNum : 0
+          let next = Math.max(0, base + delta)
+          if (delta > 0 && effectiveMaxHp != null && effectiveMaxHp > 0)
+            next = Math.min(effectiveMaxHp, next)
+          onChange('hp_current', next)
+        }
+        return (
+          <div key={key} className="hp-stepper">
+            <button
+              type="button"
+              className="hp-step-btn"
+              aria-label={tempHpNum > 0 ? '扣除临时生命值' : '减少当前生命值'}
+              title={tempHpNum > 0 ? '优先扣除临时生命值' : '减少当前生命值'}
+              disabled={atMin}
+              onClick={() => adjustHp(-1)}
+            >
+              <LuMinus />
+            </button>
+            {fieldNode}
+            <button
+              type="button"
+              className="hp-step-btn"
+              aria-label="增加当前生命值"
+              title="增加当前生命值"
+              disabled={atMax}
+              onClick={() => adjustHp(1)}
+            >
+              <LuPlus />
+            </button>
+          </div>
+        )
+      }
+      return fieldNode
     }
 
     case 'g-computed': {

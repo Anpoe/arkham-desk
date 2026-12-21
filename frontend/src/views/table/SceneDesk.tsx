@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   LuArrowRight,
   LuBookOpen,
@@ -239,6 +239,26 @@ export default function SceneDesk({
     () => (currentScene ? buildSceneBundle(entries, currentScene) : null),
     [entries, currentScene]
   )
+  const entityGridRef = useRef<HTMLDivElement>(null)
+  const [entityMasonry, setEntityMasonry] = useState(false)
+  useEffect(() => {
+    const grid = entityGridRef.current
+    const count = bundle?.entityGroups.length ?? 0
+    if (!grid || count <= 1) {
+      setEntityMasonry(false)
+      return
+    }
+    const update = () => {
+      const width = grid.clientWidth
+      if (!width) return
+      const cols = Math.max(1, Math.floor((width + 12) / (270 + 12)))
+      setEntityMasonry(count > cols)
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [bundle?.entityGroups.length])
 
   const sceneAssets = useMemo(() => {
     if (!bundle || !m.assets?.length) return []
@@ -1410,7 +1430,10 @@ export default function SceneDesk({
                   </h3>
                   <small>已自动合并本场景、事件与所属地点</small>
                 </div>
-                <div className="scene-entity-grid">
+                <div
+                  className={entityMasonry ? 'scene-entity-grid is-masonry' : 'scene-entity-grid'}
+                  ref={entityGridRef}
+                >
                   {bundle.entityGroups.map((group) => (
                     <div className="scene-entity-group" key={group.key}>
                       <div className="scene-section-head">

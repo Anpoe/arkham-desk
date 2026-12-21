@@ -1531,3 +1531,16 @@ table.detail-table {
 :is(.wiki-markdown,.sheet-markdown) h6 {font-size:.95em;color:var(--text-dim)}
 :is(.wiki-markdown,.sheet-markdown) blockquote {border-left:3px solid var(--gold);padding-left:1em;margin:.6em 0}
 :is(.wiki-markdown,.sheet-markdown) pre {overflow:auto;max-width:100%}
+
+.md-highlight { background:color-mix(in srgb,var(--gold) 30%,transparent);color:inherit;border-radius:3px }
+.md-callout { --tone:var(--gold); margin:.65em 0;padding:.55em .9em;border-left:3px solid var(--tone);background:color-mix(in srgb,var(--tone) 8%,transparent);border-radius:4px }
+.md-callout:is(.md-warning,.md-danger,.md-caution) { --tone:var(--danger) }
+.md-callout > :is(summary,strong) { color:var(--tone);font-weight:600 }
+.md-callout summary {cursor:pointer}
+.md-callout > p:first-of-type {margin-top:.35em}
+.md-reader.sheet-markdown {font-size:16px!important;line-height:1.7!important}
+:is(.wiki-markdown,.sheet-markdown) input[type=checkbox]:enabled {cursor:pointer;accent-color:var(--gold)}
+@media (prefers-reduced-motion:no-preference) {
+  .md-callout::details-content {interpolate-size:allow-keywords;block-size:0;overflow:hidden;transition:block-size .18s ease,content-visibility .18s allow-discrete}
+  .md-callout[open]::details-content {block-size:auto}
+}

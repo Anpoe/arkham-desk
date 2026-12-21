@@ -30,6 +30,7 @@ const btnStyle = {
  * Pagination matches what the indexer wrote into the search index, so a search
  * result pointing at page 3 lands on the same page shown here.
  */
+import TextMarkdown from '../TextMarkdown'
 interface TextBookViewerProps {
   book: Schema<'BookDetail'>
   bookId: string
@@ -184,6 +185,13 @@ export default function TextBookViewer({ book, bookId, backPath }: TextBookViewe
         {text === null && !failed ? (
           <div style={{ textAlign: 'center', padding: 40 }}>
             <Spinner size={28} />
+          </div>
+        ) : !failed && book.mime_type === 'text/markdown' ? (
+          <div
+            data-selectable
+            style={{ maxWidth: 760, margin: '0 auto', overflowWrap: 'anywhere' }}
+          >
+            <TextMarkdown text={text ?? ''} className="wiki-markdown md-reader" />
           </div>
         ) : (
           <pre

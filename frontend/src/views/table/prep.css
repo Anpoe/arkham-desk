@@ -166,6 +166,26 @@
   padding: 14px;
   text-align: left;
 }
+.prep .prep-saved [data-module-id] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.prep .prep-saved [data-module-id] img {
+  -webkit-user-drag: none;
+}
+.prep .prep-saved.story-dragging,
+.prep .prep-saved.story-dragging button {
+  cursor: grabbing;
+}
+.prep .prep-saved .module-held {
+  opacity: 0.55;
+}
+.prep .prep-saved .story-drop {
+  color: var(--gold);
+  background: var(--bg-card-hover);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
 .prep .prep-saved strong,
 .prep .entries span {
   overflow: hidden;

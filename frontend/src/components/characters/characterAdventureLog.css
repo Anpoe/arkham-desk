@@ -153,6 +153,11 @@
   display: none;
 }
 
+.adventure-entry-heading:not(:has(h3)) + .wiki-markdown > :is(h1, h2, h3, h4, h5, h6):first-child {
+  position: relative;
+  top: -8px;
+}
+
 .adventure-entry-heading:not(:has(h3)) {
   float: right;
   margin-inline-start: 8px;

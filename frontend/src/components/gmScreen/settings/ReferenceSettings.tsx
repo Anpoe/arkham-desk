@@ -1,3 +1,4 @@
+import MarkdownTools from '../../MarkdownTools'
 import { useTranslation } from 'react-i18next'
 import { LuPlus, LuTrash2 } from 'react-icons/lu'
 import { fieldInput, ghostBtn, iconBtn } from '../../characters/characterStyles'
@@ -16,9 +17,6 @@ export default function ReferenceSettings({ config, onChange }: SettingsProps) {
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
-      <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
-        {t('gmScreen.reference.help')}
-      </p>
       {sections.map((section, index) => (
         <fieldset
           key={section.id}
@@ -42,7 +40,11 @@ export default function ReferenceSettings({ config, onChange }: SettingsProps) {
               <LuTrash2 size={14} aria-hidden="true" />
             </button>
           </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+            <MarkdownTools change={(text) => update(section.id, { text })} />
+          </div>
           <textarea
+            title={t('gmScreen.reference.help')}
             value={section.text}
             maxLength={8000}
             rows={6}

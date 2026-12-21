@@ -797,3 +797,114 @@
     width: auto !important;
   }
 }
+
+.gc-sheet .hp-stepper {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  width: 100%;
+}
+
+.gc-sheet .hp-stepper > .gc-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gc-sheet .hp-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.gc-sheet .hp-step-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .gc-sheet .hp-step-btn:not(:disabled):hover {
+    background: var(--bg-card-hover);
+    border-color: var(--gold-dim);
+    color: var(--gold);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gc-sheet .hp-step-btn {
+    transition:
+      background-color 0.15s var(--ease-out),
+      border-color 0.15s var(--ease-out),
+      color 0.15s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .gc-sheet .hp-step-btn:not(:disabled):active {
+    transform: scale(0.94);
+  }
+}
+
+@media (max-width: 480px) {
+  .gc-sheet .hp-stepper {
+    gap: 2px;
+  }
+  .gc-sheet .hp-step-btn {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 28px;
+  }
+  .gc-sheet .hp-stepper input {
+    padding-inline: 2px !important;
+  }
+}
+
+.gc-sheet .box.hp-merged-box {
+  display: grid;
+  gap: 8px;
+}
+
+.gc-sheet .hp-merged-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+
+.gc-sheet .hp-merged-col {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gc-sheet .hp-merged-temp {
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+}
+
+.gc-sheet .hp-merged-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.gc-sheet .hp-merged-caption {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .gc-sheet .hp-merged-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .gc-sheet .hp-merged-temp {
+    padding-left: 8px;
+  }
+}

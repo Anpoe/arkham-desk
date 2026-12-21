@@ -202,6 +202,9 @@
   align-items: center;
   grid-template-columns: auto auto minmax(0, 1fr) auto minmax(0, 1fr);
 }
+.gc-sheet .gc-tabpanel .battle-dice:has(.hit-dice-card.is-inline) {
+  display: block;
+}
 .gc-sheet .gc-tabpanel :is(.battle-death, .battle-dice) .box-caption {
   grid-area: 1/1;
   padding: 0;
@@ -814,5 +817,188 @@
     order: 1;
     white-space: nowrap;
     margin: 0 !important;
+  }
+}
+
+/* Desktop combat status bar: compact single-column card with unified header and footer */
+.gc-sheet .gc-tabpanel .battle-panel.box.combat-desktop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.combat-desktop > .battle-head {
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+.combat-desktop > .battle-head > strong {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.combat-desktop .battle-head .combat-focus {
+  margin-left: auto;
+  max-width: none;
+  flex: 0 1 auto;
+}
+.combat-desktop .battle-head .combat-focus select {
+  width: 9.5em;
+  min-height: 30px !important;
+  height: 30px !important;
+  font-size: 13px !important;
+}
+.combat-desktop .battle-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+}
+.gc-sheet .combat-desktop .battle-head-actions button {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 10px !important;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.combat-desktop .battle-head-actions :is(.end-combat, .long-rest) svg {
+  color: var(--gold);
+}
+.combat-desktop .battle-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.combat-desktop .battle-counters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.combat-desktop .battle-counters > .battle-line:not(.custom-resource) {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 2px 3px 2px 10px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.combat-desktop .battle-counters > .battle-line:not(.custom-resource) > strong {
+  flex: 0 0 auto;
+  margin-right: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.combat-desktop .battle-counters > .battle-line:not(.custom-resource) > output {
+  min-width: 36px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+}
+.gc-sheet .combat-desktop .battle-counters > .battle-line:not(.custom-resource) > button {
+  min-width: 26px !important;
+  min-height: 26px !important;
+  height: 26px;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 5px;
+  color: var(--text-dim) !important;
+}
+.combat-desktop .battle-counters > .custom-resource {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.combat-desktop .mount-line {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.combat-desktop .mount-line label {
+  flex: 0 0 auto;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.gc-sheet .gc-tabpanel .combat-desktop .mount-line input:not([type='checkbox']) {
+  width: 148px;
+  min-height: 30px !important;
+  height: 30px !important;
+}
+.gc-sheet .combat-desktop .mount-line button {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 10px !important;
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .gc-sheet .combat-desktop .battle-head-actions button:hover,
+  .gc-sheet .combat-desktop .mount-line button:hover {
+    border-color: var(--gold-dim) !important;
+    color: var(--text) !important;
+  }
+  .gc-sheet
+    .combat-desktop
+    .battle-counters
+    > .battle-line:not(.custom-resource)
+    > button:not(:disabled):hover {
+    background: var(--bg-card-hover) !important;
+    color: var(--gold) !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .combat-desktop .battle-head-actions button,
+  .combat-desktop .mount-line button,
+  .combat-desktop .battle-counters > .battle-line:not(.custom-resource) > button {
+    transition:
+      background-color 0.15s var(--ease-out),
+      border-color 0.15s var(--ease-out),
+      color 0.15s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+}
+@media (max-width: 720px) {
+  .combat-desktop .battle-head-actions {
+    padding-left: 0;
+    border-left: none;
+  }
+  .combat-desktop .mount-line {
+    margin-left: 0;
+    flex: 1 1 100%;
+  }
+  .gc-sheet .gc-tabpanel .combat-desktop .mount-line input:not([type='checkbox']) {
+    width: auto;
+    flex: 1;
+    min-width: 100px;
+  }
+}
+
+@media (max-width: 640px) {
+  .character-ai-fill {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    justify-content: center;
+    background: none !important;
+    border: none !important;
+    color: var(--text-dim) !important;
   }
 }

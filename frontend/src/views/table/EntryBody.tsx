@@ -1,6 +1,7 @@
 import StatGroup from './StatGroup'
 import { useState } from 'react'
 import { LuFileText, LuLayoutTemplate, LuPlus, LuX } from 'react-icons/lu'
+import MarkdownTools from '../../components/MarkdownTools'
 import { RecordText } from './records'
 import { MentionTextarea, MonsterEditor, RandomTableEditor } from './StructuredEditors'
 import type { EntrySectionDef } from './prepTemplates'
@@ -122,6 +123,7 @@ export default function EntryBody({
         <div className="record-fact fade-in">
           <RecordText
             text={text || '暂无内容'}
+            change={change}
             entries={entries}
             currentId={currentId}
             onOpen={onOpen}
@@ -246,17 +248,22 @@ export default function EntryBody({
           ))}
         </div>
       ) : (
-        <MentionTextarea
-          entries={entries}
-          currentId={currentId}
-          className="fade-in"
-          aria-label="条目内容"
-          placeholder={template || '记录内容…'}
-          title="输入 @ 引用条目"
-          value={text}
-          rows={10}
-          onChange={change}
-        />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+            <MarkdownTools change={change} />
+          </div>
+          <MentionTextarea
+            entries={entries}
+            currentId={currentId}
+            className="fade-in"
+            aria-label="条目内容"
+            placeholder={template || '记录内容…'}
+            title="输入 @ 引用条目"
+            value={text}
+            rows={10}
+            onChange={change}
+          />
+        </div>
       )}
     </div>
   )

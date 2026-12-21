@@ -180,9 +180,15 @@ export default function BattlePanel({
       },
     ])
   }
-  const maxHp = Number(
-    data.hp_max_temp == null || data.hp_max_temp === '' ? sheet.hp_max : data.hp_max_temp
-  )
+  const baseMaxHp = Number(sheet.hp_max)
+  const tempMaxDelta =
+    data.hp_max_temp == null || data.hp_max_temp === '' ? 0 : Number(data.hp_max_temp)
+  const maxHp =
+    Number.isFinite(baseMaxHp) && Number.isFinite(tempMaxDelta)
+      ? Math.max(0, baseMaxHp + tempMaxDelta)
+      : Number.isFinite(baseMaxHp)
+        ? baseMaxHp
+        : 0
   const spent = String(data.hit_dice_spent ?? '').trim()
   const dice = /^(\d+)(d\d+)?$/i.exec(spent)
   const recovery = Math.max(1, Math.floor(Number(sheet.level || 1) / 2))
@@ -332,9 +338,11 @@ export default function BattlePanel({
   }
   const addResource = change && (
     <button
+      type="button"
       style={compactButton}
       onClick={() => change('battle_resources', [...saved, { name: '', used: 0, cap: 1 }])}
     >
+      {!mobileCombat && <LuPlus />}
       添加资源
     </button>
   )
@@ -362,10 +370,14 @@ export default function BattlePanel({
       )}
     </>
   )
+  const desktopCombat = !spells && !mobileCombat
   return (
     <>
-      <section className="battle-panel box" aria-label={spells ? '法术效果' : '战斗状态'}>
-        <div className="battle-line">
+      <section
+        className={desktopCombat ? 'battle-panel box combat-desktop' : 'battle-panel box'}
+        aria-label={spells ? '法术效果' : '战斗状态'}
+      >
+        <div className={desktopCombat ? 'battle-line battle-head' : 'battle-line'}>
           <strong>{spells ? '法术效果' : '战斗状态'}</strong>
           {!spells && (
             <CombatFocus
@@ -375,6 +387,44 @@ export default function BattlePanel({
               saved={known}
               change={change}
             />
+          )}
+          {desktopCombat && change && (
+            <div className="battle-head-actions">
+              <button
+                className="add-condition"
+                type="button"
+                style={compactButton}
+                onClick={() => add('', '自身')}
+              >
+                <LuPlus />
+                添加状态
+              </button>
+              <button
+                className="end-combat"
+                type="button"
+                style={compactButton}
+                onClick={() => {
+                  setClearAll(false)
+                  setConfirm('end')
+                }}
+              >
+                <LuFlag />
+                结束战斗
+              </button>
+              <button
+                className="long-rest"
+                type="button"
+                style={compactButton}
+                onClick={() => {
+                  setClearAll(false)
+                  setRestoreCustom(false)
+                  setConfirm('rest')
+                }}
+              >
+                <LuMoon />
+                长休
+              </button>
+            </div>
           )}
           {change && (
             <>
@@ -559,7 +609,7 @@ export default function BattlePanel({
             </div>
           )
         })}
-        {!spells && change && (
+        {mobileCombat && !spells && change && (
           <div className="battle-line condition-actions">
             <button
               className="add-condition"
@@ -570,37 +620,22 @@ export default function BattlePanel({
               <LuPlus />
               添加状态
             </button>
-            {mobileCombat && (
-              <>
-                <button
-                  type="button"
-                  style={compactButton}
-                  onClick={() => {
-                    setQuery('')
-                    setPicker('自身')
-                  }}
-                >
-                  自己施法
-                </button>
-                <button type="button" style={compactButton} onClick={() => setPicker('队友')}>
-                  队友施法
-                </button>
-              </>
-            )}
-            {!mobileCombat && (
-              <button
-                style={compactButton}
-                onClick={() => {
-                  setClearAll(false)
-                  setConfirm('end')
-                }}
-              >
-                结束战斗
-              </button>
-            )}
+            <button
+              type="button"
+              style={compactButton}
+              onClick={() => {
+                setQuery('')
+                setPicker('自身')
+              }}
+            >
+              自己施法
+            </button>
+            <button type="button" style={compactButton} onClick={() => setPicker('队友')}>
+              队友施法
+            </button>
           </div>
         )}
-        {!mobileCombat && controls}
+        {desktopCombat && <div className="battle-footer">{controls}</div>}
       </section>
       {!spells && effects.some((e) => e.item_spell_creature) && (
         <section className="battle-panel box summon-panel" aria-label="召唤物">

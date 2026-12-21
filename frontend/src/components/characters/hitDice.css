@@ -1,0 +1,283 @@
+.hit-dice-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  height: 100%;
+  min-width: 0;
+}
+
+.hit-dice-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 auto;
+}
+
+.hit-dice-caption {
+  margin: 0;
+}
+
+.hit-dice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hit-dice-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.hit-dice-die {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.hit-dice-rest-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: var(--text-dim);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hit-dice-rest-btn svg {
+  color: var(--gold);
+}
+
+.hit-dice-rest-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hit-dice-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-deep);
+}
+
+.hit-dice-stepper output {
+  flex: 1;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.hit-dice-stepper output small {
+  margin-left: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.hit-dice-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.hit-dice-step-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hit-dice-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hit-dice-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.hit-dice-card.is-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.hit-dice-card.is-inline .hit-dice-stepper {
+  padding: 2px;
+  gap: 2px;
+}
+
+.hit-dice-card.is-inline .hit-dice-stepper output {
+  min-width: 46px;
+  font-size: 14px;
+}
+
+.hit-dice-card.is-inline .hit-dice-step-btn {
+  width: 26px;
+  height: 26px;
+}
+
+.short-rest-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.short-rest-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-deep);
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.short-rest-stats strong {
+  color: var(--text);
+}
+
+.short-rest-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.short-rest-row > span {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.short-rest-roll-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.short-rest-roll-row input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border-control);
+  border-radius: 7px;
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.short-rest-rolls {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.short-rest-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-deep);
+  font-size: 13px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.short-rest-preview strong {
+  font-size: 15px;
+  color: var(--gold);
+}
+
+.short-rest-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (hover: hover) {
+  .hit-dice-rest-btn:not(:disabled):hover,
+  .hit-dice-edit-btn:hover {
+    border-color: var(--gold-dim);
+    color: var(--text);
+    background: var(--bg-card-hover);
+  }
+  .hit-dice-step-btn:not(:disabled):hover {
+    background: var(--bg-card-hover);
+    color: var(--gold);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hit-dice-rest-btn,
+  .hit-dice-step-btn,
+  .hit-dice-edit-btn {
+    transition:
+      background-color 0.15s var(--ease-out),
+      border-color 0.15s var(--ease-out),
+      color 0.15s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .hit-dice-rest-btn:not(:disabled):active,
+  .hit-dice-step-btn:not(:disabled):active {
+    transform: scale(0.94);
+  }
+}

@@ -124,7 +124,7 @@ it('uses mobile pips for spent points and confirms long rest independently', asy
   const props = { data, sheet: data, entries: {}, schema: {}, spells: false, change }
   const view = render(<BattlePanel {...props} />)
   expect(screen.getByLabelText('坐骑')).toBeInTheDocument()
-  expect(screen.queryByText('长休')).toBeNull()
+  expect(screen.getByText('长休')).toBeInTheDocument()
   expect(screen.queryByLabelText('术法点已用 1')).toBeNull()
   view.rerender(<BattlePanel {...props} mobileCombat />)
   expect(screen.queryByLabelText('坐骑')).toBeNull()

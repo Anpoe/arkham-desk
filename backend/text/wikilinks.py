@@ -122,10 +122,15 @@ def build_target(title: str, page_id: str | None = None, heading: str | None = N
     return out
 
 
+_CODE_RE = re.compile(
+    FENCE_RE.pattern + r"|(?P<ticks>\x60+)[^\x60\n]+?(?P=ticks)", FENCE_RE.flags
+)
+
+
 def _outside_fences(body: str) -> Iterator[tuple[bool, str]]:
     """Split a body into ``(is_fence, text)`` runs, in order, losing nothing."""
     last = 0
-    for m in FENCE_RE.finditer(body):
+    for m in _CODE_RE.finditer(body):
         if m.start() > last:
             yield False, body[last : m.start()]
         yield True, m.group(0)

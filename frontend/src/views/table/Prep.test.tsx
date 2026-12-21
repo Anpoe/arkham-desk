@@ -7,6 +7,74 @@ import { it, expect, vi } from 'vitest'
 import Prep from './Prep'
 import { sections } from './prepImport'
 
+it('files a saved module only after a hold and release over a story', () => {
+  const item: Module = { id: 'm', title: '迷雾', system: 'coc', entries: [], editedAt: 5 }
+  const campaign = { id: 's', name: '海港', campaign: true, books: ['book'], order: ['b'] }
+  const modules = [item, ...['a', 'b', 'book'].map((id) => ({ ...item, id, storyId: 's' }))]
+  const settings = { stories: [campaign, { id: 'c', name: '短篇' }] }
+  const saveSettings = vi.fn()
+  const saveModule = vi.fn()
+  const { container } = render(
+    <MemoryRouter initialEntries={['/prep']}>
+      <Routes>
+        <Route element={<Outlet context={{ modules, settings, saveModule, saveSettings }} />}>
+          <Route path="/prep" element={<Prep />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  )
+  const row = container.querySelector('[data-module-id]')!
+  const story = screen.getByText('海港')
+  const pointer = { pointerId: 1, isPrimary: true, button: 0, clientY: 150 }
+  const hit = vi.fn().mockReturnValue(story)
+  const original = Object.getOwnPropertyDescriptor(document, 'elementFromPoint')
+  Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: hit })
+  vi.useFakeTimers()
+  try {
+    fireEvent.pointerDown(row, pointer)
+    fireEvent.pointerMove(row, { ...pointer, clientY: 100 })
+    vi.advanceTimersByTime(550)
+    fireEvent.pointerUp(row, pointer)
+    expect(saveModule).not.toHaveBeenCalled()
+
+    const hold = () => {
+      fireEvent.pointerDown(row, pointer)
+      vi.advanceTimersByTime(550)
+      expect(row).toHaveClass('module-held')
+    }
+    hold()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.pointerUp(row, pointer)
+    fireEvent.click(row, { detail: 1 })
+    expect(row).toBeVisible()
+    hold()
+    hit.mockReturnValueOnce(null)
+    fireEvent.pointerUp(row, pointer)
+    expect(saveModule).not.toHaveBeenCalled()
+
+    hold()
+    hit.mockReturnValueOnce(screen.getByText('短篇'))
+    fireEvent.pointerUp(row, { ...pointer, clientY: 90 })
+    expect(saveModule).toHaveBeenCalledWith({ ...item, storyId: 'c' }, { preserveEditedAt: true })
+    expect(saveSettings).not.toHaveBeenCalled()
+
+    hold()
+    fireEvent.pointerUp(row, { ...pointer, clientY: 45 })
+    expect(saveModule).toHaveBeenLastCalledWith(
+      { ...item, storyId: 's' },
+      { preserveEditedAt: true }
+    )
+    expect(saveSettings.mock.calls[0][0].stories[0]).toEqual({
+      ...campaign,
+      order: ['b', 'a', 'm'],
+    })
+  } finally {
+    vi.useRealTimers()
+    if (original) Object.defineProperty(document, 'elementFromPoint', original)
+    else Reflect.deleteProperty(document, 'elementFromPoint')
+  }
+})
+
 it('preserves page references when splitting a long source', () => {
   const first = '【第1页】' + 'a'.repeat(24000)
   const parts = sections(first + '【第2页】下一页')

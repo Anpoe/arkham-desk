@@ -474,11 +474,13 @@ export default function WikiView({ campaign, isOwner, onViewingNoteChange }: Wik
     setBulkError('')
   }
 
+  const [savingTask, setSavingTask] = useState(false)
+
   // Quick icon/tint change without entering the full editor. Updates the list
   // (and the open page, if it's the one changed) so the change shows immediately.
   const patchPage = async (
     pageId: string,
-    patch: Pick<Schema<'WikiPageUpdate'>, 'icon' | 'icon_color'>
+    patch: Pick<Schema<'WikiPageUpdate'>, 'icon' | 'icon_color' | 'body'>
   ) => {
     try {
       await campaigns.updateWikiPage(campaign.id, pageId, patch)
@@ -487,7 +489,7 @@ export default function WikiView({ campaign, isOwner, onViewingNoteChange }: Wik
       return
     }
     loadList(selectedId)
-    if (page?.id === pageId) setPage((p) => (p ? { ...p, ...patch } : p))
+    setPage((p) => (p?.id === pageId ? { ...p, ...patch } : p))
   }
   const changeIcon = (pageId: string, icon: string | null) =>
     void patchPage(pageId, { icon: icon || '' })
@@ -1556,6 +1558,14 @@ export default function WikiView({ campaign, isOwner, onViewingNoteChange }: Wik
                   // Below the campaign's h1 and this note's h2.
                   headingLevelOffset={2}
                   body={page.body}
+                  onBodyChange={
+                    page.can_edit && !campaign.is_archived && !savingTask
+                      ? (body) => {
+                          setSavingTask(true)
+                          void patchPage(page.id, { body }).finally(() => setSavingTask(false))
+                        }
+                      : undefined
+                  }
                   campaignId={campaign.id}
                   pages={pages}
                   currentPageId={page.id}

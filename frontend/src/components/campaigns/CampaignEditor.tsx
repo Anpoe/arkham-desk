@@ -1,3 +1,4 @@
+import MarkdownTools from '../MarkdownTools'
 import { useId, useState, useEffect, useRef, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import useDialogFocus from '../../hooks/useDialogFocus'
@@ -193,17 +194,18 @@ export default function CampaignEditor({
         <label htmlFor="campaign-description" style={labelStyle}>
           {t('campaignEditor.descriptionLabel')}
         </label>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+          <MarkdownTools change={(description) => set('description', description)} />
+        </div>
         <textarea
           id="campaign-description"
+          title={t('campaignEditor.descriptionMarkdownHint')}
           value={form.description}
           onChange={(e) => set('description', e.target.value)}
           placeholder={t('campaignEditor.descriptionPlaceholder')}
           rows={3}
           style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }}
         />
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
-          {t('campaignEditor.descriptionMarkdownHint')}
-        </div>
       </div>
 
       <div style={{ marginBottom: 16 }}>

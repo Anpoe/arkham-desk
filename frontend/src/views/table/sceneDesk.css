@@ -1550,3 +1550,14 @@
     transition: none;
   }
 }
+
+.prep .scene-entity-grid.is-masonry {
+  display: block;
+  columns: 270px;
+  column-gap: 12px;
+}
+
+.prep .scene-entity-grid.is-masonry > .scene-entity-group {
+  break-inside: avoid;
+  margin-bottom: 12px;
+}

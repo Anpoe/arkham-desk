@@ -1,19 +1,9 @@
+import { normalizeTables } from '../campaigns/wikiTables'
+import MarkdownTools from '../MarkdownTools'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuMaximize2, LuMinimize2, LuPencil, LuTrash2 } from 'react-icons/lu'
-import {
-  LuBold,
-  LuItalic,
-  LuStrikethrough,
-  LuHeading,
-  LuList,
-  LuQuote,
-  LuX,
-  LuCheck,
-  LuBookOpen,
-  LuEyeOff,
-  LuEye,
-} from 'react-icons/lu'
+import { LuX, LuCheck, LuBookOpen, LuEyeOff, LuEye } from 'react-icons/lu'
 import MarkdownFiles, { useMarkdownFiles } from '../campaigns/MarkdownFiles'
 import GrimoireEmbedPicker from '../campaigns/GrimoireEmbedPicker'
 import WikiMarkdown from '../campaigns/WikiMarkdown'
@@ -101,7 +91,7 @@ export default function CharacterAdventureRecord({
         className="adventure-writer"
         onSubmit={(event) => {
           event.preventDefault()
-          onSave(title, draft)
+          onSave(title, normalizeTables(draft))
           setEditing(false)
         }}
       >
@@ -115,29 +105,7 @@ export default function CharacterAdventureRecord({
             {!preview && (
               <>
                 <div className="md-format">
-                  {(
-                    [
-                      [LuBold, 'bold', '**'],
-                      [LuItalic, 'italic', '_'],
-                      [LuStrikethrough, 'strikethrough', '~~'],
-                      [LuHeading, 'heading', '## '],
-                      [LuList, 'bulletList', '- '],
-                      [LuQuote, 'quote', '> '],
-                    ] as const
-                  ).map(([Icon, label, mark]) => (
-                    <button
-                      type="button"
-
-                      key={label}
-                      title={t('wiki.' + label)}
-                      aria-label={t('wiki.' + label)}
-                      onClick={() =>
-                        insert(mark, mark.endsWith(' ') ? '' : mark, mark.endsWith(' '))
-                      }
-                    >
-                      <Icon size={15} />
-                    </button>
-                  ))}
+                  <MarkdownTools target={input} change={setDraft} compact />
                 </div>
                 <button
                   type="button"
@@ -218,6 +186,7 @@ export default function CharacterAdventureRecord({
               <WikiMarkdown
                 pages={pages}
                 body={draft}
+                onBodyChange={setDraft}
                 campaignId={campaignId}
                 headingLevelOffset={3}
               />
@@ -296,6 +265,7 @@ export default function CharacterAdventureRecord({
             <WikiMarkdown
               pages={pages}
               body={body}
+              onBodyChange={readOnly ? undefined : (next) => onSave(title, normalizeTables(next))}
               campaignId={campaignId}
               headingLevelOffset={3}
             />

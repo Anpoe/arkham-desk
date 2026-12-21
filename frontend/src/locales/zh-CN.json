@@ -5264,7 +5264,7 @@
   },
   "characterProfile": {
     "temporaryMax": "临时上限",
-    "temporaryMaxHint": "填写临时生效的生命值总上限，清空后沿用原上限。",
+    "temporaryMaxHint": "填写临时加减的生命值上限（如 5 或 -5），清空后按原上限计算。",
     "none": "无",
     "linkedArmor": "已获得护甲熟练",
     "knownLanguages": "已获得",

@@ -1,19 +1,8 @@
+import { normalizeTables } from './wikiTables'
+import MarkdownTools from '../MarkdownTools'
 import { useState, useRef, useCallback, useEffect, useId, useMemo, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  LuLink2,
-  LuBookOpen,
-  LuEye,
-  LuEyeOff,
-  LuFileText,
-  LuMap,
-  LuBold,
-  LuItalic,
-  LuStrikethrough,
-  LuHeading,
-  LuList,
-  LuQuote,
-} from 'react-icons/lu'
+import { LuLink2, LuBookOpen, LuEye, LuEyeOff, LuFileText, LuMap } from 'react-icons/lu'
 import { campaigns, type Schema } from '../../api'
 import WikiMarkdown from './WikiMarkdown'
 import MarkdownFiles, { useMarkdownFiles } from './MarkdownFiles'
@@ -32,7 +21,6 @@ import {
   descendantIds,
   toolbarControl,
   toolbarGroup,
-  iconBtn,
   toolbarBtn,
   toolbarBtnActive,
   paneLabel,
@@ -286,37 +274,13 @@ export default function PageEditor({
     [body]
   )
 
-  // Prefix each line touched by the selection with `marker` (e.g. "# ", "- ",
-  // "> "). With nothing selected the current line is prefixed. Toggling off when
-  // every touched line already has the marker keeps the buttons idempotent.
-  const prefixLines = useCallback(
-    (marker: string) => {
-      const ta = bodyRef.current
-      const start = ta?.selectionStart ?? body.length
-      const end = ta?.selectionEnd ?? body.length
-      const lineStart = body.lastIndexOf('\n', start - 1) + 1
-      let lineEnd = body.indexOf('\n', end)
-      if (lineEnd === -1) lineEnd = body.length
-      const block = body.slice(lineStart, lineEnd)
-      const lines = block.split('\n')
-      const allMarked = lines.every((l) => l.startsWith(marker))
-      const next = lines.map((l) => (allMarked ? l.slice(marker.length) : marker + l)).join('\n')
-      setBody((b) => b.slice(0, lineStart) + next + b.slice(lineEnd))
-      requestAnimationFrame(() => {
-        ta?.focus()
-        ta?.setSelectionRange(lineStart, lineStart + next.length)
-      })
-    },
-    [body]
-  )
-
   const save = async () => {
     setSaving(true)
     setError(null)
     try {
       const payload: PagePayload = {
         title: title.trim() || t('wiki.untitled'),
-        body,
+        body: normalizeTables(body),
         icon: icon || '',
         icon_color: iconColor || '',
       }
@@ -482,61 +446,8 @@ export default function PageEditor({
           ))}
         </select>
 
-        <span style={toolbarGroup}>
-          <button
-            type="button"
-            onClick={() => wrapSelection('**', '**')}
-            title={t('wiki.bold')}
-            aria-label={t('wiki.bold')}
-            style={iconBtn}
-          >
-            <LuBold size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => wrapSelection('_', '_')}
-            title={t('wiki.italic')}
-            aria-label={t('wiki.italic')}
-            style={iconBtn}
-          >
-            <LuItalic size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => wrapSelection('~~', '~~')}
-            title={t('wiki.strikethrough')}
-            aria-label={t('wiki.strikethrough')}
-            style={iconBtn}
-          >
-            <LuStrikethrough size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => prefixLines('## ')}
-            title={t('wiki.heading')}
-            aria-label={t('wiki.heading')}
-            style={iconBtn}
-          >
-            <LuHeading size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => prefixLines('- ')}
-            title={t('wiki.bulletList')}
-            aria-label={t('wiki.bulletList')}
-            style={iconBtn}
-          >
-            <LuList size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => prefixLines('> ')}
-            title={t('wiki.quote')}
-            aria-label={t('wiki.quote')}
-            style={iconBtn}
-          >
-            <LuQuote size={14} />
-          </button>
+        <span style={{ ...toolbarGroup, flexWrap: 'wrap' }}>
+          <MarkdownTools target={bodyRef} change={setBody} />
         </span>
 
         {/* Drops the caret between the brackets, which opens the completion
@@ -718,6 +629,7 @@ export default function PageEditor({
                 // campaign's h1 and the note title's h2.
                 headingLevelOffset={2}
                 body={body}
+                onBodyChange={setBody}
                 campaignId={campaign.id}
                 pages={allPages}
                 currentPageId={page?.id ?? null}

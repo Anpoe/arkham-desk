@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import AmountCalcDialog, { CalcButton } from './AmountCalcDialog'
 import { selectStyle } from './CharacterPlacement'
 
 export const thresholds = [
@@ -55,48 +57,77 @@ export function ExperienceProgress({
   onCommit: (value: number) => void
 }) {
   const { t } = useTranslation()
+  const [calcOpen, setCalcOpen] = useState(false)
   const current = levelFor(xp)
   const next = thresholds[current]
+  const commit = (value: number) => {
+    const target = levelFor(value)
+    if (
+      target < current &&
+      !window.confirm(t('advancement.confirm', { level: current, target, xp: value }))
+    ) {
+      return false
+    }
+    onCommit(value)
+    return true
+  }
   return (
     <div className="profession-xp">
       <label title={t('advancement.input')}>
         <span>{t('advancement.total')}</span>
-        <input
-          aria-label={t('advancement.input')}
-          type="number"
-          min={0}
-          max={Number.MAX_SAFE_INTEGER}
-          step={1}
-          readOnly={readOnly}
-
-          defaultValue={xp}
-          key={xp}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') e.currentTarget.blur()
-            if (e.key === 'Escape') {
-              e.currentTarget.value = String(xp)
-              e.currentTarget.blur()
-            }
-          }}
-          onBlur={(e) => {
-            const field = e.currentTarget
-            const value = field.valueAsNumber
-            if (!field.validity.valid || !Number.isSafeInteger(value) || value === xp) {
-              field.value = String(xp)
-              return
-            }
-            const target = levelFor(value)
-            if (
-              target < current &&
-              !window.confirm(t('advancement.confirm', { level: current, target, xp: value }))
-            ) {
-              field.value = String(xp)
-              return
-            }
-            onCommit(value)
-          }}
-        />
+        <span className="calc-input-wrap">
+          <input
+            aria-label={t('advancement.input')}
+            type="number"
+            min={0}
+            max={Number.MAX_SAFE_INTEGER}
+            step={1}
+            readOnly={readOnly}
+            defaultValue={xp}
+            key={xp}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur()
+              if (e.key === 'Escape') {
+                e.currentTarget.value = String(xp)
+                e.currentTarget.blur()
+              }
+            }}
+            onBlur={(e) => {
+              const field = e.currentTarget
+              const value = field.valueAsNumber
+              if (!field.validity.valid || !Number.isSafeInteger(value) || value === xp) {
+                field.value = String(xp)
+                return
+              }
+              if (!commit(value)) field.value = String(xp)
+            }}
+          />
+          {!readOnly && (
+            <CalcButton
+              iconOnly
+              label="计算"
+              title="经验加减计算器"
+              onClick={() => setCalcOpen(true)}
+            />
+          )}
+        </span>
       </label>
+      {calcOpen && (
+        <AmountCalcDialog
+          title="经验计算"
+          targets={[{ key: 'xp', label: t('advancement.total'), current: xp }]}
+          unit="XP"
+          presets={[100, 250, 500, 1000]}
+          previewNote={(nextXp) => {
+            const nextLevel = levelFor(nextXp)
+            if (nextLevel > current) return `升至 ${nextLevel} 级`
+            if (nextLevel < current) return `降至 ${nextLevel} 级`
+            return null
+          }}
+          onApply={(_, nextValue) => commit(nextValue)}
+          onClose={() => setCalcOpen(false)}
+        />
+      )}
       <div className="profession-track">
         <div>
           <strong>

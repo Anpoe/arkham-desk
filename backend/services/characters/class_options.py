@@ -15,7 +15,7 @@ def with_class_options(document: dict[str, Any]) -> dict[str, Any]:
 
     if "hp_max" in fields:
         fields = {
-            "hp_max_temp": {"type": "number", "label": "临时上限", "min": 0},
+            "hp_max_temp": {"type": "number", "label": "临时上限"},
             **fields,
         }
 
