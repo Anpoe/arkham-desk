@@ -49,6 +49,11 @@ def runtime():
     if sys.platform == "darwin" and platform.machine() == "x86_64":
         openssl = subprocess.check_output(["brew", "--prefix", "openssl@3"], text=True).strip()
         os.environ.update(OPENSSL_DIR=openssl, OPENSSL_STATIC="1")
+        # Compile against the original interpreter's headers without shipping them.
+        headers = source / "include/python3.12"
+        if not (headers / "Python.h").is_file():
+            raise FileNotFoundError(headers / "Python.h")
+        os.environ["CPATH"] = os.pathsep.join(filter(None, [str(headers), os.getenv("CPATH")]))
     else:
         install.extend(["--only-binary", ":all:"])
     run(*install, "-r", base, "tesserocr==2.13.0", "imageio-ffmpeg==0.8.2", "psutil==7.2.2",

@@ -53,7 +53,17 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     let resources = app.path().resource_dir()?;
-    let workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let workspace = if cfg!(feature = "live") {
+        // Both stage/panel and target/{debug,release} sit below desktop.
+        std::env::current_exe()?
+            .ancestors()
+            .nth(3)
+            .filter(|dir| dir.join("manager.py").is_file())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")))
+    } else {
+        PathBuf::new()
+    };
     let root = if cfg!(feature = "live") {
         workspace.join("stage/service")
     } else {
