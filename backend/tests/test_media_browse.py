@@ -94,6 +94,24 @@ class TestGroups:
 
 
 class TestFolderListing:
+    def test_virtual_parent_only_contains_escaped_names(self, client, admin_headers):
+        pack = _uid("Virtual")
+        for name in ("Armory", "Tokens", "Other"):
+            make_token(filename=f"{pack}.png", relative_path=f"tokens/{name}/{pack}.png")
+        body = _tokens(client, admin_headers, q=pack, folder="tokens", recursive=True)
+        assert body["total"] == 2
+
+    def test_recursive_pages_respect_folder_boundary(self, client, admin_headers):
+        pack = _uid("Tree")
+        for path in ("a.png", "Sub/b.png", "Sub/Deep/c.png"):
+            make_token(filename=path.split("/")[-1], relative_path=f"tokens/{pack}/{path}")
+        make_token(filename="other.png", relative_path=f"tokens/{pack}2/other.png")
+        params = dict(folder=pack, recursive=True, sort="name")
+        page = _tokens(client, admin_headers, **params, offset=1, limit=2)
+        assert page["total"] == 3
+        assert _names(page) == ["b.png", "c.png"]
+        assert _groups(client, admin_headers, **params)["total"] == 3
+
     def test_lists_only_the_folder_in_natural_order(self, client, admin_headers):
         pack = _uid("Order")
         for n in (10, 2, 1):

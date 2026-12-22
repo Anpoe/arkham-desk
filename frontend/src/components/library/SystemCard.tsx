@@ -1,7 +1,16 @@
 import { useState, type CSSProperties } from 'react'
 import type { IconType } from 'react-icons'
 import { useTranslation } from 'react-i18next'
-import { LuLibrary, LuCheck, LuFolderTree, LuNetwork, LuBuilding2, LuFolder } from 'react-icons/lu'
+import {
+  LuLibrary,
+  LuArrowRight,
+  LuBookOpen,
+  LuCheck,
+  LuFolderTree,
+  LuNetwork,
+  LuBuilding2,
+  LuFolder,
+} from 'react-icons/lu'
 import Tag from '../Tag'
 import FavoriteButton from '../FavoriteButton'
 import LazyImg from '../LazyImg'
@@ -52,6 +61,7 @@ export interface SelectModifiers {
 export interface SystemCardProps {
   system: Schema<'SystemSummary'>
   to: string
+  shelf?: boolean
   compact?: boolean
   list?: boolean
   selectable?: boolean
@@ -62,6 +72,7 @@ export interface SystemCardProps {
 export default function SystemCard({
   system,
   to,
+  shelf = false,
   compact,
   list,
   selectable = false,
@@ -344,25 +355,55 @@ export default function SystemCard({
 
   return (
     <div
+      className={shelf ? 'library-system' : undefined}
+      data-selected={selected || undefined}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      style={{
-        background: selected || hovered ? 'var(--bg-card-hover)' : 'var(--bg-card)',
-        border: `1px solid ${borderColor}`,
-        borderRadius: 12,
-        cursor: 'pointer',
-        transition: 'background-color 0.2s, transform 0.2s, box-shadow 0.2s',
-        transform: hovered && !isSelectable ? 'translateY(-2px)' : 'none',
-        boxShadow: hovered && !isSelectable ? '0 8px 24px var(--shadow)' : 'none',
-        overflow: 'hidden',
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
+      style={
+        shelf
+          ? undefined
+          : {
+              background: selected || hovered ? 'var(--bg-card-hover)' : 'var(--bg-card)',
+              border: `1px solid ${borderColor}`,
+              borderRadius: 12,
+              cursor: 'pointer',
+              transition: 'background-color 0.2s, transform 0.2s, box-shadow 0.2s',
+              transform: hovered && !isSelectable ? 'translateY(-2px)' : 'none',
+              boxShadow: hovered && !isSelectable ? '0 8px 24px var(--shadow)' : 'none',
+              overflow: 'hidden',
+              position: 'relative',
+              display: 'flex',
+              flexDirection: 'column',
+            }
+      }
     >
       {cardLink}
       {isSelectable && checkbox(true)}
-      {coverUrl ? (
+      {shelf ? (
+        <>
+          <svg
+            className="library-dial"
+            viewBox="-110 -110 220 220"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth=".65"
+          >
+            <circle r="104" />
+            <circle r="100" strokeDasharray=".8 3.5633" strokeWidth="5" />
+            <circle r="95" />
+            <circle r="78" />
+            <circle r="54" strokeDasharray="1 3" />
+            <path d="M0 -95 67 67 -95 0 67 -67 0 95 -67 -67 95 0 -67 67Z" />
+            <path d="M0 -78 10 -10 78 0 10 10 0 78 -10 10 -78 0 -10 -10Z M0 -104V104 M-104 0H104" />
+          </svg>
+          <div className="library-art" aria-hidden="true">
+            <span className="library-binding">
+              {coverUrl ? <LazyImg src={coverUrl} alt="" /> : <LuLibrary size={36} />}
+            </span>
+          </div>
+        </>
+      ) : coverUrl ? (
         <div
           className="character-portrait-frame"
           style={{
@@ -410,7 +451,12 @@ export default function SystemCard({
       {!isSelectable && (
         <FavoriteButton type="system" id={system.id} name={displayName} cardHovered={hovered} />
       )}
-      <div style={{ padding: 20, flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div
+        className={shelf ? 'library-system-copy' : undefined}
+        style={
+          shelf ? undefined : { padding: 20, flex: 1, display: 'flex', flexDirection: 'column' }
+        }
+      >
         {containerEyebrow}
         <div
           style={{
@@ -423,7 +469,7 @@ export default function SystemCard({
         >
           <h3
             style={{
-              fontSize: 18,
+              fontSize: shelf ? undefined : 18,
               lineHeight: 1.3,
               flex: '1 1 auto',
               minWidth: 0,
@@ -476,12 +522,12 @@ export default function SystemCard({
 
         <div
           style={{
-            display: 'flex',
+            display: shelf && !system.tags?.length && !system.genres?.length ? 'none' : 'flex',
             flexWrap: 'wrap',
             alignItems: 'flex-end',
             justifyContent: 'space-between',
             gap: '8px 10px',
-            marginTop: 'auto',
+            marginTop: shelf ? undefined : 'auto',
             paddingTop: 8,
           }}
         >
@@ -502,22 +548,33 @@ export default function SystemCard({
               <Tag key={tag} label={tag} />
             ))}
           </div>
-          <span
-            style={{
-              background: 'var(--bg-deep)',
-              border: '1px solid var(--border)',
-              borderRadius: 20,
-              padding: '2px 10px',
-              fontSize: 13,
-              color: 'var(--text-dim)',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-              marginLeft: 'auto',
-            }}
-          >
-            {countLabel}
-          </span>
+          {!shelf && (
+            <span
+              style={{
+                background: 'var(--bg-deep)',
+                border: '1px solid var(--border)',
+                borderRadius: 20,
+                padding: '2px 10px',
+                fontSize: 13,
+                color: 'var(--text-dim)',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                marginLeft: 'auto',
+              }}
+            >
+              {countLabel}
+            </span>
+          )}
         </div>
+        {shelf && (
+          <div className="library-count">
+            {badgeKey ? <BadgeIcon size={16} /> : <LuBookOpen size={16} />}
+            {countLabel}
+            {!isSelectable && (
+              <LuArrowRight className="library-enter" aria-hidden="true" size={19} />
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

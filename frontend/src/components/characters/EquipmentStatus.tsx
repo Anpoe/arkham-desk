@@ -41,6 +41,7 @@ export function equipmentSummary(sheet: ExprContext) {
     )
   }
   if(sheet.cn_mage_armor)add(LuShieldCheck,'法师护甲','13 + 敏捷调整值')
+  if (sheet.cn_defense && Number(sheet.cn_body_count) > 0) add(LuShieldCheck, '防御', '穿着护甲，AC +1')
   if (Number(sheet.cn_body_count) > 1)
     add(LuTriangleAlert, '多件护甲', 'AC 取最高值', '请卸下多余护甲')
   if (sheet.cn_shield || sheet.shield)

@@ -30,6 +30,7 @@ import type { OrderBlock } from './sheetOrder'
 import { LuMinus, LuPlus } from 'react-icons/lu'
 import { CoinCalcControl } from './AmountCalcDialog'
 import HitDiceCard from './HitDiceCard'
+import MobileHpCard from './MobileHpCard'
 import TextMarkdown from '../TextMarkdown'
 
 /**
@@ -661,6 +662,33 @@ function renderNode(node: LayoutNode, ctx: RenderContext): ReactNode {
         />
       )
     }
+  }
+  if (node.attrs?.class?.split(/\s+/).includes('hp-grid') && node.attrs?.class?.split(/\s+/).includes('hp-four')) {
+    const baseMaxRaw = Number(ctx.context.hp_max)
+    const baseMax = Number.isFinite(baseMaxRaw) ? Math.max(0, baseMaxRaw) : 0
+    const tempMaxRaw = ctx.data?.hp_max_temp
+    const tempMaxDelta =
+      tempMaxRaw == null || tempMaxRaw === '' || !Number.isFinite(Number(tempMaxRaw))
+        ? 0
+        : Number(tempMaxRaw)
+    const effectiveMax = Math.max(0, baseMax + tempMaxDelta)
+    const curHp = Math.max(0, Number(ctx.data?.hp_current) || 0)
+    const tmpHp = Math.max(0, Number(ctx.data?.hp_temp) || 0)
+    return createElement(
+      tag,
+      props,
+      <MobileHpCard
+        currentHp={curHp}
+        tempHp={tmpHp}
+        baseMaxHp={baseMax}
+        tempMaxDelta={tempMaxDelta}
+        effectiveMaxHp={effectiveMax}
+        editable={!ctx.readOnly && !!ctx.onChange}
+        onChange={(fieldName, value) => ctx.onChange?.(fieldName, value)}
+      >
+        {renderChildren(node.children, ctx)}
+      </MobileHpCard>
+    )
   }
   if (VOID_TAGS.has(tag)) return createElement(tag, props)
   return createElement(tag, props, renderChildren(node.children, ctx))

@@ -1,8 +1,6 @@
 body {
   font-size: 14px;
-  background:
-    radial-gradient(ellipse at top right, #221d16, transparent 58%),
-    var(--bg-deep);
+  background: radial-gradient(ellipse at top right, #221d16, transparent 58%), var(--bg-deep);
 }
 main {
   max-width: 680px;
@@ -132,9 +130,7 @@ footer button:last-child,
 [data-phase='stopped'] .status i {
   color: var(--text-muted);
 }
-:is([data-phase='waiting'], [data-phase='starting'], [data-phase='stopping'])
-  .status
-  i {
+:is([data-phase='waiting'], [data-phase='starting'], [data-phase='stopping']) .status i {
   animation: breath 1.6s ease-in-out infinite alternate;
 }
 @keyframes breath {
@@ -229,6 +225,10 @@ main > .primary {
   border-bottom: 1px solid var(--border);
   padding: 9px 0;
 }
+.options:has(#cloud-link:not([inert])) {
+  margin: 12px 0 6px;
+  padding: 6px 0;
+}
 .row {
   justify-content: space-between;
   min-height: 46px;
@@ -240,6 +240,100 @@ main > .primary {
 .row svg,
 footer svg {
   color: var(--text-dim);
+}
+.sharing {
+  gap: 6px;
+}
+.sharing > span:first-child {
+  margin-right: auto;
+}
+#lan-offline {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.sharing .code,
+#cloud {
+  padding: 0 4px;
+  color: var(--gold);
+}
+#share-dialog {
+  transform-origin: center 70%;
+}
+.sharing .code {
+  animation: grimoirePanelIn 0.2s var(--ease-out);
+}
+.code b {
+  font-size: 13px;
+  font-weight: 400;
+}
+#lan-code b {
+  font-family: Consolas, monospace;
+}
+#cloud-link {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.2s var(--ease-out),
+    opacity 0.16s;
+}
+#cloud-link[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+#cloud-link > div {
+  overflow: hidden;
+  min-width: 0;
+  padding: 0 4px 0 33px;
+}
+#cloud-link .address {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  line-height: 1.5;
+  color: var(--gold);
+}
+#cloud-link .address:focus-visible {
+  outline-offset: -2px;
+}
+#cloud-url {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#cloud[data-active='true'] {
+  color: var(--text-dim);
+}
+#share-dialog header {
+  justify-content: space-between;
+}
+#share-dialog canvas {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  border-radius: 8px;
+}
+#share-url {
+  text-align: center;
+  margin: 16px 0;
+  font:
+    14px/1.5 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+@media (max-width: 415px) {
+  #lan-code b {
+    display: none;
+  }
+  #lan-code {
+    width: 38px;
+  }
+  #cloud-code {
+    gap: 4px;
+  }
+  #cloud-link > div {
+    padding-left: 4px;
+  }
 }
 [role='switch'] {
   position: relative;

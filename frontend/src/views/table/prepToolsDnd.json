@@ -246,7 +246,7 @@
   },
   "事件": {
     "focus": "world",
-    "purpose": "时间节点、触发条件与动态进度；when 用原文时间，order 按原文排序，关联参与者和地点，注明是否推进反派或派系计划",
+    "purpose": "时间节点、触发条件与动态进度；when 用原文时间，order 按原文排序，关联参与者和地点，注明是否推进反派或派系计划；贯穿多幕或全程的幕后暗线、倒计时、派系追捕设 global: true",
     "fields": [
       "name",
       "text",
@@ -256,7 +256,8 @@
       "links",
       "tags",
       "when",
-      "order"
+      "order",
+      "global"
     ],
     "gated": false,
     "sections": [

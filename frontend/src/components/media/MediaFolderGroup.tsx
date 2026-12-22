@@ -1,3 +1,4 @@
+import FolderCover from './FolderCover'
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -45,6 +46,11 @@ export interface FolderDownload {
 }
 
 export interface MediaFolderGroupProps {
+  actionPaths?: string[]
+  preview?: (folder: string, offset?: number, limit?: number) => Promise<MediaItem[]>
+  previewKey?: string
+  direct?: boolean
+  minColumn?: number
   config: MediaConfig
   folder: string
   subfolders: Record<string, MediaSubfolder>
@@ -124,6 +130,11 @@ const toTracks = (items: MediaItem[]) =>
  * folder itself server-side.
  */
 export default function MediaFolderGroup({
+  actionPaths,
+  preview,
+  previewKey,
+  direct,
+  minColumn,
   config,
   folder,
   subfolders,
@@ -160,7 +171,7 @@ export default function MediaFolderGroup({
   // collection leaves it undefined, and this then answers false for all of them.
   const isFrameFolder = (path: string) => !!frameFolders && frameFolders.has(path)
 
-  const isCollapsed = collapsed.has(folder)
+  const isCollapsed = direct ? false : collapsed.has(folder)
   const name =
     config.collection === 'gallery' && folder === 'char' ? '角色卡' : toTitleCase(label ?? folder)
   // Folder headings sit under the page's h1, or under a letter heading.
@@ -199,182 +210,240 @@ export default function MediaFolderGroup({
 
   const archiveTitle = (suffix: string) => toTitleCase(i18n) + ' — ' + suffix
 
-  return (
-    <div
-      style={{
-        marginBottom: 16,
-        border: '1px solid var(--border)',
-        borderRadius: 10,
-        overflow: 'hidden',
-      }}
-    >
-      {/* Folder header */}
-      <div
-        style={{
-          padding: '12px 20px',
-          background: 'var(--bg-panel)',
-          borderBottom: isCollapsed ? 'none' : '1px solid var(--border)',
+  const actions = (
+    <>
+      {' '}
+      {!bulkMode && onTogglePin && realFolder && (
+        <PinButton name={name} pinned={!!isPinned?.(folder)} onToggle={() => onTogglePin(folder)} />
+      )}
+      {!bulkMode && isAudio && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            playFolder(actionPaths ?? groupsBelow.map((g) => g.path))
+          }}
+          style={zipBtnStyle}
+          title={t('audio.playFolder', { folder: name })}
+          aria-label={t('audio.playFolder', { folder: name })}
+        >
+          <LuPlay size={11} /> {t('audio.player.play')}
+        </button>
+      )}
+      {!bulkMode && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            onDownload?.({
+              title: archiveTitle(name),
+              params: { type: archiveType, folder },
+            })
+          }}
+          style={zipBtnStyle}
+          title={t(`${i18n}.downloadAllInFolder`, { folder: name })}
+          aria-label={t(`${i18n}.downloadAllInFolder`, { folder: name })}
+        >
+          <LuDownload size={11} /> {t(`${i18n}.download`)}
+        </button>
+      )}
+      {!bulkMode && canTag && <RescanButton scope={libraryPathOf(i18n, folder)} />}
+    </>
+  )
+  const options = (
+    <div className="resource-options">
+      {actions}
+      {shelf && <ShelfBadge shelf={shelf} />}
+      {isFrameFolder(folder) && <FramesBadge label={t('tokens.framesFolder')} />}
+      {playError && <p role="alert">{playError}</p>}
+      <FolderTagRow
+        tags={topLevelTags}
+        editing={editingRoot}
+        canTag={canTag}
+        i18n={i18n}
+        resourceType={type}
+        onEdit={() => setEditingRoot(true)}
+        onSave={(tags) => {
+          onSaveFolderTags(folder, tags)
+          setEditingRoot(false)
         }}
-      >
-        {/* Top row: chevron + icon + name + dot leader + count */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          {bulkMode && (
+        onCancel={() => setEditingRoot(false)}
+      />
+    </div>
+  )
+  if (actionPaths) return options
+  if (preview && folderHref) {
+    return (
+      <FolderCover
+        config={config}
+        folder={folder}
+        name={name}
+        count={total}
+        href={folderHref(folder)}
+        preview={preview}
+        previewKey={previewKey}
+        selection={
+          bulkMode ? (
             <FolderCheckbox
               checked={groupFolderChecked}
               indeterminate={groupFolderIndeterminate}
               onChange={() => onToggleFolder(folder, allInGroup)}
             />
-          )}
-          {/* The toggle inside a heading, with the count: each folder is a stop
+          ) : null
+        }
+      >
+        {options}
+      </FolderCover>
+    )
+  }
+  return (
+    <div
+      style={{
+        marginBottom: 16,
+        border: direct && realFolder && !bulkMode ? 'none' : '1px solid var(--border)',
+        borderRadius: 10,
+        overflow: 'hidden',
+      }}
+    >
+      {/* Folder header */}
+      {(!direct || !realFolder || bulkMode) && (
+        <div
+          style={{
+            padding: '12px 20px',
+            background: 'var(--bg-panel)',
+            borderBottom: isCollapsed ? 'none' : '1px solid var(--border)',
+          }}
+        >
+          {/* Top row: chevron + icon + name + dot leader + count */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            {bulkMode && (
+              <FolderCheckbox
+                checked={groupFolderChecked}
+                indeterminate={groupFolderIndeterminate}
+                onChange={() => onToggleFolder(folder, allInGroup)}
+              />
+            )}
+            {/* The toggle inside a heading, with the count: each folder is a stop
               for heading navigation and reads "Dungeons, 12 maps". The button's
               name is the folder's own; aria-expanded says open or shut. */}
-          <Heading
-            style={{
-              ...folderHeading,
-              flex: 1,
-              // On a phone the folder's actions wrap under its name rather
-              // than squeezing the name out of the row.
-              flexBasis: isMobilePhone ? '100%' : undefined,
-              minWidth: 0,
-              gap: 10,
-            }}
-          >
-            <button
-              onClick={() => onToggle(folder)}
-              aria-expanded={!isCollapsed}
+            <Heading
+              style={{
+                ...folderHeading,
+                flex: 1,
+                // On a phone the folder's actions wrap under its name rather
+                // than squeezing the name out of the row.
+                flexBasis: isMobilePhone ? '100%' : undefined,
+                minWidth: 0,
+                gap: 10,
+              }}
+            >
+              <button
+                disabled={direct}
+                onClick={() => onToggle(folder)}
+                aria-expanded={!isCollapsed}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: 0,
+                  flex: 1,
+                  minWidth: 0,
+                  overflow: 'hidden',
+                }}
+              >
+                {direct ? null : isCollapsed ? (
+                  <LuChevronRight size={16} color="var(--gold-dim)" style={{ flexShrink: 0 }} />
+                ) : (
+                  <LuChevronDown size={16} color="var(--gold-dim)" style={{ flexShrink: 0 }} />
+                )}
+                <LuFolder size={16} color="var(--gold-dim)" style={{ flexShrink: 0 }} />
+                <span
+                  style={{
+                    fontSize: 18,
+                    color: 'var(--gold-dim)',
+                    fontFamily: 'Cinzel, serif',
+                    fontWeight: 600,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {name}
+                </span>
+                {isFrameFolder(folder) && <FramesBadge label={t('tokens.framesFolder')} />}
+                {shelf && <ShelfBadge shelf={shelf} />}
+                {!isMobilePhone && (
+                  <span
+                    style={{
+                      flex: 1,
+                      borderBottom: '1px dotted var(--border)',
+                      margin: '0 8px',
+                      minWidth: 16,
+                    }}
+                  />
+                )}
+              </button>
+              <span style={{ fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 }}>
+                {t(`${i18n}.${countKey}`, { count: total })}
+              </span>
+            </Heading>
+            {!bulkMode && folderHref && realFolder && (
+              <Link
+                to={folderHref(folder)}
+                style={zipBtnStyle as LinkStyle}
+                aria-label={t('folderNav.open', { folder: name })}
+              >
+                <LuFolderOpen size={11} aria-hidden="true" /> {t('folderNav.openShort')}
+              </Link>
+            )}
+            {actions}
+          </div>
+          {playError && (
+            <p
+              role="alert"
+              style={{ margin: '8px 0 0', paddingLeft: 52, fontSize: 13, color: 'var(--danger)' }}
+            >
+              {playError}
+            </p>
+          )}
+
+          {/* Tags row (desktop only — mobile shows tags below when expanded) */}
+          {!bulkMode && !isMobilePhone && (
+            <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 10,
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                padding: 0,
-                flex: 1,
-                minWidth: 0,
-                overflow: 'hidden',
+                gap: 4,
+                flexWrap: 'wrap',
+                marginTop: 8,
+                paddingLeft: 52,
               }}
             >
-              {isCollapsed ? (
-                <LuChevronRight size={16} color="var(--gold-dim)" style={{ flexShrink: 0 }} />
-              ) : (
-                <LuChevronDown size={16} color="var(--gold-dim)" style={{ flexShrink: 0 }} />
-              )}
-              <LuFolder size={16} color="var(--gold-dim)" style={{ flexShrink: 0 }} />
-              <span
-                style={{
-                  fontSize: 18,
-                  color: 'var(--gold-dim)',
-                  fontFamily: 'Cinzel, serif',
-                  fontWeight: 600,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {name}
-              </span>
-              {isFrameFolder(folder) && <FramesBadge label={t('tokens.framesFolder')} />}
-              {shelf && <ShelfBadge shelf={shelf} />}
-              {!isMobilePhone && (
-                <span
-                  style={{
-                    flex: 1,
-                    borderBottom: '1px dotted var(--border)',
-                    margin: '0 8px',
-                    minWidth: 16,
-                  }}
-                />
-              )}
-            </button>
-            <span style={{ fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 }}>
-              {t(`${i18n}.${countKey}`, { count: total })}
-            </span>
-          </Heading>
-          {!bulkMode && folderHref && realFolder && (
-            <Link
-              to={folderHref(folder)}
-              style={zipBtnStyle as LinkStyle}
-              aria-label={t('folderNav.open', { folder: name })}
-            >
-              <LuFolderOpen size={11} aria-hidden="true" /> {t('folderNav.openShort')}
-            </Link>
+              <FolderTagRow
+                tags={topLevelTags}
+                editing={editingRoot}
+                canTag={canTag}
+                i18n={i18n}
+                resourceType={type}
+                onEdit={() => setEditingRoot(true)}
+                onSave={(newTags) => onSaveFolderTags(folder, newTags)}
+                onCancel={() => setEditingRoot(false)}
+              />
+            </div>
           )}
-          {!bulkMode && onTogglePin && realFolder && (
-            <PinButton
-              name={name}
-              pinned={!!isPinned?.(folder)}
-              onToggle={() => onTogglePin(folder)}
-            />
-          )}
-          {!bulkMode && isAudio && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                playFolder(groupsBelow.map((g) => g.path))
-              }}
-              style={zipBtnStyle}
-              title={t('audio.playFolder', { folder: name })}
-              aria-label={t('audio.playFolder', { folder: name })}
-            >
-              <LuPlay size={11} /> {t('audio.player.play')}
-            </button>
-          )}
-          {!bulkMode && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                onDownload?.({
-                  title: archiveTitle(name),
-                  params: { type: archiveType, folder },
-                })
-              }}
-              style={zipBtnStyle}
-              title={t(`${i18n}.downloadAllInFolder`, { folder: name })}
-              aria-label={t(`${i18n}.downloadAllInFolder`, { folder: name })}
-            >
-              <LuDownload size={11} /> {t(`${i18n}.download`)}
-            </button>
-          )}
-          {!bulkMode && canTag && <RescanButton scope={libraryPathOf(i18n, folder)} />}
         </div>
-        {playError && (
-          <p
-            role="alert"
-            style={{ margin: '8px 0 0', paddingLeft: 52, fontSize: 13, color: 'var(--danger)' }}
-          >
-            {playError}
-          </p>
-        )}
-
-        {/* Tags row (desktop only — mobile shows tags below when expanded) */}
-        {!bulkMode && !isMobilePhone && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-              flexWrap: 'wrap',
-              marginTop: 8,
-              paddingLeft: 52,
-            }}
-          >
-            <FolderTagRow
-              tags={topLevelTags}
-              editing={editingRoot}
-              canTag={canTag}
-              i18n={i18n}
-              resourceType={type}
-              onEdit={() => setEditingRoot(true)}
-              onSave={(newTags) => onSaveFolderTags(folder, newTags)}
-              onCancel={() => setEditingRoot(false)}
-            />
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Subfolders + items */}
       {!isCollapsed && (
-        <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 24 }}>
-          {isMobilePhone && !bulkMode && (
+        <div
+          style={{
+            padding: direct && realFolder && !bulkMode ? 0 : '16px 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 24,
+          }}
+        >
+          {isMobilePhone && !bulkMode && (!direct || !realFolder) && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               <FolderTagRow
                 tags={topLevelTags}
@@ -539,7 +608,7 @@ export default function MediaFolderGroup({
                       )}
                     </div>
                     {/* Tags row (mobile only) */}
-                    {isMobilePhone && !bulkMode && (
+                    {isMobilePhone && !bulkMode && (!direct || !realFolder) && (
                       <div
                         style={{
                           marginTop: 6,
@@ -563,7 +632,7 @@ export default function MediaFolderGroup({
                       </div>
                     )}
                   </div>
-                ) : (
+                ) : direct ? null : (
                   <div style={{ marginBottom: 12 }} />
                 )}
 
@@ -571,7 +640,7 @@ export default function MediaFolderGroup({
                   <>
                     <VirtualGrid
                       items={subItems}
-                      minColumn={parseInt(config.gridMin[cardSize], 10)}
+                      minColumn={minColumn ?? parseInt(config.gridMin[cardSize], 10)}
                       gap={list ? 8 : config.gridGap}
                       list={list}
                       renderItem={(item) => (

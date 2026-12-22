@@ -2,7 +2,7 @@ import { it, vi, expect } from 'vitest'
 import { fireEvent, render } from '@testing-library/react'
 import { useJournalSort, moveItem } from './useJournalSort'
 
-it('long press moves groups or entries, early scrolling cancels', () => {
+it('long press moves groups, only entry handles drag immediately', () => {
   vi.useFakeTimers()
   try {
     const move = vi.fn()
@@ -12,7 +12,9 @@ it('long press moves groups or entries, early scrolling cancels', () => {
         <div ref={ref}>
           <details open data-group="a">
             <summary>A</summary>
-            <article data-entry="x">X</article>
+            <article data-entry="x">
+              X<button data-journal-handle>Move</button>
+            </article>
             <article data-entry="y">Y</article>
           </details>
           <details data-group="b">
@@ -35,8 +37,7 @@ it('long press moves groups or entries, early scrolling cancels', () => {
     vi.advanceTimersByTime(410)
     fireEvent.touchEnd(window)
     expect(move).toHaveBeenCalledTimes(1)
-    start()
-    vi.advanceTimersByTime(410)
+    fireEvent.touchStart(getByText('Move'), { touches: [{ clientX: 0, clientY: 0 }] })
     drag()
     fireEvent.touchEnd(window)
     expect(move).toHaveBeenLastCalledWith('a', 'x', 'y')

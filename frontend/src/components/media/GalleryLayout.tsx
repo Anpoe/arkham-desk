@@ -1,3 +1,4 @@
+import OpenFolder from '../OpenFolder'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
@@ -13,14 +14,18 @@ import BulkActionBar from '../BulkActionBar'
 import LoadMoreSentinel from '../LoadMoreSentinel'
 import Spinner from '../Spinner'
 import BulkToggleButton from '../BulkToggleButton'
-import ViewModeToggle from '../ViewModeToggle'
+import { LuEllipsis } from 'react-icons/lu'
+import { createPortal } from 'react-dom'
+import CharacterDialog from '../characters/CharacterDialog'
+import ResourceTree from './ResourceTree'
+import useIsMobile from '../../hooks/useIsMobile'
+import useSessionState from '../../hooks/useSessionState'
 import SortFilterBar from '../library/SortFilterBar'
 import type { SortFilterState } from '../library/SortFilterBar'
 import SearchInput from '../library/SearchInput'
 import IndexedLayout from '../thumbIndex/IndexedLayout'
 import ThumbIndex from '../thumbIndex/ThumbIndex'
 import FolderPath from '../folders/FolderPath'
-import PinnedStrip from '../pins/PinnedStrip'
 import PinButton from '../pins/PinButton'
 import usePins, { type PinCollection } from '../../hooks/usePins'
 import useSlashToSearch from '../../hooks/useSlashToSearch'
@@ -98,6 +103,18 @@ export default function GalleryLayout({
   const { t, i18n: i18next } = useTranslation()
   const { i18n, icon: Icon, emptyKey, emptyFilterKey, countKey } = config
   const { bulkMode } = gallery.bulk
+  const mobile = useIsMobile(1024)
+  const [side, setSide] = useSessionState('grimoire:resource-tree-visible', true)
+  const [actionFolder, showActions] = useState<string | null>(null)
+  const [drawer, setDrawer] = useState(false)
+  const shown = mobile ? drawer : side
+  const showTree = mobile ? setDrawer : setSide
+  const [size, resize] = useSessionState(
+    config.sessionKey + ':size',
+    parseInt(config.gridMin[gallery.cardSize], 10)
+  )
+  const [folderSize, resizeFolders] = useSessionState('resource-folder-size', mobile ? 150 : 210)
+  const coverSize = gallery.grouped ? folderSize : size
   const lang = i18next?.language
   const openFolder = gallery.folder
   const folderName = openFolder ? toTitleCase(openFolder.split('/').pop() || openFolder) : null
@@ -203,10 +220,16 @@ export default function GalleryLayout({
   const renderGroup = (
     [folder, subfolders, name]: FolderEntry<MediaItem>,
     level: 2 | 3,
-    own = false
+    own = false,
+    actionPaths?: string[]
   ) => (
     <MediaFolderGroup
-      key={folder}
+      key={JSON.stringify([folder, gallery.filterKey])}
+      actionPaths={actionPaths}
+      preview={!own && folder !== ROOT_FOLDER ? gallery.previewFolder : undefined}
+      previewKey={gallery.filterKey}
+      direct={own || folder === ROOT_FOLDER}
+      minColumn={coverSize}
       config={config}
       folder={folder}
       label={own ? t('folderNav.here', { folder: toTitleCase(name) }) : name}
@@ -277,7 +300,7 @@ export default function GalleryLayout({
       <div
         style={{
           padding: 'clamp(20px, 4vw, 32px) clamp(16px, 4vw, 40px)',
-          maxWidth: 1400,
+          maxWidth: 1640,
           width: '100%',
           margin: '0 auto',
           boxSizing: 'border-box',
@@ -286,7 +309,7 @@ export default function GalleryLayout({
       >
         <div
           style={{
-            marginBottom: 32,
+            marginBottom: 16,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
@@ -312,6 +335,16 @@ export default function GalleryLayout({
               >
                 {folderName ?? title}
               </h1>
+              {openFolder && !bulkMode && (
+                <button
+                  className="resource-current-options"
+                  title={t('resourceBrowser.actions')}
+                  aria-label={t('resourceBrowser.actions')}
+                  onClick={() => showActions(openFolder)}
+                >
+                  <LuEllipsis size={18} />
+                </button>
+              )}
               {openShelf && <ShelfBadge shelf={openShelf} />}
               {openFolder && !bulkMode && (
                 <PinButton
@@ -333,8 +366,10 @@ export default function GalleryLayout({
                 fontStyle: 'italic',
               }}
             >
-              {openFolder && gallery.grouped
-                ? t(`${i18n}.${countKey}`, { count: folderTotal })
+              {openFolder
+                ? t(`${i18n}.${countKey}`, {
+                    count: gallery.grouped ? folderTotal : (gallery.flatTotal ?? 0),
+                  })
                 : subtitle}
             </p>
           </div>
@@ -364,7 +399,15 @@ export default function GalleryLayout({
                 style={undefined}
               />
             )}
-            <GalleryToolbar config={config} gallery={gallery} leading={headerActions} />
+            <GalleryToolbar
+              config={config}
+              gallery={gallery}
+              leading={headerActions}
+              shown={shown}
+              toggle={() => showTree(!shown)}
+              size={coverSize}
+              resize={gallery.grouped ? resizeFolders : resize}
+            />
           </div>
         </div>
 
@@ -373,21 +416,6 @@ export default function GalleryLayout({
             {folderTagError}
           </p>
         )}
-
-        <PinnedStrip
-          label={t('pins.foldersLabel', { collection: rootLabel })}
-          links={pins.pins.map((pin) => {
-            const parts = pin.target.split('/')
-            const last = parts.pop() || pin.target
-            return {
-              pin,
-              label: toTitleCase(last),
-              detail: parts.length ? parts.map((p) => toTitleCase(p)).join(' › ') : undefined,
-              to: folderHref(pin.target),
-            }
-          })}
-          onUnpin={(pin) => void pins.toggle(pin.target)}
-        />
 
         {/* Single sticky toolbar row: sort + filters on the left, multi-select
             and view-mode on the right (#255). Stays mounted in bulk mode so the
@@ -431,11 +459,8 @@ export default function GalleryLayout({
                   style={undefined}
                 />
               )}
-              <ViewModeToggle
-                mode={gallery.viewMode}
-                onCycle={gallery.cycleViewMode}
-                style={undefined}
-              />
+
+              <OpenFolder section={config.collection} />
             </>
           }
         />
@@ -446,118 +471,160 @@ export default function GalleryLayout({
           </p>
         )}
 
-        {/* Grouped by folder (default) or a single flat sorted grid. Grouped,
-            a long run of folders gets letter headings and the thumb index;
-            opened at a folder, that folder's own items come first. */}
-        {gallery.grouped ? (
-          <>
-            {gallery.ownFolder && renderGroup(gallery.ownFolder, 2, true)}
-            <IndexedLayout
-              items={folderEntries}
-              enabled
-              keyOf={([folder, , name]) => (folder === ROOT_FOLDER ? '#' : indexLetter(name, lang))}
-              nameOf={([, , name]) => toTitleCase(name)}
-              unitsOf={([, subfolders]) =>
-                Object.values(subfolders).reduce((n, sub) => n + sub.count, 0)
-              }
-              scope={config.collection}
-              railLabel={t('thumbIndex.jumpFolders')}
-              describe={describeFolders}
-              renderItems={(entries, anchorOf) =>
-                entries.map((entry) => (
-                  <div key={entry[0]} {...anchorOf(entry)}>
-                    {renderGroup(entry, 2)}
-                  </div>
-                ))
-              }
-              version={gallery.collapsed}
-            />
-          </>
-        ) : (
-          gallery.flatItems.length > 0 && (
-            <div className={flatRail ? 'indexed-layout' : undefined}>
-              <div ref={flatWrapRef} className={flatRail ? 'indexed-layout__list' : undefined}>
-                {gallery.flatHasEarlier && (
-                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-                    <button
-                      type="button"
-                      onClick={gallery.loadEarlierFlat}
-                      disabled={gallery.flatLoading}
+        {actionFolder &&
+          createPortal(
+            <CharacterDialog title={actionFolder} maxWidth={440} onClose={() => showActions(null)}>
+              {renderGroup(
+                [actionFolder, {}, actionFolder.split('/').pop()!],
+                2,
+                false,
+                (gallery.groups?.groups ?? [])
+                  .filter((g) => g.path === actionFolder || g.path.startsWith(actionFolder + '/'))
+                  .map((g) => g.path)
+              )}
+            </CharacterDialog>,
+            document.body
+          )}
+        <ResourceTree
+          pins={pins}
+          actions={bulkMode ? undefined : showActions}
+          shown={shown}
+          close={() => showTree(false)}
+          collection={config.collection}
+          mobile={mobile}
+          groups={gallery.groups}
+          href={folderHref}
+          folder={openFolder}
+        >
+          <div
+            key={gallery.grouped ? 'folders' : gallery.list ? 'list' : 'gallery'}
+            className="fade-in"
+          >
+            {gallery.grouped ? (
+              <>
+                {gallery.ownFolder && renderGroup(gallery.ownFolder, 2, true)}
+                <IndexedLayout
+                  items={folderEntries}
+                  enabled
+                  keyOf={([folder, , name]) =>
+                    folder === ROOT_FOLDER ? '#' : indexLetter(name, lang)
+                  }
+                  nameOf={([, , name]) => toTitleCase(name)}
+                  unitsOf={([, subfolders]) =>
+                    Object.values(subfolders).reduce((n, sub) => n + sub.count, 0)
+                  }
+                  scope={config.collection}
+                  railLabel={t('thumbIndex.jumpFolders')}
+                  describe={describeFolders}
+                  renderItems={(entries, anchorOf) => (
+                    <div
+                      className="resource-covers"
                       style={{
-                        padding: '6px 14px',
-                        borderRadius: 6,
-                        fontSize: 13,
-                        background: 'var(--bg-card)',
-                        border: '1px solid var(--border)',
-                        color: 'var(--text-dim)',
+                        gridTemplateColumns:
+                          'repeat(auto-fill,minmax(min(100%,' + folderSize + 'px),1fr))',
                       }}
                     >
-                      {t('thumbIndex.showEarlier', { count: gallery.flatStart })}
-                    </button>
-                  </div>
-                )}
-                <VirtualGrid
-                  items={flatItems}
-                  minColumn={parseInt(config.gridMin[gallery.cardSize], 10)}
-                  gap={gallery.list ? 8 : config.gridGap}
-                  list={gallery.list}
-                  indexOffset={gallery.flatStart}
-                  setSize={gallery.flatTotal ?? undefined}
-                  onFirstVisible={setFirstVisible}
-                  handleRef={gridRef}
-                  renderItem={(item) => (
-                    <MediaCard
-                      key={item.id}
-                      config={config}
-                      item={item}
-                      bulkMode={bulkMode}
-                      selected={gallery.selectedIds?.has(item.id)}
-                      onToggle={(mods: { shift?: boolean; meta?: boolean }) =>
-                        gallery.toggleSelect(item.id, mods)
-                      }
+                      {entries.map((entry) => (
+                        <div
+                          key={entry[0]}
+                          style={entry[0] === ROOT_FOLDER ? { gridColumn: '1/-1' } : undefined}
+                          {...anchorOf(entry)}
+                        >
+                          {renderGroup(entry, 2)}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  version={gallery.collapsed}
+                />
+              </>
+            ) : (
+              gallery.flatItems.length > 0 && (
+                <div className={flatRail ? 'indexed-layout' : undefined}>
+                  <div ref={flatWrapRef} className={flatRail ? 'indexed-layout__list' : undefined}>
+                    {gallery.flatHasEarlier && (
+                      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+                        <button
+                          type="button"
+                          onClick={gallery.loadEarlierFlat}
+                          disabled={gallery.flatLoading}
+                          style={{
+                            padding: '6px 14px',
+                            borderRadius: 6,
+                            fontSize: 13,
+                            background: 'var(--bg-card)',
+                            border: '1px solid var(--border)',
+                            color: 'var(--text-dim)',
+                          }}
+                        >
+                          {t('thumbIndex.showEarlier', { count: gallery.flatStart })}
+                        </button>
+                      </div>
+                    )}
+                    <VirtualGrid
+                      items={flatItems}
+                      minColumn={size}
+                      gap={gallery.list ? 8 : config.gridGap}
                       list={gallery.list}
+                      indexOffset={gallery.flatStart}
+                      setSize={gallery.flatTotal ?? undefined}
+                      onFirstVisible={setFirstVisible}
+                      handleRef={gridRef}
+                      renderItem={(item) => (
+                        <MediaCard
+                          key={item.id}
+                          config={config}
+                          item={item}
+                          bulkMode={bulkMode}
+                          selected={gallery.selectedIds?.has(item.id)}
+                          onToggle={(mods: { shift?: boolean; meta?: boolean }) =>
+                            gallery.toggleSelect(item.id, mods)
+                          }
+                          list={gallery.list}
+                        />
+                      )}
+                    />
+                    {/* The flat list pages in as its end scrolls near (issue #221). */}
+                    {gallery.flatLoading && (
+                      <div style={{ display: 'flex', justifyContent: 'center', padding: 16 }}>
+                        <Spinner size={20} />
+                      </div>
+                    )}
+                    <LoadMoreSentinel
+                      active={gallery.flatHasMore && !gallery.flatLoading}
+                      count={gallery.flatItems.length}
+                      onVisible={gallery.loadMoreFlat}
+                    />
+                  </div>
+                  {flatRail && (
+                    <ThumbIndex
+                      entries={flatEntries}
+                      current={flatCurrent}
+                      onJump={jumpFlat}
+                      label={t('thumbIndex.jumpItems', { collection: rootLabel })}
+                      describe={(tab) => t(`${i18n}.${countKey}`, { count: tab.count })}
+                      formatLabel={flatLabel}
+                      scope={`${config.collection}-flat`}
                     />
                   )}
-                />
-                {/* The flat list pages in as its end scrolls near (issue #221). */}
-                {gallery.flatLoading && (
-                  <div style={{ display: 'flex', justifyContent: 'center', padding: 16 }}>
-                    <Spinner size={20} />
-                  </div>
-                )}
-                <LoadMoreSentinel
-                  active={gallery.flatHasMore && !gallery.flatLoading}
-                  count={gallery.flatItems.length}
-                  onVisible={gallery.loadMoreFlat}
-                />
-              </div>
-              {flatRail && (
-                <ThumbIndex
-                  entries={flatEntries}
-                  current={flatCurrent}
-                  onJump={jumpFlat}
-                  label={t('thumbIndex.jumpItems', { collection: rootLabel })}
-                  describe={(tab) => t(`${i18n}.${countKey}`, { count: tab.count })}
-                  formatLabel={flatLabel}
-                  scope={`${config.collection}-flat`}
-                />
-              )}
-            </div>
-          )
-        )}
+                </div>
+              )
+            )}
 
-        {gallery.noItems && (
-          <div style={{ textAlign: 'center', padding: 60, color: 'var(--text-muted)' }}>
-            <Icon size={48} style={{ marginBottom: 16, opacity: 0.3 }} />
-            <p>
-              {gallery.favOnly
-                ? t('favorites.noFavoritesInView')
-                : gallery.filter
-                  ? t(`${i18n}.${emptyFilterKey}`)
-                  : t(`${i18n}.${emptyKey}`)}
-            </p>
+            {gallery.noItems && (
+              <div style={{ textAlign: 'center', padding: 60, color: 'var(--text-muted)' }}>
+                <Icon size={48} style={{ marginBottom: 16, opacity: 0.3 }} />
+                <p>
+                  {gallery.favOnly
+                    ? t('favorites.noFavoritesInView')
+                    : gallery.filter
+                      ? t(`${i18n}.${emptyFilterKey}`)
+                      : t(`${i18n}.${emptyKey}`)}
+                </p>
+              </div>
+            )}
           </div>
-        )}
+        </ResourceTree>
       </div>
 
       {bulkMode && (

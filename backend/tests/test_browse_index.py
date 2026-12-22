@@ -89,15 +89,15 @@ class TestNameIndex:
             ("A", 3, 1),
         ]
 
-    def test_a_label_seen_again_gets_its_own_key(self, client, admin_headers):
-        # "~" sorts after every letter, so symbols land in two separate runs.
+    def test_pinyin_and_latin_names_share_one_run(self, client, admin_headers):
+        # Punctuation stays together even when its code point follows Z.
         folder = _folder()
-        _tokens(folder, "(a).png", "kobold.png", "~tilde.png")
+        _tokens(folder, "(a).png", "kobold.png", "~tilde.png", "凯旋.png", "森林.png")
         entries = _index(client, admin_headers, folder=folder, sort="name")
         assert [(e["key"], e["label"]) for e in entries] == [
             ("#", "#"),
             ("K", "K"),
-            ("#~1", "#"),
+            ("S", "S"),
         ]
 
     def test_follows_the_filters(self, client, admin_headers):

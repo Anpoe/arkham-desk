@@ -136,6 +136,30 @@ describe('GalleryLayout', () => {
     expect(screen.getByText('Battle maps')).toHaveAttribute('aria-live', 'polite')
   })
 
+  it('navigates from the right directory and aggregates exact folder counts', () => {
+    const gallery = makeGallery({
+      groups: {
+        total: 6,
+        groups: [
+          { path: 'Pack', count: 2 },
+          { path: 'Pack/Cave', count: 3 },
+          { path: 'Other', count: 1 },
+        ],
+      },
+    })
+    render(<GalleryLayout {...baseProps({ gallery })} />, '/maps?sort=name')
+    const tree = within(screen.getByRole('navigation', { name: 'Folders' }))
+    expect(tree.getByRole('link', { name: 'Pack 5' })).toHaveAttribute(
+      'href',
+      '/maps?sort=name&folder=Pack'
+    )
+    fireEvent.click(tree.getByRole('button', { name: 'Pack' }))
+    expect(tree.getByRole('link', { name: 'Cave 3' })).toHaveAttribute(
+      'href',
+      '/maps?sort=name&folder=Pack%2FCave'
+    )
+  })
+
   it('renders title, subtitle, toolbar, and folder groups when grouped', () => {
     render(<GalleryLayout {...baseProps()} />)
     expect(screen.getByRole('heading', { name: 'Maps' })).toBeInTheDocument()
@@ -383,13 +407,22 @@ describe('GalleryLayout', () => {
 
     it('shows the pinned folders, each linking to its page', () => {
       pinState.pins = [{ id: 'p1', collection: 'maps', target: 'Czepeku/Night' }]
-      render(<GalleryLayout {...baseProps()} />)
-      const strip = screen.getByRole('navigation', { name: 'Pinned folders in Maps' })
-      expect(within(strip).getByRole('link', { name: /Night/ })).toHaveAttribute(
-        'href',
-        '/maps?folder=Czepeku%2FNight'
-      )
-      fireEvent.click(within(strip).getByRole('button', { name: 'Unpin Night' }))
+      const gallery = makeGallery({
+        groups: {
+          total: 5,
+          groups: [
+            { path: 'Czepeku/Night', count: 3 },
+            { path: 'Czepeku/Day', count: 2 },
+          ],
+        },
+      })
+      render(<GalleryLayout {...baseProps({ gallery })} />)
+      const tree = within(screen.getByRole('navigation', { name: 'Folders' }))
+      fireEvent.click(tree.getByRole('button', { name: 'Czepeku' }))
+      const night = tree.getByRole('link', { name: 'Night 3' })
+      expect(tree.getAllByRole('link')[1]).toBe(night)
+      expect(night).toHaveAttribute('href', '/maps?folder=Czepeku%2FNight')
+      fireEvent.click(tree.getByRole('button', { name: 'Unpin Night' }))
       expect(pinState.toggle).toHaveBeenCalledWith('Czepeku/Night')
     })
 

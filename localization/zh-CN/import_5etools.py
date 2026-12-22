@@ -38,11 +38,40 @@ def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
+MARKERS = {
+    'h': '命中：', 'hom': '命中或未命中：', 'recharge': '充能（6）',
+    'actSaveFail': '豁免失败：', 'actSaveSuccess': '豁免成功：',
+    'actSaveSuccessOrFail': '无论豁免成功与否：',
+    'hitYourSpellAttack': '你的法术攻击调整值', 'dcYourSpellSave': '你的法术豁免DC',
+}
+ATTRIBUTES = dict(zip(ABILITY, ('力量', '敏捷', '体质', '智力', '感知', '魅力')))
+ATTRIBUTES['施法'] = '施法属性'
+
+
+def ability_formula(node):
+    name = node.get('name', '')
+    label = {'Ki': '气', '纪律': '灵能'}.get(name, name)
+    attrs = node.get('attributes') or []
+    if not attrs or any(a not in ATTRIBUTES for a in attrs):
+        return name
+    ability = '或'.join(ATTRIBUTES[a] for a in attrs)
+    terms = f'你的熟练加值＋你的{ability}调整值'
+    if len(attrs) > 1:
+        terms += '（由你选择）'
+    if node['type'] == 'abilityDc':
+        return f'{label}豁免DC＝8＋{terms}'
+    return f'{label}攻击调整值＝{terms}'
+
+
 def plain(value):
     if isinstance(value, str):
         def display(match):
             tag = match[1]
             parts = match[2].split('|')
+            if tag in {'book', 'adventure'}:
+                return parts[0]
+            if tag == 'quickref':
+                return (len(parts) > 4 and parts[4]) or parts[0]
             if tag == 'dc':
                 return 'DC ' + parts[0]
             if tag in {'filter', '5etools', 'link'}:
@@ -51,12 +80,16 @@ def plain(value):
                 return parts[0]
             return (parts[2] if len(parts) > 2 and parts[2] else parts[0]).split('#', 1)[0]
 
+        value = value.replace('被{@quickref 掩护||3||全身掩护}或覆盖的地方', '全身掩护')
+        value = re.sub(r'\{@(\w+)\}', lambda m: MARKERS.get(m[1], m[0]), value)
         while TAG.search(value):
             value = TAG.sub(display, value)
         return value
     if isinstance(value, list):
         return '\n'.join(filter(None, map(plain, value)))
     if isinstance(value, dict):
+        if value.get('type') in {'abilityDc', 'abilityAttackMod'}:
+            return ability_formula(value)
         if value.get('type') == 'table':
             lines = [' | '.join(map(plain, cells)) for cells in [value.get('colLabels', []), *value.get('rows', [])]]
             return plain([value.get('caption'), *lines])
@@ -68,6 +101,35 @@ def plain(value):
                 return plain(value[key].split('|')[0])
         return plain([value.get('name'), value.get('entry'), value.get('entries'), value.get('items')])
     return '' if value is None else str(value)
+
+
+def item_template(text, name):
+    if name not in ('屠杀箭', '屠杀弩矢') or '{=baseName/l}' not in text:
+        return text
+    base = name[2:]
+    return (text.replace('{=baseName/at} {=baseName/l} 的杀戮', name)
+            .replace('{@i {=baseName/l}的龙类屠杀箭}', '屠龙' + base)
+            .replace('{@i {=baseName/l}的蓝龙屠戮}', '屠蓝龙' + base)
+            .replace('{=baseName/a} {=baseName/l} 的杀戮', name)
+            .replace('{=baseName/a} {=baseName/l}屠戮武器', name)
+            .replace('一把非魔法的{=baseName/l}', '一支非魔法的' + base)
+            .replace('{=baseName/l}', base))
+
+
+def group_members(row):
+    return '\n'.join(item.split('|')[0] for item in row.get('items', []) if isinstance(item, str))
+
+
+def feature_description(entries, note):
+    # Some Chinese packs flatten both formula nodes to their shared name.
+    def restore(match):
+        terms = f'你的熟练加值＋你的{match[2]}调整值'
+        return f'{match[1]}法术豁免DC＝8＋{terms}\n法术攻击调整值＝{terms}'
+
+    return re.sub(
+        r'(豁免DC[^\r\n]*攻击[^\r\n]*?(魅力|智力|感知|施法属性)调整值。?\r?\n)法术\r?\n法术(?=\r?$)',
+        restore, plain([entries, note]), flags=re.M,
+    )
 
 
 def is_revised(row, revised_books):
@@ -88,6 +150,11 @@ def revised_print(ref):
 
 def entry_id(kind, row):
     keys = ('source', 'classSource', 'className', 'subclassSource', 'subclassShortName', 'level', 'raceName')
+    # The RHW Reanimator was translated again. Its hash predates the new
+    # short name and is also stored on cards and in feature/spell rules.
+    if (kind == 'subclassFeature' and row.get('subclassSource') == 'RHW'
+            and row.get('classSource') == 'EFA' and row.get('subclassShortName') == '苏生师'):
+        row = dict(row, subclassShortName='掘坟人')
     raw = [kind, identity(row), *(row.get(k) for k in keys)]
     return '5et-cn-' + sha256(json.dumps(raw, ensure_ascii=False).encode()).hexdigest()[:24]
 
@@ -202,6 +269,9 @@ def build(rows, books, out, revision, titles, revised_books):
                 if kind in REFERENCE:
                     kind = 'rule' if kind != 'monster' else 'bestiary_reference'
                 desc = plain([row.get('entries'), row.get('additionalEntries'), row.get('entriesHigherLevel'), row.get('trait'), row.get('action')])
+                desc = item_template(desc, name)
+                if not desc and raw_kind == 'itemGroup':
+                    desc = group_members(row)
                 book = titles.get(source, source)
                 note = f"出处　{book}" + (f" · 第 {row['page']} 页" if row.get('page') else '')
                 legacy = year == 2024 and not revised
@@ -259,11 +329,16 @@ def build(rows, books, out, revision, titles, revised_books):
                 if key:
                     progression = defaultdict(dict)
                     for feature_kind, feature in features.get(key, []):
+                        # WoW replacements belong to specific builds, not every
+                        # XPHB barbarian or ranger that reaches this level.
+                        if (feature_kind == 'classFeature' and feature.get('isClassFeatureVariant')
+                                and feature.get('source') == 'WoW' and source == 'XPHB'):
+                            continue
                         level = max(3 if legacy and kind == 'subclass' else 1, feature['level'])
                         feature_id = entry_id(feature_kind, feature)
                         progression[level][feature_id] = feature['name']
                         packs[source]['feature'][feature_id] = dict(_id=feature_id, name=feature['name'], level=level,
-                            description=plain([feature.get('entries'), note]), **{'class': key[0]},
+                            description=feature_description(feature.get('entries'), note), **{'class': key[0]},
                             source_book=record['source_book'], _tags=[source, str(year)])
                     if kind == 'subclass':
                         record['level'] = min(progression, default=3)

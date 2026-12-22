@@ -2,7 +2,8 @@ import { normalizeTables } from '../campaigns/wikiTables'
 import MarkdownTools from '../MarkdownTools'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuMaximize2, LuMinimize2, LuPencil, LuTrash2 } from 'react-icons/lu'
+import JournalExcerpt from './JournalExcerpt'
+import { LuGripVertical, LuMaximize2, LuMinimize2, LuPencil, LuTrash2 } from 'react-icons/lu'
 import { LuX, LuCheck, LuBookOpen, LuEyeOff, LuEye } from 'react-icons/lu'
 import MarkdownFiles, { useMarkdownFiles } from '../campaigns/MarkdownFiles'
 import GrimoireEmbedPicker from '../campaigns/GrimoireEmbedPicker'
@@ -12,6 +13,9 @@ import { goldBtn } from '../campaigns/wikiShared'
 
 export default function CharacterAdventureRecord({
   entryId,
+  position,
+  total = 0,
+  onMove,
   title,
   body,
   readOnly,
@@ -23,6 +27,9 @@ export default function CharacterAdventureRecord({
   onCancel,
 }: {
   entryId?: string
+  position?: number
+  total?: number
+  onMove?: (delta: number) => void
   title: string
   body: string
   readOnly: boolean
@@ -228,11 +235,31 @@ export default function CharacterAdventureRecord({
           editor
         )
       ) : (
-        <>
+        <JournalExcerpt>
           <div className="adventure-entry-heading">
             {heading && <h3>{heading}</h3>}
             {!readOnly && (
               <div className="adventure-icon-actions">
+                {total > 1 && onMove && (
+                  <button
+                    type="button"
+                    data-journal-handle
+                    style={iconBtn}
+                    title={t('adventureLog.sortHint')}
+                    aria-label={t('adventureLog.sortEntry', { position, total })}
+                    aria-description={t('adventureLog.sortHint')}
+                    onKeyDown={(event) => {
+                      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+                      event.preventDefault()
+                      event.stopPropagation()
+                      const handle = event.currentTarget
+                      onMove(event.key === 'ArrowUp' ? -1 : 1)
+                      requestAnimationFrame(() => handle.focus())
+                    }}
+                  >
+                    <LuGripVertical size={16} />
+                  </button>
+                )}
                 <button
                   type="button"
                   style={iconBtn}
@@ -272,7 +299,7 @@ export default function CharacterAdventureRecord({
           ) : (
             <p className="adventure-muted">{t('adventureLog.emptyRecord')}</p>
           )}
-        </>
+        </JournalExcerpt>
       )}
     </article>
   )

@@ -37,6 +37,7 @@ _DEFAULTS = {
     "library_watch_enabled": "true",
     "library_watch_mode": "auto",
     "sidebar_order": "",
+    "sidebar_hidden": "",
     "hide_library": "false",
     "hide_armory": "false",
     "hide_maps": "false",
@@ -186,6 +187,13 @@ _warn_unsupported_signing_alg_env()
 def get_raw(db: Session) -> dict:
     """Return all settings as a string dict, falling back to defaults."""
     rows = {r.key: r.value for r in db.query(AppSetting).all()}
+    if "sidebar_hidden" not in rows:
+        inherited = []
+        if rows.get("hide_maps") == "true":
+            inherited.append("gallery")
+        if rows.get("hide_campaigns") == "true":
+            inherited.extend(["characters", "prep", "play"])
+        rows["sidebar_hidden"] = " ".join(inherited)
     return {**_DEFAULTS, **rows}
 
 
@@ -207,6 +215,7 @@ def to_typed(raw: dict) -> dict:
         "cleanup_on_rescan": raw.get("cleanup_on_rescan", "false") == "true",
         **library_watch_settings.to_typed(raw),
         "sidebar_order": raw.get("sidebar_order", "").split(),
+        "sidebar_hidden": raw.get("sidebar_hidden", "").split(),
         "hide_library": raw["hide_library"] == "true",
         "hide_armory": raw["hide_armory"] == "true",
         "hide_maps": raw["hide_maps"] == "true",

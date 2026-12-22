@@ -1,7 +1,6 @@
 import './galleryToolbar.css'
 import { useTranslation } from 'react-i18next'
-import CollapseExpandButtons from '../CollapseExpandButtons'
-import ToggleSwitch from '../ToggleSwitch'
+import { LuLayoutGrid, LuFolders, LuList, LuPanelRight } from 'react-icons/lu'
 import type { ReactNode } from 'react'
 import type useMediaGallery from '../../hooks/useMediaGallery'
 import type { MediaConfig } from './mediaConfig'
@@ -10,58 +9,73 @@ export interface GalleryToolbarProps {
   config: Pick<MediaConfig, 'i18n'>
   gallery: ReturnType<typeof useMediaGallery>
   leading?: ReactNode
+  shown: boolean
+  toggle: () => void
+  size: number
+  resize: (size: number) => void
 }
 
-/**
- * Header view-controls for a media gallery (maps / tokens / audio): a
- * folder-grouping switch and collapse/expand-all. The search box, the
- * SortFilterBar (sort + filter modal), and the bulk-select / view-mode buttons
- * are rendered separately by GalleryLayout — the latter two live in the sticky
- * toolbar row alongside sort and filters (#255).
- *
- * `leading` is an optional control placed at the head of the row (audio's
- * "Saved sets"). It takes the slack so the row fills the same width as the
- * search box above it, keeping the header a tidy rectangle rather than a
- * ragged right edge.
- */
-export default function GalleryToolbar({ config, gallery, leading }: GalleryToolbarProps) {
+export default function GalleryToolbar({
+  config,
+  gallery,
+  leading,
+  shown,
+  toggle,
+  size,
+  resize,
+}: GalleryToolbarProps) {
   const { t } = useTranslation()
-  const { i18n } = config
-  const { bulkMode } = gallery.bulk
-
+  const view = gallery.grouped ? 'folders' : gallery.list ? 'list' : 'grid'
+  const label = t('resourceBrowser.size')
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
-        flexWrap: 'wrap',
-        justifyContent: 'flex-end',
-      }}
-    >
+    <div className="resource-controls">
       {leading && <div className="media-leading">{leading}</div>}
-      <ToggleSwitch
-        id={`${i18n}-group-toggle`}
-        checked={gallery.grouped}
-        onChange={gallery.setGrouped}
-        labelFirst
-        pill
-        label={
-          <span style={{ fontSize: 13, color: 'var(--text-dim)', whiteSpace: 'nowrap' }}>
-            {t('sortFilter.groupByFolder')}
-          </span>
-        }
+      <input
+        type="range"
+        min={90}
+        max={320}
+        step={10}
+        aria-label={label}
+        title={label}
+        value={size}
+        disabled={view === 'list'}
+        onChange={(e) => resize(Number(e.target.value))}
       />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <CollapseExpandButtons
-          onCollapseAll={() => gallery.setCollapsed(gallery.allKeys)}
-          onExpandAll={() => gallery.setCollapsed(new Set())}
-          collapseDisabled={
-            gallery.noFolders || bulkMode || !gallery.grouped || gallery.allCollapsed
-          }
-          expandDisabled={gallery.noFolders || bulkMode || !gallery.grouped || gallery.allExpanded}
-        />
+      <div className="resource-modes">
+        {(
+          [
+            ['grid', LuLayoutGrid],
+            ['folders', LuFolders],
+            ['list', LuList],
+          ] as const
+        ).map(([mode, Icon]) => {
+          const name = t('resourceBrowser.' + mode)
+          return (
+            <button
+              key={mode}
+              id={mode === 'folders' ? config.i18n + '-group-toggle' : undefined}
+              aria-pressed={mode === view}
+              aria-label={name}
+              title={name}
+              onClick={() => {
+                gallery.setGrouped(mode === 'folders')
+                if (mode === 'list') gallery.chooseViewMode('list')
+                else if (gallery.list) gallery.chooseViewMode('card')
+              }}
+            >
+              <Icon size={16} />
+            </button>
+          )
+        })}
       </div>
+      <button
+        aria-label={t('resourceBrowser.tree')}
+        title={t('resourceBrowser.tree')}
+        aria-expanded={shown}
+        onClick={toggle}
+      >
+        <LuPanelRight size={16} />
+      </button>
     </div>
   )
 }

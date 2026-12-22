@@ -50,7 +50,16 @@ export function failureMessage(e: unknown, t: TFunction, when: 'save' | 'load' =
  */
 export function useInstantSettings<K extends string>(
   keys: readonly K[],
-  { onSaved }: { onSaved?: () => void } = {}
+  {
+    onSaved,
+    adapter,
+  }: {
+    onSaved?: () => void
+    adapter?: {
+      read: (data: SettingsData, key: K) => boolean
+      write: (values: Values<K>, key: K, next: boolean) => BodyOf<'/settings', 'patch'>
+    }
+  } = {}
 ): InstantSettings<K> {
   const { t } = useTranslation()
   const [data, setData] = useState<SettingsData | null>(null)
@@ -73,7 +82,11 @@ export function useInstantSettings<K extends string>(
         if (!live) return
         setData(d)
         const record = d as unknown as Record<string, unknown>
-        setValues(Object.fromEntries(keysRef.current.map((k) => [k, !!record[k]])) as Values<K>)
+        setValues(
+          Object.fromEntries(
+            keysRef.current.map((k) => [k, adapter ? adapter.read(d, k) : !!record[k]])
+          ) as Values<K>
+        )
         setLoadFailure(null)
       })
       .catch((e: unknown) => {
@@ -82,7 +95,7 @@ export function useInstantSettings<K extends string>(
     return () => {
       live = false
     }
-  }, [attempt])
+  }, [attempt, adapter])
 
   useEffect(() => () => clearTimeout(savedTimer.current), [])
 
@@ -100,7 +113,11 @@ export function useInstantSettings<K extends string>(
     setSaved(null)
     setFailure(null)
     try {
-      await settingsApi.patch({ [key]: next } as BodyOf<'/settings', 'patch'>)
+      await settingsApi.patch(
+        adapter
+          ? adapter.write(values, key, next)
+          : ({ [key]: next } as BodyOf<'/settings', 'patch'>)
+      )
       setSaved(key)
       clearTimeout(savedTimer.current)
       savedTimer.current = setTimeout(() => setSaved(null), 2500)

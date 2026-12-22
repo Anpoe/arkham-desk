@@ -56,6 +56,9 @@ import CharacterPortrait from '../components/characters/CharacterPortrait'
 import PortraitDialog from '../components/characters/PortraitDialog'
 import { CharacterMediaContext } from '../components/characters/characterMedia'
 import type { CharacterMedia, PortraitPatch } from '../components/characters/characterMedia'
+import ProfessionChoices from '../components/characters/ProfessionChoices'
+import { GrantContext } from '../components/characters/grantContext'
+import UpgradeGuide from '../components/characters/UpgradeGuide'
 import Advancement, { levelFor } from '../components/characters/Advancement'
 import CharacterPlacement from '../components/characters/CharacterPlacement'
 import GmEditAccess from '../components/characters/GmEditAccess'
@@ -1091,26 +1094,60 @@ export default function CharacterDetailView() {
                 {character.name || t('characters.untitled')}
               </h1>
             ) : (
-              <input
-                value={character.name || ''}
-                placeholder={t('characters.untitled')}
-                onChange={(e) =>
-                  setCharacter((prev) => (prev ? { ...prev, name: e.target.value } : prev))
-                }
-                onBlur={(e) => void rename(e.target.value)}
-                aria-label={t('characters.name')}
-                style={{
-                  width: '100%',
-                  fontSize: 22,
-                  fontWeight: 600,
-                  background: 'none',
-                  border: 'none',
-                  borderBottom: '1px solid transparent',
-                  borderRadius: 0,
-                  color: 'var(--text)',
-                  padding: '2px 0',
-                }}
-              />
+              <div className="character-name-line">
+                <input
+                  value={character.name || ''}
+                  placeholder={t('characters.untitled')}
+                  onChange={(e) =>
+                    setCharacter((prev) => (prev ? { ...prev, name: e.target.value } : prev))
+                  }
+                  onBlur={(e) => void rename(e.target.value)}
+                  aria-label={t('characters.name')}
+                  style={{
+                    width: '100%',
+                    fontSize: 22,
+                    fontWeight: 600,
+                    background: 'none',
+                    border: 'none',
+                    borderBottom: '1px solid transparent',
+                    borderRadius: 0,
+                    color: 'var(--text)',
+                    padding: '2px 0',
+                  }}
+                />
+                {professionSections.profession && (
+                  <SpellPathChange.Provider value={(paths) => applyPatch({ _spell_paths: paths })}>
+                    <GrantContext.Provider
+                      value={
+                        !readOnly && professionSections.profession
+                          ? {
+                              schema: character.schema_ref,
+                              data,
+                              entries: entriesForSheet,
+                              patch: applyPatch,
+                            }
+                          : null
+                      }
+                    >
+                      <PromptLauncher.Provider value={openPrompt}>
+                        <UpgradeGuide
+                          key={characterId}
+                          storageKey={`arkham:upgrade:${characterId}`}
+                          saved={character.data || {}}
+                          document={professionSections.profession}
+                          data={data}
+                          entries={entriesForSheet}
+                          schemaId={character.schema_ref}
+                          onChange={onSheetChange}
+                          onReset={onReset}
+                          busy={saving || !!error || !!Object.keys(pendingRef.current).length}
+                          blocked={!!(choices.length || prompts.length || showingAll || gearPlan)}
+                        />
+                      </PromptLauncher.Provider>
+                    </GrantContext.Provider>
+                  </SpellPathChange.Provider>
+                )}
+              </div>
             )}
             {!mobile && management}
           </div>
@@ -1159,7 +1196,6 @@ export default function CharacterDetailView() {
               : tools}
           </div>
         </header>
-
         {error ? (
           <div role="alert" style={{ color: 'var(--danger)', marginBottom: 16 }}>
             {error}
@@ -1231,56 +1267,82 @@ export default function CharacterDetailView() {
             <SpellPathChange.Provider
               value={readOnly ? null : (paths) => applyPatch({ _spell_paths: paths })}
             >
-              <PromptLauncher.Provider value={readOnly ? null : openPrompt}>
-                <CharacterSheet
-                  document={profileSheet}
-                  data={data}
-                  readOnly={readOnly}
-                  onChange={onSheetChange}
-                  onReset={onReset}
-                  onOverride={onOverride}
-                  entries={{ ...(character.entries || {}), ...pickedEntries }}
-                  schemaId={character.schema_ref}
-                  additionalTabs={[
-                    ...(professionSections.profession
-                      ? [
-                          {
-                            title: t('profession.title'),
-                            after: [
-                              '详情',
-                              'Details',
-                              '法术与详情',
-                              'Spells & details',
-                              'Spells & Details',
-                              '背景',
-                              'Background',
-                              '性格',
-                              'Personality',
-                            ],
-                            content: (
-                              <CharacterSheet
-                                document={professionSections.profession}
-                                data={data}
-                                readOnly={readOnly}
-                                onChange={(name, value, meta) => {
-                                  if (autoLevel && name === 'xp' && typeof value === 'number') {
-                                    applyPatch({ xp: value, level: levelFor(value) })
-                                  } else onSheetChange(name, value, meta)
-                                }}
-                                onReset={onReset}
-                                onOverride={onOverride}
-                                entries={{ ...(character.entries || {}), ...pickedEntries }}
-                                schemaId={character.schema_ref}
-                                showUnplacedComputed={false}
-                              />
-                            ),
-                          },
-                        ]
-                      : []),
-                    { title: t('adventureLog.title'), content: adventureRecord, keepMounted: true },
-                  ]}
-                />
-              </PromptLauncher.Provider>
+              <GrantContext.Provider
+                value={
+                  !readOnly && professionSections.profession
+                    ? {
+                        schema: character.schema_ref,
+                        data,
+                        entries: entriesForSheet,
+                        patch: applyPatch,
+                      }
+                    : null
+                }
+              >
+                <PromptLauncher.Provider value={readOnly ? null : openPrompt}>
+                  <CharacterSheet
+                    document={profileSheet}
+                    data={data}
+                    readOnly={readOnly}
+                    onChange={onSheetChange}
+                    onReset={onReset}
+                    onOverride={onOverride}
+                    entries={{ ...(character.entries || {}), ...pickedEntries }}
+                    schemaId={character.schema_ref}
+                    additionalTabs={[
+                      ...(professionSections.profession
+                        ? [
+                            {
+                              title: t('profession.title'),
+                              after: [
+                                '详情',
+                                'Details',
+                                '法术与详情',
+                                'Spells & details',
+                                'Spells & Details',
+                                '背景',
+                                'Background',
+                                '性格',
+                                'Personality',
+                              ],
+                              content: (
+                                <>
+                                  <ProfessionChoices
+                                    entries={entriesForSheet}
+                                    schema={character.schema_ref}
+                                    data={data}
+                                    readOnly={readOnly}
+                                    onChange={onSheetChange}
+                                  />{' '}
+                                  <CharacterSheet
+                                    document={professionSections.profession}
+                                    data={data}
+                                    readOnly={readOnly}
+                                    onChange={(name, value, meta) => {
+                                      if (autoLevel && name === 'xp' && typeof value === 'number') {
+                                        applyPatch({ xp: value, level: levelFor(value) })
+                                      } else onSheetChange(name, value, meta)
+                                    }}
+                                    onReset={onReset}
+                                    onOverride={onOverride}
+                                    entries={{ ...(character.entries || {}), ...pickedEntries }}
+                                    schemaId={character.schema_ref}
+                                    showUnplacedComputed={false}
+                                  />
+                                </>
+                              ),
+                            },
+                          ]
+                        : []),
+                      {
+                        title: t('adventureLog.title'),
+                        content: adventureRecord,
+                        keepMounted: true,
+                      },
+                    ]}
+                  />
+                </PromptLauncher.Provider>
+              </GrantContext.Provider>
             </SpellPathChange.Provider>
           </div>
         ) : (

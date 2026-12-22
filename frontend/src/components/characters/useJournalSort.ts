@@ -30,9 +30,12 @@ export function useJournalSort(
       const mouse = 'button' in event
       if (mouse ? event.button !== 0 : event.touches.length !== 1) return
       const el = event.target as HTMLElement
-      if (el.closest('button,input,textarea,select,a,dialog,form,[contenteditable]')) return
+      const handle = el.closest('[data-journal-handle]')
+      if (!handle && el.closest('button,input,textarea,select,a,dialog,form,[contenteditable]'))
+        return
       const entry = el.closest<HTMLElement>('[data-entry]')
-      const candidate = entry ?? el.closest('summary')?.closest<HTMLElement>('[data-group]')
+      if (entry && !handle) return
+      const candidate = entry ?? el.closest<HTMLElement>('[data-group] > summary')?.parentElement
       if (!candidate) return
       const source = candidate
       const group = entry ? source.closest<HTMLElement>('[data-group]')!.dataset.group! : null
@@ -49,18 +52,19 @@ export function useJournalSort(
         target = source,
         frame = 0,
         y = origin.clientY
-      const timer = setTimeout(() => {
+      function lift() {
         active = true
         source.classList.add('journal-lift')
         window.getSelection()?.removeAllRanges()
-      }, 400)
+      }
+      const timer = handle ? undefined : setTimeout(lift, 400)
       function finish(save = false) {
         clearTimeout(timer)
         cancelAnimationFrame(frame)
         gesture.abort()
         source.classList.remove('journal-lift')
         target.classList.remove('journal-before', 'journal-after')
-        if (active) blockUntil = Date.now() + 450
+        if (active && !handle) blockUntil = Date.now() + 450
         cancel = () => {}
         if (save && active && source !== target && target.isConnected && source.isConnected)
           commit.current(group, source.dataset[key]!, target.dataset[key]!)
@@ -106,9 +110,9 @@ export function useJournalSort(
       function track(e: MouseEvent | TouchEvent) {
         const point = 'touches' in e ? e.touches[0] : e
         if (!active) {
-          if (Math.hypot(point.clientX - origin.clientX, point.clientY - origin.clientY) > 10)
-            finish()
-          return
+          if (Math.hypot(point.clientX - origin.clientX, point.clientY - origin.clientY) < 5) return
+          if (!handle) return finish()
+          lift()
         }
         if (e.cancelable) e.preventDefault()
         y = point.clientY

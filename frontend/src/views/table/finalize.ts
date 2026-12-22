@@ -173,7 +173,8 @@ const SCENE_SKELETON_INSTRUCTION = [
   '2. 每个场景用links(label=发生于)连向所属地点，并补充流程跳转branches。',
   '3. 每个事件用links(label=属于场景)连向所属场景，并填整数order（同时发生的并行事件使用相同order）。',
   '4. 将仅挂在地点或写在正文里的在场人物(在场)、怪物/遭遇(驻守/触发)、可互动物与宝藏(可互动)、线索(线索或秘密)、任务/规则(触发)与随机表(提及)补连到对应场景或事件。',
-  '5. 仅输出links、branches与order等增量字段，不要重复已有边，不要编造无依据的关系。',
+  '5. 仅输出links、branches、order与global等增量字段，不要重复已有边，不要编造无依据的关系。',
+  '6. 贯穿多幕或全程的幕后暗线、倒计时、派系追捕等跨场景事件，设为global:true，无需强行绑死到单个场景或复制到多个场景。',
 ].join('\n')
 
 /** Run an automatic, lossless scene-skeleton pass after initial extraction completes. */
@@ -202,6 +203,9 @@ export async function organizeScenes(
       const next: Entry = { ...old }
       if (typeof c.order === 'number' && Number.isFinite(c.order)) {
         next.order = c.order
+      }
+      if (typeof c.global === 'boolean') {
+        next.global = c.global
       }
       for (const field of ['links', 'branches'] as const) {
         const incoming = c[field]

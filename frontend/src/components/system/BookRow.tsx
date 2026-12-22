@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { KeyboardEvent, MouseEvent } from 'react'
+import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LuChevronRight, LuFileArchive, LuFileText, LuHeart, LuCheck, LuInfo } from 'react-icons/lu'
@@ -122,7 +122,11 @@ export default function BookRow({
       <CardLink
         to={`/library/book/${book.id}`}
         // Must stay render-fresh — don't memoize this card (see CardLink).
-        state={{ from: location.pathname }}
+        state={{
+          from:
+            location.pathname +
+            (new URLSearchParams(location.search).has('shelf') ? location.search : ''),
+        }}
         label={t('bookRow.openBook', { title: book.title })}
       />
     ))
@@ -230,6 +234,8 @@ export default function BookRow({
     return (
       <div
         ref={rowRef}
+        data-selected={selected || undefined}
+        className={compact ? 'shelf-book is-compact' : 'shelf-book'}
         {...buttonProps}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -257,10 +263,11 @@ export default function BookRow({
           <FavoriteButton type="book" id={book.id} name={book.title} cardHovered={hovered} />
         )}
         <div
+          className="shelf-book-cover"
           style={{
             width: '100%',
-            height: thumbHeight,
-            background: 'var(--bg-deep)',
+            height: `var(--book-cover-height,${thumbHeight}px)`,
+            background: 'var(--book-surface,var(--bg-deep))',
             flexShrink: 0,
             display: 'flex',
             alignItems: 'center',
@@ -271,10 +278,16 @@ export default function BookRow({
             <LazyImg
               src={bookThumbUrl(book.id, book.cover_version)}
               alt=""
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'var(--book-cover-fit, cover)' as CSSProperties['objectFit'],
+              }}
             />
           ) : (
-            <CatIcon size={28} color="var(--text-muted)" style={{ opacity: 0.4 }} />
+            <div className="shelf-binding" data-title={book.title} aria-hidden="true">
+              <CatIcon size={28} color="var(--text-muted)" />
+            </div>
           )}
           {progress > 0 && (
             <div
@@ -297,14 +310,18 @@ export default function BookRow({
             </div>
           )}
         </div>
-        <div style={{ padding: compact ? '8px 10px' : '10px 12px', minWidth: 0 }}>
+        <div
+          className="shelf-caption"
+          style={{ padding: compact ? '8px 10px' : '10px 12px', minWidth: 0 }}
+        >
           <div
+            title={book.title}
+            className="shelf-book-name"
             style={{
               fontSize: compact ? 13 : 15,
               fontWeight: 500,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
             }}
           >
             <RecentlyAddedBadge addedAt={book.added_at} />
@@ -328,7 +345,15 @@ export default function BookRow({
                 whiteSpace: 'nowrap',
               }}
             >
-              {(book.page_count ?? 0) > 0 ? t('bookRow.pages', { count: book.page_count }) : ' '}
+              {progress > 0 ? (
+                <span title={t('a11y.readingProgress', { page: lastPage, total: book.page_count })}>
+                  {lastPage} / {book.page_count}
+                </span>
+              ) : (book.page_count ?? 0) > 0 ? (
+                t('bookRow.pages', { count: book.page_count })
+              ) : (
+                ' '
+              )}
             </span>
             <LinkedBookBadge book={book} small />
             {(book.variant_count ?? 0) > 0 && (

@@ -42,6 +42,8 @@ describe('MobileSidebar', () => {
       '/search',
       '/tags',
       '/favorites',
+      '/prep',
+      '/play',
       '/settings',
     ])
   })

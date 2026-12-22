@@ -30,7 +30,14 @@ from ...models.dialect import is_postgres
 from ..search_query import MEDIA_FIELDS, parse_query
 from .. import variants
 from ..media import book_folders
-from .paths import folder_column, media_exact_clause, media_prefixes, media_relative_folder
+from .paths import (
+    BOOK_SECTIONS,
+    folder_column,
+    media_exact_clause,
+    media_prefixes,
+    media_relative_folder,
+    media_subtree_clause,
+)
 from .tag_query import TagMatcher
 from ..sql_like import contains, icontains, ilike
 
@@ -73,6 +80,7 @@ class MediaBrowse:
     order: str = "asc"
     # Collection-specific clauses on top (the map list's ``map_type``).
     extra: list = field(default_factory=list)
+    recursive: bool = False
 
 
 def rowid(model: Any, db: Session) -> Any:
@@ -210,7 +218,18 @@ class MediaBrowser:
             search = self._search_clause(params.q)
             q = q.filter(*search) if isinstance(search, list) else q.filter(search)
         if params.folder is not None:
-            q = q.filter(media_exact_clause(model, self.prefixes, params.folder))
+            folder = params.folder
+            if params.recursive and folder in {p[:-1].lower() for p in self.prefixes}:
+                # own_gallery_key groups escaped names (maps/Armory, maps/Maps)
+                # beneath a virtual parent, distinct from real book shelves.
+                column = func.lower(folder_column(model))
+                q = q.filter(or_(*(
+                    column.startswith(f"{folder}/{name}/")
+                    for name in (*BOOK_SECTIONS, folder)
+                )))
+            else:
+                clause = media_subtree_clause if params.recursive else media_exact_clause
+                q = q.filter(clause(model, self.prefixes, folder))
         if params.extra:
             q = q.filter(*params.extra)
         return q

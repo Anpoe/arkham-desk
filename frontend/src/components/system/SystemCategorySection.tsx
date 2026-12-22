@@ -1,17 +1,21 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuFileText, LuChevronDown, LuChevronRight, LuDownload } from 'react-icons/lu'
-import { CATEGORY_ICONS, CATEGORY_LABELS, categoryLabel } from '../../constants'
-import { toTitleCase } from '../../utils'
+import { LuFileText, LuChevronDown, LuChevronRight, LuDownload, LuFolderOpen } from 'react-icons/lu'
+import { CATEGORY_ICONS } from '../../constants'
+import { Link } from 'react-router-dom'
+import { useShelfLabel } from './useShelfDirectory'
 import RescanButton from '../RescanButton'
+import CategoryShelf from './CategoryShelf'
 import ShelfNodeBody from './ShelfNodeBody'
 import { categoryDepth } from './folderTree'
-import { categoryFolderName, nodeScope } from './shelfTree'
+import { nodeScope } from './shelfTree'
 import type { ShelfNode } from './shelfTree'
 import type { FolderOrder, ShelfItemProps, ShelfPages } from './ShelfNodeBody'
 import type { ShelfDownload } from './BookFolderGroup'
 
 export interface SystemCategorySectionProps extends ShelfItemProps {
+  shelfColumns?: number
+  hrefFor?: (path: string | null) => string
   cat: string
   node: ShelfNode
   pages: ShelfPages
@@ -67,6 +71,8 @@ export interface SystemCategorySectionProps extends ShelfItemProps {
  */
 export default function SystemCategorySection({
   cat,
+  hrefFor,
+  shelfColumns,
   node,
   pages,
   onLoadNode,
@@ -97,25 +103,11 @@ export default function SystemCategorySection({
   onToggleBook,
   onVariantsChanged,
 }: SystemCategorySectionProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const CatIcon = CATEGORY_ICONS[cat] || LuFileText
-  // Label resolution:
-  //  - One-page RPGs are single documents with no meaningful category → "Books".
-  //  - Known categories use their i18n label, then the friendly CATEGORY_LABELS
-  //    value ("Core Rulebooks").
-  //  - Custom folders use the original folder name from the book path verbatim
-  //    (e.g. "GM Tools", not the slug "gm-tools"), falling back to a humanized
-  //    slug only when the path is unavailable.
-  // Books of a container child sit one folder deeper, so every path index below
-  // shifts with the system rather than assuming the flat layout.
   const depth = categoryDepth(system)
-  const isKnownCategory = !!CATEGORY_LABELS[cat] || i18n.exists(`categories.${cat}`)
-  const customLabel = categoryFolderName(node, depth) || toTitleCase(cat)
-  const catLabel = system?.is_one_page
-    ? t('systemDetail.books')
-    : isKnownCategory
-      ? t(`categories.${cat}`, { defaultValue: categoryLabel(cat) })
-      : customLabel
+  const labelFor = useShelfLabel()
+  const catLabel = labelFor(node, system)
 
   const itemProps: ShelfItemProps = {
     card,
@@ -152,6 +144,21 @@ export default function SystemCategorySection({
     onSaveBookFolderTags,
   }
 
+  if (hrefFor && card && shelfColumns)
+    return (
+      <CategoryShelf
+        columns={shelfColumns}
+        category={cat}
+        label={catLabel}
+        count={node.count}
+        href={hrefFor(cat)}
+        collapsed={isCollapsed}
+        toggle={onToggleCat}
+        pages={pages}
+        load={onLoadNode}
+        itemProps={itemProps}
+      />
+    )
   const body = !isCollapsed && (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <ShelfNodeBody
@@ -168,13 +175,16 @@ export default function SystemCategorySection({
   )
 
   return (
-    <div style={{ marginBottom: 32 }}>
+    <div
+      className={hrefFor ? 'book-section' : undefined}
+      style={hrefFor ? undefined : { marginBottom: 32 }}
+    >
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          marginBottom: isCollapsed ? 0 : 16,
+          marginBottom: hrefFor ? undefined : isCollapsed ? 0 : 16,
         }}
       >
         {/* The toggle inside a heading: each category is a stop for a screen
@@ -216,6 +226,16 @@ export default function SystemCategorySection({
             </span>
           </button>
         </h2>
+        {hrefFor && (
+          <Link
+            className="book-open-folder"
+            to={hrefFor(cat)}
+            title={t('folderNav.open', { folder: catLabel })}
+            aria-label={t('folderNav.open', { folder: catLabel })}
+          >
+            <LuFolderOpen size={16} />
+          </Link>
+        )}
         <button
           onClick={() =>
             onDownload({

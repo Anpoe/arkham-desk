@@ -24,7 +24,21 @@ OWNERS = {
 
 def optional_catalog(schema_id, content_type, entries, filters):
     """Apply class filters before text search and paging, leaving custom options in All."""
-    if schema_id not in SHEET_IDS or content_type != "rule" or filters.get("category") != "optionalfeature":
+    if schema_id not in SHEET_IDS:
+        return entries, None
+
+    family = filters.pop("upgrade_option", "")
+    if family.startswith("FS:") and content_type == "feat" and schema_id == "dnd-5e-2024":
+        # Revised styles are feats. The two class-specific alternatives have
+        # separate categories, and legacy Swords bards retain a short list.
+        entries = [
+            entry for entry in entries
+            if (entry.data or {}).get("category") in {"战斗风格", family}
+            and (family != "FS:B" or entry.name in {"对决", "双武器战斗"})
+        ]
+        return entries, None
+
+    if content_type != "rule" or filters.get("category") != "optionalfeature":
         return entries, None
 
     klass = filters.pop("option_class", "")
@@ -37,6 +51,8 @@ def optional_catalog(schema_id, content_type, entries, filters):
         if (entry.data or {}).get("category") != "optionalfeature":
             continue
         types = FEATURE_TYPES.get(entry.entry_id, ())
+        if family and family not in types:
+            continue
         owners = {OWNERS[key] for key in types if key in OWNERS}
         classes.update({parent for parent, _ in owners})
         children = {child for parent, child in owners if parent == klass}

@@ -36,6 +36,8 @@ AGENT = Path.home() / "Library/LaunchAgents/com.anpoe.arkham.plist"
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 COMMANDS = queue.Queue()
 LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+SHARES = ("lan", "cloud")
+PREFERENCES = dict(browser=False, tray=True, lanEnabled=False)
 
 
 def open_path(path):
@@ -175,7 +177,7 @@ def read_commands():
 
 class Manager:
     def __init__(self):
-        prefs = dict(browser=False, tray=True)
+        prefs = PREFERENCES.copy()
         saved = {}
         if CONFIG.exists():
             try:
@@ -199,10 +201,13 @@ class Manager:
             job="",
             memory=0,
             uptime=0,
+            lan=dict(phase="off"),
+            cloud=dict(phase="off"),
         )
         self.proc = None
         self.started = self.check = self.failed = self.retries = 0
         self.pending_open = False
+        self.restore_lan = False
         if isinstance(saved, dict) and "mode" in saved:
             self.save()
 
@@ -211,7 +216,7 @@ class Manager:
 
     def save(self):
         temp = CONFIG.with_suffix(".tmp")
-        temp.write_text(json.dumps({k: self.state[k] for k in ("browser", "tray")}), "utf8")
+        temp.write_text(json.dumps({k: self.state[k] for k in PREFERENCES}), "utf8")
         temp.replace(CONFIG)
 
     def start(self, opening=None):
@@ -243,15 +248,25 @@ class Manager:
         self.started = time.monotonic()
         self.failed = 0
         self.pending_open = self.state["browser"] if opening is None else opening
+        self.restore_lan = self.state["lanEnabled"]
         proc = self.proc
 
         def ready():
             if proc.stdout.readline().strip() == b"READY":
                 COMMANDS.put(("ready", proc))
+                for line in proc.stdout:
+                    try:
+                        status = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(status, dict) and len(status) == 1 and next(iter(status)) in SHARES:
+                        COMMANDS.put(("sharing", (proc, status)))
 
         threading.Thread(target=ready, daemon=True).start()
 
     def stop(self):
+        for kind in SHARES:
+            self.state[kind] = dict(phase="off")
         if self.proc:
             self.state["phase"] = "stopping"
             self.publish()
@@ -298,6 +313,9 @@ class Manager:
                 self.state["notice"] = "服务已自动恢复"
             if elapsed > 300:
                 self.retries = 0
+            if self.restore_lan:
+                self.restore_lan = False
+                self.share("lan")
             if self.pending_open:
                 self.pending_open = False
                 open_path(URL)
@@ -309,6 +327,26 @@ class Manager:
             )
         except psutil.Error:
             pass
+
+    def share(self, action):
+        kind = action.removeprefix("stop-")
+        current = self.state[kind]["phase"]
+        if not self.proc:
+            return
+        if action == kind:
+            if current != "off" or self.state["phase"] != "running":
+                return
+            with LOCAL.open(URL + "/api/auth/status", timeout=3) as response:
+                if not json.load(response).get("initialized"):
+                    self.state["error"] = "请先在本机打开 ARKHAM 并创建管理员账号。"
+                    return
+            self.state[kind] = dict(phase="starting")
+        elif current not in ("off", "stopping"):
+            self.state[kind] = dict(phase="stopping")
+        else:
+            return
+        self.proc.stdin.write((action + "\n").encode("ascii"))
+        self.proc.stdin.flush()
 
     def job(self, action):
         if self.state["job"]:
@@ -342,6 +380,33 @@ class Manager:
                 if v is self.proc:
                     s["phase"] = "waiting"
                     self.check = 0
+            elif k == "sharing":
+                proc, status = v
+                kind, info = next(iter(status.items()))
+                if proc is not self.proc or (
+                    s[kind]["phase"] == "stopping" and info["phase"] != "off"
+                ):
+                    return
+                if info.get("url"):
+                    pattern = (
+                        r"https://[a-z0-9-]{1,63}\.trycloudflare\.com"
+                        if kind == "cloud"
+                        else rf"http://[0-9.]+:{PORT}"
+                    )
+                    if not re.fullmatch(pattern, info["url"]):
+                        self.share("stop-" + kind)
+                        s["error"] = "无法验证访问地址，已停止共享。"
+                        return
+                s[kind] = info
+                if kind == "lan" and info["phase"] == "active":
+                    info["restored"] = s["lanEnabled"]
+                    if not s["lanEnabled"]:
+                        s["lanEnabled"] = True
+                        self.save()
+                if info.get("error"):
+                    s["error"] = info["error"]
+                elif kind == "cloud" and info["phase"] == "active":
+                    open_path(info["url"])
             elif k == "built":
                 restart = v.backend and self.proc is not None
                 opening = self.pending_open
@@ -398,10 +463,22 @@ class Manager:
             open_path(path)
         elif action in ("update", "backup", "release"):
             self.job(action)
-        elif action == "copy":
+        elif action in ("lan", "stop-lan", "cloud", "stop-cloud"):
+            self.share(action)
+            if action == "stop-lan":
+                self.restore_lan = False
+                s["lanEnabled"] = False
+                self.save()
+        elif action in ("open-cloud", "open-lan", "copy", "copy-lan", "copy-cloud"):
+            address = URL if action == "copy" else s[action.split("-")[1]].get("url")
+            if not address:
+                return
+            if action.startswith("open-"):
+                open_path(address)
+                return
             subprocess.run(
                 ["clip.exe"] if WIN else ["/usr/bin/pbcopy"],
-                input=URL.encode(),
+                input=address.encode(),
                 check=True,
                 stdout=sys.stderr,
                 creationflags=FLAGS,

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import SidebarVisibilitySection from './SidebarVisibilitySection'
 import { settings as settingsApi } from '../../api'
 import type { SettingsData } from './useInstantSettings'
@@ -27,6 +27,15 @@ beforeEach(() => {
 })
 
 describe('SidebarVisibilitySection', () => {
+  it('saves gallery visibility independently from maps', async () => {
+    mockSettings({ sidebar_hidden: ['play'] })
+    render(<SidebarVisibilitySection />)
+    fireEvent.click(await screen.findByLabelText('Hide Gallery'))
+    await waitFor(() =>
+      expect(settingsApi.patch).toHaveBeenCalledWith({ sidebar_hidden: ['gallery', 'play'] })
+    )
+    expect(screen.getByLabelText('Hide Maps')).not.toBeChecked()
+  })
   it('drags a hidden row without toggling it', async () => {
     mockSettings({ sidebar_order: ['campaigns', 'maps'] })
     render(<SidebarVisibilitySection />)
@@ -40,12 +49,19 @@ describe('SidebarVisibilitySection', () => {
     await waitFor(() =>
       expect(settingsApi.patch).toHaveBeenCalledWith({
         sidebar_order: [
+          'characters',
           'maps',
+          'gallery',
+          'search',
+          'tags',
+          'favorites',
           'library',
           'armory',
           'tokens',
           'audio',
           'models',
+          'prep',
+          'play',
           'leagues',
           'armies',
           'campaigns',
@@ -86,8 +102,7 @@ describe('SidebarVisibilitySection', () => {
     await waitFor(() => expect(handler).toHaveBeenCalledOnce())
     window.removeEventListener('grimoire:settings-changed', handler)
 
-    const row = screen.getByLabelText('Hide Maps').closest('div') as HTMLElement
-    expect(within(row).getByRole('status')).toHaveTextContent('Saved')
+    expect(screen.getByRole('status')).toHaveTextContent('Saved')
   })
 
   it('puts the box back and explains under that row when saving fails', async () => {

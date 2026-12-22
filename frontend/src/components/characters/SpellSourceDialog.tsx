@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { matchesPick, pickLabel } from './spellEligibility'
+import { entry } from './upgradeSteps'
 import { spellOptions } from './spellOptions'
 import CharacterDialog from './CharacterDialog'
 import { ghostBtn, goldBtn } from './characterStyles'
@@ -58,6 +60,13 @@ export default function SpellSourceDialog({
   )
   const [custom, setCustom] = useState(current)
   const value = selected === '__custom' ? custom.trim() : selected
+  const source = spellOptions(schema || '', sheet).find((o) => o.name === value)
+  const warning =
+    value !== current &&
+    source?.picks.length &&
+    !source.picks.some((p) => matchesPick(schema || '', p, row._ref || '', entry(row, entries)))
+      ? t('upgrade.outside', { rule: source.picks.map(pickLabel).join(' / ') })
+      : ''
   const style = { ...ghostBtn, width: '100%', minHeight: 40, boxSizing: 'border-box' as const }
   return createPortal(
     <CharacterDialog
@@ -73,7 +82,15 @@ export default function SpellSourceDialog({
             type="button"
             style={goldBtn}
             disabled={selected === '__custom' && !value}
-            onClick={() => save(value)}
+            onClick={() => {
+              if (
+                !warning ||
+                window.confirm(
+                  t('upgrade.exception', { name: entry(row, entries).name || value, warning })
+                )
+              )
+                save(value)
+            }}
           >
             {t('common.save')}
           </button>
@@ -95,6 +112,7 @@ export default function SpellSourceDialog({
           ))}
           <option value="__custom">{t('spellList.customSource')}</option>
         </select>
+        {warning && <span className="grant-warning">{warning}</span>}
         {selected === '__custom' && (
           <input
             style={style}

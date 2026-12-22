@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from ...models import CharacterSchema, ContentEntry, Ruleset, RulesetEntry
 from . import rulesets as rs
+from .feature_choices import feature_choices
 from .class_options import with_class_options
 from .profile_training import linked_entry
 from .spell_grants import reconcile_spells
@@ -66,6 +67,8 @@ def automatic_grants(db: Session, document: dict, data: dict, user_id: str) -> d
             ids = str(entry.get(prop, "")).split(",")
             desired.extend(x.strip() for x in ids if x.strip())
             owned.update(x.strip() for x in str(entry.get("grants_all", entry.get(prop, ""))).split(",") if x.strip())
+        if target == "features":
+            desired = feature_choices(document.get("id"), desired, managed, result, level)
         existing = data.get(target, [])
         if not isinstance(existing, list):
             existing = []

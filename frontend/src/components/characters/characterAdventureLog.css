@@ -104,7 +104,7 @@
 }
 
 .adventure-session-title,
-.adventure-entry h3 {
+.adventure-entry-heading > h3 {
   color: var(--text);
   overflow-wrap: anywhere;
   font-size: 14px;
@@ -161,6 +161,9 @@
 .adventure-entry-heading:not(:has(h3)) {
   float: right;
   margin-inline-start: 8px;
+  /* Keep the floated controls above the offset Markdown heading's hit area. */
+  position: relative;
+  z-index: 1;
 }
 
 .adventure-entry {
@@ -172,7 +175,7 @@
   background: var(--bg-deep);
 }
 
-.adventure-entry h3,
+.adventure-entry-heading > h3,
 .adventure-empty p,
 .adventure-muted {
   margin: 0;
@@ -518,6 +521,51 @@ body:has(.adventure-focus[open]) {
     padding-right: 4px;
   }
 }
+
+.adventure-icon-actions [data-journal-handle] {
+  touch-action: none;
+  cursor: grab !important;
+  user-select: none;
+}
+.journal-lift [data-journal-handle] {
+  cursor: grabbing !important;
+  color: var(--gold) !important;
+}
+
+.journal-excerpt { overflow: clip; }
+.journal-excerpt[data-open='false'] { height: var(--excerpt-height, auto); }
+.journal-excerpt-content { display: flow-root; }
+.journal-excerpt-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 6px;
+  margin: 6px 0 -6px;
+  min-height: 34px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.journal-excerpt-toggle::before,
+.journal-excerpt-toggle::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.journal-excerpt-toggle:is(:hover, :focus-visible, :active) { color: var(--gold); }
+.journal-excerpt-toggle svg { color: var(--gold); }
+.journal-excerpt-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .journal-excerpt { interpolate-size: allow-keywords; }
+  .journal-excerpt[data-animate] { transition: height .2s ease; }
+  .journal-excerpt-toggle svg { transition: transform .2s ease; }
+}
+
 .adventure-list .journal-lift {
   opacity: .68;
   cursor: grabbing;

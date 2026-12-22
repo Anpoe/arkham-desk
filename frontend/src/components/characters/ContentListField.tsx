@@ -1,10 +1,12 @@
+import { canCast, needsPreparation } from './spellPreparation'
+import GrantFollowups from './GrantFollowups'
 import GearEffects from './GearEffects'
 import SpellSourceDialog from './SpellSourceDialog'
 import { HistoryButton, useInventory } from './InventoryHistory'
 import { useContext, useState, useRef, Fragment } from 'react'
 import type { CSSProperties, ButtonHTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuSearch, LuTrash2, LuPencil } from 'react-icons/lu'
+import { LuSearch, LuTrash2, LuPencil, LuCheck, LuSquarePen } from 'react-icons/lu'
 import ContentBrowser from './ContentBrowser'
 import type { ContentRefValue } from './ContentBrowser'
 import FieldRenderer from './FieldRenderer'
@@ -20,6 +22,8 @@ type EntryValues = Record<string, unknown>
 
 export interface ContentListFieldProps {
   spellLevel?: (row: ContentRefValue) => number
+  mobileSpellList?: boolean
+  preparedOnly?: boolean
   filterLevel?: number
   virtualStart?: number
   spellSource?: (row: ContentRefValue) => string
@@ -52,6 +56,8 @@ export interface ContentListFieldProps {
  */
 export default function ContentListField({
   spellLevel,
+  mobileSpellList,
+  preparedOnly,
   filterLevel,
   virtualStart = Infinity,
   spellOrder,
@@ -68,6 +74,10 @@ export default function ContentListField({
 }: ContentListFieldProps) {
   const { t } = useTranslation()
   const [sourceRow, setSourceRow] = useState<number | string>()
+  const [editingSpells, setEditingSpells] = useState(false)
+  const compactSpells = mobileSpellList && !readOnly && !editingSpells
+  const hideActions = readOnly || compactSpells
+  const listButton = { ...ghostBtn, fontSize: 12, padding: mobileSpellList ? '6px' : '6px 12px' }
   const [editing, setEditing] = useState<number>()
   const [pendingOrigin, setPendingOrigin] = useState<unknown>()
   const [changedDetails, setChangedDetails] = useState(false)
@@ -130,6 +140,10 @@ export default function ContentListField({
       return { row, index, group }
     })
     .filter(({ group }) => !featureGroup || group === featureGroup)
+    .filter(
+      ({ row, index }) =>
+        !preparedOnly || (mobileSpellList && editing === index) || canCast(row, entries)
+    )
     .filter(({ row }) => filterLevel === undefined || spellLevel?.(row) === filterLevel)
   if (spellLevel) {
     const order = (row: ContentRefValue) => spellOrder?.get(row._ref || '') ?? -1
@@ -246,6 +260,12 @@ export default function ContentListField({
               _per: {
                 ...(row._per || {}),
                 [key]: cellValue,
+                ...(key === 'prepared' && !cellValue && row._per?.concentrating
+                  ? { concentrating: false }
+                  : {}),
+                ...(key === 'learnedFrom' && cellValue !== row._per?.learnedFrom
+                  ? { grantPick: undefined }
+                  : {}),
                 ...(row._per?.item_spell_active &&
                 (((key === 'equipped' || key === 'attuned') && !cellValue) ||
                   (key === 'qty' && !Number(cellValue)))
@@ -278,6 +298,7 @@ export default function ContentListField({
     ([key]) => compactInventory && /^(extra_|weapon_base|weapon_dice|item_spell)/.test(key)
   )
   const perShown = Object.entries(perFields)
+    .filter(([key]) => !compactSpells || key !== 'prepared')
     .filter(([key]) => !extras.some(([extra]) => key === extra))
     .filter(
       ([key, perDefinition]) =>
@@ -303,8 +324,9 @@ export default function ContentListField({
           style={{ ...cell, width: perDefinition.type === 'checkbox' ? 1 : 70 }}
         >
           {row.gearSource ? null : key === 'prepared' &&
-            row._per?.alwaysPrepared &&
-            spellLevel?.(row) !== 0 ? (
+            spellLevel &&
+            !needsPreparation(row, entries) &&
+            spellLevel(row) !== 0 ? (
             <span
               style={{ color: 'var(--gold)' }}
               title={t('spellList.alwaysPrepared')}
@@ -393,7 +415,7 @@ export default function ContentListField({
                   </th>
                 ))}
                 {showOrigin ? <th style={{ ...cell, ...headCell, width: 1 }} /> : null}
-                {readOnly ? null : <th style={{ ...cell, ...headCell, width: 1 }} />}
+                {hideActions ? null : <th style={{ ...cell, ...headCell, width: 1 }} />}
               </tr>
             </thead>
           ) : null}
@@ -403,6 +425,19 @@ export default function ContentListField({
               const missing = !!row?._ref && !entry
               const openKey = spellLevel && row?._ref ? row._ref : index
               const expanded = open.has(openKey)
+              const highlighted = mobileSpellList && perFields.prepared && canCast(row, entries)
+              const availability = highlighted
+                ? t(
+                    row._per?.prepared || row._per?.alwaysPrepared
+                      ? 'spellList.prepared'
+                      : 'spellList.noPreparation'
+                  )
+                : undefined
+              const nameProps = highlighted
+                ? {
+                    style: { color: 'var(--gold)' },
+                  }
+                : undefined
               const detail = entry || (row?._inline ? row : null)
               const summary = !columns.length && detail ? summaryOf(detail, typeDefinition) : ''
               const repeatsOrigin =
@@ -419,7 +454,7 @@ export default function ContentListField({
                           columns.length +
                           perShown.length +
                           (showOrigin ? 1 : 0) +
-                          (readOnly ? 0 : 1)
+                          (hideActions ? 0 : 1)
                         }
                         style={{ ...cell, color: 'var(--text-muted)', fontSize: 12 }}
                       >
@@ -453,6 +488,7 @@ export default function ContentListField({
                             }
                           )}
                           {...sortEvents(index)}
+                          aria-description={availability}
                           style={nameButton}
                         >
                           <span style={{ display: 'block', fontWeight: 600, fontSize: 13 }}>
@@ -462,7 +498,7 @@ export default function ContentListField({
                             >
                               {expanded ? '▾' : '▸'}
                             </span>
-                            <span>{row.name || t('characters.customEntry')}</span>
+                            <span {...nameProps}>{row.name || t('characters.customEntry')}</span>
                             {!!row.gearSource && (
                               <span className="gear-origin">{String(row.gearSource)}</span>
                             )}
@@ -493,6 +529,7 @@ export default function ContentListField({
                             }
                           )}
                           {...sortEvents(index)}
+                          aria-description={availability}
                           style={nameButton}
                         >
                           <span style={{ display: 'block', fontWeight: 600, fontSize: 13 }}>
@@ -504,7 +541,9 @@ export default function ContentListField({
                             >
                               {expanded ? '▾' : '▸'}
                             </span>
-                            <span>{(entry?.name as string | undefined) || row?._ref}</span>
+                            <span {...nameProps}>
+                              {(entry?.name as string | undefined) || row?._ref}
+                            </span>
                             {missing ? (
                               <span
                                 style={{ color: 'var(--warning)', fontSize: 11, marginLeft: 6 }}
@@ -543,7 +582,7 @@ export default function ContentListField({
                         <EntryOriginMarker contentType={definition.content_type} entry={detail} />
                       </td>
                     ) : null}
-                    {readOnly ? null : index >= virtualStart ? (
+                    {hideActions ? null : index >= virtualStart ? (
                       <td style={{ ...cell, width: 1 }}>
                         {spellLevel && !row.gearSource && (
                           <EntryActions source={() => setSourceRow(openKey)} />
@@ -612,7 +651,7 @@ export default function ContentListField({
                           columns.length +
                           perShown.length +
                           (showOrigin ? 1 : 0) +
-                          (readOnly ? 0 : 1)
+                          (hideActions ? 0 : 1)
                         }
                       >
                         {!readOnly && editing === index ? (
@@ -717,26 +756,47 @@ export default function ContentListField({
         </table>
       )}
 
+      {!readOnly &&
+        ['feats', 'features', 'optional_features', 'species_traits', 'racial_traits'].includes(
+          name
+        ) && (
+          <GrantFollowups
+            sources={groupedRows.map(({ row }) => String(row._ref || row._customOf || ''))}
+          />
+        )}
       {readOnly || featureGroup === 'subclassFeatures' ? null : (
-        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-          <button
-            type="button"
-            onClick={() => setBrowsing(true)}
-            style={{ ...ghostBtn, fontSize: 12, padding: '6px 12px' }}
-          >
+        <div
+          className={mobileSpellList ? 'spell-mobile-actions' : undefined}
+          style={{ display: 'flex', gap: 8, marginTop: 8 }}
+        >
+          <button type="button" onClick={() => setBrowsing(true)} style={listButton}>
             <LuSearch size={13} />
             {definition.catalog_label || t('characters.browseCatalog')}
           </button>
           {definition.allow_freeform ? (
-            <button
-              type="button"
-              onClick={addInline}
-              style={{ ...ghostBtn, fontSize: 12, padding: '6px 12px' }}
-            >
+            <button type="button" onClick={addInline} style={listButton}>
               <LuPencil size={13} />
               {t('characters.addCustom')}
             </button>
           ) : null}
+          {mobileSpellList && (
+            <button
+              type="button"
+              aria-pressed={editingSpells}
+              onClick={() => setEditingSpells(!editingSpells)}
+              style={{
+                ...listButton,
+                ...(editingSpells && {
+                  color: 'var(--gold)',
+                  border: '1px solid var(--gold)',
+                  background: 'color-mix(in srgb, var(--gold) 10%, transparent)',
+                }),
+              }}
+            >
+              {editingSpells ? <LuCheck size={13} /> : <LuSquarePen size={13} />}
+              {t(editingSpells ? 'common.done' : 'common.edit')}
+            </button>
+          )}
         </div>
       )}
 

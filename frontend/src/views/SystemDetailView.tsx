@@ -41,7 +41,7 @@ import CategoryBookItem from '../components/system/CategoryBookItem'
 import CategoryGroupToggle from '../components/system/CategoryGroupToggle'
 import { nodeKey, orderedNodeEntries, type ShelfNode } from '../components/system/shelfTree'
 import LoadMoreSentinel from '../components/LoadMoreSentinel'
-import useShelf from '../hooks/useShelf'
+import useShelf, { PREVIEW } from '../hooks/useShelf'
 import { bookFilterParams, withQuery } from '../utils/browseParams'
 import { getFolderPlacement } from '../hooks/useUserPrefs'
 import BulkToggleButton from '../components/BulkToggleButton'
@@ -59,7 +59,13 @@ import SortFilterBar, {
 } from '../components/library/SortFilterBar'
 import type { ShelfDownload } from '../components/system/BookFolderGroup'
 import useSavedFilters from '../hooks/useSavedFilters'
-import { CATEGORY_ORDER } from '../constants'
+import ResourceTree from '../components/media/ResourceTree'
+import useIsMobile from '../hooks/useIsMobile'
+import useShelfDirectory, { useShelfLabel } from '../components/system/useShelfDirectory'
+import ShelfLocation from '../components/system/ShelfLocation'
+import { CATEGORY_ICONS } from '../constants'
+import { LuPanelRight, LuBookOpen } from 'react-icons/lu'
+import './bookShelf.css'
 import { defaultCollapsedFromCounts } from '../utils/autoCollapse'
 import { systemDisplayName } from '../utils/systemDisplayName'
 import { parentSystemLabel } from '../utils/parentSystemLabel'
@@ -92,8 +98,16 @@ export default function SystemDetailView() {
   const { systemId, contentType, entryId } = useParams()
   const navigate = useNavigate()
   // The Compendium tab (issue #835) shares the system's route, one level down.
-  const onCompendium = /\/compendium(\/|$)/.test(useLocation().pathname)
-  const [searchParams] = useSearchParams()
+  const { pathname } = useLocation()
+  const onCompendium = /\/compendium(\/|$)/.test(pathname)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const libraryPage = pathname.startsWith('/library/')
+  const scope = libraryPage ? searchParams.get('shelf') || null : null
+  const mobile = useIsMobile(1024)
+  const [side, setSide] = useSessionState('grimoire:books:directory', true)
+  const [drawer, setDrawer] = useState(false)
+  const shown = mobile ? drawer : side
+  const showTree = mobile ? setDrawer : setSide
   // Undefined while loading, null if it could not be read.
   const [compendium, setCompendium] = useState<Schema<'CompendiumSummary'> | null | undefined>(
     undefined
@@ -115,13 +129,38 @@ export default function SystemDetailView() {
     `grimoire:system:${systemId}:subfolders`,
     new Set()
   ) as [Set<string>, SetState<Set<string>>]
-  // Whether books are split into category sections (default) or shown as one
+  // Whether books are split into category sections or shown as one
   // flat sorted list. Persisted per system for the session. Sort/filter state
   // is independent of this toggle.
-  const [grouped, setGrouped] = useSessionState(`grimoire:system:${systemId}:grouped`, true) as [
-    boolean,
-    SetState<boolean>,
-  ]
+  const [viewMode, cycleViewMode] = useViewMode('book', libraryPage ? 'card' : undefined)
+  const [shelfColumns, setShelfColumns] = useState(4)
+  const measureShelf = useCallback((element: HTMLDivElement | null) => {
+    if (!element) return
+    const measure = () => {
+      const width = element.clientWidth
+      // Include the gap in each slot. The directory can resize without a window resize.
+      if (width) setShelfColumns(Math.max(1, Math.floor(width / (width < 600 ? 142 : 166))))
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  const displayShelves = libraryPage && viewMode === 'card'
+  const [groupPreference, setGroupPreference] = useSessionState(
+    `grimoire:system:${systemId}:grouped`,
+    true
+  ) as [boolean, SetState<boolean>]
+  const grouped = groupPreference && !scope
+  const setGrouped = (value: boolean) => {
+    if (scope && value)
+      setSearchParams((prev) => {
+        prev.delete('shelf')
+        return prev
+      })
+    setGroupPreference(value)
+  }
   // Books sort/filter now flow through the shared SortFilterBar state, with
   // server-backed saved presets (scope "books"). Favourites/tags/explicit/genre
   // all live in filters; the category grouping below is preserved.
@@ -140,6 +179,9 @@ export default function SystemDetailView() {
   // (issue #221) - a system can hold tens of thousands of them.
   const shelfData = useShelf(systemId, {
     grouped,
+    directory: libraryPage,
+    previewSize: shelfColumns,
+    scope,
     bookFilter,
     ready: defaultApplied,
   })
@@ -154,7 +196,7 @@ export default function SystemDetailView() {
   )
   const [collapsedCats, setCollapsedCats] = useCollapsedSet(
     `grimoire:system:${systemId}:collapsed`,
-    defaultCollapsedFromCounts(categoryCounts)
+    displayShelves ? new Set<string>() : defaultCollapsedFromCounts(categoryCounts)
   ) as [Set<string>, SetState<Set<string>>]
   // Every subfolder below every category, keyed as BookFolderGroup keys them.
   // Collapse/expand all used to set the category state alone, leaving the
@@ -177,7 +219,9 @@ export default function SystemDetailView() {
   // while a container system's child-system grid uses the "system" one — the same
   // setting the main library grid uses (issue #296). Sharing one mode made
   // changing the system layout silently restyle every book list.
-  const [viewMode, cycleViewMode] = useViewMode('book')
+
+  const directory = useShelfDirectory(shelf, libraryPage)
+  const shelfLabel = useShelfLabel()
   const [systemViewMode, cycleSystemViewMode] = useViewMode('system')
   const { searchQuery, searchResults, searching, handleSearchInput, clearSearch } = useSystemSearch(
     systemId,
@@ -191,6 +235,14 @@ export default function SystemDetailView() {
 
   // Bulk multiselect (books only)
   const bulk = useBulkSelection()
+  // A different directory replaces the loaded books. Don't keep hidden
+  // selections that the bulk editor could no longer display.
+  const clearSelection = bulk.clear
+  useEffect(() => {
+    clearSelection()
+    setEditingBookId(null)
+    setEditingFolderKey(null)
+  }, [scope, clearSelection])
   const { bulkMode, selectedIds: selectedBookIds, count: totalSelected } = bulk
   const [bulkApplying, setBulkApplying] = useState(false)
   const [showAddToCampaign, setShowAddToCampaign] = useState(false)
@@ -360,7 +412,7 @@ export default function SystemDetailView() {
   // Nothing left to collapse only when the subfolders are down too.
   const allCollapsed =
     collapsedCats.size === allCatKeys.length &&
-    [...allFolderKeys].every((k) => collapsedSubfolders.has(k))
+    (displayShelves || [...allFolderKeys].every((k) => collapsedSubfolders.has(k)))
   const collapseAll = () => {
     setCollapsedCats(new Set(allCatKeys))
     setCollapsedSubfolders(new Set(allFolderKeys))
@@ -371,15 +423,20 @@ export default function SystemDetailView() {
   }
 
   // Category render order (built-ins first, then any custom categories).
-  const orderedCatKeys = [
-    ...CATEGORY_ORDER,
-    ...allCatKeys.filter((c) => !CATEGORY_ORDER.includes(c)).sort(),
-  ].filter((cat) => shelf[cat])
+  const orderedCatKeys = directory.categories
+  const labelFor = (path: string) => {
+    const node = directory.nodes.get(path)
+    return node ? shelfLabel(node, system) : path.split('/').pop()!
+  }
 
   // Loaded books in on-screen order, for shift-range selection: grouped → by
   // category, walking each node as it is drawn; flat → the single sorted list.
   // Only books that have loaded can fall inside a range.
   const nodeBooks = (node: ShelfNode): Book[] => {
+    if (displayShelves)
+      return collapsedCats.has(node.category)
+        ? []
+        : (pages.get(PREVIEW + node.category)?.items.slice(0, shelfColumns) ?? [])
     const list = pages.get(nodeKey(node.category, node.path))
     const books = list ? list.items : []
     const hasMore = node.direct > 0 && (!list || list.hasMore)
@@ -489,7 +546,9 @@ export default function SystemDetailView() {
     ? { display: 'flex', flexDirection: 'column', gap: 8 }
     : {
         display: 'grid',
-        gridTemplateColumns: `repeat(auto-fill, minmax(${compact ? '140px' : '200px'}, 1fr))`,
+        gridTemplateColumns: libraryPage
+          ? `repeat(auto-fill,minmax(min(100%,${compact ? '125px' : mobile ? '144px' : '174px'}),1fr))`
+          : `repeat(auto-fill, minmax(${compact ? '140px' : '200px'}, 1fr))`,
         gap: compact ? 12 : 16,
       }
 
@@ -512,6 +571,104 @@ export default function SystemDetailView() {
         ? t('a11y.booksShown', { count: shelfData.matchCount })
         : ''
 
+  const bookContent = (
+    <>
+      {/* Books, grouped by category (default) or as one flat sorted list. */}
+      {grouped &&
+        orderedCatKeys.map((cat) => (
+          <SystemCategorySection
+            key={cat}
+            shelfColumns={shelfColumns}
+            hrefFor={libraryPage ? directory.href : undefined}
+            cat={cat}
+            node={shelf[cat]}
+            pages={pages}
+            onLoadNode={loadNode}
+            folderOrder={folderOrder}
+            system={system}
+            isCollapsed={collapsedCats.has(cat)}
+            onToggleCat={() =>
+              setCollapsedCats((prev) => {
+                const next = new Set(prev)
+                if (next.has(cat)) next.delete(cat)
+                else next.add(cat)
+                return next
+              })
+            }
+            collapsedSubfolders={collapsedSubfolders}
+            onToggleSubfolder={toggleSubfolder}
+            bookFolderTags={bookFolderTags}
+            editingFolderKey={editingFolderKey}
+            onEditFolder={setEditingFolderKey}
+            onSaveBookFolderTags={saveBookFolderTags}
+            editingBookId={editingBookId}
+            setEditingBookId={setEditingBookId}
+            allTags={allTags}
+            existingCategories={existingCategories}
+            systemGenres={system.genres || []}
+            card={card}
+            compact={compact}
+            list={list}
+            booksContainerStyle={booksContainerStyle}
+            isEditor={isEditor}
+            onSaveBook={saveBook}
+            onVariantsChanged={handleVariantsChanged}
+            onDownload={setDownloadModal}
+            bulkMode={bulkMode}
+            selectedBookIds={selectedBookIds}
+            onToggleBook={toggleBookSelect}
+          />
+        ))}
+
+      {!grouped && shelfData.flatBooks.length > 0 && (
+        <ul role="list" className="card-list" style={booksContainerStyle}>
+          {shelfData.flatBooks.map((book) => (
+            <CategoryBookItem
+              key={book.id}
+              book={book}
+              card={card}
+              compact={compact}
+              list={list}
+              editingBookId={editingBookId}
+              setEditingBookId={setEditingBookId}
+              allTags={allTags}
+              existingCategories={existingCategories}
+              systemGenres={system.genres || []}
+              isEditor={isEditor}
+              onSaveBook={saveBook}
+              onVariantsChanged={handleVariantsChanged}
+              bulkMode={bulkMode}
+              selectedBookIds={selectedBookIds}
+              onToggleBook={toggleBookSelect}
+            />
+          ))}
+        </ul>
+      )}
+
+      {/* The flat list pages in as its end scrolls near (issue #221). */}
+      {!grouped && (
+        <>
+          {shelfData.flatLoading && (
+            <div style={{ display: 'flex', justifyContent: 'center', padding: 16 }}>
+              <Spinner size={20} />
+            </div>
+          )}
+          <LoadMoreSentinel
+            active={shelfData.flatHasMore && !shelfData.flatLoading}
+            count={shelfData.flatBooks.length}
+            onVisible={shelfData.loadMoreFlat}
+          />
+        </>
+      )}
+
+      {noBooks && (
+        <div style={{ textAlign: 'center', padding: 60, color: 'var(--text-muted)' }}>
+          <LuFolderOpen size={48} style={{ marginBottom: 16, opacity: 0.4 }} />
+          <p>{favOnly ? t('favorites.noFavoritesInView') : t('systemDetail.noBooks')}</p>
+        </div>
+      )}
+    </>
+  )
   // The books part of the page: the sort/filter bar, then the shelf grouped by
   // category or as one flat list. A container shows it under its systems too.
   const shelfBody = (
@@ -532,6 +689,16 @@ export default function SystemDetailView() {
                 <BulkToggleButton active={bulkMode} onToggle={bulkMode ? bulk.exit : bulk.enter} />
               )}
               <ViewModeToggle mode={viewMode} onCycle={cycleViewMode} style={toolBtnStyle} />
+              {libraryPage && (
+                <ToolbarButton
+                  icon={<LuPanelRight size={16} />}
+                  title={t('resourceBrowser.tree')}
+                  ariaLabel={t('resourceBrowser.tree')}
+                  ariaPressed={shown}
+                  active={shown}
+                  onClick={() => showTree(!shown)}
+                />
+              )}
             </>
           }
           selectFilters={[
@@ -584,99 +751,46 @@ export default function SystemDetailView() {
         compact={compact}
       />
 
-      {/* Books, grouped by category (default) or as one flat sorted list. */}
       {!searchResults &&
-        grouped &&
-        orderedCatKeys.map((cat) => (
-          <SystemCategorySection
-            key={cat}
-            cat={cat}
-            node={shelf[cat]}
-            pages={pages}
-            onLoadNode={loadNode}
-            folderOrder={folderOrder}
-            system={system}
-            isCollapsed={collapsedCats.has(cat)}
-            onToggleCat={() =>
-              setCollapsedCats((prev) => {
-                const next = new Set(prev)
-                if (next.has(cat)) next.delete(cat)
-                else next.add(cat)
-                return next
-              })
+        (libraryPage ? (
+          <ResourceTree
+            groups={directory.groups}
+            collection={'books:' + system.id}
+            folder={scope}
+            href={directory.href}
+            labelFor={labelFor}
+            iconFor={(path) =>
+              path.includes('/') ? undefined : (CATEGORY_ICONS[path] ?? LuBookOpen)
             }
-            collapsedSubfolders={collapsedSubfolders}
-            onToggleSubfolder={toggleSubfolder}
-            bookFolderTags={bookFolderTags}
-            editingFolderKey={editingFolderKey}
-            onEditFolder={setEditingFolderKey}
-            onSaveBookFolderTags={saveBookFolderTags}
-            editingBookId={editingBookId}
-            setEditingBookId={setEditingBookId}
-            allTags={allTags}
-            existingCategories={existingCategories}
-            systemGenres={system.genres || []}
-            card={card}
-            compact={compact}
-            list={list}
-            booksContainerStyle={booksContainerStyle}
-            isEditor={isEditor}
-            onSaveBook={saveBook}
-            onVariantsChanged={handleVariantsChanged}
-            onDownload={setDownloadModal}
-            bulkMode={bulkMode}
-            selectedBookIds={selectedBookIds}
-            onToggleBook={toggleBookSelect}
-          />
-        ))}
-
-      {!searchResults && !grouped && shelfData.flatBooks.length > 0 && (
-        <ul role="list" className="card-list" style={booksContainerStyle}>
-          {shelfData.flatBooks.map((book) => (
-            <CategoryBookItem
-              key={book.id}
-              book={book}
-              card={card}
-              compact={compact}
-              list={list}
-              editingBookId={editingBookId}
-              setEditingBookId={setEditingBookId}
-              allTags={allTags}
-              existingCategories={existingCategories}
-              systemGenres={system.genres || []}
-              isEditor={isEditor}
-              onSaveBook={saveBook}
-              onVariantsChanged={handleVariantsChanged}
-              bulkMode={bulkMode}
-              selectedBookIds={selectedBookIds}
-              onToggleBook={toggleBookSelect}
-            />
-          ))}
-        </ul>
-      )}
-
-      {/* The flat list pages in as its end scrolls near (issue #221). */}
-      {!searchResults && !grouped && (
-        <>
-          {shelfData.flatLoading && (
-            <div style={{ display: 'flex', justifyContent: 'center', padding: 16 }}>
-              <Spinner size={20} />
+            rootLabel={t('resourceBrowser.allBooks')}
+            mobile={mobile}
+            shown={shown}
+            close={() => showTree(false)}
+          >
+            <div
+              className="book-browser"
+              ref={displayShelves && grouped ? measureShelf : undefined}
+            >
+              <ShelfLocation
+                directory={directory}
+                labelFor={labelFor}
+                system={system}
+                count={shelfData.matchCount}
+                onDownload={setDownloadModal}
+                isEditor={isEditor}
+                tags={bookFolderTags}
+                editing={editingFolderKey}
+                edit={setEditingFolderKey}
+                save={saveBookFolderTags}
+              />
+              <div className="fade-in" key={JSON.stringify([viewMode, scope, grouped])}>
+                {bookContent}
+              </div>
             </div>
-          )}
-          <LoadMoreSentinel
-            active={shelfData.flatHasMore && !shelfData.flatLoading}
-            count={shelfData.flatBooks.length}
-            onVisible={shelfData.loadMoreFlat}
-          />
-        </>
-      )}
-
-      {!searchResults && noBooks && (
-        <div style={{ textAlign: 'center', padding: 60, color: 'var(--text-muted)' }}>
-          <LuFolderOpen size={48} style={{ marginBottom: 16, opacity: 0.4 }} />
-          <p>{favOnly ? t('favorites.noFavoritesInView') : t('systemDetail.noBooks')}</p>
-        </div>
-      )}
+          </ResourceTree>
+        ) : (
+          bookContent
+        ))}
     </>
   )
   // Overlays and dialogs the shelf opens; fixed-position, so placement is free.
@@ -797,7 +911,7 @@ export default function SystemDetailView() {
       <div
         style={{
           padding: 'clamp(20px, 4vw, 32px) clamp(16px, 4vw, 40px)',
-          maxWidth: 1200,
+          maxWidth: libraryPage ? 1480 : 1200,
           width: '100%',
           margin: '0 auto',
           boxSizing: 'border-box',
@@ -805,7 +919,7 @@ export default function SystemDetailView() {
         }}
       >
         {/* Header */}
-        <div style={{ marginBottom: 32 }}>
+        <div style={{ marginBottom: libraryPage ? 16 : 32 }}>
           {/* A link, since it goes somewhere: it is announced as one, and it
               opens in a new tab like any other. */}
           <Link
@@ -833,7 +947,14 @@ export default function SystemDetailView() {
             }}
           >
             <div style={{ flex: 1, minWidth: 0 }}>
-              <h1 style={{ fontSize: 32, marginTop: 0, marginBottom: 8 }}>
+              <h1
+                style={{
+                  fontSize: libraryPage ? 'clamp(23px,3vw,32px)' : 32,
+                  overflowWrap: 'anywhere',
+                  marginTop: 0,
+                  marginBottom: 8,
+                }}
+              >
                 {systemDisplayName(system)}
               </h1>
               {system.publishers?.length > 0 && (
@@ -1067,8 +1188,8 @@ export default function SystemDetailView() {
                 {isEditor && (
                   <RescanButton
                     scope={system.scope_path || null}
-                    compact={false}
-                    label={t('rescan.button.label')}
+                    compact={libraryPage && mobile}
+                    label={libraryPage && mobile ? undefined : t('rescan.button.label')}
                   />
                 )}
               </div>
@@ -1078,16 +1199,18 @@ export default function SystemDetailView() {
                 style={{ display: onCompendium ? 'none' : 'flex', alignItems: 'center', gap: 8 }}
               >
                 <CategoryGroupToggle grouped={grouped} onToggle={setGrouped} />
-                <CollapseExpandButtons
-                  onCollapseAll={collapseAll}
-                  onExpandAll={expandAll}
-                  collapseDisabled={!!searchResults || !grouped || allCollapsed}
-                  expandDisabled={
-                    !!searchResults ||
-                    !grouped ||
-                    (!collapsedCats.size && !collapsedSubfolders.size)
-                  }
-                />
+                {(grouped || !libraryPage) && (
+                  <CollapseExpandButtons
+                    onCollapseAll={collapseAll}
+                    onExpandAll={expandAll}
+                    collapseDisabled={!!searchResults || !grouped || allCollapsed}
+                    expandDisabled={
+                      !!searchResults ||
+                      !grouped ||
+                      (!collapsedCats.size && (displayShelves || !collapsedSubfolders.size))
+                    }
+                  />
+                )}
               </div>
             </div>
           </div>

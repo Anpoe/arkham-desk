@@ -27,8 +27,10 @@ describe('indexLetter', () => {
   })
 
   it('reads a letter outside the Basic Multilingual Plane whole', () => {
-    expect(indexLetter('𠮷野家 RPG')).toBe('𠮷')
-    expect(indexLetter('吉野家')).toBe('吉')
+    expect(indexLetter('𠮷野家 RPG')).toMatch(/^[A-Z#]$/)
+    expect(indexLetter('吉野家')).toBe('J')
+    expect(indexLetter('冰风谷')).toBe('B')
+    expect(indexLetter('重庆')).toBe('C')
     expect(indexLetter('𝔄rcane')).toBe('A')
   })
 

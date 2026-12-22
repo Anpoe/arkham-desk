@@ -148,8 +148,9 @@ def _oidc_writers() -> dict[str, Writer]:
 
 
 def _sidebar_order(db: Session, key: str, value: list[str]) -> None:
-    sections = {"library", "armory", "maps", "tokens", "audio", "models", "campaigns", "leagues", "armies"}
-    if len(value) != len(sections) or set(value) != sections:
+    if len(value) > 100 or len(value) != len(set(value)) or any(
+        not name.isascii() or not name.isidentifier() or len(name) > 48 for name in value
+    ):
         raise HTTPException(400, "侧边栏排序配置无效")
     set_raw(db, key, " ".join(value))
 
@@ -199,6 +200,7 @@ WRITERS: dict[str, Writer] = {
     **{key: _store() for key in _FLAGS},
     **{key: _legacy_stat_flag for key in sidebar_stats.LEGACY_FLAGS},
     "sidebar_order": _sidebar_order,
+    "sidebar_hidden": _sidebar_order,
     "sidebar_stats": _sidebar_stats,
     "rescan_schedule_interval": _store(_one_of("interval", VALID_INTERVALS)),
     "rescan_schedule_hour": _clamped(0, 23),
@@ -248,5 +250,8 @@ WRITERS: dict[str, Writer] = {
 
 def apply_patch(db: Session, values: dict[str, Any]) -> None:
     """Validate and store each setting in ``values`` (the patch's non-null fields)."""
+    if {"hide_maps", "hide_campaigns"} & values.keys() and "sidebar_hidden" not in values:
+        # Capture inherited flags before changing a formerly shared toggle.
+        set_raw(db, "sidebar_hidden", settings_store.get_raw(db)["sidebar_hidden"])
     for key, value in values.items():
         WRITERS[key](db, key, value)

@@ -148,3 +148,38 @@ it('uses mobile pips for spent points and confirms long rest independently', asy
   }))
     expect(change).toHaveBeenCalledWith(key, value)
 })
+
+it('limits concentration and both self-cast pickers to prepared paladin spells', async () => {
+  const spells = ['未准备法术', '祝福术', '始终准备法术', '神导术'].map((name, i) => ({
+    _inline: true,
+    name,
+    level: i === 3 ? 0 : 1,
+    concentration: true,
+    _per: { prepared: i === 1, alwaysPrepared: i === 2 },
+  }))
+  const data = { klass: { _ref: 'paladin' }, level: 3, spells }
+  const change = vi.fn()
+  const props = {
+    data,
+    sheet: data,
+    entries: { paladin: { name: '圣武士' } },
+    schema: { id: 'dnd-5e-2014' },
+    change,
+  }
+  const view = render(<BattlePanel {...props} spells={false} />)
+  const focus = screen.getByRole('combobox', { name: 'Concentration' })
+  expect(focus).not.toHaveTextContent('未准备法术')
+  expect(focus).toHaveTextContent('始终准备法术')
+  expect(focus).toHaveTextContent('神导术')
+  await userEvent.selectOptions(focus, '祝福术')
+  expect(change.mock.calls[0][1][1]._per.concentrating).toBe(true)
+  view.rerender(<BattlePanel {...props} spells />)
+  const self = screen.getByLabelText('自己施法')
+  expect(self).not.toHaveTextContent('未准备法术')
+  expect(self).toHaveTextContent('祝福术')
+  expect(self).toHaveTextContent('神导术')
+  view.rerender(<BattlePanel {...props} spells={false} mobileCombat />)
+  await userEvent.click(screen.getByText('自己施法'))
+  expect(await screen.findByText('祝福术', { selector: 'button span' })).toBeVisible()
+  expect(screen.queryByText('未准备法术')).toBeNull()
+})

@@ -50,6 +50,7 @@ describe('character adventure journal', () => {
 
   it('only shows entry actions for the selected adventure until Done', async () => {
     const user = userEvent.setup()
+    const onChange = vi.fn()
     const adventures = [1, 2].map((number) => ({
       id: String(number),
       number,
@@ -58,7 +59,7 @@ describe('character adventure journal', () => {
     }))
     render(
       <MemoryRouter>
-        <CharacterAdventureLog value={{ adventures }} readOnly={false} onChange={vi.fn()} />
+        <CharacterAdventureLog value={{ adventures }} readOnly={false} onChange={onChange} />
       </MemoryRouter>
     )
     await user.click(screen.getByText('Adventure 1'))
@@ -72,6 +73,14 @@ describe('character adventure journal', () => {
     expect(screen.getByRole('button', { name: 'Edit A1' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Delete B1' })).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Edit A2' })).toBeNull()
+    const handles = screen.getAllByRole('button', { name: /Reorder entry/ })
+    expect(handles).toHaveLength(2)
+    handles[0].focus()
+    await user.keyboard('{ArrowDown}')
+    expect(onChange.mock.calls[0][0].adventures[0].entries).toEqual(
+      [...adventures[0].entries].reverse()
+    )
+    expect(onChange.mock.calls[0][0].adventures[1]).toEqual(adventures[1])
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(screen.queryByRole('button', { name: 'Delete B1' })).toBeNull()
     expect(screen.getAllByText('Note')).toHaveLength(4)

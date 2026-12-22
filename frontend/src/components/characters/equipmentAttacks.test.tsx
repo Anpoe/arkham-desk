@@ -211,3 +211,16 @@ it('uses the weapon category without guessing from custom suffixes', () => {
     equipmentAttacks({ ...sheet, equipment: [{ ...item, weapon_type: '简易远程' }] })[0].bonus
   ).toBe('+5')
 })
+
+it('applies dueling only to a lone one-handed melee weapon, including with a shield', () => {
+  const sword = { _ref: 'b', _per: { equipped: true } }
+  const hero = { ...sheet, cn_body_count: 0, cn_dueling: true, equipment: [sword] }
+  expect(equipmentAttacks(hero).map((r) => r.damage)).toEqual(['1d8+1 挥砍', '1d10-1 挥砍'])
+  expect(equipmentAttacks({ ...hero, cn_shield: true })[0].damage).toBe('1d8+1 挥砍')
+  expect(equipmentAttacks({ ...hero, equipment: [sword, a] })[0].damage).toBe('1d8-1 挥砍')
+  const bow = { _inline: true, name: '长弓', damage: '1d8', equipped: true }
+  expect(equipmentAttacks({ ...hero, cn_archery: true, equipment: [bow] })[0]).toMatchObject({
+    bonus: '+5',
+    damage: '1d8+3 穿刺',
+  })
+})

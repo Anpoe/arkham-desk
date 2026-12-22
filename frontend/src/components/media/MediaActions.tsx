@@ -1,3 +1,4 @@
+import ImageEditor from '../images/ImageEditor'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -11,18 +12,21 @@ import BulkEditModal from '../BulkEditModal'
 import type { MediaConfig, MediaItem } from './mediaConfig'
 
 export default function MediaActions({
+  onImageSaved,
   config,
   item,
   label,
   hovered,
   list,
 }: {
+  onImageSaved?: () => void
   config: MediaConfig
   item: MediaItem
   label: string
   hovered: boolean
   list?: boolean
 }) {
+  const [editingImage, setEditingImage] = useState(false)
   const navigate = useNavigate()
   const { t } = useTranslation()
   const role = useAuth()?.user?.role
@@ -38,7 +42,22 @@ export default function MediaActions({
     })
   return (
     <>
+      {editingImage && (
+        <ImageEditor
+          id={item.id}
+          onClose={() => setEditingImage(false)}
+          onSave={() => {
+            onImageSaved?.()
+            window.dispatchEvent(new Event(LIBRARY_CHANGED))
+          }}
+        />
+      )}
       <BookActionsMenu
+        onImageEdit={
+          type === 'map' && role === 'admin' && /\.(png|jpe?g|webp)$/i.test(item.filename || '')
+            ? () => setEditingImage(true)
+            : undefined
+        }
         book={{
           id: item.id,
           title: label,
@@ -47,9 +66,9 @@ export default function MediaActions({
           variant_count: item.variant_count,
         }}
         media={{ type, collection: config.downloadType, list, hovered }}
-        onDetails={() => navigate(config.detailPath(item.id))}
+        onDetails={() => void navigate(config.detailPath(item.id))}
         onEdit={role === 'admin' || role === 'gm' ? openEditor : undefined}
-        editing={busy || !!record}
+        editing={busy || !!record || editingImage}
       />
       {error && (
         <span role="alert" style={{ position: 'relative', zIndex: 4, color: 'var(--danger)' }}>

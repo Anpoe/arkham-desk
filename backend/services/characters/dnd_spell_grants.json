@@ -1582,6 +1582,32 @@
         ]
       }
     },
+    "5et-cn-6c23854e0aaca53fb841baa8": {
+      "name": "神圣之誓法术",
+      "prepared": true,
+      "levels": {
+        "3": [
+          "5et-cn-43d52590245c12936a8178c6",
+          "5et-cn-6e09ed1117288c2928365a04"
+        ],
+        "5": [
+          "5et-cn-87ba92df59f5e4535724e3c2",
+          "5et-cn-1d4849379d06386877fecac1"
+        ],
+        "9": [
+          "5et-cn-1e37c5d4281a1f71c25466ef",
+          "5et-cn-dabd4c612f08e7800309cf99"
+        ],
+        "13": [
+          "5et-cn-749fb2e0f335a0f908979011",
+          "5et-cn-dba0cc1fe37455a627d547b7"
+        ],
+        "17": [
+          "5et-cn-64fd422b90c37b03f5756a3a",
+          "5et-cn-0d644306f7803b2e8dcdebe8"
+        ]
+      }
+    },
     "5et-cn-6cdcfba44f2d3b966f8b10d4": {
       "name": "幽邃戍卫魔法",
       "prepared": true,
@@ -1672,6 +1698,30 @@
         "9": [
           "5et-cn-725c8670a40bf7701571965c",
           "5et-cn-d8a18aa0e190bfcad276a802"
+        ]
+      }
+    },
+    "5et-cn-85135d62bf90a0f271354fd4": {
+      "name": "暗影法术",
+      "prepared": true,
+      "levels": {
+        "3": [
+          "5et-cn-e1179b3e772f0f65ef07741e",
+          "5et-cn-7fc8b1454c2f6087f426bfa6",
+          "5et-cn-a5f037f986f0f1ef3c2e1f0d",
+          "5et-cn-673db2a34543500134ee365e"
+        ],
+        "5": [
+          "5et-cn-a5f19956b5b77f8d976829dc",
+          "5et-cn-f45faf7cb036424ff80aaede"
+        ],
+        "7": [
+          "5et-cn-b6a2a0348bc253258744ebba",
+          "5et-cn-bf8ef64257edad51f3d38ad0"
+        ],
+        "9": [
+          "5et-cn-e7e9300aefe373f5dd33c0de",
+          "5et-cn-4fcaed7d385045b006f5d20b"
         ]
       }
     },
@@ -1801,6 +1851,30 @@
         "9": [
           "5et-cn-b24ab80f9769f70d8d0e1d4e",
           "5et-cn-e85012620df40e72ee3f32e2"
+        ]
+      }
+    },
+    "5et-cn-acbbd91ebbafabaa749152fe": {
+      "name": "戒律法术",
+      "prepared": true,
+      "levels": {
+        "3": [
+          "5et-cn-4df3c977cc1c90366a2bf1ea",
+          "5et-cn-4424d450cfd4017026a6fcc6",
+          "5et-cn-d3419d78aa7a52f69a2264c2",
+          "5et-cn-c6854599beb5367e5d04ee85"
+        ],
+        "5": [
+          "5et-cn-3a20abfa8a5b03af14aee28d",
+          "5et-cn-9a7a1ff6892569b6994af905"
+        ],
+        "7": [
+          "5et-cn-e13faa28a1a847d1cb7ff004",
+          "5et-cn-8854cf26796248653f0ed6a3"
+        ],
+        "9": [
+          "5et-cn-1b6a0f76c16c4ef306d6364d",
+          "5et-cn-3476ed936434d3fe232b5296"
         ]
       }
     },
@@ -2182,7 +2256,7 @@
       }
     },
     "5et-cn-da777e1121aa9e1e678cce2c": {
-      "name": "凛冬行者魔法",
+      "name": "凛冬行者法术",
       "prepared": true,
       "levels": {
         "3": [

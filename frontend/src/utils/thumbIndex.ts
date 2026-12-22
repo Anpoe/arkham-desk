@@ -1,3 +1,5 @@
+import { pinyin } from 'pinyin-pro'
+
 // The thumb index: the letter rail beside a long list, and the runs of the list
 // each letter jumps to.
 //
@@ -82,9 +84,23 @@ export function indexLetter(name: string | null | undefined, locale?: string): s
   // Plane (𠮷) is read whole rather than as half a surrogate pair.
   const [first] = (name || '').trimStart().normalize('NFKD')
   if (!first) return '#'
+  if (/\p{Script=Han}/u.test(first)) {
+    const initial = pinyin((name || '').trimStart().slice(0, 12), {
+      toneType: 'none',
+      type: 'array',
+    })[0]?.[0]
+    return initial && /[a-z]/i.test(initial) ? initial.toUpperCase() : '#'
+  }
   const base = BASE_LETTER[first] || first
   if (!/\p{L}/u.test(base)) return '#'
   return base.toLocaleUpperCase(locale)
+}
+
+const nameCollator = new Intl.Collator('zh-CN-u-co-pinyin', { numeric: true })
+export function compareIndexedNames(a: string, b: string) {
+  const left = indexLetter(a)
+  const right = indexLetter(b)
+  return left === right ? nameCollator.compare(a, b) : left < right ? -1 : 1
 }
 
 /** The decade a year falls in, as a rail key ("1990s"); "#" when unknown. */

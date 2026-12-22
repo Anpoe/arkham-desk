@@ -93,34 +93,39 @@ function swap2014Pages(tabs: LayoutNode[], mobile: boolean): LayoutNode[] {
         if (tab === overview)
           return {
             ...tab,
-            children: tab.children?.flatMap((node) => (death(node) ? dice : [node])),
+            children: tab.children?.flatMap((node) => (death(node) ? [] : [node])),
           }
         if (tab === skills)
           return {
             ...tab,
             children: [...(tab.children ?? []), ...(combat.children?.filter(trait) ?? [])],
           }
-        if (tab === combat)
+        if (tab === combat) {
+          const statNodes = stats.map((node) =>
+            addClass(
+              {
+                ...node,
+                children: node.children?.filter(
+                  (child) => !className(child, 'ac-parts') && child.tag !== 'h3'
+                ),
+              },
+              'battle-stat'
+            )
+          )
+          const hpIndex = statNodes.findIndex((node) => hasField(node, 'hp_current'))
+          if (hpIndex >= 0) statNodes.splice(hpIndex + 1, 0, ...dice)
+          else statNodes.push(...dice)
           return {
             ...tab,
             combatPage: true,
             children: [
-              ...stats.map((node) =>
-                addClass(
-                  {
-                    ...node,
-                    children: node.children?.filter(
-                      (child) => !className(child, 'ac-parts') && child.tag !== 'h3'
-                    ),
-                  },
-                  'battle-stat'
-                )
-              ),
+              ...statNodes,
               ...saves,
               { battleControls: true },
               ...(tab.children?.filter((node) => !trait(node)) ?? []),
             ],
           }
+        }
         return tab
       })
       .sort((a, b) => order.indexOf(a.attrs?.title ?? '') - order.indexOf(b.attrs?.title ?? ''))

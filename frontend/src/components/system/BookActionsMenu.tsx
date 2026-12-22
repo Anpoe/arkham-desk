@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import {
   LuEllipsisVertical,
   LuInfo,
+  LuCrop,
   LuPencil,
   LuDownload,
   LuScanText,
@@ -91,6 +92,7 @@ interface Props {
   /** A system-page book row (`BookOut`); the server decides `can_reocr`. */
   book: Pick<Schema<'BookOut'>, 'id' | 'title'> & Partial<Schema<'BookOut'>> & { filename?: string }
   media?: { type: 'map' | 'audio' | 'token'; collection: string; list?: boolean; hovered: boolean }
+  onImageEdit?: () => void
   /** Opens the metadata editor; passed only for gm/admin, and gates re-index. */
   onEdit?: (() => void) | null
   onDetails?: (() => void) | null
@@ -106,6 +108,7 @@ type RunState = 'idle' | 'working' | 'done' | 'error'
 
 export default function BookActionsMenu({
   book,
+  onImageEdit,
   onEdit,
   onDetails,
   editing,
@@ -343,6 +346,20 @@ export default function BookActionsMenu({
             )}
             {!media && (book.variant_count ?? 0) > 0 && (
               <VariantMenuItems book={book} itemStyle={itemStyle} onPick={close} />
+            )}
+            {onImageEdit && (
+              <button
+                role="menuitem"
+                style={itemStyle}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  close()
+                  onImageEdit()
+                }}
+              >
+                <LuCrop size={15} aria-hidden />
+                编辑图片
+              </button>
             )}
             {onEdit && (
               <button

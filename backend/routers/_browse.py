@@ -63,6 +63,7 @@ def media_browse_params(
             "Omit for the whole collection."
         ),
     ),
+    recursive: bool = Query(False, description="Include descendants of the selected folder."),
     sort: str = Query(
         "path",
         description=f"One of: {', '.join(sorted(SORTS))}. `path` is folder order.",
@@ -77,6 +78,7 @@ def media_browse_params(
         favorites=favorites,
         added_since=added_since,
         folder=folder,
+        recursive=recursive,
         sort=sort,
         order=order,
     )

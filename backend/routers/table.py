@@ -25,7 +25,7 @@ from typing import Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from backend.auth import require_admin
 from backend.config import get_db
@@ -52,6 +52,7 @@ class Fact(BaseModel):
 
 
 class Entry(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
     templateOnly: bool | None = None
     numbers: str | None = None
     templateName: str | None = None
@@ -72,6 +73,7 @@ class Entry(BaseModel):
     tags: list[str] | None = None
     when: str | None = None
     order: int | None = None
+    is_global: bool | None = Field(default=None, alias="global")
     links: list[Relation] | None = None
     branches: list[Relation] | None = None
 
@@ -1043,7 +1045,7 @@ PREP_GUIDE = (
     "用links连接人物→组织（任职于）、组织→地点（驻地）、组织→事件（调查）、组织→线索（保管）、组织→组织（隶属或对立），仅保留有依据的边。"
     "场景、地点、物品、线索和人物用disclosure字符串逐行写明[等级]条件→可透露内容，等级限直接、成功、困难成功、极难成功、大成功，例[困难成功]检查地板→有划痕，直接也要满足条件，区分初见、关注、具体操作、检定等级与剧情解锁；每个场景只要原文有可见画面或检定门槛，至少写1条disclosure。人物另注明亲知、误解、谎言、隐瞒及开口条件。只按原文，缺失勿编造。"
     "人物填identity身份、appearance外貌、goal动机，直接连接恋人、亲属、雇主、目击对象等人物，不能仅写在正文中。"
-    "事件按发生顺序写when和整数order（同时发生的并行事件用相同order），用links关联所属场景（属于场景）、发生地（发生于）、参与者（在场/触发）、掉落物或线索（可互动/线索或秘密）。线索写获取条件、内容及指向，链接来源和目标。tags是字符串数组。"
+    "事件按发生顺序写when和整数order（同时发生的并行事件用相同order），用links关联所属场景（属于场景）、发生地（发生于）、参与者（在场/触发）、掉落物或线索（可互动/线索或秘密）；贯穿多幕或全程的幕后暗线、倒计时、派系追捕等事件标\"global\":true，无需绑死到单个场景或重复复制。线索写获取条件、内容及指向，链接来源和目标。tags是字符串数组。"
     "links为事实关系，to逐字复制目标name，label优先使用标准角色词：子地点位于、发生于、属于场景、包含事件、在场、驻守、可互动、触发、线索或秘密、提及，或其它具体动词/关系。branches同格式，仅表示可玩的流程跳转，label写触发条件。"
 )
 
@@ -1076,7 +1078,7 @@ PREP_GUIDE_DND = (
     "规则（含通用陷阱、环境危害、诅咒疾病、特殊法术/仪式、休息与旅行）正文统一用【规则】【对策与豁免】（有则写），并用links挂回所属地点或场景。"
     "随机表：必须使用标准Markdown表格「| dN | 结果 | 说明 |」完整保留每一行骰子范围与条目，禁止只写用途说明。"
     "传闻与线索：标注真伪、获取途径、DC与指向。"
-    "整体采用「地点>场景>事件」三层骨架：地点大于场景（子地点用label=子地点位于链接所属地点）；一个地点可包含多个场景（场景用label=发生于链接所属地点）；一个场景可包含多个事件（事件用label=属于场景链接所属场景，并用整数order排顺序，同时发生的并行事件使用相同order）。"
+    "整体采用「地点>场景>事件」三层骨架：地点大于场景（子地点用label=子地点位于链接所属地点）；一个地点可包含多个场景（场景用label=发生于链接所属地点）；一个场景可包含多个事件（事件用label=属于场景链接所属场景，并用整数order排顺序，同时发生的并行事件使用相同order）。贯穿多幕或全程的幕后暗线、倒计时、派系追捕等事件标\"global\":true，无需重复复制到多个场景。"
     "场景：填整数order，写明可玩演出与流程分支（branches），并须用links直接关联本幕涉及的地点（发生于）、在场人物（在场）、怪物与遭遇（驻守/触发）、可互动物与宝藏（可互动）、传闻与线索（线索或秘密）及事件（包含事件），不得只把它们挂在地点上。"
     "结局：统一写【达成条件】【结果与奖励】【后续钩子】。"
     "地点、场景、人物、宝藏与物品、传闻与线索用disclosure逐行写[等级]条件→可知内容，等级限直接、成功（例[直接]进入房间→朗读描述，[成功]DC15察觉→发现暗门）；每个场景只要原文有可见画面或检定门槛，至少写1条disclosure。"
@@ -1358,6 +1360,8 @@ def validate_scene_structure(entries, warnings):
     for event in entries:
         if event.kind != "事件":
             continue
+        if event.is_global:
+            continue
         targets = edge_targets(event)
         if not (targets & scene_names) and event.name not in linked_to_scene and not (event.when or "").strip():
             warnings.append(f"事件「{event.name}」未关联所属场景")
@@ -1428,6 +1432,7 @@ class ReviewRequest(ParseRequest):
 
 
 class Revision(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
     templateOnly: bool | None = None
     mergeInto: str | None = None
     numbers: str | None = None
@@ -1442,6 +1447,7 @@ class Revision(BaseModel):
     disclosure: str | None = None
     when: str | None = None
     order: int | None = None
+    is_global: bool | None = Field(default=None, alias="global")
     tags: list[str] | None = None
     links: list[Relation] | None = None
     branches: list[Relation] | None = None

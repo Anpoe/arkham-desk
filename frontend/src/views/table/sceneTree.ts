@@ -54,6 +54,7 @@ export type SceneLocationNode = {
 
 export type SceneTree = {
   overview: Entry[]
+  globalEvents: Entry[]
   scenes: Entry[]
   groups: SceneLocationGroup[]
   locationTree: SceneLocationNode[]
@@ -275,8 +276,33 @@ export function buildSceneBundle(entries: Entry[], scene: Entry): SceneBundle {
   }
 }
 
+export function buildGlobalEventLanes(entries: Entry[], globalEvents: Entry[]): SceneEventLane[] {
+  const laneMap = new Map<string, SceneEventLane>()
+  for (const ev of globalEvents) {
+    const refs: SceneEntityRef[] = []
+    for (const rel of related(entries, ev)) {
+      if (rel.target.id === ev.id) continue
+      if (!entityBucket(rel.target.kind) && rel.target.kind !== '地点' && rel.target.kind !== '场景') {
+        continue
+      }
+      refs.push({ entry: rel.target, layer: 'event', label: rel.label, via: ev.name })
+    }
+    const order = typeof ev.order === 'number' ? ev.order : null
+    const laneKey = order === null ? 'none' : String(order)
+    if (!laneMap.has(laneKey)) laneMap.set(laneKey, { order, events: [] })
+    laneMap.get(laneKey)!.events.push({ entry: ev, label: '暗线', refs })
+  }
+  return [...laneMap.values()].sort((a, b) => {
+    const ao = a.order ?? Number.POSITIVE_INFINITY
+    const bo = b.order ?? Number.POSITIVE_INFINITY
+    return ao - bo
+  })
+}
+
 export function buildSceneTree(entries: Entry[]): SceneTree {
   const overview = entries.filter((e) => OVERVIEW_KINDS.has(e.kind))
+  const globalEvents = sortScenes(entries.filter((e) => e.kind === '事件' && e.global))
+  const globalEventIds = new Set(globalEvents.map((e) => e.id))
   const scenes = sortScenes(entries.filter((e) => e.kind === '场景'))
 
   const sceneAppearances = new Map<string, Entry[]>()
@@ -330,6 +356,7 @@ export function buildSceneTree(entries: Entry[]): SceneTree {
   const unassigned = entries.filter(
     (e) =>
       !covered.has(e.id) &&
+      !globalEventIds.has(e.id) &&
       !OVERVIEW_KINDS.has(e.kind) &&
       e.kind !== '场景' &&
       e.kind !== '地点'
@@ -381,7 +408,7 @@ export function buildSceneTree(entries: Entry[]): SceneTree {
     locationTree.push({ location: null, scenes: noneGroup.scenes, children: [] })
   }
 
-  return { overview, scenes, groups, locationTree, unassigned, sceneAppearances }
+  return { overview, globalEvents, scenes, groups, locationTree, unassigned, sceneAppearances }
 }
 
 export function reorderScenes(entries: Entry[], orderedSceneIds: string[]): Entry[] {

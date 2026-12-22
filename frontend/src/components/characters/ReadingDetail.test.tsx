@@ -44,3 +44,8 @@ it('keeps grouped variants accessible even if there is no prose', () => {
   preview({ name: '物品组', description: '出处　手册', _reading: { related: '变体甲、变体乙' } })
   expect(screen.getByText('关联条目').closest('details')).toHaveTextContent('变体甲、变体乙')
 })
+
+it('lists legacy item group members when the description only has a source', () => {
+  preview({ name: '巨人之力腰带', description: '出处　城主指南', _tags: ['DMG', '2014'] })
+  expect(screen.getByText('云巨人之力腰带')).toBeVisible()
+})

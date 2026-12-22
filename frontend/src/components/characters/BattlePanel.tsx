@@ -1,4 +1,7 @@
-import { CombatFocus } from './SpellList'
+import { resources, resourceKey } from './battleResources'
+export { resources } from './battleResources'
+import { spellProfile, canCast } from './spellPreparation'
+import { CombatFocus } from './CombatFocus'
 import { gearSpells, setGearFocus, summonLine, type Summon } from './gearSpells'
 import Pips from './Pips'
 import { LuMoon, LuFlag } from 'react-icons/lu'
@@ -37,39 +40,6 @@ type Props = {
 const compactButton = { ...ghostBtn, padding: '5px 8px' }
 const signed = (n: number) => (n > 0 ? '+' + n : String(n))
 const mage = /^(法师护甲|法术护甲|Mage Armor)$/i
-export function resources(sheet: Values, entries: Values) {
-  const level = Number(sheet.level) || 1
-  const revised = !!sheet.cn_revised
-  const prof = Number(sheet.proficiency) || 2
-  const name = (v: unknown) => String(entryRow(null, v, sheet, entries)?.name || '')
-  const klass = name(sheet.klass)
-  const charisma = Math.max(1, Number(sheet.charisma_mod) || 1)
-  const list: [string, number][] = []
-  if (/^(术士|sorcerer)$/i.test(klass) && level >= 2) list.push(['术法点', level])
-  if (/^(武僧|monk)$/i.test(klass) && level >= 2) list.push([revised ? '专注点' : '气', level])
-  if (/^(战士|fighter)$/i.test(klass)) {
-    list.push(['回气', revised ? (level >= 10 ? 4 : level >= 4 ? 3 : 2) : 1])
-    if (level >= 2) list.push(['动作如潮', level >= 17 ? 2 : 1])
-    if (level >= 9) list.push(['不屈', level >= 17 ? 3 : level >= 13 ? 2 : 1])
-  }
-  if (/^(吟游诗人|bard)$/i.test(klass)) list.push(['诗人激励', charisma])
-  if (/^(圣武士|paladin)$/i.test(klass)) list.push(['圣疗池', level * 5])
-  if (/^(牧师|cleric)$/i.test(klass) && level >= 2)
-    list.push(['引导神力', (level >= 18 ? 3 : level >= 6 ? 2 : 1) + (revised ? 1 : 0)])
-  if (/^(德鲁伊|druid)$/i.test(klass) && level >= 2 && (revised || level < 20))
-    list.push(['荒野形态', revised && level >= 6 ? (level >= 17 ? 4 : 3) : 2])
-  if (/^(野蛮人|barbarian)$/i.test(klass) && (revised || level < 20))
-    list.push(['狂暴', level >= 17 ? 6 : level >= 12 ? 5 : level >= 6 ? 4 : level >= 3 ? 3 : 2])
-  if (/^(游荡者|rogue)$/i.test(klass) && level >= 20) list.push(['幸运一击', 1])
-  if (/^(游侠|ranger)$/i.test(klass) && revised) list.push(['猎人印记', prof])
-  if (/^(法师|wizard)$/i.test(klass)) list.push(['奥术回想', 1])
-  if (/^(魔契师|邪术师|warlock)$/i.test(klass) && revised && level >= 2) list.push(['奇术回能', 1])
-  if (/^(奇械师|artificer)$/i.test(klass) && level >= 7)
-    list.push(['灵光一闪', Math.max(1, Number(sheet.intelligence_mod) || 1)])
-  if (Array.isArray(sheet.feats) && sheet.feats.some((x) => /^(幸运|幸运儿|Lucky)$/i.test(name(x))))
-    list.push(['幸运点', revised ? prof : 3])
-  return list
-}
 
 function SpellDescription({ effect, schemaId }: { effect: Effect; schemaId: string }) {
   const [text, setText] = useState(effect.description)
@@ -155,12 +125,19 @@ export default function BattlePanel({
   const [query, setQuery] = useState('')
   const [picker, setPicker] = useState('')
   const effects = (data.battle_effects || []) as Effect[]
-  const saved = (data.battle_resources || []) as Resource[]
+  const stored = (data.battle_resources || []) as Resource[]
   const known = (data.spells || []) as ContentRefValue[]
+  const { requiresPreparation } = spellProfile(schema.id ?? '', sheet, entries)
   const ownSpells = known
+    .filter((row) => !requiresPreparation || canCast(row, entries))
     .map((row) => entryRow(null, row, sheet, entries))
     .filter((row) => row?.name)
   const auto = resources(sheet, entries)
+  const labels = new Map(auto.map(([name]) => [resourceKey(name), name]))
+  const saved = stored.map((row) => {
+    const name = row.cap == null && labels.get(resourceKey(row.name))
+    return name && name !== row.name ? { ...row, name } : row
+  })
   const granted = gearSpells(data, entries)
   const save = (next: Effect[]) => change?.('battle_effects', next)
   function add(name: string, caster: string, duration = '', description = '', summon?: Summon) {
@@ -238,7 +215,8 @@ export default function BattlePanel({
           ? saved.map((x) => (x === r ? { ...r, ...patch } : x))
           : [...saved, { ...r, ...patch }]
       )
-    if (mobileCombat && !custom && ['术法点', '幸运点'].includes(r.name))
+    const usePips = mobileCombat && !custom && cap > 0 && cap <= 20
+    if (usePips)
       return (
         <div
           className="point-track"
@@ -261,6 +239,91 @@ export default function BattlePanel({
         </div>
       )
     const current = Math.max(0, cap - r.used)
+    if (mobileCombat && custom)
+      return (
+        <div className="point-track custom-point-track" key={'custom' + saved.indexOf(r)}>
+          <div className="custom-resource-head">
+            <input
+              aria-label="资源名称"
+              style={fieldInput}
+              value={r.name}
+              placeholder="资源名称"
+              disabled={!change}
+              onChange={(e) =>
+                change?.(
+                  'battle_resources',
+                  saved.map((x) => (x === r ? { ...r, name: e.target.value } : x))
+                )
+              }
+            />
+            <input
+              aria-label="资源上限"
+              title="资源上限"
+              style={{ ...fieldInput, maxWidth: 64 }}
+              type="number"
+              min={0}
+              value={cap || ''}
+              disabled={!change}
+              onChange={(e) =>
+                change?.(
+                  'battle_resources',
+                  saved.map((x) => (x === r ? { ...r, cap: Math.max(0, +e.target.value) } : x))
+                )
+              }
+            />
+            {change && (
+              <button
+                style={compactButton}
+                aria-label="删除资源"
+                onClick={() =>
+                  change(
+                    'battle_resources',
+                    saved.filter((x) => x !== r)
+                  )
+                }
+              >
+                <LuX />
+              </button>
+            )}
+          </div>
+          {cap > 0 && cap <= 20 ? (
+            <div className="custom-resource-pips">
+              <Pips
+                count={cap}
+                used={r.used}
+                label={(r.name || '自定义资源') + '已用'}
+                disabled={!change}
+                onChange={(used) => update({ used })}
+              />
+              <output aria-label={(r.name || '自定义资源') + '剩余'}>
+                {current} / {cap}
+              </output>
+            </div>
+          ) : (
+            <div className="custom-resource-pips">
+              <button
+                style={compactButton}
+                disabled={!change || !current}
+                aria-label={'消耗' + (r.name || '自定义资源')}
+                onClick={() => update({ used: r.used + 1 })}
+              >
+                <LuMinus />
+              </button>
+              <output aria-label={(r.name || '自定义资源') + '剩余'}>
+                {current} / {cap}
+              </output>
+              <button
+                style={compactButton}
+                disabled={!change || !r.used}
+                aria-label={'恢复' + (r.name || '自定义资源')}
+                onClick={() => update({ used: Math.max(0, cap - current - 1) })}
+              >
+                <LuPlus />
+              </button>
+            </div>
+          )}
+        </div>
+      )
     return (
       <div
         className={custom ? 'battle-line custom-resource' : 'battle-line'}
@@ -430,9 +493,10 @@ export default function BattlePanel({
             <>
               {spells ? (
                 <>
-                  {ownSpells.length > 0 ? (
+                  {ownSpells.length > 0 || requiresPreparation ? (
                     <select
                       className="known-effect"
+                      disabled={!ownSpells.length}
                       style={fieldInput}
                       aria-label="自己施法"
                       value=""
@@ -454,7 +518,7 @@ export default function BattlePanel({
                       <option disabled value="">
                         自己施法
                       </option>
-                      <option value="catalog">从法术库选择…</option>
+                      {!requiresPreparation && <option value="catalog">从法术库选择…</option>}
                       {ownSpells.map((row, i) => (
                         <option key={i} value={i}>
                           {String(row?.name)}
@@ -842,7 +906,11 @@ export default function BattlePanel({
                 ))}
                 {!options.length && (
                   <span>
-                    {query.trim() ? '没有匹配的法术' : '暂无可用法术，请先在法术页添加法术。'}
+                    {query.trim()
+                      ? '没有匹配的法术'
+                      : requiresPreparation
+                        ? '请先在法术页准备法术。'
+                        : '暂无可用法术，请先在法术页添加法术。'}
                   </span>
                 )}
               </div>

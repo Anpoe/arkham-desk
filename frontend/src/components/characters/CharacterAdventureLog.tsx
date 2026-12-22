@@ -378,10 +378,20 @@ export default function CharacterAdventureLog({
                         }}
                       />
                     )}
-                    {adventure.entries.map((entry) => (
+                    {adventure.entries.map((entry, index) => (
                       <CharacterAdventureRecord
                         key={entry.id}
                         entryId={entry.id}
+                        position={index + 1}
+                        total={adventure.entries.length}
+                        onMove={(delta) => {
+                          const target = adventure.entries[index + delta]
+                          if (!target) return
+                          changeAdventure(adventure.id, (current) => ({
+                            ...current,
+                            entries: moveItem(current.entries, entry.id, target.id),
+                          }))
+                        }}
                         {...entry}
                         readOnly={readOnly || editingGroup !== adventure.id}
                         campaignId={related}

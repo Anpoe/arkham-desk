@@ -10,8 +10,9 @@ from pathlib import Path
 
 lookup, rows = [json.loads(Path(path).read_text(encoding="utf-8-sig")) for path in sys.argv[1:]]
 index = {}
+membership = {}
 for schema, key, name, book, level in rows:
-    if not level or not key.startswith("5et-cn-"):
+    if level is None or not key.startswith("5et-cn-"):
         continue
     revised = schema == "dnd-5e-2024"
     sources = ("XPHB", "EFA") if revised else ("PHB", "TCE")
@@ -19,6 +20,11 @@ for schema, key, name, book, level in rows:
     for kind in ("class", "classVariant"):
         for source in sources:
             for klass in spell.get(kind, {}).get(source, {}):
+                by_id = membership.setdefault(schema, {}).setdefault(key, [])
+                if klass not in by_id:
+                    by_id.append(klass)
+                if not level:
+                    continue
                 if klass not in ("牧师", "德鲁伊", "圣武士", "奇械师") and not (revised and klass == "游侠"):
                     continue
                 ids = index.setdefault(schema, {}).setdefault(klass, {}).setdefault(level, [])
@@ -30,3 +36,7 @@ for classes in index.values():
             ids.sort()
 target = Path(__file__).resolve().parents[2] / "frontend/src/components/characters/spellLists.json"
 target.write_text(json.dumps(index, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+
+target.with_name("spellMembership.json").write_text(
+    json.dumps(membership, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8"
+)

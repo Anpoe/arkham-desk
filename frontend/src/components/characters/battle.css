@@ -299,12 +299,12 @@
 }
 @media (max-width: 640px) {
   .gc-sheet .gc-tabpanel .battle-stat .hp-grid.hp-four {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
   }
   .gc-sheet .gc-tabpanel .battle-stat .hp-cell .tiny {
     white-space: nowrap;
-    font-size: clamp(10px, 2.9vw, 12px);
+    font-size: clamp(11px, 3vw, 12px);
   }
 }
 @media (min-width: 900px) {
@@ -709,7 +709,30 @@
 }
 .mobile-resources .point-track .gc-pips {
   min-width: 0;
+  flex-wrap: wrap;
   gap: 7px !important;
+}
+.mobile-resources .custom-point-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.mobile-resources .custom-resource-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.mobile-resources .custom-resource-head input:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.mobile-resources .custom-resource-pips {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
 }
 .mobile-resources .point-track input[type='checkbox'] {
   width: 24px !important;
@@ -922,6 +945,10 @@
 .combat-desktop .battle-counters > .custom-resource {
   flex: 1 1 100%;
   min-width: 0;
+  padding: 4px 6px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 7px;
 }
 .combat-desktop .mount-line {
   flex: 0 0 auto;

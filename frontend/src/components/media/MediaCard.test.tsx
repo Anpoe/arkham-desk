@@ -452,6 +452,7 @@ describe('MediaCard — screen readers', () => {
         'href',
         'http://localhost/' + config.downloadType + '/' + item.id + '/file'
       )
+      expect(!!screen.queryByRole('menuitem', { name: '编辑图片' })).toBe(type === 'map')
       expect(screen.getByTestId('book-move-file')).toBeInTheDocument()
       expect(screen.getByTestId('book-delete-file')).toBeInTheDocument()
       expect(screen.getByTestId('book-toggle-favorite')).toBeInTheDocument()

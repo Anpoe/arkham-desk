@@ -11,6 +11,10 @@ export function equipmentAttacks(sheet: ExprContext | null): Record<string, stri
     ...(Array.isArray(sheet.equipment) ? sheet.equipment : []),
     ...(Array.isArray(sheet.magic_items) ? sheet.magic_items : []),
   ]
+  const wielded = inventory.filter((item) => {
+    const row = entryRow(null, item, sheet)
+    return row?.equipped && Number(row.qty ?? 1) > 0 && gearKind(row) === 'weapon'
+  })
   const training = String(sheet.weapon_proficiencies || sheet.weapon_training || '').split(
     /[、，,；;\s]+/
   )
@@ -62,6 +66,7 @@ export function equipmentAttacks(sheet: ExprContext | null): Record<string, stri
         ? Number(source[key] ?? source.bonusWeapon)
         : 0
     const attackBonus =
+      (sheet.cn_archery && rules.ranged ? 2 : 0) +
       enchantment('bonusWeaponAttack') +
       (active ? Number(row.extra_hit) || 0 : 0) +
       (Number(sheet.cn_effect_attack) || 0)
@@ -79,8 +84,15 @@ export function equipmentAttacks(sheet: ExprContext | null): Record<string, stri
     )
     const useDex = rules.properties.includes('灵巧') ? dex > str : rules.ranged
     const mod = useDex ? dex : str
+    const duel =
+      sheet.cn_dueling &&
+      wielded.length === 1 &&
+      !rules.ranged &&
+      !rules.properties.includes('双手')
+        ? 2
+        : 0
     const damageMod =
-      mod + enchantment('bonusWeaponDamage') + (active ? Number(row.extra_damage) || 0 : 0)
+      mod + duel + enchantment('bonusWeaponDamage') + (active ? Number(row.extra_damage) || 0 : 0)
     const prof = proficient ? Number(sheet.proficiency) : 0
     const linked = 'cn_body_count' in sheet
     const revised = !!sheet.cn_revised
@@ -119,6 +131,7 @@ export function equipmentAttacks(sheet: ExprContext | null): Record<string, stri
         hint:
           (useDex ? '敏捷' : '力量') +
           signed(mod) +
+          (duel ? '，对决伤害 +2' : '') +
           (attackBonus ? '，额外加值' + signed(attackBonus) : '') +
           (proficient ? '，熟练' + signed(prof) : '，未计熟练加值'),
       },
@@ -166,7 +179,7 @@ export function equipmentAttacks(sheet: ExprContext | null): Record<string, stri
         ...rows[0],
         name: name + ' · 双手',
         traits: '',
-        damage: rules.alternate + (damageMod ? signed(damageMod) : '') + ' ' + type,
+        damage: rules.alternate + (damageMod - duel ? signed(damageMod - duel) : '') + ' ' + type,
         hint: '双手近战使用两用伤害骰',
       })
     }

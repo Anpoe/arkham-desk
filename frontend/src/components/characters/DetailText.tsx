@@ -1,4 +1,6 @@
-import {hasMarkdown} from '../markdownExtras'
+import { restoreRuleText, isRuleFormula } from './ruleText'
+import { hasMarkdown } from '../markdownExtras'
+import './detailProse.css'
 import TextMarkdown from '../TextMarkdown'
 import { linkScope, referenceHints, relatedTerms } from './termMatching'
 import { SheetFormulaContext } from './sheetFormulaContext'
@@ -30,6 +32,22 @@ function readTable(lines: string[], start: number) {
   )
     return
   return { header, rows: rows.slice(separator ? 2 : 1), length: rows.length }
+}
+
+// Imported rulebooks retain line breaks but omit heading markup.
+function shortLabel(line = '') {
+  return /^(?=.{2,18}$)(?=.*\p{Script=Han})[\p{Script=Han}A-Za-z0-9（）· ]+$/u.test(line.trim())
+}
+
+function sectionAt(lines: string[], i: number) {
+  const next = lines[i + 1] ?? ''
+  return (
+    shortLabel(lines[i]) &&
+    (!shortLabel(lines[i - 1]) || lines[i - 1] === lines[i - 2]) &&
+    !next.includes('|') &&
+    next.length >= 12 &&
+    /[。！？]/.test(next)
+  )
 }
 
 export default function DetailText({
@@ -120,17 +138,30 @@ export default function DetailText({
     return { parts, standalone: label.length <= 16 && linked.has(label) }
   }
 
+  body = restoreRuleText(body, ownName)
   const markdown = hasMarkdown(body)
   const raw = markdown ? [] : body.split(/\n+/)
   const lines = raw.map((line) => (line.includes('|') ? null : renderLine(line)))
   const blocks = []
+  let section = ''
+  let caption = ''
   for (let i = 0; i < lines.length;) {
     const table = raw[i].includes('|') && !raw[i - 1]?.includes('|') ? readTable(raw, i) : undefined
+    const label = raw[i].trim()
+    if (shortLabel(label) && raw[i + 1]?.includes('|') && readTable(raw, i + 1)) {
+      caption = label
+      i++
+      continue
+    }
     if (table) {
       const compact = table.rows.every((row) => row.every((cell) => cell.length <= 12))
       blocks.push(
         <div className="detail-table-scroll" key={i}>
-          <table className={compact ? 'detail-table compact' : 'detail-table'}>
+          <table
+            aria-label={caption && caption === section ? caption : undefined}
+            className={compact ? 'detail-table compact' : 'detail-table'}
+          >
+            {caption && caption !== section && <caption>{lines[i - 1]?.parts}</caption>}
             <thead>
               <tr>
                 {table.header.map((cell, k) => (
@@ -152,7 +183,37 @@ export default function DetailText({
           </table>
         </div>
       )
+      caption = ''
       i += table.length
+      continue
+    }
+    if (isRuleFormula(label)) {
+      let end = i + 1
+      while (end < raw.length && isRuleFormula(raw[end])) end++
+      blocks.push(
+        <div className="detail-spell-formulas" key={i}>
+          {raw.slice(i, end).map((formula, offset) => {
+            const eq = formula.indexOf('＝')
+            return (
+              <p key={offset}>
+                <strong>{formula.slice(0, eq)}</strong>
+                {formula.slice(eq)}
+              </p>
+            )
+          })}
+        </div>
+      )
+      i = end
+      continue
+    }
+    if (sectionAt(raw, i)) {
+      section = label
+      blocks.push(
+        <h4 key={i} className="detail-section-title" style={i ? undefined : { marginTop: 0 }}>
+          {lines[i]?.parts}
+        </h4>
+      )
+      i++
       continue
     }
     let end = i
@@ -169,7 +230,11 @@ export default function DetailText({
       i = end
     } else {
       blocks.push(
-        <p key={i} style={{ margin }}>
+        <p
+          key={i}
+          className={/^(?:例如|比如|举例)[，：]/.test(label) ? 'detail-example' : undefined}
+          style={{ margin }}
+        >
           {(lines[i] ?? renderLine(raw[i])).parts}
         </p>
       )
@@ -178,7 +243,15 @@ export default function DetailText({
   }
   return (
     <>
-      {markdown ? <TextMarkdown className="wiki-markdown" text={body} render={(text)=>renderLine(text).parts}/> : blocks}
+      {markdown ? (
+        <TextMarkdown
+          className="wiki-markdown"
+          text={body}
+          render={(text) => renderLine(text).parts}
+        />
+      ) : (
+        blocks
+      )}
       {choices && schemaId && index && (
         <TermDialog
           choices={choices}

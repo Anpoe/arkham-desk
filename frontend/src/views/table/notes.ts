@@ -205,6 +205,7 @@ export function mergeParsed(entries: Entry[], supplements: Entry[] = [], system:
     prior.order ??= e.order
     prior.page ??= e.page
     prior.secret = prior.secret || e.secret
+    if (e.global) prior.global = true
     for (const k of ['identity', 'appearance', 'goal', 'disclosure', 'when'] as const) {
       if (e[k] && prior[k] !== e[k]) {
         if (system === 'dnd' && (k === 'identity' || k === 'appearance' || k === 'goal')) {

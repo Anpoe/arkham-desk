@@ -43,19 +43,47 @@ class BookMedia(BaseModel):
     last: int | None = Field(default=None, ge=1)
 
 
+def _label(value, limit=40):
+    text = re.sub(r'[<>:"/\\|?*\x00-\x1f]', " ", str(value or ""))
+    clean = " ".join(text.split()).strip(". ")[:limit].rstrip(". ")
+    if re.match(r"^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)", clean, re.I):
+        clean = "_" + clean
+    return clean
+
+
 def _folder(title, module_id):
-    clean = re.sub(r"[^\w -]", "_", title).strip()[:48] or "未命名"
-    return f"备团/{clean}-{hashlib.sha256(module_id.encode()).hexdigest()[:8]}"
+    return "备团/" + (_label(title) or "未命名模组")
+
+
+_ART_LABELS = {"CG": "场景插图", "NPC立绘": "人物立绘", "线索": "线索与手册"}
+
+
+def _art_location(folder, item):
+    category = item["category"]
+    label = _ART_LABELS.get(category, category)
+    title = _label(item.get("title"), 28)
+    if re.fullmatch(r"(?:地图|CG|NPC立绘|线索|怪物|封面|装饰|插画)\s*(?:·\s*第\s*\d+\s*页)?", title):
+        title = ""
+    page = item.get("page")
+    parts = [folder.split("/")[-1], label]
+    if isinstance(page, int) and 0 < page <= 999999:
+        parts.append(f"第{page:03d}页")
+    if title:
+        parts.append(title)
+    if category != "地图":
+        folder += "/" + label
+    return folder, " - ".join(parts)
 
 
 def _publish(db, folder, work, item):
     category = item["category"]
     kind = "map" if category == "地图" else "gallery"
     section = "maps" if kind == "map" else "gallery"
+    folder, stem = _art_location(folder, item)
     digest = item["digest"]
     data = (work / digest).read_bytes()
     for saved in db.query(GenericMap).filter(GenericMap.content_hash == digest,
-              GenericMap.relative_path.startswith(section + "/备团/"), GenericMap.is_missing.is_(False)):
+              GenericMap.folder_path == f"{section}/{folder}/", GenericMap.is_missing.is_(False)):
         try:
             existing = fs.safe_join(saved.relative_path, must_exist=True)
             assert_not_linked(existing)
@@ -63,8 +91,6 @@ def _publish(db, folder, work, item):
                 return dict(id=saved.id, kind=kind)
         except (fs.LibraryFSError, OSError):
             continue
-    name = f"{category}-{digest[:18]}.png"
-    relative = f"{section}/{folder}/{name}"
     if section == "maps":
         root = fs.safe_join(section)
         assert_not_linked(root)
@@ -72,11 +98,22 @@ def _publish(db, folder, work, item):
             root.mkdir(parents=True, exist_ok=True)
         except OSError:
             raise HTTPException(409, "无法创建地图目录，请检查资料库写入权限。") from None
-    try:
-        fs.save_upload(section, name, io.BytesIO(data), relative_dir=folder)
-    except fs.LibraryFSError as exc:
-        if exc.code != "conflict":
-            raise
+    for number in range(1, 10001):
+        suffix = "" if number == 1 else f" ({number:02d})"
+        name = f"{stem}{suffix}.png"
+        relative = f"{section}/{folder}/{name}"
+        try:
+            fs.save_upload(section, name, io.BytesIO(data), relative_dir=folder)
+            break
+        except fs.LibraryFSError as exc:
+            if exc.code != "conflict":
+                raise
+            existing = fs.safe_join(relative, must_exist=True)
+            assert_not_linked(existing)
+            if existing.is_file() and hashlib.sha256(existing.read_bytes()).hexdigest() == digest:
+                break
+    else:
+        raise HTTPException(409, "同名素材过多，请调整素材标题。")
     path = fs.safe_join(relative, must_exist=True)
     assert_not_linked(path)
     if path.stat().st_size != len(data) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
@@ -396,7 +433,7 @@ def commit_art(store, owner, document):
             if category not in ("地图","CG","NPC立绘","线索","怪物","封面","装饰"):
                 raise HTTPException(422, "无效的素材分类。")
             try:
-                result = _publish(db, folder, Path(tmp), dict(category=category, digest=digest, page=a.get("page",1)))
+                result = _publish(db, folder, Path(tmp), dict(category=category, digest=digest, page=a.get("page",1), title=a.get("title")))
             except fs.LibraryFSError:
                 raise HTTPException(409, "无法保存图片，请检查共享库写入权限。") from None
             if "category" in result:

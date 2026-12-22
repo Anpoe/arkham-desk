@@ -143,9 +143,11 @@
 
 .hit-dice-card.is-inline {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  height: auto;
   flex-wrap: nowrap;
 }
 
@@ -279,5 +281,56 @@
   .hit-dice-rest-btn:not(:disabled):active,
   .hit-dice-step-btn:not(:disabled):active {
     transform: scale(0.94);
+  }
+}
+
+@media (max-width: 640px) {
+  .hit-dice-card:not(.is-inline) {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+  }
+  .hit-dice-card:not(.is-inline) .hit-dice-head {
+    display: contents;
+  }
+  .hit-dice-card:not(.is-inline) .hit-dice-caption {
+    order: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .hit-dice-card:not(.is-inline) .hit-dice-title {
+    order: 1;
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+  .hit-dice-card:not(.is-inline) .hit-dice-body {
+    order: 2;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  .hit-dice-card:not(.is-inline) .hit-dice-stepper {
+    min-height: 34px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .hit-dice-card:not(.is-inline) .hit-dice-stepper output {
+    min-width: 46px;
+    font-size: 15px;
+  }
+  .hit-dice-card:not(.is-inline) .hit-dice-step-btn {
+    width: 26px;
+    height: 28px;
+  }
+  .hit-dice-card:not(.is-inline) .hit-dice-rest-btn {
+    order: 3;
+    height: 32px;
+    padding: 0 8px;
+    flex-shrink: 0;
   }
 }

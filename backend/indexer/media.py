@@ -283,7 +283,7 @@ def _scan_media_dir(
             stats["errors"] += 1
             continue
 
-        relative_path = os.path.relpath(filepath, ctx.library_path)
+        relative_path = os.path.relpath(filepath, ctx.library_path).replace(os.sep, "/")
         if debug:
             logger.debug(
                 "Scanning %s (%d/%d): %s",
@@ -547,7 +547,7 @@ def _scan_audio_dir(
             stats["errors"] += 1
             continue
 
-        relative_path = os.path.relpath(filepath, ctx.library_path)
+        relative_path = os.path.relpath(filepath, ctx.library_path).replace(os.sep, "/")
         if debug:
             logger.debug(
                 "Scanning audio (%d/%d): %s",

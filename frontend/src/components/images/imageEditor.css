@@ -1,0 +1,213 @@
+.image-edit-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2400;
+  background: #000a;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  animation: image-edit-in 0.15s ease-out both;
+}
+.image-edit-panel {
+  width: min(900px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 14px;
+  color: var(--text);
+  animation: image-edit-panel 0.15s ease-out both;
+}
+.image-edit-backdrop.closing,
+.image-edit-backdrop.closing .image-edit-panel {
+  animation-direction: reverse;
+  animation-name: image-edit-out;
+}
+.image-edit-panel :is(header, footer, label) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.image-edit-panel strong,
+.image-edit-panel footer span {
+  margin-right: auto;
+}
+.image-edit-panel strong {
+  color: var(--gold);
+  font-size: 18px;
+}
+.image-edit-panel footer span,
+.image-edit-panel label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.image-edit-panel :is(button, input) {
+  box-sizing: border-box;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  color: var(--text);
+  font: inherit;
+}
+.image-edit-panel button {
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  transition: background 0.15s ease-out;
+}
+.image-edit-panel button:hover {
+  background: var(--bg-card-hover);
+}
+.image-edit-panel button:active {
+  transform: scale(0.96);
+}
+.image-edit-panel .save {
+  background: var(--gold);
+  color: var(--on-accent);
+}
+.image-edit-panel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.image-edit-panel [role='alert'] {
+  color: var(--danger);
+}
+.image-edit-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.image-edit-fields input {
+  width: 100%;
+  min-width: 0;
+}
+.image-edit-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-deep);
+  border-radius: 6px;
+  overflow: hidden;
+  min-width: 0;
+}
+.image-edit-frame {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.image-edit-frame canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 57dvh;
+}
+.image-edit-selection {
+  position: absolute;
+  --grip: 16px;
+  box-shadow: 0 0 0 200vmax #000a;
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+@keyframes image-edit-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes image-edit-out {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes image-edit-panel {
+  from {
+    transform: translateY(6px) scale(0.98);
+  }
+}
+@media (max-width: 600px) {
+  .image-edit-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .image-edit-panel button {
+    min-height: 42px;
+    min-width: 42px;
+  }
+  .image-edit-panel {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .image-edit-backdrop,
+  .image-edit-backdrop .image-edit-panel,
+  .image-edit-panel button {
+    animation: none !important;
+    transition: none;
+    transform: none !important;
+  }
+}
+
+.image-edit-panel button svg {
+  pointer-events: none;
+}
+.image-edit-panel button {
+  touch-action: manipulation;
+}
+
+.image-edit-selection[data-crop='move'] {
+  cursor: move;
+}
+.image-edit-selection span {
+  position: absolute;
+  width: var(--grip);
+  height: var(--grip);
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+}
+.image-edit-selection span:is([data-crop='n'], [data-crop='s']) {
+  width: 100%;
+  left: 50%;
+}
+.image-edit-selection span:is([data-crop='w'], [data-crop='e']) {
+  height: 100%;
+  top: 50%;
+}
+.image-edit-selection span[data-crop*='n'] {
+  top: 0;
+}
+.image-edit-selection span[data-crop*='s'] {
+  top: 100%;
+}
+.image-edit-selection span[data-crop*='w'] {
+  left: 0;
+}
+.image-edit-selection span[data-crop*='e'] {
+  left: 100%;
+}
+.image-edit-selection span::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--gold);
+  box-shadow: 0 0 0 1px #0009;
+  pointer-events: none;
+}
+.image-edit-selection span:hover::after {
+  background: var(--gold-bright);
+}
+@media (pointer: coarse) {
+  .image-edit-selection {
+    --grip: 32px;
+  }
+}

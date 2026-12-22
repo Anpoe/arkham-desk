@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mediaUrl } from '../../api'
+import ZoomableMap from './ZoomableMap'
 import Spinner from '../Spinner'
 import useMediaLoadState from '../../hooks/useMediaLoadState'
 import { mediaDisplayName } from '../../utils/mediaDisplayName'
@@ -88,7 +89,8 @@ export default function MapImagePane({
           {t('maps.detail.loadFailed')}
         </p>
       ) : (
-        <img
+        <ZoomableMap
+          fullSrc={mediaUrl(`/maps/${mapId}/file`)}
           // Keying by id drops the decoded previous map instead of holding it on
           // screen behind the spinner.
           key={mapId}

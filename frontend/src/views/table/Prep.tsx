@@ -69,6 +69,7 @@ import {
   LuTrash2,
   LuPencilLine,
   LuLock,
+  LuRadio,
   LuFeather,
   LuPaperclip,
   LuClipboardPaste,
@@ -2070,6 +2071,20 @@ export default function Prep() {
                             <LuLock />
                             主持人秘密
                           </label>
+                          {entry.kind === '事件' && (
+                            <label
+                              className="archive-secret"
+                              title="设为全局暗线后，会集中显示在场景总台左侧「暗线」组及每幕顶部的折叠提醒中，无需复制到各个场景"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={!!entry.global}
+                                onChange={(e) => update({ global: e.target.checked })}
+                              />{' '}
+                              <LuRadio />
+                              全局暗线
+                            </label>
+                          )}
                           <label className="archive-page-number">
                             原文页
                             <input

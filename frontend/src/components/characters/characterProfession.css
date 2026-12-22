@@ -908,3 +908,169 @@
     padding-left: 8px;
   }
 }
+
+@media (max-width: 640px) {
+  .gc-sheet .hp-grid.hp-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px 10px !important;
+  }
+  .gc-sheet .hp-grid.hp-four > .hp-vital {
+    order: 0;
+  }
+  .gc-sheet .hp-grid.hp-four > .hp-cell:nth-child(2) {
+    order: 1;
+  }
+  .gc-sheet .hp-grid.hp-four > .hp-cell:nth-child(5) {
+    order: 2;
+  }
+  .gc-sheet .hp-grid.hp-four > .hp-cell:nth-child(3) {
+    order: 3;
+  }
+  .gc-sheet .hp-grid.hp-four > .hp-cell:nth-child(4) {
+    order: 4;
+  }
+  .gc-sheet .hp-grid.hp-four .hp-step-btn {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 32px;
+  }
+  .gc-sheet .hp-grid.hp-four .hp-stepper input {
+    padding-inline: 4px !important;
+  }
+}
+
+.gc-sheet .hp-vital {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 2px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.gc-sheet .hp-vital-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gc-sheet .hp-vital-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gc-sheet .hp-vital-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg-deep);
+  color: var(--text-dim);
+}
+
+.gc-sheet .hp-vital-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='high'] .hp-vital-pill {
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 40%, transparent);
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+}
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='high'] .hp-vital-dot {
+  background: var(--green);
+}
+
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='mid'] .hp-vital-pill {
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+}
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='mid'] .hp-vital-dot {
+  background: var(--warning);
+}
+
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='low'] .hp-vital-pill,
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='down'] .hp-vital-pill {
+  color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+}
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='low'] .hp-vital-dot,
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='down'] .hp-vital-dot {
+  background: var(--red);
+}
+
+.gc-sheet .hp-vital-shield {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--blue);
+  border: 1px solid color-mix(in srgb, var(--blue) 45%, transparent);
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.gc-sheet .hp-vital-num {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gc-sheet .hp-vital-num strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.gc-sheet .hp-vital-track {
+  display: flex;
+  align-items: stretch;
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+}
+
+.gc-sheet .hp-vital-fill {
+  height: 100%;
+  background: var(--green);
+}
+
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='mid'] .hp-vital-fill {
+  background: var(--warning);
+}
+
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='low'] .hp-vital-fill,
+.gc-sheet :is(.hp-vital, .hp-hero-card)[data-status='down'] .hp-vital-fill {
+  background: var(--red);
+}
+
+.gc-sheet .hp-vital-temp {
+  height: 100%;
+  background: var(--blue);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gc-sheet .hp-vital-fill,
+  .gc-sheet .hp-vital-temp {
+    transition:
+      width 0.25s var(--ease-out),
+      background-color 0.25s var(--ease-out);
+  }
+}

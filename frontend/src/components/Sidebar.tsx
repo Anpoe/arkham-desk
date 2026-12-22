@@ -1,4 +1,4 @@
-import { sidebarOrder, sidebarGroups, discoveryIndex } from '../lib/sidebarOrder'
+import { icons, visibleSections, sidebarGroups, customLabels } from '../lib/sidebarOrder'
 import {
   Fragment,
   useState,
@@ -9,37 +9,13 @@ import {
 } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import {
-  LuNotebookPen,
-  LuDices,
-  LuLibrary,
-  LuMap,
-  LuImages,
-  LuMusic,
-  LuBox,
-  LuSearch,
-  LuSettings,
-  LuLogOut,
-  LuUser,
-  LuHeart,
-  LuTags,
-  LuScroll,
-  LuUsers,
-  LuX,
-  LuPanelLeftClose,
-  LuPanelLeftOpen,
-  LuSwords,
-  LuShield,
-  LuTrophy,
-} from 'react-icons/lu'
+import { LuSettings, LuLogOut, LuX, LuPanelLeftClose, LuPanelLeftOpen } from 'react-icons/lu'
 import api, { type Schema } from '../api'
 import AboutModal from './AboutModal'
 import SidebarStats from './SidebarStats'
 import { resolveLayout } from '../lib/sidebarStats'
 import { preloadRoute } from './routeViews'
 import NavGroupHeader from './NavGroupHeader'
-import { showArmoryNav } from '../utils/armory'
-import { guestScopeOf } from '../lib/guestScope'
 
 const UPDATE_DISMISSED_KEY = 'grimoire_update_dismissed'
 
@@ -110,25 +86,6 @@ export default function Sidebar({
   // Guests only see their campaign(s) or league(s) — no library, maps, tokens,
   // search, favorites, or settings.
   const isGuest = user?.role === 'guest'
-  const scope = guestScopeOf(user)
-  const showArmory = showArmoryNav({
-    hidden: uiSettings.hide_armory,
-    armoryBooks: stats?.armory_books,
-    isAdmin: user?.role === 'admin',
-  })
-  const hide_library = uiSettings.hide_library
-  const hide_maps = uiSettings.hide_maps
-  const hide_tokens = uiSettings.hide_tokens
-  const hide_audio = uiSettings.hide_audio
-  const hide_models = uiSettings.hide_models
-  const hide_campaigns = uiSettings.hide_campaigns
-  const hide_armies = uiSettings.hide_armies
-  const hide_leagues = uiSettings.hide_leagues
-  // The table-top groups: role-playing (campaigns and the characters played in
-  // them) and wargaming (leagues and the armies played in them). A guest is
-  // invited to one side and sees only that group.
-  const showRoleplaying = !hide_campaigns && scope !== 'wargame'
-  const showWargaming = scope !== 'ttrpg' && (!hide_armies || !hide_leagues)
   const statsLayout = resolveLayout(user?.sidebar_stats, uiSettings)
 
   const [showAbout, setShowAbout] = useState(false)
@@ -174,66 +131,40 @@ export default function Sidebar({
     </NavLink>
   )
 
-  const links = {
-    library:
-      !isGuest &&
-      !hide_library &&
-      navItem('/library', <LuLibrary size={16} />, t('nav.library'), { end: false }),
-    armory:
-      !isGuest &&
-      showArmory &&
-      navItem('/armory', <LuSwords size={16} />, t('nav.armory'), { end: false }),
-    maps: !isGuest && !hide_maps && (
-      <>
-        {navItem('/maps', <LuMap size={16} />, t('nav.maps'))}
-        {navItem('/gallery', <LuImages size={16} />, t('nav.gallery'))}
-      </>
-    ),
-    tokens: !isGuest && !hide_tokens && navItem('/tokens', <LuUser size={16} />, t('nav.tokens')),
-    audio: !isGuest && !hide_audio && navItem('/audio', <LuMusic size={16} />, t('nav.audio')),
-    models: !isGuest && !hide_models && navItem('/models', <LuBox size={16} />, t('nav.models')),
-    campaigns: showRoleplaying && navItem('/campaigns', <LuScroll size={16} />, t('nav.campaigns')),
-    leagues:
-      showWargaming &&
-      !hide_leagues &&
-      navItem('/leagues', <LuTrophy size={16} />, t('nav.leagues'), { end: false }),
-    armies:
-      showWargaming &&
-      !hide_armies &&
-      navItem('/armies', <LuShield size={16} />, t('nav.armies'), { end: false }),
-  }
-  const order = sidebarOrder(uiSettings.sidebar_order)
+  const order = visibleSections(uiSettings, user, stats?.armory_books)
   const renderGroups = (items: typeof order) =>
-    sidebarGroups(items.filter((id) => links[id])).map(({ kind, ids }, index) => {
-      const children = ids.map((id) => <Fragment key={id}>{links[id]}</Fragment>)
+    sidebarGroups(items).map(({ kind, ids }, index) => {
+      const children = ids.map((id) => {
+        const Icon = icons[id]
+        return (
+          <Fragment key={id}>
+            {navItem('/' + id, <Icon size={16} />, customLabels[id] ?? t(`nav.${id}`), {
+              end: !['library', 'armory', 'leagues', 'armies'].includes(id),
+            })}
+          </Fragment>
+        )
+      })
       const badge = kind === 'wargaming' ? t('nav.beta') : undefined
-      const label = kind === 'content' ? '' : t(`nav.${kind}`)
+      const label =
+        kind === 'content' || kind === 'discovery'
+          ? ''
+          : kind === 'table'
+            ? '跑团'
+            : t(`nav.${kind}`)
       return (
         <Fragment key={ids[0]}>
           {index > 0 && <div style={dividerStyle} />}
-          {kind === 'content' ? (
+          {kind === 'content' || kind === 'discovery' ? (
             children
           ) : (
             <div role="group" aria-label={badge ? label + ' (' + badge + ')' : label}>
               {!collapsed && <NavGroupHeader label={label} badge={badge} />}
               {children}
-              {kind === 'roleplaying' &&
-                navItem('/characters', <LuUsers size={16} />, t('nav.characters'))}
-            </div>
-          )}
-          {kind === 'roleplaying' && user?.role === 'admin' && (
-            <div role="group" aria-label="跑团">
-              <div style={dividerStyle} />
-              {!collapsed && <NavGroupHeader label="跑团" />}
-              {navItem('/prep', <LuNotebookPen size={16} />, '备团')}
-              {navItem('/play', <LuDices size={16} />, 'AI 带团')}
             </div>
           )}
         </Fragment>
       )
     })
-  const before = order.slice(0, discoveryIndex)
-  const after = order.slice(discoveryIndex)
   return (
     <div
       style={{
@@ -320,15 +251,7 @@ export default function Sidebar({
           overscrollBehavior: 'contain',
         }}
       >
-        {renderGroups(before)}
-        {!isGuest && before.some((id) => links[id]) && <div style={dividerStyle} />}
-        {/* Group 2: discovery (Search, Tags, Favorites) */}
-        {!isGuest && navItem('/search', <LuSearch size={16} />, t('nav.search'))}
-        {!isGuest && navItem('/tags', <LuTags size={16} />, t('nav.tags'))}
-        {!isGuest && navItem('/favorites', <LuHeart size={16} />, t('nav.favorites'))}
-
-        {!isGuest && after.some((id) => links[id]) && <div style={dividerStyle} />}
-        {renderGroups(after)}
+        {renderGroups(order)}
       </nav>
 
       {/* Collapse toggle — bottom of the nav section, above the stats footer.

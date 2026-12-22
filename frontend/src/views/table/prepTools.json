@@ -194,7 +194,7 @@
   },
   "事件": {
     "focus": "world",
-    "purpose": "一个时间节点一项，when用原文时间，order按原文排序，关联参与者和地点；注明是否有条件",
+    "purpose": "一个时间节点一项，when用原文时间，order按原文排序，关联参与者和地点；注明是否有条件。贯穿多幕或全程的幕后暗线、倒计时、派系追捕等设global:true",
     "fields": [
       "name",
       "text",
@@ -204,7 +204,8 @@
       "links",
       "tags",
       "when",
-      "order"
+      "order",
+      "global"
     ],
     "gated": false,
     "sections": [

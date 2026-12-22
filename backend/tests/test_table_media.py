@@ -62,7 +62,13 @@ class MediaTests(TestCase):
                     self.assertFalse(any(a["id"].startswith("draft-") for a in assets))
                     return result
 
+                self.assertEqual(media._folder("../test", "module"), "备团/test")
                 original = publish()
+                self.assertEqual({r.relative_path for r in session.query(GenericMap)}, {
+                    "maps/备团/test/test - 地图 - 第001页.png",
+                    "gallery/备团/test/人物立绘/test - 人物立绘 - 第002页.png",
+                    "gallery/备团/test/场景插图/test - 场景插图 - 第003页.png",
+                })
                 self.assertEqual(len(original["resources"]), 3, original)
                 self.assertEqual(publish(), original)
                 self.assertEqual(session.query(GenericMap).count(), 3)

@@ -131,3 +131,31 @@ def test_lineage_grants_require_a_selected_branch():
     data["_spell_paths"] = {}
     reconcile_spells("dnd-5e-2024", data, 5, managed)
     assert not data["spells"]
+
+
+def test_catalog_renames_preserve_spell_paths_and_core_spell_identity():
+    from backend.services.characters.spell_grants import clean_spell_paths, reconcile_spells
+
+    land = "5et-cn-624f9d3f504b292755422d91"
+    assert clean_spell_paths("dnd-5e-2014", {land: "极地"}) == {land: "寒带"}
+    data = {"features": [{"_ref": "5et-cn-da777e1121aa9e1e678cce2c"}]}
+    reconcile_spells("dnd-5e-2024", data, 13, {})
+    ids = {row["_ref"] for row in data["spells"]}
+    assert "5et-cn-7cd162621891831fbeac776b" in ids  # XPHB, 4th level
+    assert "5et-cn-1e90f66d6c0d5de670fe34a5" not in ids  # WoW, 3rd level
+
+
+def test_black_blade_oath_only_grants_selected_path_and_keeps_manual_spell():
+    from backend.services.characters.spell_grants import reconcile_spells
+
+    key = "5et-cn-27c08328f584a1becfc3f621"
+    manual = {"_inline": True, "name": "manual"}
+    data = {"subclass": {"_ref": key}, "spells": [manual]}
+    managed = {}
+    for path, extra in [(None, None), ("鲜血", "5et-cn-53dbd1c6b7f15811cbaba349"),
+                        ("冰霜", "5et-cn-f8f8515c1892d0620ceff19b"), (None, None)]:
+        data["_spell_paths"] = {key: path} if path else {}
+        reconcile_spells("dnd-5e-2024", data, 3, managed)
+        assert manual in data["spells"]
+        refs = [row["_ref"] for row in data["spells"] if "_ref" in row]
+        assert sorted(refs) == sorted(["5et-cn-9bb7bb4a2955b036f19b85a7"] + ([extra] if extra else []))

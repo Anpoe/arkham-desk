@@ -9,7 +9,7 @@ import useSavedFilters from './useSavedFilters'
 import { DEFAULT_SORT_FILTER } from './useSortFilterState'
 import useUrlSortFilterState from './useUrlSortFilterState'
 import type { SortFilterState } from '../components/library/FilterModal'
-import type { IndexEntry } from '../utils/thumbIndex'
+import { compareIndexedNames, type IndexEntry } from '../utils/thumbIndex'
 import usePagedLists from './usePagedLists'
 import useTagLabels from './useTagLabels'
 import { queryTags, toggleQueryTag } from '../components/library/tagQuery'
@@ -160,8 +160,10 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
   // Only the token gallery ever gets a non-empty set; other collections have no
   // such concept and simply never see the field.
   const [frameFolders, setFrameFolders] = useState(() => new Set<string>())
-  const [grouped, setGrouped] = useSessionState(`${sessionKey}:grouped`, true)
-  const [viewMode, cycleViewMode] = useViewMode(collection === 'gallery' ? 'gallery' : type)
+  const [grouped, setGrouped] = useSessionState(`${sessionKey}:grouped`, false)
+  const [viewMode, cycleViewMode, chooseViewMode] = useViewMode(
+    collection === 'gallery' ? 'gallery' : type
+  )
   const [collapsed, setCollapsed] = useSessionState(sessionKey, new Set<string>())
   const [editingFolder, setEditingFolder] = useState<string | null>(null)
   const [bulkApplying, setBulkApplying] = useState(false)
@@ -205,9 +207,9 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
   // What the server is asked for changes only with these; the folder counts do
   // not depend on the order, so they have their own key.
   const [revision, refresh] = useState(0)
-  useLibraryChanged(() => refresh((n) => n + 1))
+  const [metadataRevision, refreshMetadata] = useState(0)
   const filterKey = browseKey(activeFilters) + '|' + revision
-  const listKey = `${browseKey(activeFilters, sort, order)}|${grouped}|${revision}`
+  const listKey = `${browseKey(activeFilters, sort, order)}|${grouped}|${revision}|${base ?? ''}`
 
   // The filter options: every tag used on this collection (own or folder), with
   // its display casing.
@@ -269,7 +271,7 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     }
     // Load once on mount; the config values are stable for a given view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [revision])
+  }, [revision, metadataRevision])
 
   // Read through a ref by the page fetcher, so it always uses the filters in
   // force when it runs without making the paged lists depend on them.
@@ -284,14 +286,14 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
         order,
         limit,
         offset,
-        ...(key === FLAT ? {} : { folder: key }),
+        ...(key === FLAT ? (base ? { folder: base, recursive: true } : {}) : { folder: key }),
       }
       return api.get(withQuery(listUrl, params)).then((body) => {
         const page = body as ({ total?: number } & Record<string, unknown>) | null
         return { total: page?.total ?? 0, rows: (page?.[rowsKey] as T[]) || [] }
       })
     },
-    [listUrl, rowsKey, sort, order]
+    [listUrl, rowsKey, sort, order, base]
   )
   const pages = usePagedLists(fetchPage, listKey)
 
@@ -330,11 +332,10 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     [hadStoredState]
   )
 
-  // The folder structure, with counts, for the grouped view. The previous
+  // Folder counts for the directory tree in all three views. The previous
   // result stays on screen while a new filter's arrives, so the gallery does
   // not blank between keystrokes.
   useEffect(() => {
-    if (!grouped) return undefined
     let cancelled = false
     api
       .get(withQuery(`${listUrl}/groups`, commonFilterParams(filtersRef.current)))
@@ -346,7 +347,7 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     return () => {
       cancelled = true
     }
-  }, [grouped, filterKey, listUrl, applyGroups])
+  }, [filterKey, listUrl, applyGroups, metadataRevision])
 
   // Where each letter (or added month) starts in the flat list, for its jump
   // rail. Only the sorts with landmarks have one.
@@ -360,7 +361,12 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     let cancelled = false
     api
       .get(
-        withQuery(`${listUrl}/index`, { ...commonFilterParams(filtersRef.current), sort, order })
+        withQuery(`${listUrl}/index`, {
+          ...commonFilterParams(filtersRef.current),
+          sort,
+          order,
+          ...(base ? { folder: base, recursive: true } : {}),
+        })
       )
       .then((res) => {
         const entries = ((res as { entries?: Omit<IndexEntry, 'preview'>[] } | null)?.entries ||
@@ -371,7 +377,7 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     return () => {
       cancelled = true
     }
-  }, [indexed, filterKey, sort, order, listUrl])
+  }, [indexed, filterKey, sort, order, listUrl, base, metadataRevision])
 
   const { ensure, loadMore, get: getList } = pages
   const loadFolder = useCallback(
@@ -458,6 +464,25 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     bulk.setSelectedIds((prev: Set<string>) => new Set([...prev].filter((id) => !gone.has(id))))
   }
 
+  // Keep mounted cards, focus and scroll position on a confirmed file removal.
+  // Restart the count poll too, so it doesn't see our own delete as an external change.
+  useLibraryChanged((change) => {
+    if (change?.action === 'delete') {
+      const path = change.path.replace(/\\/g, '/')
+      const removed = loadedItems.filter(
+        (item) =>
+          typeof item.relative_path === 'string' && item.relative_path.replace(/\\/g, '/') === path
+      )
+      if (removed.length) {
+        removeItems(removed.map((item) => item.id))
+        setCollectionTotal((total) => (total === null ? null : Math.max(0, total - removed.length)))
+        refreshMetadata((n) => n + 1)
+        return
+      }
+    }
+    refresh((n) => n + 1)
+  })
+
   // Every item of one folder, for actions that need them all at once (queuing
   // a folder of audio). Fetched in full pages with the gallery's filters and
   // order, independent of how much of the folder is on screen.
@@ -490,10 +515,25 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     [listUrl, rowsKey, sort, order]
   )
 
+  const previewFolder = useCallback(
+    async (folder: string, offset = 0, limit = 3) => {
+      const body = (await api.get(
+        withQuery(listUrl, {
+          ...commonFilterParams(filtersRef.current),
+          folder,
+          recursive: true,
+          offset,
+          limit,
+        })
+      )) as Record<string, T[]>
+      return body?.[rowsKey] ?? []
+    },
+    [listUrl, rowsKey]
+  )
+
   // ----- Derived view data -----
 
   const dir = order === 'desc' ? -1 : 1
-  const collator = useMemo(() => new Intl.Collator(undefined, { numeric: true }), [])
 
   // `[[folder, { sub: { path, count, items, total, loading, hasMore } }, name]]`,
   // the shape MediaFolderGroup renders: the folders one level below where the
@@ -531,9 +571,9 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     }
     const entries = Object.entries(byFolder)
       .map(([folder, subs]): FolderEntry<T> => [folder, subs, names[folder]])
-      .sort((a, b) => dir * collator.compare(a[2], b[2]))
+      .sort((a, b) => dir * compareIndexedNames(a[2], b[2]))
     return [entries, own && base ? [base, own, base.split('/').pop() || base] : null]
-  }, [groups, getList, dir, collator, base])
+  }, [groups, getList, dir, base])
 
   // Every folder level the current filters reach, for the path bar's
   // neighbouring-folder lists.
@@ -622,6 +662,7 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     // view state
     viewMode,
     cycleViewMode,
+    chooseViewMode,
     list,
     cardSize,
     collapsed,
@@ -632,6 +673,9 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     saveFolderTags,
     // grouped + flat data
     folder: base,
+    groups,
+    previewFolder,
+    filterKey,
     folderEntries,
     ownFolder,
     allFolders,

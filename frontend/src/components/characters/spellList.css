@@ -70,6 +70,17 @@
   max-width: 100%;
 }
 
+.gc-sheet .spell-toolbar .spell-prepared-filter {
+  margin-inline-start: auto;
+  flex: none;
+}
+@media (max-width: 640px) {
+  .gc-sheet .spell-toolbar:has(.spell-prepared-filter) .spell-levels:first-child {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
 .gc-sheet .spell-focus {
   display: inline-flex;
   align-items: center;
@@ -144,3 +155,17 @@
   margin: 6px 0;
 }
 .gc-sheet .spell-paths .spell-focus { max-width: 100%; }
+
+.gc-sheet .spell-mobile-actions {
+  position: sticky;
+  left: 0;
+  flex-wrap: wrap;
+}
+.gc-sheet .spell-mobile-actions button {
+  min-height: 40px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gc-sheet .spell-mobile-actions button {
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+  }
+}

@@ -173,6 +173,12 @@ it('keeps the story heading and resume target while moving chapters and changing
   expect(await screen.findByLabelText('模组名')).toHaveValue('海港')
 })
 
+function createPersonFromDesk() {
+  const views = within(screen.getByRole('group', { name: '备团主视图' }))
+  fireEvent.click(views.getByRole('button', { name: '资料库' }))
+  fireEvent.click(screen.getByRole('button', { name: '新建人物' }))
+}
+
 it('names an empty module before adding a private manual entry', async () => {
   const saveModule = vi.fn()
   function Library() {
@@ -201,14 +207,14 @@ it('names an empty module before adding a private manual entry', async () => {
   fireEvent.click(screen.getByRole('button', { name: '创建' }))
   expect(await screen.findByLabelText('模组名')).toHaveValue('城堡')
   expect(saveModule).toHaveBeenCalledWith(expect.objectContaining({ title: '城堡', entries: [] }))
-  fireEvent.click(screen.getByRole('button', { name: '新建人物' }))
+  createPersonFromDesk()
   fireEvent.change(screen.getByLabelText('规则系统'), { target: { value: 'dnd' } })
   fireEvent.change(screen.getByLabelText('条目名称'), { target: { value: '密室' } })
   expect(screen.queryByText('保存草稿')).toBeNull()
   expect(saveModule.mock.calls.at(-1)?.[0]).toMatchObject({
     title: '城堡',
     system: 'dnd',
-    entries: [{ name: '密室', secret: true }],
+    entries: [{ kind: '人物', name: '密室', secret: true }],
   })
 })
 
@@ -234,7 +240,7 @@ it('identifies the active entry and returns to the choices without losing unsave
   fireEvent.click(screen.getByText('继续编辑'))
   expect(screen.getByLabelText('模组原文')).toHaveValue('雨夜')
   fireEvent.keyDown(screen.getByLabelText('模组原文'), { key: 'Escape' })
-  fireEvent.click(screen.getByRole('button', { name: '新建人物' }))
+  createPersonFromDesk()
   expect(screen.getByRole('navigation', { name: '备团导航' })).toHaveTextContent('添加条目')
   fireEvent.click(screen.getByRole('button', { name: '返回备团' }))
   fireEvent.click(screen.getByText('继续编辑'))

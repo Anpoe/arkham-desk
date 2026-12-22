@@ -283,7 +283,7 @@ def search_resources_global(
             db, media_user, variants.parents_only(db.query(model), model), model
         )
         if rtype == "map" and resource_type in ("gallery", "map"):
-            gallery = model.relative_path.startswith("gallery/")
+            gallery = model.folder_path.startswith("gallery/")
             query = query.filter(gallery if resource_type == "gallery" else ~gallery)
         if like is not None:
             conditions = [

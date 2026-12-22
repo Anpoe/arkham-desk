@@ -95,3 +95,25 @@ def test_combat_effects_and_equipment_survive_save_and_follow_attunement():
     assert not values["cn_mage_armor"]
     assert values["spell_attack"] == "+9"
     assert values["spell_save_dc"] == 14
+
+def test_style_bonuses_depend_on_armor_and_do_not_stack_across_sources():
+    from backend.services.characters.profile_training import equipment_formulas
+
+    computed = {}
+    equipment_formulas(computed, False)
+    document = {"fields": {k: {"type": "content_list"} for k in ["equipment", "optional_features", "feats"]},
+                "computed": computed}
+    data = {"dexterity_mod": 2, "equipment": [], "optional_features": [{"_ref": "defense"}, {"_ref": "duel"}],
+            "feats": [{"_ref": "defense"}, {"_ref": "bow"}]}
+    entries = {"defense": {"name": "防御"}, "duel": {"name": "对决"}, "bow": {"name": "箭术"},
+               "mail": {"name": "链甲", "ac_base": 16, "armor_kind": "Heavy", "qty": 1},
+               "shield": {"ac_base": 2, "armor_kind": "Shields", "qty": 1}}
+    assert compute_values(document, data, entries)["armor_class"] == 12
+    data["equipment"].append({"_ref": "shield", "_per": {"equipped": True}})
+    assert compute_values(document, data, entries)["armor_class"] == 14
+    data["equipment"].append({"_ref": "mail", "_per": {"equipped": True}})
+    result = compute_values(document, data, entries)
+    assert result["armor_class"] == 19
+    assert result["cn_dueling"] and result["cn_archery"]
+    data.update(optional_features=[], feats=[])
+    assert compute_values(document, data, entries)["armor_class"] == 18

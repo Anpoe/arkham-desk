@@ -95,8 +95,11 @@ def equipment_formulas(computed: dict, revised: bool) -> None:
         "cn_speed": "max(0, speed - (cn_slow ? 10 : 0))",
         "cn_gwm": "count_each(feats, row.name == '巨武器大师') > 0",
         "cn_polearm": "count_each(feats, row.name == '长柄武器大师') > 0",
-        "armor_class": f"max_each(equipment, {base_ac} + {dex}, {body}, (cn_mage_armor ? 13 : 10) + dexterity_mod) + cn_extra_ac + armor_bonus + cn_shield_ac + cn_protection + cn_bracers",
+        "armor_class": f"max_each(equipment, {base_ac} + {dex}, {body}, (cn_mage_armor ? 13 : 10) + dexterity_mod) + cn_extra_ac + armor_bonus + cn_shield_ac + cn_protection + cn_bracers + (cn_defense && cn_body_count > 0 ? 1 : 0)",
     }
+    for key, style in (("cn_defense", "防御"), ("cn_dueling", "对决"), ("cn_archery", "箭术")):
+        formulas[key] = (f"count_each(feats, row.name == '{style}') > 0 || "
+                         f"count_each(optional_features, row.name == '{style}') > 0")
     enabled = "row.equipped && row.qty != 0 && row.qty != '0' && (not row.needs_attunement || row.attuned)"
     formulas["cn_mage_armor"] = ("cn_body_count == 0 && count_each(battle_effects, "
                                  "row.name == '法师护甲' || row.name == '法术护甲' || row.name == 'Mage Armor') > 0")

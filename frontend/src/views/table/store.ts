@@ -22,6 +22,7 @@ export type Entry = {
   goal?: string
   when?: string
   order?: number
+  global?: boolean
   links?: { to: string; label: string }[]
   branches?: { to: string; label: string }[]
   tint?: string

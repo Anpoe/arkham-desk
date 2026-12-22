@@ -133,3 +133,36 @@ it('renders linked lists synchronously even after closing all details', async ()
     release()
   }
 })
+
+it('recognizes sections, examples and repeated captions without losing incomplete lines', () => {
+  render(
+    <DetailText
+      ownName="灵活施法"
+      body={
+        '生成法术位\n你可以将未使用的术法点转换为法术位。\n例如，你可以选择其中一个。\n生成法术位\n环阶 | 消耗\n1环 | 2\n2环 | 3\n法术\n法术\n法器\n你可以使用奥术法器，作为你施展术士法术时的法器。'
+      }
+    />
+  )
+  expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['生成法术位', '法器'])
+  expect(screen.getByText(/^例如/)).toHaveClass('detail-example')
+  expect(screen.getAllByText('法术')).toHaveLength(2)
+  expect(screen.getByText('生成法术位').tagName).toBe('H4')
+  expect(screen.getByRole('table', { name: '生成法术位' })).toBeInTheDocument()
+})
+
+it.each(['魅力', '智力', '感知', '施法属性'])('restores both spell formulas with %s', (ability) => {
+  const body = '施法属性\n法术的豁免DC和攻击检定，则使用你的' + ability + '调整值。\n法术\n法术'
+  const { container } = render(<DetailText ownName="施法" body={body} />)
+  const terms = '你的熟练加值＋你的' + ability + '调整值'
+  expect(container.querySelector('.detail-spell-formulas')).toHaveTextContent(
+    '法术豁免DC＝8＋' + terms + '法术攻击调整值＝' + terms
+  )
+})
+
+it('restores a standalone save DC without consuming the next feature', () => {
+  render(<DetailText ownName="Ki" body={'其豁免DC如下：\nKi\n疾风连击'} />)
+  expect(screen.getByText('气豁免DC').parentElement).toHaveTextContent(
+    '8＋你的熟练加值＋你的感知调整值'
+  )
+  expect(screen.getByText('疾风连击')).toBeVisible()
+})

@@ -1,3 +1,4 @@
+import GrantFollowups from './GrantFollowups'
 import { useState } from 'react'
 import { EntryActions, CustomEditor, customType, withoutSource } from './CustomEntry'
 import { useTranslation } from 'react-i18next'
@@ -242,6 +243,11 @@ export default function ContentRefField({
         </div>
       )}
 
+      {!readOnly &&
+        ref?._ref &&
+        ['race', 'subrace', 'species', 'background', 'klass', 'subclass'].includes(name || '') && (
+          <GrantFollowups sources={[ref._ref]} />
+        )}
       {browsing ? (
         <ContentBrowser
           schemaId={schemaId!}

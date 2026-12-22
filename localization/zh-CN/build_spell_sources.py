@@ -52,6 +52,18 @@ def build(rows, catalog, schema):
     starts = {ref: level for sc, ref, kind, _, _, level in catalog if sc == schema and kind == "subclass"}
     spells = {name: (ref, level) for sc, ref, kind, name, _, level in catalog
               if sc == schema and kind == "spell"}
+    # Use the explicit book in a 5etools spell reference before falling back
+    # to a reprint. In particular, WoW and XPHB both translate to 冰风暴.
+    by_book = {}
+    core = "xphb" if schema.endswith("2024") else "phb"
+    for row in rows["spell"]:
+        ref = entry_id("spell", row)
+        if ref not in installed:
+            continue
+        book = row["source"].casefold()
+        by_book[row["name"], book] = ref
+        if book == core:
+            spells[row["name"]] = (ref, row["level"])
     if schema.endswith("2024"):
         for row in rows["spell"]:
             for target in row.get("reprintedAs") or []:
@@ -83,7 +95,9 @@ def build(rows, catalog, schema):
                             if isinstance(item, dict) and "choose" in item:
                                 picks.append([gate, *choice(item, spells)])
                             elif isinstance(item, str) and bare(item) in spells:
-                                fixed.append([gate, spells[bare(item)][0], mode == "prepared"])
+                                book = item.partition("|")[2].split("|")[0].split("#")[0].casefold()
+                                target = by_book.get((bare(item), book), spells[bare(item)][0])
+                                fixed.append([gate, target, mode == "prepared"])
                             elif item:
                                 print("Unresolved:", schema, name, item, file=sys.stderr)
                 if not fixed and not picks:

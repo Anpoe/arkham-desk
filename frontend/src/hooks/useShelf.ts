@@ -42,6 +42,9 @@ export interface Shelf {
 }
 
 export interface ShelfOptions {
+  previewSize?: number
+  directory?: boolean
+  scope?: string | null
   grouped: boolean
   /** The shelf's SortFilterBar state. */
   bookFilter: { sort?: string; order?: string; filters?: BrowseFilters }
@@ -50,6 +53,7 @@ export interface ShelfOptions {
 }
 
 // The list key for the ungrouped shelf; folder lists use shelfTree's nodeKey.
+export const PREVIEW = '\u0000preview:'
 export const FLAT = '\u0000flat'
 
 const EMPTY_FACETS: ShelfFacets = {
@@ -81,7 +85,7 @@ const EMPTY_FACETS: ShelfFacets = {
  */
 export default function useShelf(
   systemId: string | undefined,
-  { grouped, bookFilter, ready = true }: ShelfOptions
+  { grouped, previewSize, directory = false, scope = null, bookFilter, ready = true }: ShelfOptions
 ): Shelf {
   const [system, setSystem] = useState<ShelfSystem | null>(null)
   const [systemError, setSystemError] = useState<Shelf['systemError']>(null)
@@ -129,7 +133,7 @@ export default function useShelf(
   // The tree depends on the sort too: a folder's stand-in is its first book
   // under the active sort.
   useEffect(() => {
-    if (!grouped || !ready) return undefined
+    if ((!grouped && !directory) || !ready) return undefined
     let cancelled = false
     const params = { ...bookFilterParams(filtersRef.current), sort, order }
     api
@@ -142,7 +146,7 @@ export default function useShelf(
     return () => {
       cancelled = true
     }
-  }, [systemId, grouped, filterKey, sort, order, version, ready])
+  }, [systemId, grouped, directory, filterKey, sort, order, version, ready])
 
   const fetchPage = useCallback(
     (key: string, offset: number, limit: number) => {
@@ -153,24 +157,42 @@ export default function useShelf(
         limit,
         offset,
       }
-      if (key !== FLAT) {
+      if (key.startsWith(PREVIEW)) {
+        params.category = key.slice(PREVIEW.length)
+        params.limit = Math.max(1, (previewSize ?? limit) - offset)
+      } else if (key !== FLAT) {
         const [category, folder] = splitNodeKey(key)
         params.category = category
         params.folder = folder
+      } else if (scope) {
+        const [category, ...parts] = scope.split('/')
+        params.category = category
+        if (parts.length) {
+          params.folder = parts.join('/')
+          params.recursive = true
+        }
       }
       return api.get(withQuery(`/systems/${systemId}/books`, params)).then((raw) => {
         const page = raw as Partial<Schema<'SystemBooksPage'>> | null | undefined
         return { total: page?.total ?? 0, rows: page?.books || [] }
       })
     },
-    [systemId, sort, order]
+    [systemId, sort, order, scope, previewSize]
   )
-  const pages = usePagedLists(fetchPage, `${systemId}|${filterKey}|${grouped}|${version}|${ready}`)
-  const { ensure, loadMore, get: getList } = pages
+  const pages = usePagedLists(
+    fetchPage,
+    `${systemId}|${filterKey}|${grouped}|${version}|${ready}|${scope ?? ''}`
+  )
+  const { ensure, loadMore, jumpTo, get: getList } = pages
 
   const loadNode = useCallback(
-    (key: string) => (getList(key) ? loadMore(key) : ensure(key)),
-    [getList, loadMore, ensure]
+    (key: string) => {
+      const list = getList(key)
+      if (!list) ensure(key)
+      else if (list.error && key.startsWith(PREVIEW)) jumpTo(key, 0)
+      else loadMore(key)
+    },
+    [getList, loadMore, ensure, jumpTo]
   )
 
   useEffect(() => {

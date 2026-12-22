@@ -640,7 +640,7 @@ def _scan_books_in_system(
                 stats["errors"] += 1
                 continue
 
-            relative_path = os.path.relpath(filepath, ctx.library_path)
+            relative_path = os.path.relpath(filepath, ctx.library_path).replace(os.sep, "/")
             if debug:
                 logger.debug(
                     "Scanning book (%d/%d): %s", ctx.scanned["books"], ctx.totals["books"], filepath

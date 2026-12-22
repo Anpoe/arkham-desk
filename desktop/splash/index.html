@@ -37,21 +37,16 @@
             <circle r="6" fill="currentColor" />
           </g>
         </svg>
-        <div class="status" role="status">
-          <i></i><strong id="phase">正在启动</strong>
-        </div>
+        <div class="status" role="status"><i></i><strong id="phase">正在启动</strong></div>
         <button class="address" data-act="copy" title="复制服务地址">
-          <span id="url">http://127.0.0.1:19481</span
-          ><span data-icon="Copy"></span>
+          <span id="url">http://127.0.0.1:19481</span><span data-icon="Copy"></span>
         </button>
         <div class="stats">
           <span data-icon="Clock3">运行时长</span><b id="uptime">—</b><em></em
           ><span data-icon="MemoryStick">内存</span><b id="memory">—</b>
         </div>
       </section>
-      <button class="primary" data-act="open" data-icon="ArrowUpRight" disabled>
-        打开 ARKHAM
-      </button>
+      <button class="primary" data-act="open" data-icon="ArrowUpRight" disabled>打开 ARKHAM</button>
       <div class="actions">
         <button data-act="start" data-icon="Play" disabled>启动</button>
         <button data-act="restart" data-icon="RotateCw" disabled>重启</button>
@@ -63,6 +58,52 @@
         ><button data-icon="X" aria-label="关闭提示" id="dismiss"></button>
       </div>
       <section class="options">
+        <div class="row sharing">
+          <span data-icon="Network" id="l-lan">局域网访问</span>
+          <span id="lan-offline" role="status" hidden>未连接</span>
+          <button
+            id="lan-code"
+            class="code"
+            data-icon="QrCode"
+            aria-haspopup="dialog"
+            aria-label="查看局域网地址和二维码"
+            title="查看局域网地址和二维码"
+            hidden
+          >
+            <b></b>
+          </button>
+          <button
+            role="switch"
+            aria-checked="false"
+            aria-labelledby="l-lan"
+            title="记住此选择，服务启动后自动恢复。同一子网的设备可通过 HTTP 访问，请仅在可信网络开启。"
+            aria-description="记住此选择，服务启动后自动恢复。同一子网的设备可通过 HTTP 访问，请仅在可信网络开启。"
+            id="lan"
+            disabled
+          ></button>
+        </div>
+        <div class="row sharing">
+          <span data-icon="Cloud">Cloudflare 临时公网</span>
+          <button
+            id="cloud-code"
+            class="code"
+            data-icon="QrCode"
+            aria-haspopup="dialog"
+            aria-label="查看公网地址和二维码"
+            title="查看公网地址和二维码"
+            hidden
+          >
+            <b role="status"></b>
+          </button>
+          <button id="cloud" disabled>创建并打开</button>
+        </div>
+        <div id="cloud-link" inert>
+          <div>
+            <button class="address" data-act="copy-cloud" title="复制临时公网网址">
+              <span id="cloud-url"></span><span data-icon="Copy"></span>
+            </button>
+          </div>
+        </div>
         <div class="row">
           <span data-icon="Power" id="l-auto">开机自动启动</span
           ><button
@@ -82,8 +123,7 @@
           ></button>
         </div>
         <div class="row">
-          <span data-icon="PanelBottomClose" id="l-tray"
-            >关闭窗口时留在托盘</span
+          <span data-icon="PanelBottomClose" id="l-tray">关闭窗口时留在托盘</span
           ><button
             role="switch"
             aria-checked="true"
@@ -110,12 +150,24 @@
         ></button>
       </footer>
     </main>
-    <dialog aria-labelledby="title">
+    <dialog id="confirm-dialog" aria-labelledby="title">
       <h2 id="title"></h2>
       <p>当前连接会断开，请先保存正在编辑的内容。</p>
       <div class="actions">
         <button id="cancel" autofocus>取消</button
         ><button id="confirm" class="primary">确认</button>
+      </div>
+    </dialog>
+    <dialog id="share-dialog" aria-labelledby="share-title">
+      <header>
+        <h2 id="share-title"></h2>
+        <button id="close-share" data-icon="X" aria-label="关闭" autofocus></button>
+      </header>
+      <canvas role="img" aria-label="访问地址二维码"></canvas>
+      <div id="share-url"></div>
+      <div class="actions">
+        <button id="share-copy" data-icon="Copy">复制地址</button>
+        <button id="share-open" class="primary" data-icon="ArrowUpRight">打开网页</button>
       </div>
     </dialog>
   </body>

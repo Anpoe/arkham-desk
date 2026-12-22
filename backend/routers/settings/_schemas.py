@@ -13,6 +13,7 @@ class SettingsPatch(BaseModel):
     library_watch_enabled: Optional[bool] = None
     library_watch_mode: Optional[str] = None
     sidebar_order: Optional[list[str]] = None
+    sidebar_hidden: Optional[list[str]] = None
     hide_library: Optional[bool] = None
     hide_armory: Optional[bool] = None
     hide_maps: Optional[bool] = None
@@ -116,6 +117,7 @@ class SettingsResponse(BaseModel):
     library_watch_state: LibraryWatchState
     library_watch_poll_interval: int
     sidebar_order: list[str] = Field(default_factory=list)
+    sidebar_hidden: list[str] = Field(default_factory=list)
     hide_library: bool = False
     hide_armory: bool = False
     hide_maps: bool
@@ -216,6 +218,7 @@ class UISettingsResponse(BaseModel):
     """The visibility subset any authenticated user may read."""
 
     sidebar_order: list[str] = Field(default_factory=list)
+    sidebar_hidden: list[str] = Field(default_factory=list)
     hide_library: bool = False
     hide_armory: bool = False
     hide_maps: bool

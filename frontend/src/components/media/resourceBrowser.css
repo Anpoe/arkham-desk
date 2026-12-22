@@ -1,0 +1,347 @@
+.resource-workspace,
+.resource-covers,
+.resource-children,
+.resource-mosaic {
+  display: grid;
+}
+.resource-workspace {
+  align-items: start;
+}
+.resource-covers {
+  gap: 16px;
+}
+.resource-controls,
+.resource-modes,
+.resource-caption,
+.resource-options,
+.resource-tree header,
+.resource-row,
+.resource-row a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.resource-controls,
+.resource-options {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.resource-controls input {
+  width: 94px;
+  min-width: 60px;
+  flex: 1;
+  max-width: 140px;
+  accent-color: var(--gold);
+}
+.resource-controls input:disabled {
+  opacity: 0.35;
+}
+.resource-modes {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.resource-current-options,
+.resource-controls button,
+.resource-tree button,
+.resource-more button,
+.resource-options button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 34px;
+  padding: 0 8px;
+  background: var(--bg-card);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.resource-modes button {
+  border: 0;
+  border-radius: 0;
+  height: 32px;
+}
+.resource-controls button:hover,
+.resource-tree button:hover,
+.resource-more button:hover,
+.resource-row a:hover,
+.resource-options button:hover {
+  background: var(--bg-card-hover);
+  color: var(--gold-bright);
+}
+.resource-controls button[aria-pressed='true'],
+.resource-controls button[aria-expanded='true'],
+.resource-row a[aria-current],
+.resource-options button[aria-pressed='true'] {
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 13%, var(--bg-card));
+  border-color: var(--gold-dim);
+}
+.resource-side {
+  position: sticky;
+  top: 88px;
+  padding-left: 20px;
+  min-width: 0;
+}
+.resource-side[data-open='false'] {
+  overflow: clip;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  padding: 0;
+}
+.resource-tree {
+  position: relative;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 138px);
+  min-width: 0;
+}
+.resource-tree header {
+  padding: 10px 12px 10px 18px;
+  justify-content: space-between;
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 15px;
+  border-bottom: 1px solid var(--border);
+}
+.resource-tree nav {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  font-size: 13px;
+}
+.resource-row button.resource-pin {
+  color: var(--gold);
+}
+.resource-drawer .resource-row button.resource-pin {
+  min-width: 44px;
+}
+.resource-tree button,
+.resource-row > span {
+  min-width: 24px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.resource-row {
+  gap: 0;
+}
+.resource-row a {
+  padding: 8px;
+  color: var(--text-dim);
+  border-radius: 6px;
+  min-width: 0;
+  flex: 1;
+  text-decoration: none;
+  min-height: 36px;
+}
+.resource-row a span,
+.resource-caption span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.resource-row svg,
+.resource-caption svg {
+  flex-shrink: 0;
+}
+.resource-row small,
+.resource-caption small {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.resource-children {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+}
+.resource-children > div {
+  overflow: hidden;
+}
+.resource-children[data-open='true'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+}
+.resource-row button[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.resource-resize {
+  position: absolute;
+  left: -14px;
+  width: 16px;
+  inset-block: 0;
+  cursor: col-resize;
+  touch-action: none;
+}
+.resource-resize:hover {
+  border-right: 2px solid var(--gold-dim);
+}
+.resource-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--scrim-strong);
+  display: flex;
+  justify-content: flex-end;
+}
+.resource-drawer > div {
+  width: min(88vw, 360px);
+}
+.resource-drawer .resource-tree {
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+}
+.resource-drawer .resource-row a,
+.resource-drawer button {
+  min-height: 44px;
+  font-size: 15px;
+}
+.resource-drawer button,
+.resource-drawer .resource-row > span {
+  min-width: 36px;
+}
+.resource-cover {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.resource-cover:is(:hover, :focus-within) {
+  border-color: var(--gold-dim);
+}
+.resource-cover a {
+  display: block;
+  text-decoration: none;
+  color: var(--text);
+}
+.resource-mosaic {
+  aspect-ratio: 1.6;
+  gap: 2px;
+  background: var(--bg-deep);
+  color: var(--gold-dim);
+  overflow: hidden;
+  place-items: center;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.resource-mosaic[data-count='2'] {
+  grid-template-columns: 1fr 1fr;
+}
+.resource-mosaic[data-count='3'] {
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.resource-mosaic[data-count='3'] img:first-child {
+  grid-row: span 2;
+}
+.resource-mosaic img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+}
+.resource-caption {
+  padding: 12px;
+  font-size: 14px;
+}
+.resource-caption svg {
+  color: var(--gold);
+}
+.resource-more {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.resource-more button {
+  min-width: 30px;
+  height: 28px;
+  padding: 0;
+}
+.resource-options {
+  justify-content: flex-start;
+  margin: 8px 0;
+}
+.resource-options button {
+  display: inline-flex;
+  height: auto;
+  min-height: 34px;
+  gap: 4px;
+}
+.resource-options img {
+  width: 54px;
+  height: 48px;
+  object-fit: cover;
+}
+.resource-cover:focus-within,
+.resource-modes button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .resource-workspace,
+  .resource-side,
+  .resource-children,
+  .resource-row svg,
+  .resource-controls button,
+  .resource-row a,
+  .resource-mosaic img,
+  .resource-cover {
+    transition:
+      opacity 0.16s var(--ease-out),
+      visibility 0.16s,
+      grid-template-columns 0.2s var(--ease-out),
+      grid-template-rows 0.2s var(--ease-out),
+      transform 0.18s var(--ease-out),
+      border-color 0.16s,
+      background-color 0.16s;
+  }
+  .resource-cover:hover img {
+    transform: scale(1.035);
+  }
+  .resource-drawer > div {
+    animation: resource-in 0.2s var(--ease-out);
+  }
+  .resource-drawer.is-closing > div {
+    animation: resource-in 0.16s reverse forwards;
+  }
+}
+@keyframes resource-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.resource-current-options:hover {
+  color: var(--gold);
+}
+.resource-row button.resource-row-options {
+  color: var(--text-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .resource-row:not(:hover, :focus-within) .resource-row-options {
+    opacity: 0;
+  }
+}
+.resource-workspace:has(.resource-resize:active) {
+  transition: none;
+}
+.resource-workspace > .fade-in {
+  min-width: 0;
+}

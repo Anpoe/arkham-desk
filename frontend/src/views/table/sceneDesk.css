@@ -1080,6 +1080,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.prep .scene-desk button.scene-rail-fold.scene-rail-fold-link {
+  flex: 1 1 auto;
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.prep .scene-desk button.scene-rail-fold[aria-current='true'] {
+  color: var(--gold);
+}
+
 .prep .scene-desk button.scene-rail-overview-btn {
   min-height: 26px;
   padding: 2px 9px;
@@ -1560,4 +1570,105 @@
 .prep .scene-entity-grid.is-masonry > .scene-entity-group {
   break-inside: avoid;
   margin-bottom: 12px;
+}
+
+
+/* Background / global dark-thread reminder bar in scene view */
+.prep .scene-global-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prep .scene-global-count {
+  color: var(--text-dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  margin-left: 2px;
+}
+
+.prep .scene-desk button.scene-global-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.prep .scene-global-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  transition: border-color 140ms ease-out, opacity 140ms ease-out;
+}
+
+.prep .scene-global-row.is-triggered {
+  opacity: 0.68;
+  border-style: dashed;
+}
+
+.prep .scene-global-order {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.prep .scene-desk button.scene-global-row-open {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.prep .scene-desk button.scene-global-row-open strong {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prep .scene-desk button.scene-global-row-open small {
+  font-size: 11px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .prep .scene-desk button.scene-global-jump:hover,
+  .prep .scene-desk button.scene-global-row-open:hover strong {
+    color: var(--gold);
+  }
+  .prep .scene-global-row:hover {
+    border-color: var(--gold);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prep .scene-global-row {
+    transition: none;
+  }
 }

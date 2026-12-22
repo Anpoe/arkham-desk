@@ -34,7 +34,8 @@ from ...services.characters.adventure_log import ADVENTURE_LOG_KEY, coerce_adven
 from ...services.characters import importing
 from ...services.characters.profile_training import preserve_legacy_languages
 from ...services.characters.user_schemas import schema_row, server_schema_row
-from ...services.characters.spell_grants import SOURCES, TABLES, remember_removals
+from ...services.characters.feature_choices import clean_feature_choices
+from ...services.characters.spell_grants import TABLES, clean_spell_paths, remember_removals
 from ...services.characters.sheet_values import (
     automatic_grants,
     resolved_entries as _resolved_entries,
@@ -694,6 +695,7 @@ def _coerce_all(document: dict, submitted: dict) -> dict:
             per = {
                 **definition.get("per_entry_fields", {}),
                 "learnedFrom": {"type": "text"},
+                "grantPick": {"type": "text"},
                 "concentrating": {"type": "checkbox"},
             }
             cleaned["spells"] = svc.coerce_value(
@@ -702,13 +704,11 @@ def _coerce_all(document: dict, submitted: dict) -> dict:
     if GRANTED_KEY in submitted:
         cleaned[GRANTED_KEY] = _coerce_granted(fields, submitted[GRANTED_KEY])
     if document.get("id") in ("dnd-5e-2014", "dnd-5e-2024"):
+        if "_feature_choices" in submitted:
+            cleaned["_feature_choices"] = clean_feature_choices(document["id"], submitted["_feature_choices"])
         paths = submitted.get("_spell_paths")
         if isinstance(paths, dict):
-            sources = SOURCES[document["id"]]
-            cleaned["_spell_paths"] = {
-                key: name for key, name in paths.items() if key in sources
-                and any(branch["label"] == name for branch in sources[key]["branches"])
-            }
+            cleaned["_spell_paths"] = clean_spell_paths(document["id"], paths)
         if submitted.get("_advancement") in ("xp", "milestone"):
             cleaned["_advancement"] = submitted["_advancement"]
         for name in ("equipment", "magic_items"):

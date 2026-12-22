@@ -1,3 +1,4 @@
+import ImageEditor from '../../components/images/ImageEditor'
 import Link from '../../components/ResourceLink'
 import { useState } from 'react'
 import {
@@ -7,6 +8,7 @@ import {
   LuMap,
   LuPaperclip,
   LuScanLine,
+  LuCrop,
   LuTrash2,
 } from 'react-icons/lu'
 import api from '../../api/client'
@@ -33,6 +35,8 @@ export default function ModuleShelf({
   archive: () => void
   canArchive: boolean
 }) {
+  const [editing, setEditing] = useState<Attachment>()
+  const [versions, refresh] = useState<Record<string, number>>({})
   const [failed, setFailed] = useState<Set<string>>(() => new Set())
   const [busyKey, setBusyKey] = useState('')
   const [tab, setTab] = useState(initial)
@@ -88,6 +92,21 @@ export default function ModuleShelf({
   const visible = list.filter((r) => active === '全部' || labels[r.kind] === active)
   return (
     <section className={inline ? 'prep-shelf prep-media' : 'prep-shelf'}>
+      {editing && edit && (
+        <ImageEditor
+          id={editing.id}
+          onClose={() => setEditing(undefined)}
+          onSave={(result) => {
+            if (assetKeys.has(keyOf(editing)))
+              edit({
+                assets: m.assets?.map((a) =>
+                  keyOf(a) === keyOf(editing) ? { ...a, ...result } : a
+                ),
+              })
+            refresh((v) => ({ ...v, [result.id]: Date.now() }))
+          }}
+        />
+      )}
       <div className="row">
         <h2>
           {inline ? (
@@ -139,6 +158,7 @@ export default function ModuleShelf({
         <div key={active} className="prep-assets">
           {visible.map((r) => {
             const thumb = resourceThumb(r)
+            const version = versions[r.id]
             const caption = [
               r.originTitle || labels[r.kind],
               r.kind === 'book' ? (r.first ?? 1) + ' – ' + (r.last ?? r.pages ?? 1) + ' 页' : '',
@@ -165,7 +185,11 @@ export default function ModuleShelf({
                   <img
                     onError={() => setFailed((prev) => new Set(prev).add(thumb))}
                     loading="lazy"
-                    src={thumb}
+                    src={
+                      version
+                        ? thumb + (thumb.includes('?') ? '&' : '?') + 'edit=' + version
+                        : thumb
+                    }
                     alt=""
                   />
                 ) : r.kind === 'map' ? (
@@ -201,6 +225,18 @@ export default function ModuleShelf({
                   ) : (
                     <small>{labels[r.kind]}</small>
                   )}
+                  {(r.kind === 'map' || r.kind === 'gallery') && (
+                    <button
+                      type="button"
+                      className="prep-media-del-btn prep-media-edit"
+                      title="编辑图片"
+                      aria-label={'编辑图片' + r.title}
+                      disabled={busyKey === k}
+                      onClick={() => setEditing(r)}
+                    >
+                      <LuCrop size={14} />
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="prep-media-del-btn"
@@ -210,7 +246,6 @@ export default function ModuleShelf({
                     onClick={() => void handleRemove(r)}
                   >
                     <LuTrash2 size={13} />
-                    删除
                   </button>
                 </div>
               </div>

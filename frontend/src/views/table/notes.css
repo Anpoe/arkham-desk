@@ -900,3 +900,6 @@
     transition: none;
   }
 }
+
+.prep .prep-media-del-btn.prep-media-edit:hover {color:var(--gold);border-color:var(--gold)}
+@media(pointer:coarse){.prep .prep-media-del-btn{min-height:40px;min-width:40px;justify-content:center}}

@@ -25,7 +25,7 @@ STAMP = STAGE / "frontend.sha256"
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 FILES = ("vite.config.js", "tsconfig.json", "index.html", "package-lock.json", "package.json")
 DIRS = ("src", "static", "scripts")
-SERVER = ("backend", "frontend/src", "serve.py", "alembic.ini", "VERSION", "LICENSE")
+SERVER = ("backend", "frontend/src", "serve.py", "sharing.py", "alembic.ini", "VERSION", "LICENSE")
 
 
 def fingerprint(root, entries):
@@ -129,7 +129,8 @@ class Build:
                 old = self.folder / "previous" / name
                 old.parent.mkdir(parents=True, exist_ok=True)
                 dest = SERVICE / name
-                dest.rename(old)
+                if dest.exists():
+                    dest.rename(old)
                 replaced.append((dest, old))
                 (self.folder / name).rename(dest)
             STAMP.write_text(self.stamp)
@@ -137,7 +138,8 @@ class Build:
             for dest, old in reversed(replaced):
                 if dest.exists():
                     dest.rename(self.folder / dest.relative_to(SERVICE))
-                old.rename(dest)
+                if old.exists():
+                    old.rename(dest)
             raise
 
 
@@ -161,7 +163,8 @@ class Changes(FileSystemEventHandler):
                 rel = path.relative_to(UI)
                 if rel.parts and (rel.parts[0] in DIRS or str(rel) in FILES):
                     self.pending.set()
-            elif path in (ROOT / "alembic.ini", ROOT / "VERSION", ROOT / "LICENSE", HERE / "serve.py"):
+            elif path in (ROOT / "alembic.ini", ROOT / "VERSION", ROOT / "LICENSE",
+                          HERE / "serve.py", HERE / "sharing.py"):
                 self.pending.set()
 
 

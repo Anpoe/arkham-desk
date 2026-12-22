@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { act, render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import SystemDetailView from './SystemDetailView'
@@ -236,6 +236,7 @@ describe('SystemDetailView — subfolder grouping', () => {
     mockIsFavorite.mockReturnValue(false)
     // Session-persisted view state (grouping, collapse) must not leak between tests.
     sessionStorage.clear()
+    sessionStorage.setItem('grimoire:view-mode:book', 'list')
   })
 
   describe('getBookSubfolder logic (via render)', () => {
@@ -492,7 +493,7 @@ describe('SystemDetailView — subfolder grouping', () => {
       serveSystem(makeSystem(books))
       renderView()
       await waitFor(() => expect(screen.getByText('PHB')).toBeInTheDocument())
-      // Grouped by default: category headers exist, the switch is on.
+      // With grouping remembered: category headers exist, the switch is on.
       expect(screen.getByRole('button', { name: /^core rulebooks/i })).toBeInTheDocument()
       const groupSwitch = screen.getByRole('switch', { name: /group/i })
       expect(groupSwitch).toBeChecked()
@@ -768,7 +769,87 @@ describe('SystemDetailView — book view mode', () => {
     mockIsFavorite.mockReturnValue(false)
   })
 
-  it('defaults books to list view and cycles list → card → compact via the toggle', async () => {
+  it('fits one row as the shelf resizes and opens the full category from its count', async () => {
+    let width = 1120
+    let resize = () => {}
+    const clientWidth = vi
+      .spyOn(Element.prototype, 'clientWidth', 'get')
+      .mockImplementation(function (this: Element) {
+        return this.classList.contains('book-browser') ? width : 0
+      })
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private callback: () => void) {}
+        observe(el: Element) {
+          if (el.classList.contains('book-browser')) resize = this.callback
+        }
+        disconnect() {}
+        unobserve() {}
+      }
+    )
+    try {
+      serveSystem(
+        makeSystem(
+          Array.from({ length: 10 }, (_, i) =>
+            makeBook({ id: String(i), title: 'Volume ' + i, category: 'core' })
+          )
+        )
+      )
+      renderView()
+      expect(await screen.findByText('Volume 5')).toBeInTheDocument()
+      expect(document.querySelectorAll('.category-shelf .shelf-book')).toHaveLength(6)
+      width = 358
+      act(() => resize())
+      expect(document.querySelectorAll('.category-shelf .shelf-book')).toHaveLength(2)
+      width = 1400
+      act(() => resize())
+      expect(await screen.findByText('Volume 7')).toBeInTheDocument()
+      expect(screen.queryByText('Volume 9')).toBeNull()
+      await userEvent.click(document.querySelector('.category-shelf header a')!)
+      expect(await screen.findByText('Volume 9')).toBeInTheDocument()
+      expect(document.querySelectorAll('.shelf-book')).toHaveLength(10)
+    } finally {
+      clientWidth.mockRestore()
+      vi.unstubAllGlobals()
+    }
+  })
+  it('opens a continuous bookshelf and scopes books to a branch across nested folders', async () => {
+    serveSystem(
+      makeSystem([
+        makeBook({
+          id: '1',
+          title: 'Volume one',
+          relative_path: 'books/TestSystem/core/Series/one.pdf',
+        }),
+        makeBook({
+          id: '2',
+          title: 'Volume two',
+          relative_path: 'books/TestSystem/core/Series/Sub/two.pdf',
+        }),
+        makeBook({
+          id: '3',
+          title: 'Separate',
+          relative_path: 'books/TestSystem/core/Other/three.pdf',
+        }),
+      ])
+    )
+    renderView()
+    expect(await screen.findByText('Separate')).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: /group/i })).toBeChecked()
+    expect(document.querySelectorAll('.category-shelf')).toHaveLength(1)
+    expect(document.querySelectorAll('.shelf-book')).toHaveLength(3)
+    await userEvent.click(screen.getByRole('link', { name: 'Core Rulebooks 3' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Series 2' }))
+    expect(await screen.findByText('Volume two')).toBeInTheDocument()
+    expect(screen.getByText('Volume one')).toBeInTheDocument()
+    expect(screen.queryByText('Separate')).toBeNull()
+    await userEvent.click(screen.getByRole('link', { name: 'All books 3' }))
+    expect(await screen.findByText('Separate')).toBeInTheDocument()
+  })
+
+  it('honours a saved list preference and cycles list → card → compact via the toggle', async () => {
+    localStorage.setItem('grimoire:user-prefs', JSON.stringify({ viewModes: { book: 'list' } }))
     serveSystem(makeSystem([makeBook({ title: 'PHB' })]))
     renderView()
     await waitFor(() => expect(screen.getByText('PHB')).toBeInTheDocument())
@@ -1240,7 +1321,7 @@ describe('SystemDetailView — system containers (issues #261, #262)', () => {
     renderView()
     await waitFor(() => expect(screen.getByText('Honey Heist')).toBeInTheDocument())
 
-    // Systems default to card view (books default to list).
+    // Systems default to card view independently of books.
     const toggle = screen.getByRole('button', { name: /change view/i })
     expect(toggle).toHaveAccessibleName(/cards/i)
 
@@ -1257,8 +1338,8 @@ describe('SystemDetailView — system containers (issues #261, #262)', () => {
     renderView()
     await waitFor(() => expect(screen.getByText('PHB')).toBeInTheDocument())
 
-    // Books still use their own default (list), not the system setting.
-    expect(screen.getByRole('button', { name: /change view/i })).toHaveAccessibleName(/list/i)
+    // The system setting does not change the book shelf.
+    expect(screen.getByRole('button', { name: /change view/i })).toHaveAccessibleName(/cards/i)
   })
 
   it('reflects a container cover upload without leaving the view', async () => {
@@ -1287,6 +1368,7 @@ describe('SystemDetailView — collapse and expand all categories', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     sessionStorage.clear()
+    sessionStorage.setItem('grimoire:view-mode:book', 'list')
     mockIsFavorite.mockReturnValue(false)
   })
 
@@ -1377,7 +1459,7 @@ describe('SystemDetailView — category depth for a system inside a container', 
     renderView()
     await waitFor(() => expect(screen.getByText('Monster Manual')).toBeInTheDocument())
 
-    expect(screen.getByText('Monster Manuals')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Monster Manuals' })).toBeInTheDocument()
     expect(screen.queryByText('5e')).not.toBeInTheDocument()
   })
 
@@ -1517,6 +1599,7 @@ describe('SystemDetailView — long systems start collapsed', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     sessionStorage.clear()
+    sessionStorage.setItem('grimoire:view-mode:book', 'list')
     mockIsFavorite.mockReturnValue(false)
   })
 

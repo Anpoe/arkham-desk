@@ -1,3 +1,4 @@
+import legacyGroups from './legacyItemGroups.json'
 import { weaponRules, explanations } from './weaponRules'
 import { useTranslation } from 'react-i18next'
 import DetailText from './DetailText'
@@ -112,7 +113,12 @@ export default function ContentEntryDetail({
       : {}
   const read = (key: string) => (typeof extra[key] === 'string' ? String(extra[key]) : '')
   const intro = read('intro')
-  const [main, ...growth] = local ? prose.split(/^等级特性\s*$/m) : [prose]
+  const groupKey = Array.isArray(data._tags) ? String(data._tags[0]) + '|' + String(data.name) : ''
+  const members =
+    !prose && !intro && notes.length && Object.hasOwn(legacyGroups, groupKey)
+      ? legacyGroups[groupKey as keyof typeof legacyGroups]
+      : ''
+  const [main, ...growth] = local ? (prose || members).split(/^等级特性\s*$/m) : [prose]
   const levels = growth.join('\n').trim()
   const traits = local && !!data.trait_ids && main.trim() && intro ? main.trim() : ''
   const body = [traits ? '' : main.trim(), read('facts'), read('missing')]

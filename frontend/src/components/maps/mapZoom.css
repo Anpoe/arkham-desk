@@ -1,0 +1,92 @@
+.map-enlarge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.map-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--bg-deep);
+  overscroll-behavior: contain;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.map-zoom-stage {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.map-zoom-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  pointer-events: none;
+}
+.map-zoom-tools,
+.map-zoom-close,
+.map-zoom-retry {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-light);
+  background: var(--bg-panel);
+  border-radius: 10px;
+  box-shadow: 0 3px 14px var(--shadow);
+}
+.map-zoom-tools {
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  padding: 3px;
+}
+.map-zoom button {
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  touch-action: manipulation;
+}
+.map-zoom-tools button {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+}
+.map-zoom-tools output {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-width: 54px;
+}
+.map-zoom button:is(:hover, :focus-visible):enabled {
+  background: var(--bg-card-hover);
+  color: var(--gold);
+}
+.map-zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.map-zoom-close {
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+}
+.map-zoom .map-zoom-retry {
+  left: 12px;
+  top: calc(12px + env(safe-area-inset-top));
+  font-size: 14px;
+  max-width: calc(100% - 84px);
+}

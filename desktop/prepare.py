@@ -51,7 +51,8 @@ def runtime():
         os.environ.update(OPENSSL_DIR=openssl, OPENSSL_STATIC="1")
     else:
         install.extend(["--only-binary", ":all:"])
-    run(*install, "-r", base, "tesserocr==2.13.0", "imageio-ffmpeg==0.8.2", "psutil==7.2.2")
+    run(*install, "-r", base, "tesserocr==2.13.0", "imageio-ffmpeg==0.8.2", "psutil==7.2.2",
+        "segno==1.6.6")
     run(*install, "--no-deps", mupdf)
     # Console entry points contain absolute paths to the build environment.
     scripts = python / site / "bin"
@@ -82,7 +83,8 @@ def backend_sources(target):
         path = Path("frontend/src/views/table") / name
         (target / path.parent).mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / path, target / path)
-    for path in (ROOT / "alembic.ini", ROOT / "VERSION", ROOT / "LICENSE", HERE / "serve.py", HERE / "manager.py"):
+    for path in (ROOT / "alembic.ini", ROOT / "VERSION", ROOT / "LICENSE", HERE / "serve.py",
+                 HERE / "manager.py", HERE / "sharing.py"):
         shutil.copy2(path, target)
 
 

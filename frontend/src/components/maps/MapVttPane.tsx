@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import api, { mediaUrl, type ResponseOf } from '../../api'
+import ZoomableMap from './ZoomableMap'
 import Spinner from '../Spinner'
 import useMediaLoadState from '../../hooks/useMediaLoadState'
 import { mediaDisplayName } from '../../utils/mediaDisplayName'
@@ -70,7 +71,8 @@ export default function MapVttPane({ mapId, filename, isMobilePhone, onData }: M
           {t('maps.detail.vttFailed')}
         </p>
       ) : (
-        <img
+        <ZoomableMap
+          fullSrc={mediaUrl(`/maps/${mapId}/vtt/image`)}
           key={mapId}
           src={mediaUrl(`/maps/${mapId}/vtt/image`)}
           alt={mediaDisplayName(filename)}

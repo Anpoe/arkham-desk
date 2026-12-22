@@ -58,24 +58,31 @@ export function saveDefaultViewMode(type: string, mode: ViewMode): void {
  * tab. Only the Settings preference persists permanently.
  *
  * @param {string} type one of CONTENT_TYPES
- * @returns [mode, cycle] where cycle() advances card → compact → list → card.
+ * @returns [mode, cycle, choose] where cycle() advances card → compact → list → card.
  */
-export default function useViewMode(type: string = 'system'): [ViewMode, () => void] {
+export default function useViewMode(
+  type: string = 'system',
+  fallback?: ViewMode
+): [ViewMode, () => void, (next: ViewMode) => void] {
   const [mode, setMode] = useState<ViewMode>(() => {
     try {
       const stored = sessionStorage.getItem(sessionKey(type))
       if (isViewMode(stored)) return stored
     } catch {}
+    if (fallback && !isViewMode(getUserPrefs().viewModes?.[type])) return fallback
     return getDefaultViewMode(type)
   })
 
-  const cycle = () => {
-    const next = VIEW_MODES[(VIEW_MODES.indexOf(mode) + 1) % VIEW_MODES.length]
+  const choose = (next: ViewMode) => {
     try {
       sessionStorage.setItem(sessionKey(type), next)
     } catch {}
     setMode(next)
   }
 
-  return [mode, cycle]
+  return [
+    mode,
+    () => choose(VIEW_MODES[(VIEW_MODES.indexOf(mode) + 1) % VIEW_MODES.length]),
+    choose,
+  ]
 }

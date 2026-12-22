@@ -1,3 +1,4 @@
+import OpenFolder from '../OpenFolder'
 import { useTranslation } from 'react-i18next'
 import SortFilterBar, { type FilterOption, type SortFilterState } from './SortFilterBar'
 import type { SortableSystem } from './applySystemSortFilter'
@@ -30,6 +31,7 @@ export interface SystemSortFilterBarProps {
   bulk: BulkModeHandle
   canEdit?: boolean
   viewMode: string
+  folder?: string
   onCycleViewMode: () => void
   /** Offer the name search inside the filter dialog (off where the view has its own box). */
   showSearch?: boolean
@@ -57,6 +59,7 @@ export default function SystemSortFilterBar({
   bulk,
   canEdit,
   viewMode,
+  folder,
   onCycleViewMode,
   showSearch = true,
 }: SystemSortFilterBarProps) {
@@ -99,6 +102,7 @@ export default function SystemSortFilterBar({
             />
           )}
           <ViewModeToggle mode={viewMode} onCycle={onCycleViewMode} />
+          {folder && <OpenFolder section={folder} />}
         </>
       }
       state={state}

@@ -44,6 +44,7 @@ export interface ContentRefValue {
 }
 
 export interface ContentBrowserProps {
+  warningFor?: (entry: CatalogEntry) => string
   schemaId: string
   contentType: string
   typeDefinition?: ContentTypeDefinition
@@ -78,6 +79,7 @@ export default function ContentBrowser({
   chosen = [],
   entryNote,
   fixedFilters,
+  warningFor,
   labelOverride,
   onChoose,
   onClose,
@@ -204,6 +206,8 @@ export default function ContentBrowser({
   const pages = Math.max(1, Math.ceil(total / pageSize))
 
   const choose = (entry: CatalogEntry) => {
+    const warning = warningFor?.(entry)
+    if (warning && !window.confirm(t('upgrade.exception', { name: entry.name, warning }))) return
     // The entry's own properties ride along beside the reference, so a pick
     // with `on_pick` rules can act on it straight away rather than waiting for
     // the sheet to resolve it.
@@ -441,11 +445,14 @@ export default function ContentBrowser({
               >
                 {entries.map((entry) => {
                   const picked = chosenIds.has(entry.entry_id)
+                  const warning = warningFor?.(entry)
                   const noted = entryNoteText(note, noteEntry(entry), sheet)
                   return (
                     <li key={`${entry.source}:${entry.entry_id}`}>
                       <div style={{ ...card, display: 'flex', alignItems: 'center', gap: 10 }}>
                         <button
+                          type="button"
+                          aria-expanded={detail?.entry_id === entry.entry_id}
                           onClick={() =>
                             setDetail(detail?.entry_id === entry.entry_id ? null : entry)
                           }
@@ -462,6 +469,7 @@ export default function ContentBrowser({
                         >
                           <div style={{ fontWeight: 600 }}>
                             {entry.name}
+                            {warning && <span className="grant-warning">{warning}</span>}
                             {noted ? (
                               <span
                                 className="gc-entry-note"
@@ -491,7 +499,7 @@ export default function ContentBrowser({
                           }
                           title={picked ? t('characters.alreadyAdded') : t('characters.addEntry')}
                           style={
-                            picked
+                            picked || warning
                               ? { ...ghostBtn, padding: '6px 10px' }
                               : { ...goldBtn, padding: '6px 10px' }
                           }

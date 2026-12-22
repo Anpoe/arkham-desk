@@ -1,4 +1,5 @@
 """Local service owned by the desktop process. Never attach to a running server."""
+import asyncio
 import os
 from pathlib import Path
 import socket
@@ -46,6 +47,7 @@ def serve(home: Path, port: int, public_port=None):
         FFMPEG_BINARY=str(ffmpeg), WORKERS="1",
     )
     from backend.main import app
+    from sharing import Sharing
 
     async def local_app(scope, receive, send):
         if scope["type"] in ("http", "websocket"):
@@ -65,18 +67,28 @@ def serve(home: Path, port: int, public_port=None):
             if self.started:
                 print("READY", file=channel, flush=True)
 
+        async def main_loop(self):
+            loop = asyncio.get_running_loop()
+            shares = Sharing(self, app, home, port, channel)
+
+            def watch_parent():
+                try:
+                    for line in sys.stdin.buffer:
+                        loop.call_soon_threadsafe(shares.command, line.decode("ascii").strip())
+                finally:
+                    self.should_exit = True
+
+            threading.Thread(target=watch_parent, daemon=True).start()
+            try:
+                await super().main_loop()
+            finally:
+                await shares.close()
+
     server = DesktopServer(uvicorn.Config(
         local_app, host=HOST, port=port, access_log=False, proxy_headers=False,
         timeout_graceful_shutdown=5,
     ))
 
-    def watch_parent():
-        try:
-            os.read(0, 1)
-        finally:
-            server.should_exit = True
-
-    threading.Thread(target=watch_parent, daemon=True).start()
     server.run(sockets=[listener])
     if not server.started:
         raise SystemExit(1)

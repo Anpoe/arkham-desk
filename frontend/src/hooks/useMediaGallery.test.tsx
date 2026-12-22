@@ -501,6 +501,21 @@ describe('useMediaGallery (opened at a folder)', () => {
       ),
     })
 
+  it('scopes flat pages and the jump index to descendants but retains sibling navigation', async () => {
+    groupedDefault = false
+    setup(library)
+    const { result } = renderAt('/maps?folder=Tom%2FCaverns')
+    await waitFor(() => expect(result.current.flatTotal).toBe(3))
+    expect(result.current.flatItems.map((item) => item.id).sort()).toEqual(['deep', 'lava', 'own'])
+    expect(params(calls('/maps/index')[0])).toMatchObject({
+      folder: 'Tom/Caverns',
+      recursive: 'true',
+    })
+    expect(result.current.allFolders).toContain('Other')
+    const cover = await result.current.previewFolder('Tom')
+    expect(cover).toHaveLength(3)
+  })
+
   it('shows the folder’s children, one level down, and its own items apart', async () => {
     setup(library)
     const { result } = renderAt('/maps?folder=Tom%2FCaverns')
@@ -587,4 +602,28 @@ describe('useMediaGallery (flat jump index)', () => {
     await waitFor(() => expect(result.current.flatStart).toBe(0))
     expect(result.current.flatItems).toHaveLength(6)
   })
+})
+
+it('removes a confirmed Windows file without clearing or reloading the flat page', async () => {
+  groupedDefault = false
+  const kept = item({ id: 'b', filename: 'b.png' })
+  setup([item({ id: 'a', filename: 'a.png', relative_path: 'maps\\a.png' }), kept])
+  const { result } = renderGallery()
+  await waitFor(() => expect(result.current.flatItems).toHaveLength(2))
+  const requests = () =>
+    calls('/maps').filter((url) => new URL(url, 'http://local').searchParams.get('limit') !== '1')
+      .length
+  const before = requests()
+  setup([kept])
+  act(() => {
+    window.dispatchEvent(
+      new CustomEvent('grimoire:library-changed', {
+        detail: { action: 'delete', path: 'maps/a.png' },
+      })
+    )
+  })
+  expect(result.current.flatItems.map((i) => i.id)).toEqual(['b'])
+  expect(result.current.flatTotal).toBe(1)
+  await waitFor(() => expect(result.current.totalCount).toBe(1))
+  expect(requests()).toBe(before)
 })

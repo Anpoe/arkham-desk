@@ -69,6 +69,20 @@ def natural_key(text: Optional[str]) -> str:
     return _DIGITS.sub(_number, folded)
 
 
+def media_key(filename: Optional[str]) -> str:
+    """Keep name pages and the jump rail in the same alphabetic order."""
+    name = (filename or "").lstrip()
+    if name and unicodedata.name(name[0], "").startswith("CJK UNIFIED"):
+        from pypinyin import lazy_pinyin
+
+        name = "".join(lazy_pinyin(name))
+    key = natural_key(name)
+    # Punctuation such as ~ would otherwise create another # after Z.
+    if key and not key[0].isalpha() and not key[0].isdigit():
+        key = "#" + key
+    return key[:600]
+
+
 def folder_path_of(relative_path: Optional[str]) -> str:
     """The directory part of a path, slash-normalised, with a trailing slash.
 
@@ -83,7 +97,7 @@ def folder_path_of(relative_path: Optional[str]) -> str:
 
 
 def _set_media_keys(_mapper: Any, _connection: Any, target: Any) -> None:
-    target.sort_name = natural_key(target.filename)
+    target.sort_name = media_key(target.filename)
     target.folder_path = folder_path_of(target.relative_path)
 
 

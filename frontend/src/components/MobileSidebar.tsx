@@ -1,36 +1,18 @@
-import { sidebarOrder, sidebarGroups, discoveryIndex, type NavRoute } from '../lib/sidebarOrder'
+import {
+  icons,
+  visibleSections,
+  sidebarGroups,
+  customLabels,
+  type NavRoute,
+} from '../lib/sidebarOrder'
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import {
-  LuNotebookPen,
-  LuDices,
-  LuLibrary,
-  LuMap,
-  LuImages,
-  LuMusic,
-  LuBox,
-  LuSearch,
-  LuSettings,
-  LuLogOut,
-  LuUser,
-  LuHeart,
-  LuTags,
-  LuEllipsis,
-  LuX,
-  LuScroll,
-  LuUsers,
-  LuSwords,
-  LuShield,
-  LuTrophy,
-  LuChartColumn,
-} from 'react-icons/lu'
+import { LuSettings, LuLogOut, LuEllipsis, LuX, LuChartColumn } from 'react-icons/lu'
 import MoreItem, { moreItemStyle } from './MoreItem'
 import StatsModal from './StatsModal'
 import NavGroupHeader from './NavGroupHeader'
 import type { Schema } from '../api'
-import { showArmoryNav } from '../utils/armory'
-import { guestScopeOf } from '../lib/guestScope'
 
 export interface MobileSidebarProps {
   /** The signed-in user; only the role is read. */
@@ -66,81 +48,19 @@ export default function MobileSidebar({
     return () => document.removeEventListener('keydown', onKey)
   }, [moreOpen])
   const isGuest = user?.role === 'guest'
-  const {
-    hide_library,
-    hide_maps,
-    hide_tokens,
-    hide_audio,
-    hide_models,
-    hide_campaigns,
-    hide_armies,
-    hide_leagues,
-  } = uiSettings
-  const showArmory = showArmoryNav({
-    hidden: uiSettings.hide_armory,
-    armoryBooks: stats?.armory_books,
-    isAdmin: user?.role === 'admin',
-  })
-  const order = sidebarOrder(uiSettings.sidebar_order)
-  const visible = {
-    library: !hide_library,
-    armory: showArmory,
-    maps: !hide_maps,
-    tokens: !hide_tokens,
-    audio: !hide_audio,
-    models: !hide_models,
-    campaigns: !hide_campaigns,
-    leagues: !hide_leagues,
-    armies: !hide_armies,
-  }
-  const expand = (items: typeof order): NavRoute[] =>
-    items
-      .filter((id) => visible[id])
-      .flatMap<NavRoute>((id) =>
-        id === 'campaigns'
-          ? ['campaigns', 'characters']
-          : id === 'maps'
-            ? ['maps', 'gallery']
-            : [id]
+  const routes = visibleSections(uiSettings, user, stats?.armory_books)
+  const bar: NavRoute[] = uiSettings.sidebar_order?.length
+    ? routes.slice(0, 4)
+    : routes.filter((id) =>
+        [
+          routes.includes('library') ? 'library' : 'armory',
+          'search',
+          'favorites',
+          'campaigns',
+        ].includes(id)
       )
-  let bar: NavRoute[]
-  let drawer: NavRoute[]
-  if (uiSettings.sidebar_order?.length) {
-    const routes: NavRoute[] = [
-      ...expand(order.slice(0, discoveryIndex)),
-      'search',
-      'tags',
-      'favorites',
-      ...expand(order.slice(discoveryIndex)),
-    ]
-    bar = routes.slice(0, 4)
-    drawer = routes.slice(4)
-  } else {
-    // Keep the standard phone shortcuts until a custom order is saved.
-    bar = []
-    if (visible.library) bar.push('library')
-    else if (showArmory) bar.push('armory')
-    bar.push('search', 'favorites')
-    if (visible.campaigns) bar.push('campaigns')
-    drawer = [...expand(order).filter((id) => !bar.includes(id)), 'tags']
-  }
+  const drawer = routes.filter((id) => !bar.includes(id))
   const moreRoutes = ['/settings', ...drawer.map((id) => '/' + id)]
-  const icons = {
-    characters: LuUsers,
-    search: LuSearch,
-    tags: LuTags,
-    favorites: LuHeart,
-    library: LuLibrary,
-    armory: LuSwords,
-    maps: LuMap,
-    gallery: LuImages,
-    tokens: LuUser,
-    audio: LuMusic,
-    models: LuBox,
-    campaigns: LuScroll,
-    leagues: LuTrophy,
-    armies: LuShield,
-  }
   const barLink = (id: NavRoute) => {
     const Icon = icons[id]
     return (
@@ -151,26 +71,23 @@ export default function MobileSidebar({
         style={({ isActive }) => mobileNavStyle(isActive)}
       >
         <Icon size={20} />
-        {t(`nav.${id}`)}
+        {customLabels[id] ?? t(`nav.${id}`)}
       </NavLink>
     )
   }
-  const moreActive = ["/prep", "/play", "/table-settings"].includes(location.pathname) || moreRoutes.some((r) => location.pathname.startsWith(r))
+  const moreActive =
+    location.pathname === '/table-settings' ||
+    moreRoutes.some((r) => location.pathname.startsWith(r))
 
   if (isGuest) {
     // Guests only have their own side of the app - a campaign's guest their
     // campaign(s) and characters, a league's their league(s) and armies - so a
     // minimal bar holds it all.
-    const links =
-      guestScopeOf(user) === 'wargame'
-        ? [
-            { to: '/leagues', Icon: LuTrophy, label: t('nav.leagues') },
-            { to: '/armies', Icon: LuShield, label: t('nav.armies') },
-          ]
-        : [
-            { to: '/campaigns', Icon: LuScroll, label: t('nav.campaigns') },
-            { to: '/characters', Icon: LuUsers, label: t('nav.characters') },
-          ]
+    const links = routes.map((id) => ({
+      to: '/' + id,
+      Icon: icons[id],
+      label: customLabels[id] ?? t(`nav.${id}`),
+    }))
     return (
       <nav
         aria-label={t('a11y.mainNavigation')}
@@ -258,13 +175,6 @@ export default function MobileSidebar({
               padding: '8px 0',
             }}
           >
-            {user?.role === 'admin' && visible.campaigns && (
-              <div role="group" aria-label="跑团" style={drawerGroupStyle}>
-                <NavGroupHeader label="跑团" inset={24} />
-                <MoreItem to="/prep" Icon={LuNotebookPen} label="备团" onClick={() => setMoreOpen(false)} />
-                <MoreItem to="/play" Icon={LuDices} label="AI 带团" onClick={() => setMoreOpen(false)} />
-              </div>
-            )}
             {sidebarGroups(drawer).map(({ kind, ids }) => {
               const links = ids.map((id) => {
                 return (
@@ -272,14 +182,15 @@ export default function MobileSidebar({
                     key={id}
                     to={'/' + id}
                     Icon={icons[id]}
-                    label={t(`nav.${id}`)}
+                    label={customLabels[id] ?? t(`nav.${id}`)}
                     onClick={() => setMoreOpen(false)}
                   />
                 )
               })
-              if (kind === 'content') return <Fragment key={ids[0]}>{links}</Fragment>
+              if (kind === 'content' || kind === 'discovery')
+                return <Fragment key={ids[0]}>{links}</Fragment>
               const badge = kind === 'wargaming' ? t('nav.beta') : undefined
-              const label = t(`nav.${kind}`)
+              const label = kind === 'table' ? '跑团' : t(`nav.${kind}`)
               return (
                 <div
                   key={ids[0]}

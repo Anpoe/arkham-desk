@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import ToggleSwitch from '../ToggleSwitch'
 
 /**
- * Toggles the SystemDetailView book list between category-grouped (the default)
+ * Toggles the SystemDetailView book list between category-grouped
  * and a single flat list. Rendered as a clickable pill with the label first and
  * the switch second; clicking anywhere on the pill flips it. Sort/filter state
  * is unaffected by toggling.

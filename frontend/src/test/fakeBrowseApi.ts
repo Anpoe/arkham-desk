@@ -164,7 +164,14 @@ export function fakeMediaGet<I extends FakeMediaItem>({
     }
     if (path === listUrl) {
       let rows = filtered(params)
-      if (params.has('folder')) rows = rows.filter((i) => mediaFolder(i) === params.get('folder'))
+      if (params.has('folder')) {
+        const folder = params.get('folder')
+        rows = rows.filter(
+          (i) =>
+            mediaFolder(i) === folder ||
+            (params.get('recursive') === 'true' && mediaFolder(i).startsWith(folder + '/'))
+        )
+      }
       rows = [...rows].sort(sorter(params.get('sort'), params.get('order')))
       return Promise.resolve({ total: rows.length, [collection]: pageOf(rows, params) })
     }
@@ -272,7 +279,12 @@ export function fakeShelfGet<B extends FakeBook>({
         rows = rows.filter((b) => (b.category || 'core') === params.get('category'))
       }
       if (params.has('folder'))
-        rows = rows.filter((b) => bookFolder(b, depth) === params.get('folder'))
+        rows = rows.filter(
+          (b) =>
+            bookFolder(b, depth) === params.get('folder') ||
+            (params.get('recursive') === 'true' &&
+              bookFolder(b, depth).startsWith(params.get('folder') + '/'))
+        )
       rows = sortBooks(rows, params)
       return Promise.resolve({ total: rows.length, books: pageOf(rows, params) })
     }

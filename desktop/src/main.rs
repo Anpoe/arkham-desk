@@ -39,9 +39,9 @@ fn panel(app: tauri::AppHandle, action: String) -> Result<Value, String> {
         "status" => {}
         "quit" => app.exit(0),
         "start" | "stop" | "restart" | "open" | "auto" | "browser" | "tray" | "folder"
-        | "backup" | "backups" | "logs" | "update" | "release" | "takeover" | "copy" => {
-            state.send(&action)?
-        }
+        | "backup" | "backups" | "logs" | "update" | "release" | "takeover" | "copy" | "lan"
+        | "stop-lan" | "cloud" | "stop-cloud" | "copy-lan" | "copy-cloud" | "open-lan"
+        | "open-cloud" => state.send(&action)?,
         _ => return Err("未知操作".into()),
     }
     let data = state.status.lock().unwrap().clone();
@@ -118,7 +118,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let hidden = cfg!(feature = "smoke") || std::env::args().any(|v| v == "--background");
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("ARKHAM")
-        .inner_size(528., 592.)
+        .inner_size(528., 690.)
         .min_inner_size(365., 480.)
         .visible(!hidden)
         .center()

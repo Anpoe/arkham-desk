@@ -33,6 +33,7 @@ from .core import (
     bulk_update_maps,
     bulk_add_map_tags,
 )
+from .edit import router as edit_router
 from ._schemas import (
     FolderTagsOut,
     VttAuthoringResponse,
@@ -46,6 +47,7 @@ from ._schemas import (
 )
 
 router = APIRouter(tags=["maps"])
+router.include_router(edit_router)
 
 for path, endpoint, response in (
     ("/gallery", list_maps, MapListResponse),

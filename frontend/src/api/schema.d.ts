@@ -793,7 +793,7 @@ export interface paths {
         put?: never;
         /**
          * Set an audio cover from an existing image
-         * @description Copies an image Grimoire already holds — a library map or token, book cover, or another track's artwork — into this track's cover. Body: {source_type, source_id}. GM or admin role required.
+         * @description Copies an image ARKHAM already holds — a library map or token, book cover, or another track's artwork — into this track's cover. Body: {source_type, source_id}. GM or admin role required.
          */
         post: operations["set_audio_cover_from_source_api_audio__audio_id__cover_from_source_post"];
         delete?: never;
@@ -1368,7 +1368,7 @@ export interface paths {
         put?: never;
         /**
          * Set a book cover from an existing image
-         * @description Copies an image Grimoire already holds - a library map or token, book cover, or audio artwork - into the book's cover. Body: {source_type, source_id}. GM or admin role required.
+         * @description Copies an image ARKHAM already holds - a library map or token, book cover, or audio artwork - into the book's cover. Body: {source_type, source_id}. GM or admin role required.
          */
         post: operations["set_book_cover_from_source_api_books__book_id__cover_from_source_post"];
         delete?: never;
@@ -2089,7 +2089,7 @@ export interface paths {
         put?: never;
         /**
          * Set the banner from an existing image
-         * @description Copies an image Grimoire already holds — a campaign file, library map or token, book cover, or audio artwork — into the campaign banner. Body: {source_type, source_id}. The caller must be able to read the source in its own right. Campaign owner or GM required.
+         * @description Copies an image ARKHAM already holds — a campaign file, library map or token, book cover, or audio artwork — into the campaign banner. Body: {source_type, source_id}. The caller must be able to read the source in its own right. Campaign owner or GM required.
          */
         post: operations["set_banner_from_source_api_campaigns__campaign_id__banner_from_source_post"];
         delete?: never;
@@ -3970,8 +3970,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Compare a book with Grimoire Codex DB
-         * @description Field by field, what sending the book would change in its linked Grimoire Codex DB record (every field is new when it is not linked), whether the covers differ, the enabled scrapers its data can be credited to, and for a new book the Grimoire Codex DB systems its game system might be.
+         * Compare a book with Codex DB
+         * @description Field by field, what sending the book would change in its linked Codex DB record (every field is new when it is not linked), whether the covers differ, the enabled scrapers its data can be credited to, and for a new book the Codex DB systems its game system might be.
          */
         get: operations["compare_book_api_codex_books__book_id__compare_get"];
         put?: never;
@@ -3993,8 +3993,8 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Unlink a book from Grimoire Codex DB
-         * @description Clears the book's codex_id. Nothing changes in Grimoire Codex DB.
+         * Unlink a book from Codex DB
+         * @description Clears the book's codex_id. Nothing changes in Codex DB.
          */
         delete: operations["unlink_book_api_codex_books__book_id__link_delete"];
         options?: never;
@@ -4012,8 +4012,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Send a book to Grimoire Codex DB
-         * @description Creates the book in Grimoire Codex DB, or sends the chosen fields as a correction to the linked record, optionally with its cover, source links and a credit for scraped fields. A new book whose game system is not linked names an existing Grimoire Codex DB system or sends its system first. Grimoire Codex DB decides whether it applies at once or waits for review.
+         * Send a book to Codex DB
+         * @description Creates the book in Codex DB, or sends the chosen fields as a correction to the linked record, optionally with its cover, source links and a credit for scraped fields. A new book whose game system is not linked names an existing Codex DB system or sends its system first. Codex DB decides whether it applies at once or waits for review.
          */
         post: operations["submit_book_api_codex_books__book_id__submit_post"];
         delete?: never;
@@ -4032,8 +4032,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Sync the Grimoire Codex DB collection
-         * @description Admin only, and only with collection sync on. Replaces every mark Grimoire made in the collection of the account that owns the API token with the books and systems linked now (books whose file is missing are left out). Marks made on the site are untouched.
+         * Sync the Codex DB collection
+         * @description Admin only, and only with collection sync on. Replaces every mark ARKHAM made in the collection of the account that owns the API token with the books and systems linked now (books whose file is missing are left out). Marks made on the site are untouched.
          */
         post: operations["sync_collection_api_codex_collection_sync_post"];
         delete?: never;
@@ -4050,12 +4050,12 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Grimoire Codex DB settings
+         * Get Codex DB settings
          * @description Admin only. The API token comes from GRIMOIRE_CODEX_DB_API_TOKEN and is never returned.
          */
         get: operations["get_settings_api_codex_settings_get"];
         /**
-         * Update Grimoire Codex DB settings
+         * Update Codex DB settings
          * @description Admin only. Settings pinned by a GRIMOIRE_CODEX_DB_* environment variable are read-only.
          */
         put: operations["update_settings_api_codex_settings_put"];
@@ -4074,8 +4074,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Grimoire Codex DB status
-         * @description Whether Grimoire Codex DB is on for this server (GRIMOIRE_CODEX_DB_API_TOKEN is set), and its address.
+         * Codex DB status
+         * @description Whether Codex DB is on for this server (GRIMOIRE_CODEX_DB_API_TOKEN is set), and its address.
          */
         get: operations["get_status_api_codex_status_get"];
         put?: never;
@@ -4094,8 +4094,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Compare a game system with Grimoire Codex DB
-         * @description As for books: what sending the system would change in Grimoire Codex DB.
+         * Compare a game system with Codex DB
+         * @description As for books: what sending the system would change in Codex DB.
          */
         get: operations["compare_system_api_codex_systems__system_id__compare_get"];
         put?: never;
@@ -4117,8 +4117,8 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Unlink a game system from Grimoire Codex DB
-         * @description Clears the system's codex_id. Nothing changes in Grimoire Codex DB.
+         * Unlink a game system from Codex DB
+         * @description Clears the system's codex_id. Nothing changes in Codex DB.
          */
         delete: operations["unlink_system_api_codex_systems__system_id__link_delete"];
         options?: never;
@@ -4136,8 +4136,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Send a game system to Grimoire Codex DB
-         * @description Creates the system in Grimoire Codex DB, or sends the chosen fields as a correction.
+         * Send a game system to Codex DB
+         * @description Creates the system in Codex DB, or sends the chosen fields as a correction.
          */
         post: operations["submit_system_api_codex_systems__system_id__submit_post"];
         delete?: never;
@@ -4156,8 +4156,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Test the Grimoire Codex DB connection
-         * @description Admin only. Reaches Grimoire Codex DB and reports the account the API token belongs to.
+         * Test the Codex DB connection
+         * @description Admin only. Reaches Codex DB and reports the account the API token belongs to.
          */
         post: operations["test_connection_api_codex_test_post"];
         delete?: never;
@@ -4252,6 +4252,26 @@ export interface paths {
          *     silently dropping something the player chose.
          */
         get: operations["resolve_entries_api_content__schema_id__resolve_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/content/{schema_id}/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Term Index
+         * @description Names and feature scope only. Fetch the full text when a reader opens a reference.
+         */
+        get: operations["term_index_api_content__schema_id__terms_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5005,6 +5025,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gallery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Maps */
+        get: operations["list_maps_api_gallery_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gallery/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Map Groups
+         * @description Every folder holding maps that match the filters, with how many.
+         */
+        get: operations["list_map_groups_api_gallery_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gallery/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Map Index
+         * @description Where each letter (or added month) starts in the flat map list.
+         */
+        get: operations["list_map_index_api_gallery_index_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/genres": {
         parameters: {
             query?: never;
@@ -5477,6 +5554,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/local/open/{section}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Collection */
+        post: operations["open_collection_api_local_open__section__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/logs": {
         parameters: {
             query?: never;
@@ -5722,6 +5816,24 @@ export interface paths {
         get: operations["list_map_index_api_maps_index_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/maps/{identifier}/edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revision */
+        get: operations["revision_api_maps__identifier__edit_get"];
+        put?: never;
+        /** Save Image */
+        post: operations["save_image_api_maps__identifier__edit_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7514,7 +7626,7 @@ export interface paths {
         put?: never;
         /**
          * Set a system cover from an existing image
-         * @description Copies an image Grimoire already holds — a library map or token, book cover, or audio artwork — into the system cover. Body: {source_type, source_id}. A `cover.*` file in the system's library folder still takes precedence. GM or admin role required.
+         * @description Copies an image ARKHAM already holds — a library map or token, book cover, or audio artwork — into the system cover. Body: {source_type, source_id}. A `cover.*` file in the system's library folder still takes precedence. GM or admin role required.
          */
         post: operations["set_system_cover_from_source_api_systems__system_id__cover_from_source_post"];
         delete?: never;
@@ -7595,6 +7707,405 @@ export interface paths {
          * @description Returns installed, enabled add-ons that can supply game system metadata. GM or admin role required.
          */
         get: operations["list_metadata_sources_api_systems__system_id__metadata_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/act": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Act */
+        post: operations["act_api_table_act_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/campaign-advice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Campaign Advice */
+        post: operations["campaign_advice_api_table_campaign_advice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/campaign-recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Campaign Recap */
+        post: operations["campaign_recap_api_table_campaign_recap_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/campaign-scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Campaign Scan */
+        post: operations["campaign_scan_api_table_campaign_scan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/character-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Character Draft */
+        post: operations["character_draft_api_table_character_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/dnd-lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dnd Lookup */
+        post: operations["dnd_lookup_api_table_dnd_lookup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Library */
+        get: operations["library_api_table_library_get"];
+        /** Change */
+        put: operations["change_api_table_library_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Local Media */
+        post: operations["local_media_api_table_media_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/media/art": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Art */
+        post: operations["art_api_table_media_art_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/media/book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book Media */
+        post: operations["book_media_api_table_media_book_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/media/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete Media
+         * @description Permanently delete a module image/map source file, its thumbnail, and DB record.
+         */
+        post: operations["delete_media_api_table_media_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/media/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Discard */
+        post: operations["discard_api_table_media_discard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/media/draft/{asset}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview */
+        get: operations["preview_api_table_media_draft__asset__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/media/identify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Identify */
+        post: operations["identify_api_table_media_identify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/media/pdfs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reference Pdfs
+         * @description Resolve an archived upload exactly, or let the administrator choose a library PDF.
+         */
+        post: operations["reference_pdfs_api_table_media_pdfs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/model/{scope}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Model Info */
+        get: operations["model_info_api_table_model__scope__get"];
+        /** Save Model */
+        put: operations["save_model_api_table_model__scope__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/model/{scope}/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** List Models */
+        post: operations["list_models_api_table_model__scope__models_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/model/{scope}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test Model */
+        post: operations["test_model_api_table_model__scope__test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse */
+        post: operations["parse_api_table_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/prep-index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prep Index */
+        post: operations["prep_index_api_table_prep_index_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/prep-proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prep Proof */
+        post: operations["prep_proof_api_table_prep_proof_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review */
+        post: operations["review_api_table_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status */
+        get: operations["status_api_table_status_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8375,6 +8886,55 @@ export interface components {
             /** User Id */
             user_id: string;
         };
+        /** Action */
+        Action: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "play" | "query" | "companion";
+            /** Actorid */
+            actorId?: string | null;
+            /** Input */
+            input: string;
+            module: components["schemas"]["Module"];
+            /** Prompts */
+            prompts: {
+                [key: string]: string;
+            };
+            session: components["schemas"]["Session"];
+            /** Sessionid */
+            sessionId?: string | null;
+            /** Sheets */
+            sheets?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        /** Actor */
+        Actor: {
+            /** Id */
+            id: string;
+            /** Items */
+            items: string[];
+            /**
+             * Memory
+             * @default
+             */
+            memory?: string;
+            /** Name */
+            name: string;
+            /**
+             * Persona
+             * @default
+             */
+            persona?: string;
+            /** Stats */
+            stats: {
+                [key: string]: number;
+            };
+        };
         /**
          * AddonInstall
          * @description Install/update request.
@@ -8780,6 +9340,49 @@ export interface components {
             points_limit?: number | null;
             /** Units */
             units?: components["schemas"]["ManualUnitIn"][] | null;
+        };
+        /** Art */
+        Art: {
+            /**
+             * Asset
+             * @default
+             */
+            asset?: string;
+            /** Category */
+            category: string;
+            /**
+             * Crop
+             * @default
+             */
+            crop?: string;
+            /** Moduleid */
+            moduleId: string;
+            /** Page */
+            page: number;
+            /** Title */
+            title: string;
+        };
+        /** Attempt */
+        Attempt: {
+            /** Actor */
+            actor: string;
+            /** Method */
+            method: string;
+            /** Objective */
+            objective: string;
+            /** Risk */
+            risk: string;
+            /** Scene */
+            scene: string;
+            /** Skill */
+            skill: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "可孤注一掷" | "已结束";
+            /** Target */
+            target: number;
         };
         /**
          * AudioBulkItem
@@ -9475,6 +10078,25 @@ export interface components {
              */
             paths?: string[];
         };
+        /** Body_local_media_api_table_media_post */
+        Body_local_media_api_table_media_post: {
+            /** File */
+            file: string;
+            /**
+             * First
+             * @default 1
+             */
+            first?: number;
+            /** Last */
+            last?: number | null;
+            /** Moduleid */
+            moduleId: string;
+            /**
+             * Title
+             * @default
+             */
+            title?: string;
+        };
         /** Body_update_token_file_api_campaigns__campaign_id__files__file_id__token_put */
         Body_update_token_file_api_campaigns__campaign_id__files__file_id__token_put: {
             /** File */
@@ -9967,6 +10589,22 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** BookMedia */
+        BookMedia: {
+            /** Bookid */
+            bookId: string;
+            /**
+             * First
+             * @default 1
+             */
+            first?: number;
+            /** Last */
+            last?: number | null;
+            /** Moduleid */
+            moduleId: string;
+            /** Title */
+            title: string;
+        };
         /**
          * BookMove
          * @description A file a bulk category change moved: the book and its new path.
@@ -10436,6 +11074,11 @@ export interface components {
             /** Webcal Url */
             webcal_url?: string | null;
         };
+        /** CampaignAdvice */
+        CampaignAdvice: {
+            /** Advice */
+            advice: string;
+        };
         /** CampaignArchive */
         CampaignArchive: {
             /** Archived */
@@ -10645,6 +11288,13 @@ export interface components {
             /** Updated At */
             updated_at: string;
         };
+        /** CampaignRecap */
+        CampaignRecap: {
+            /** Advice */
+            advice: string;
+            /** Log */
+            log: string;
+        };
         /** CampaignResourceInput */
         CampaignResourceInput: {
             /** Resource Id */
@@ -10674,6 +11324,18 @@ export interface components {
             resource_type: string;
             /** Visibility */
             visibility?: string | null;
+        };
+        /** CampaignScan */
+        CampaignScan: {
+            /**
+             * Cached
+             * @default false
+             */
+            cached?: boolean;
+            /** Chapters */
+            chapters: components["schemas"]["ChapterOutline"][];
+            /** Warnings */
+            warnings?: string[];
         };
         /** CampaignUpdate */
         CampaignUpdate: {
@@ -11132,6 +11794,31 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** Change */
+        Change: {
+            /** Chapters */
+            chapters?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Cleanup
+             * @default false
+             */
+            cleanup?: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "modules" | "sessions" | "settings";
+            /** Revision */
+            revision: number;
+            /** Value */
+            value: {
+                [key: string]: unknown;
+            } | null;
+        };
         /** ChangelogEntry */
         ChangelogEntry: {
             /** Changes */
@@ -11168,6 +11855,22 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ChapterOutline */
+        ChapterOutline: {
+            /**
+             * Continuation
+             * @default false
+             */
+            continuation?: boolean;
+            /** Entities */
+            entities?: components["schemas"]["EntityName"][];
+            /** Name */
+            name: string;
+            /** Start */
+            start: number;
+            /** Summary */
+            summary: string;
+        };
         /** CharacterCreate */
         CharacterCreate: {
             /** Campaign Id */
@@ -11199,8 +11902,6 @@ export interface components {
          * @description A character with its values, derived values, and any validator results.
          */
         CharacterDetail: {
-            campaign_ids?: string[];
-            campaign_names?: Record<string, string>;
             /**
              * Campaign Has Gm
              * @default false
@@ -11208,8 +11909,20 @@ export interface components {
             campaign_has_gm?: boolean;
             /** Campaign Id */
             campaign_id?: string | null;
+            /**
+             * Campaign Ids
+             * @default []
+             */
+            campaign_ids?: string[];
             /** Campaign Name */
             campaign_name?: string | null;
+            /**
+             * Campaign Names
+             * @default {}
+             */
+            campaign_names?: {
+                [key: string]: string;
+            };
             /** Computed */
             computed?: {
                 [key: string]: unknown;
@@ -11358,13 +12071,8 @@ export interface components {
             /** Characters */
             characters: components["schemas"]["CharacterSummary"][];
         };
-        /**
-         * CharacterSummary
-         * @description One character, without its data — enough for the list view.
-         */
+        /** CharacterSummary */
         CharacterSummary: {
-            campaign_ids?: string[];
-            campaign_names?: Record<string, string>;
             /**
              * Campaign Has Gm
              * @default false
@@ -11372,8 +12080,20 @@ export interface components {
             campaign_has_gm?: boolean;
             /** Campaign Id */
             campaign_id?: string | null;
+            /**
+             * Campaign Ids
+             * @default []
+             */
+            campaign_ids?: string[];
             /** Campaign Name */
             campaign_name?: string | null;
+            /**
+             * Campaign Names
+             * @default {}
+             */
+            campaign_names?: {
+                [key: string]: string;
+            };
             /** Created At */
             created_at?: string | null;
             /**
@@ -11450,9 +12170,10 @@ export interface components {
         };
         /** CharacterUpdate */
         CharacterUpdate: {
-            campaign_ids?: string[];
             /** Campaign Id */
             campaign_id?: string | null;
+            /** Campaign Ids */
+            campaign_ids?: string[] | null;
             /** Data */
             data?: {
                 [key: string]: unknown;
@@ -12319,6 +13040,16 @@ export interface components {
              */
             reparented?: number;
         };
+        /** DeleteMedia */
+        DeleteMedia: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @default gallery
+             */
+            kind?: string;
+        };
         /**
          * DeleteRequest
          * @description A file or folder to remove, with the typed-name guard for full folders.
@@ -12531,6 +13262,20 @@ export interface components {
             /** Resource Type */
             resource_type: string;
         };
+        /** DndLookupItem */
+        DndLookupItem: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+        };
+        /** DndLookupRequest */
+        DndLookupRequest: {
+            /** Items */
+            items?: components["schemas"]["DndLookupItem"][];
+        };
         /** DuplicateGroupOut */
         DuplicateGroupOut: {
             /** Confidence */
@@ -12586,6 +13331,86 @@ export interface components {
             role?: string | null;
             /** Username */
             username: string;
+        };
+        /** EntityName */
+        EntityName: {
+            /** Aliases */
+            aliases?: string[];
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+        };
+        /** Entries */
+        Entries: {
+            /**
+             * Cached
+             * @default false
+             */
+            cached?: boolean;
+            /** Entries */
+            entries: components["schemas"]["Entry"][];
+            /**
+             * Interrupted
+             * @default false
+             */
+            interrupted?: boolean;
+            /** Suggestedtitle */
+            suggestedTitle?: string | null;
+            /** Warnings */
+            warnings?: string[];
+        };
+        /** Entry */
+        Entry: {
+            /** Appearance */
+            appearance?: string | null;
+            /** Branches */
+            branches?: components["schemas"]["Relation"][] | null;
+            /** Disclosure */
+            disclosure?: string | null;
+            /** Facts */
+            facts?: components["schemas"]["Fact"][];
+            /** Global */
+            global?: boolean | null;
+            /** Goal */
+            goal?: string | null;
+            /** Id */
+            id?: string;
+            /** Identity */
+            identity?: string | null;
+            /** Kind */
+            kind: string;
+            /** Links */
+            links?: components["schemas"]["Relation"][] | null;
+            /** Name */
+            name: string;
+            /** Numbers */
+            numbers?: string | null;
+            /** Order */
+            order?: number | null;
+            /** Page */
+            page?: number | null;
+            /** Pages */
+            pages?: number[] | null;
+            /** Quote */
+            quote?: string | null;
+            /**
+             * Secret
+             * @default false
+             */
+            secret?: boolean;
+            /** Sources */
+            sources?: components["schemas"]["SourceRef"][] | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Templatename */
+            templateName?: string | null;
+            /** Templateonly */
+            templateOnly?: boolean | null;
+            /** Text */
+            text: string;
+            /** When */
+            when?: string | null;
         };
         /** EntryCreate */
         EntryCreate: {
@@ -12671,6 +13496,15 @@ export interface components {
              */
             spread_offset?: 0 | 1;
         };
+        /** Exposure */
+        Exposure: {
+            /** Disclosure */
+            disclosure: string;
+            /** Quote */
+            quote: string;
+            /** Ref */
+            ref: number;
+        };
         /**
          * ExternalCharacterImport
          * @description Another tool's character: a file's text, or a link to it.
@@ -12702,6 +13536,28 @@ export interface components {
              * @default
              */
             url?: string;
+        };
+        /** Fact */
+        Fact: {
+            /**
+             * Label
+             * @default
+             */
+            label?: string;
+            /** Page */
+            page?: number | null;
+            /**
+             * Quote
+             * @default
+             */
+            quote?: string;
+            /** Related */
+            related?: string[] | null;
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
         };
         /**
          * FactionOut
@@ -13267,6 +14123,19 @@ export interface components {
             urls?: components["schemas"]["LinkEntry"][] | null;
             /** Year */
             year?: number | null;
+        };
+        /** Gate */
+        Gate: {
+            /** Condition */
+            condition: string;
+            /** Fact */
+            fact: string;
+            /**
+             * Grade
+             * @default 直接
+             * @enum {string}
+             */
+            grade?: "直接" | "成功" | "困难成功" | "极难成功" | "大成功";
         };
         /** GenreCreate */
         GenreCreate: {
@@ -13844,8 +14713,20 @@ export interface components {
             campaign_has_gm?: boolean;
             /** Campaign Id */
             campaign_id?: string | null;
+            /**
+             * Campaign Ids
+             * @default []
+             */
+            campaign_ids?: string[];
             /** Campaign Name */
             campaign_name?: string | null;
+            /**
+             * Campaign Names
+             * @default {}
+             */
+            campaign_names?: {
+                [key: string]: string;
+            };
             /** Computed */
             computed?: {
                 [key: string]: unknown;
@@ -15499,6 +16380,19 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["MetadataSource"][];
         };
+        /** Mind */
+        Mind: {
+            /** Beliefs */
+            beliefs?: string[];
+            /** Facts */
+            facts?: string[];
+            /** Lies */
+            lies?: string[];
+            /** Trust */
+            trust?: {
+                [key: string]: string;
+            };
+        };
         /**
          * Model3DBulkItem
          * @description One Model3D entry in a bulk update.
@@ -15704,6 +16598,40 @@ export interface components {
             is_supported?: boolean | null;
             /** Tags */
             tags?: string[] | null;
+        };
+        /** ModelForm */
+        ModelForm: {
+            /** Apikey */
+            apiKey?: string | null;
+            /**
+             * Baseurl
+             * @default
+             */
+            baseUrl?: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "inherit" | "model" | "custom";
+            /**
+             * Model
+             * @default
+             */
+            model?: string;
+        };
+        /** Module */
+        Module: {
+            /** Entries */
+            entries: components["schemas"]["Entry"][];
+            /** Id */
+            id: string;
+            /**
+             * System
+             * @enum {string}
+             */
+            system: "dnd" | "coc";
+            /** Title */
+            title: string;
         };
         /** MoveRequest */
         MoveRequest: {
@@ -15950,6 +16878,34 @@ export interface components {
             /** Parent Systems */
             parent_systems: components["schemas"]["LookupOut"][];
         };
+        /** ParseRequest */
+        ParseRequest: {
+            /**
+             * Campaign
+             * @default
+             */
+            campaign?: string;
+            /**
+             * Focus
+             * @default all
+             * @enum {string}
+             */
+            focus?: "all" | "world" | "mechanics" | "play";
+            /** Index */
+            index?: components["schemas"]["EntityName"][];
+            module: components["schemas"]["Module"];
+            /**
+             * Prep Protocol
+             * @default
+             */
+            prep_protocol?: string;
+            /** Prompts */
+            prompts: {
+                [key: string]: string;
+            };
+            /** Text */
+            text: string;
+        };
         /** PasswordChange */
         PasswordChange: {
             /** Current Password */
@@ -15963,6 +16919,16 @@ export interface components {
             sessions_revoked: number;
             /** Status */
             status: string;
+        };
+        /** PdfLookup */
+        PdfLookup: {
+            /** Path */
+            path?: string | null;
+            /**
+             * Query
+             * @default
+             */
+            query?: string;
         };
         /** PinIn */
         PinIn: {
@@ -16081,6 +17047,18 @@ export interface components {
             /** Sidebar Stats */
             sidebar_stats?: string[] | null;
         };
+        /** PrepIndex */
+        PrepIndex: {
+            /**
+             * Cached
+             * @default false
+             */
+            cached?: boolean;
+            /** Entities */
+            entities: components["schemas"]["EntityName"][];
+            /** Warnings */
+            warnings?: string[];
+        };
         /** PreviewRequest */
         PreviewRequest: {
             /** Path */
@@ -16190,6 +17168,20 @@ export interface components {
             /** New Parent Id */
             new_parent_id: string;
         };
+        /** Proofread */
+        Proofread: {
+            /** Additions */
+            additions: components["schemas"]["Supplement"][];
+            /**
+             * Cached
+             * @default false
+             */
+            cached?: boolean;
+            /** Exposures */
+            exposures?: components["schemas"]["Exposure"][];
+            /** Warnings */
+            warnings?: string[];
+        };
         /**
          * PublicationLinkIn
          * @description Link a cited publication to a library book, for every army citing it.
@@ -16252,6 +17244,45 @@ export interface components {
              */
             url?: string;
         };
+        /** RasterEdit */
+        RasterEdit: {
+            /** Flip */
+            flip: boolean;
+            /** Height */
+            height: number;
+            /** Revision */
+            revision: string;
+            /** Turns */
+            turns: number;
+            /** Width */
+            width: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** Record */
+        Record: {
+            /** Evidence */
+            evidence?: string[];
+            /** Holders */
+            holders: string[];
+            /** Kind */
+            kind: string;
+            /** Method */
+            method: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "已接触" | "发现异常" | "获得证据" | "理解含义" | "已验证" | "已推翻";
+            /** Text */
+            text: string;
+            /** Time */
+            time: string;
+            /** Turn */
+            turn: number;
+        };
         /**
          * ReferenceTally
          * @description Rows moved to the keeper, and rows dropped because it already had them.
@@ -16285,6 +17316,16 @@ export interface components {
             ocr_dpi?: number | null;
             /** Status */
             status: string;
+        };
+        /** Relation */
+        Relation: {
+            /**
+             * Label
+             * @default 关联
+             */
+            label?: string;
+            /** To */
+            to: string;
         };
         /** RenameRequest */
         RenameRequest: {
@@ -16479,6 +17520,48 @@ export interface components {
             shared_user_ids?: string[] | null;
             /** Visibility */
             visibility?: string | null;
+        };
+        /** Result */
+        Result: {
+            state: components["schemas"]["State"];
+            /** Turns */
+            turns: components["schemas"]["Turn"][];
+        };
+        /** ReviewRequest */
+        ReviewRequest: {
+            /**
+             * Campaign
+             * @default
+             */
+            campaign?: string;
+            /**
+             * Focus
+             * @default all
+             * @enum {string}
+             */
+            focus?: "all" | "world" | "mechanics" | "play";
+            /** Index */
+            index?: components["schemas"]["EntityName"][];
+            /**
+             * Instruction
+             * @default
+             */
+            instruction?: string;
+            module: components["schemas"]["Module"];
+            /**
+             * Prep Protocol
+             * @default
+             */
+            prep_protocol?: string;
+            /** Prompts */
+            prompts: {
+                [key: string]: string;
+            };
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
         };
         /** RevokeOtherSessionsResponse */
         RevokeOtherSessionsResponse: {
@@ -17555,6 +18638,17 @@ export interface components {
             /** Tags */
             tags: string[];
         };
+        /** Session */
+        Session: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "solo" | "party" | "assist";
+            state: components["schemas"]["State"];
+            /** Turns */
+            turns: components["schemas"]["Turn"][];
+        };
         /** SessionDateCancelOut */
         SessionDateCancelOut: {
             /** Is Cancelled */
@@ -17713,7 +18807,6 @@ export interface components {
             hide_campaigns?: boolean | null;
             /** Hide Leagues */
             hide_leagues?: boolean | null;
-            sidebar_order?: string[] | null;
             /** Hide Library */
             hide_library?: boolean | null;
             /** Hide Maps */
@@ -17812,6 +18905,10 @@ export interface components {
             show_stat_systems?: boolean | null;
             /** Show Stat Tokens */
             show_stat_tokens?: boolean | null;
+            /** Sidebar Hidden */
+            sidebar_hidden?: string[] | null;
+            /** Sidebar Order */
+            sidebar_order?: string[] | null;
             /** Sidebar Stats */
             sidebar_stats?: string[] | null;
         };
@@ -17857,7 +18954,6 @@ export interface components {
             hide_campaigns: boolean;
             /** Hide Leagues */
             hide_leagues: boolean;
-            sidebar_order?: string[];
             /**
              * Hide Library
              * @default false
@@ -18028,6 +19124,10 @@ export interface components {
             show_stat_systems: boolean;
             /** Show Stat Tokens */
             show_stat_tokens: boolean;
+            /** Sidebar Hidden */
+            sidebar_hidden?: string[];
+            /** Sidebar Order */
+            sidebar_order?: string[];
             /** Sidebar Stats */
             sidebar_stats?: string[];
         };
@@ -18196,6 +19296,34 @@ export interface components {
             /** Sources */
             sources?: string[];
         };
+        /** SheetDraft */
+        SheetDraft: {
+            /**
+             * Create
+             * @default false
+             */
+            create?: boolean;
+            /** Data */
+            data?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Name
+             * @default
+             */
+            name?: string;
+            /** Reference Names */
+            reference_names?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Requirements
+             * @default
+             */
+            requirements?: string;
+            /** Schema Ref */
+            schema_ref: string;
+        };
         /**
          * SheetSourceOut
          * @description One blank sheet a member can duplicate.
@@ -18325,7 +19453,7 @@ export interface components {
             formats?: string[];
             /**
              * Overwrite Foreign
-             * @description Allow a backfill to replace sidecars Grimoire did not write.
+             * @description Allow a backfill to replace sidecars ARKHAM did not write.
              * @default false
              */
             overwrite_foreign?: boolean;
@@ -18373,6 +19501,13 @@ export interface components {
                 [key: string]: components["schemas"]["SourceCredentialInfo"];
             };
         };
+        /** SourceRef */
+        SourceRef: {
+            /** Page */
+            page?: number | null;
+            /** Quote */
+            quote?: string | null;
+        };
         /** StandingRow */
         StandingRow: {
             /** Drawn */
@@ -18393,6 +19528,46 @@ export interface components {
             user_id: string;
             /** Won */
             won: number;
+        };
+        /** State */
+        State: {
+            /** Actors */
+            actors: components["schemas"]["Actor"][];
+            /** Attempts */
+            attempts?: components["schemas"]["Attempt"][];
+            /** Discoveries */
+            discoveries?: {
+                [key: string]: components["schemas"]["Record"][];
+            };
+            /** Gates */
+            gates?: {
+                [key: string]: components["schemas"]["Gate"][];
+            };
+            /** Goals */
+            goals: string[];
+            /** Known */
+            known: components["schemas"]["Entry"][];
+            /** Minds */
+            minds?: {
+                [key: string]: components["schemas"]["Mind"];
+            };
+            /** Npcmemory */
+            npcMemory?: {
+                [key: string]: string;
+            };
+            /** Scene */
+            scene: string;
+            /**
+             * Stalled
+             * @default 0
+             */
+            stalled?: number;
+            /** Summary */
+            summary?: string | null;
+            /** Time */
+            time: string;
+            /** Unlocked */
+            unlocked?: string[];
         };
         /**
          * StatsResponse
@@ -18527,6 +19702,29 @@ export interface components {
             subtitle?: string | null;
             /** Suggested */
             suggested: boolean;
+        };
+        /** Supplement */
+        Supplement: {
+            /** Branches */
+            branches?: components["schemas"]["Relation"][] | null;
+            /** Disclosure */
+            disclosure?: string | null;
+            /** Facts */
+            facts?: components["schemas"]["Fact"][];
+            /** Kind */
+            kind: string;
+            /** Links */
+            links?: components["schemas"]["Relation"][] | null;
+            /** Name */
+            name: string;
+            /** Order */
+            order?: number | null;
+            /** Page */
+            page?: number | null;
+            /** Quote */
+            quote: string;
+            /** When */
+            when?: string | null;
         };
         /**
          * SystemBooksPage
@@ -19350,6 +20548,22 @@ export interface components {
             /** User Id */
             user_id: string;
         };
+        /** Turn */
+        Turn: {
+            /** Privateto */
+            privateTo?: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant" | "system";
+            /** Speaker */
+            speaker?: string | null;
+            /** Text */
+            text: string;
+            /** Witnesses */
+            witnesses?: string[] | null;
+        };
         /**
          * UISettingsResponse
          * @description The visibility subset any authenticated user may read.
@@ -19378,7 +20592,6 @@ export interface components {
             hide_campaigns: boolean;
             /** Hide Leagues */
             hide_leagues: boolean;
-            sidebar_order?: string[];
             /**
              * Hide Library
              * @default false
@@ -19414,6 +20627,10 @@ export interface components {
             show_stat_systems: boolean;
             /** Show Stat Tokens */
             show_stat_tokens: boolean;
+            /** Sidebar Hidden */
+            sidebar_hidden?: string[];
+            /** Sidebar Order */
+            sidebar_order?: string[];
             /** Sidebar Stats */
             sidebar_stats?: string[];
         };
@@ -19755,6 +20972,23 @@ export interface components {
             url: string;
             /** Verified */
             verified: boolean;
+        };
+        /** Vision */
+        Vision: {
+            /** Asset */
+            asset: string;
+            /** Context */
+            context: string;
+            /**
+             * Deep
+             * @default false
+             */
+            deep?: boolean;
+            /**
+             * Pageimage
+             * @default
+             */
+            pageImage?: string;
         };
         /**
          * VttAuthoringResponse
@@ -22048,6 +23282,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -22468,6 +23704,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -22516,6 +23754,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -29995,7 +31235,9 @@ export interface operations {
     };
     upload_portrait_api_characters__character_id__portrait_post: {
         parameters: {
-            query?: { gallery_id?: string | null };
+            query?: {
+                gallery_id?: string | null;
+            };
             header?: {
                 /** @description An API key, for external integrations (instead of a session). */
                 "X-API-Key"?: string | null;
@@ -30642,6 +31884,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResolveResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    term_index_api_content__schema_id__terms_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                schema_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -32052,6 +33330,161 @@ export interface operations {
             };
         };
     };
+    list_maps_api_gallery_get: {
+        parameters: {
+            query?: {
+                map_type?: string | null;
+                limit?: number;
+                offset?: number;
+                /** @description Search text. Matches the name, folder path, and tags; accepts the search page's `field:value` prefixes (`tag:`, `title:`, `filename:`, `artist:`, `album:`). */
+                q?: string;
+                /** @description Tag filter as JSON: a list of `{mode: include|exclude, tags: [...]}` groups (tags OR'd within a group, groups AND'd), or a flat list of tags that must all match. Folder tags count for everything beneath the folder. `__grim:none__`/`__grim:any__` match items with no tags / any tag. */
+                tags?: string | null;
+                /** @description Only the caller's favorites. */
+                favorites?: boolean;
+                /** @description Only items added at or after this time (undated items never match). */
+                added_since?: string | null;
+                /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
+                folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
+                /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
+                sort?: string;
+                order?: "asc" | "desc";
+            };
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_map_groups_api_gallery_groups_get: {
+        parameters: {
+            query?: {
+                map_type?: string | null;
+                /** @description Search text. Matches the name, folder path, and tags; accepts the search page's `field:value` prefixes (`tag:`, `title:`, `filename:`, `artist:`, `album:`). */
+                q?: string;
+                /** @description Tag filter as JSON: a list of `{mode: include|exclude, tags: [...]}` groups (tags OR'd within a group, groups AND'd), or a flat list of tags that must all match. Folder tags count for everything beneath the folder. `__grim:none__`/`__grim:any__` match items with no tags / any tag. */
+                tags?: string | null;
+                /** @description Only the caller's favorites. */
+                favorites?: boolean;
+                /** @description Only items added at or after this time (undated items never match). */
+                added_since?: string | null;
+                /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
+                folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
+                /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
+                sort?: string;
+                order?: "asc" | "desc";
+            };
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderGroupsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_map_index_api_gallery_index_get: {
+        parameters: {
+            query?: {
+                map_type?: string | null;
+                /** @description Search text. Matches the name, folder path, and tags; accepts the search page's `field:value` prefixes (`tag:`, `title:`, `filename:`, `artist:`, `album:`). */
+                q?: string;
+                /** @description Tag filter as JSON: a list of `{mode: include|exclude, tags: [...]}` groups (tags OR'd within a group, groups AND'd), or a flat list of tags that must all match. Folder tags count for everything beneath the folder. `__grim:none__`/`__grim:any__` match items with no tags / any tag. */
+                tags?: string | null;
+                /** @description Only the caller's favorites. */
+                favorites?: boolean;
+                /** @description Only items added at or after this time (undated items never match). */
+                added_since?: string | null;
+                /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
+                folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
+                /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
+                sort?: string;
+                order?: "asc" | "desc";
+            };
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowseIndexResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_genres_api_genres_get: {
         parameters: {
             query?: never;
@@ -33199,6 +34632,42 @@ export interface operations {
             };
         };
     };
+    open_collection_api_local_open__section__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                section: "books" | "armory" | "maps" | "gallery" | "tokens" | "audio" | "models";
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_logs_api_logs_get: {
         parameters: {
             query?: {
@@ -33547,6 +35016,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -33672,6 +35143,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -33721,6 +35194,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -33743,6 +35218,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrowseIndexResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revision_api_maps__identifier__edit_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_image_api_maps__identifier__edit_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RasterEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -34485,6 +36036,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -34609,6 +36162,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -34657,6 +36212,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -37677,6 +39234,8 @@ export interface operations {
                 category?: string | null;
                 /** @description Only books directly in this subfolder of `category` (`""` for the category's own directory). */
                 folder?: string | null;
+                /** @description Include books in descendant folders. */
+                recursive?: boolean;
                 /** @description One of: added_at, page_count, product_code, size, title, year. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -37736,6 +39295,8 @@ export interface operations {
                 category?: string | null;
                 /** @description Only books directly in this subfolder of `category` (`""` for the category's own directory). */
                 folder?: string | null;
+                /** @description Include books in descendant folders. */
+                recursive?: boolean;
                 /** @description One of: added_at, page_count, product_code, size, title, year. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -38264,6 +39825,950 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MetadataSourcesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    act_api_table_act_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Action"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    campaign_advice_api_table_campaign_advice_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignAdvice"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    campaign_recap_api_table_campaign_recap_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignRecap"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    campaign_scan_api_table_campaign_scan_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignScan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    character_draft_api_table_character_draft_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetDraft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dnd_lookup_api_table_dnd_lookup_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DndLookupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    library_api_table_library_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_api_table_library_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Change"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    local_media_api_table_media_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_local_media_api_table_media_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    art_api_table_media_art_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Art"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    book_media_api_table_media_book_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookMedia"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_media_api_table_media_delete_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteMedia"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discard_api_table_media_discard_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": string[];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_table_media_draft__asset__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                asset: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    identify_api_table_media_identify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Vision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reference_pdfs_api_table_media_pdfs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PdfLookup"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    model_info_api_table_model__scope__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                scope: "global" | "prep" | "play" | "character" | "vision";
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_model_api_table_model__scope__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                scope: "global" | "prep" | "play" | "character" | "vision";
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_models_api_table_model__scope__models_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                scope: "global" | "prep" | "play" | "character" | "vision";
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_model_api_table_model__scope__test_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                scope: "global" | "prep" | "play" | "character" | "vision";
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_api_table_parse_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entries"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prep_index_api_table_prep_index_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepIndex"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prep_proof_api_table_prep_proof_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proofread"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_api_table_review_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    status_api_table_status_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -38964,6 +41469,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -39088,6 +41595,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";
@@ -39136,6 +41645,8 @@ export interface operations {
                 added_since?: string | null;
                 /** @description Only items directly in this folder (collection-relative, `""` for the root). Omit for the whole collection. */
                 folder?: string | null;
+                /** @description Include descendants of the selected folder. */
+                recursive?: boolean;
                 /** @description One of: added_at, duration, name, path, size, title, track. `path` is folder order. */
                 sort?: string;
                 order?: "asc" | "desc";

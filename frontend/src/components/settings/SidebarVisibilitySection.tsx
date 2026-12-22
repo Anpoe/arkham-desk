@@ -1,35 +1,42 @@
 import { useState, useRef } from 'react'
 import { LuGripVertical } from 'react-icons/lu'
 import { settings } from '../../api'
-import { sidebarOrder, type Section } from '../../lib/sidebarOrder'
+import {
+  sidebarOrder,
+  sections,
+  hidden,
+  legacySections,
+  customLabels,
+  type Section,
+} from '../../lib/sidebarOrder'
 import { useTranslation } from 'react-i18next'
 import Spinner from '../Spinner'
 import InstantToggle from './InstantToggle'
 import SettingsLoadError from './SettingsLoadError'
-import { failureMessage, useInstantSettings } from './useInstantSettings'
+import { failureMessage, useInstantSettings, type SettingsData } from './useInstantSettings'
 
-const ITEMS = [
-  { key: 'hide_library', labelKey: 'appSettings.sidebarVisibility.hideLibrary' },
-  { key: 'hide_armory', labelKey: 'appSettings.sidebarVisibility.hideArmory' },
-  { key: 'hide_maps', labelKey: 'appSettings.sidebarVisibility.hideMaps' },
-  { key: 'hide_tokens', labelKey: 'appSettings.sidebarVisibility.hideTokens' },
-  { key: 'hide_audio', labelKey: 'appSettings.sidebarVisibility.hideAudio' },
-  { key: 'hide_models', labelKey: 'appSettings.sidebarVisibility.hideModels' },
-  { key: 'hide_campaigns', labelKey: 'appSettings.sidebarVisibility.hideCampaigns' },
-  { key: 'hide_armies', labelKey: 'appSettings.sidebarVisibility.hideArmies' },
-  { key: 'hide_leagues', labelKey: 'appSettings.sidebarVisibility.hideLeagues' },
-] as const
-const KEYS = ITEMS.map(({ key }) => key)
+const adapter = {
+  read: (data: SettingsData, id: Section) => hidden(data, id),
+  write: (values: Record<Section, boolean>, id: Section, next: boolean) =>
+    legacySections.has(id)
+      ? { ['hide_' + id]: next }
+      : {
+          sidebar_hidden: sections.filter(
+            (k) => !legacySections.has(k) && (k === id ? next : values[k])
+          ),
+        },
+}
 
 // The sidebar re-reads its settings when told they changed.
 const announce = () => window.dispatchEvent(new CustomEvent('grimoire:settings-changed'))
 
 /** Which library sections the sidebar lists, for everyone. */
 export default function SidebarVisibilitySection() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { data, values, loadError, reload, saving, saved, error, toggle } = useInstantSettings(
-    KEYS,
+    sections,
     {
+      adapter,
       onSaved: announce,
     }
   )
@@ -106,7 +113,10 @@ export default function SidebarVisibilitySection() {
           style={{ maxWidth: 360 }}
         >
           {preview.map((id, index) => {
-            const { key, labelKey } = ITEMS.find((item) => item.key === 'hide_' + id)!
+            const key = id
+            const name = customLabels[id] ?? t(`nav.${id}`)
+            const labelKey =
+              'appSettings.sidebarVisibility.hide' + id[0].toUpperCase() + id.slice(1)
             return (
               <div
                 key={id}
@@ -120,17 +130,20 @@ export default function SidebarVisibilitySection() {
                 }}
               >
                 <InstantToggle
-                  id={key}
-                  label={t(labelKey)}
+                  id={'hide_' + key}
+                  label={t(labelKey, {
+                    defaultValue: (i18n.language?.startsWith('zh') ? '隐藏' : 'Hide ') + name,
+                  })}
                   checked={values[key]}
                   onChange={() => void toggle(key)}
+                  disabled={!!saving && saving !== key}
                   saving={saving === key}
                   saved={saved === key}
                   error={error?.key === key ? error.message : null}
                 />
                 <button
                   type="button"
-                  aria-label={t('stats.reorder', { name: t(`nav.${id}`) })}
+                  aria-label={t('stats.reorder', { name })}
                   aria-description={hint}
                   title={hint}
                   aria-disabled={busy}

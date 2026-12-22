@@ -96,6 +96,17 @@ class TestGroups:
 
 
 class TestPages:
+    def test_recursive_shelf_pages_stay_within_the_category_and_path(self, client, admin_headers):
+        system, name = _system()
+        _book(system, name, "First", sub="Series")
+        _book(system, name, "Second", sub="Series/Volume")
+        _book(system, name, "Other", sub="Series B")
+        _book(system, name, "Unrelated", category="adventure", sub="Series")
+        params = dict(category="core", folder="Series", recursive=True)
+        body = _get(client, admin_headers, system, "books", **params, offset=1, limit=1)
+        assert body["total"] == 2
+        assert _titles(body) == ["Second"]
+
     def test_one_folder_only(self, client, admin_headers):
         system, name = _system()
         _book(system, name, "Root")

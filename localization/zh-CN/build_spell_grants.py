@@ -11,8 +11,14 @@ for edition in ("dnd-5e-2014", "dnd-5e-2024"):
                WHERE schema_id=? AND content_type=? AND entry_id LIKE '5et-cn-%'
                ORDER BY entry_id"""
     spells = {}
+    by_book = {}
+    core = "XPHB" if edition.endswith("2024") else "PHB"
     for ref, name, data in db.execute(query, (edition, "spell")):
         spells[name] = ref if name not in spells else None
+        tags = json.loads(data).get("_tags") or []
+        if tags:
+            key = (tags[0], name)
+            by_book[key] = ref if key not in by_book else None
     features = grants[edition] = {}
     for ref, name, data in db.execute(query, (edition, "feature")):
         entry = json.loads(data)
@@ -29,8 +35,11 @@ for edition in ("dnd-5e-2014", "dnd-5e-2024"):
             ids = []
             for spell in re.split(r"[,，、]", row[2]):
                 key = spell.strip().rstrip("*")
-                if spells.get(key):
-                    ids.append(spells[key])
+                # Expansion spells may share the translation of a core spell.
+                book = (entry.get("_tags") or [None])[0]
+                target = spells.get(key) or by_book.get((book, key)) or by_book.get((core, key))
+                if target:
+                    ids.append(target)
                 else:
                     print(edition, name, key, file=sys.stderr)
             if ids:

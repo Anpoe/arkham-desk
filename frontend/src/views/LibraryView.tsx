@@ -1,7 +1,8 @@
+import './libraryShelf.css'
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LuLibrary, LuChevronDown, LuChevronRight } from 'react-icons/lu'
+import { LuLibrary, LuChevronRight, LuBookOpen, LuX } from 'react-icons/lu'
 import api, { mediaUrl, type Schema } from '../api'
 import Spinner from '../components/Spinner'
 import LoadError from '../components/LoadError'
@@ -206,6 +207,27 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
 
   const compact = viewMode === 'compact'
   const list = viewMode === 'list'
+  const shelf = !isArmory && !list && !compact
+  const systemCount = (
+    <p
+      aria-live="polite"
+      aria-atomic="true"
+      style={{
+        color: isArmory ? 'var(--text-dim)' : 'var(--text-muted)',
+        fontSize: isArmory ? 17 : 14,
+        margin: isArmory ? undefined : 0,
+        fontFamily: 'Alegreya, serif',
+        fontStyle: isArmory ? 'italic' : 'normal',
+      }}
+    >
+      {normalSystems.length === gridSystems.length
+        ? t(`${copy}.subtitle`, { count: normalSystems.length })
+        : t(`${copy}.subtitleFiltered`, {
+            count: normalSystems.length,
+            total: gridSystems.length,
+          })}
+    </p>
+  )
   const minCard = compact ? '130px' : '220px'
 
   return (
@@ -238,13 +260,8 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
 
         {/* Recently Opened */}
         {!isArmory && recentBooks.length > 0 && (
-          <section aria-labelledby="recently-opened-heading" style={{ marginBottom: 40 }}>
-            {/* A heading wrapping the toggle, so the section is reachable by
-                heading navigation and still collapses from the same control. */}
-            <h2
-              id="recently-opened-heading"
-              style={{ margin: 0, font: 'inherit', color: 'inherit', letterSpacing: 'normal' }}
-            >
+          <section aria-labelledby="recently-opened-heading" className="library-recent">
+            <h2 id="recently-opened-heading">
               <button
                 onClick={() => {
                   const next = !recentCollapsed
@@ -252,178 +269,66 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
                   saveUserPref('recentCollapsed', next)
                 }}
                 aria-expanded={!recentCollapsed}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  background: 'none',
-                  border: 'none',
-                  padding: 0,
-                  marginBottom: recentCollapsed ? 0 : 12,
-                  cursor: 'pointer',
-                  fontSize: 16,
-                  color: 'var(--text-dim)',
-                  fontWeight: 500,
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase',
-                }}
+                aria-controls="recent-books"
               >
-                {recentCollapsed ? <LuChevronRight size={16} /> : <LuChevronDown size={16} />}
+                <LuBookOpen size={17} aria-hidden="true" />
                 {t('library.recentlyOpened')}
+                <LuChevronRight size={14} aria-hidden="true" />
               </button>
             </h2>
-            <ul
-              role="list"
-              className="card-list"
-              style={{
-                display: recentCollapsed ? 'none' : 'flex',
-                gap: 10,
-                flexWrap: 'wrap',
-              }}
-            >
-              {recentBooks.map((book) => {
-                const lastPage = getBookPrefs(book.id).page || 1
-                const progress =
-                  (book.page_count ?? 0) > 0 ? Math.min(lastPage / book.page_count!, 1) : 0
-                const total = (book.page_count ?? 0) > 0 ? book.page_count : '?'
-                return (
-                  // A real link rather than a click handler on a div, so it is
-                  // reached with Tab and announced as a link. The remove button
-                  // sits beside it, since a button cannot live inside a link.
-                  <li key={book.id} style={{ position: 'relative', maxWidth: 260 }}>
-                    <Link
-                      to={`/library/book/${book.id}?page=${lastPage}`}
-                      state={{ from: '/library' }}
-                      onMouseEnter={(e) =>
-                        (e.currentTarget.style.background = 'var(--bg-card-hover)')
-                      }
-                      onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--bg-card)')}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        height: '100%',
-                        boxSizing: 'border-box',
-                        background: 'var(--bg-card)',
-                        border: '1px solid var(--border)',
-                        borderRadius: 8,
-                        padding: '8px 24px 8px 12px',
-                        color: 'var(--text)',
-                        textDecoration: 'none',
-                        position: 'relative',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      {progress > 0 && (
-                        <div
-                          aria-hidden="true"
-                          style={{
-                            position: 'absolute',
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            height: 2,
-                            background: 'var(--bg-deep)',
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: `${progress * 100}%`,
-                              height: '100%',
-                              background: 'var(--gold-dim)',
-                            }}
-                          />
-                        </div>
-                      )}
-                      <div
-                        style={{
-                          width: 28,
-                          height: 36,
-                          borderRadius: 3,
-                          overflow: 'hidden',
-                          flexShrink: 0,
-                          background: 'var(--bg-deep)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
+            <div className="library-recent-body" id="recent-books" inert={recentCollapsed}>
+              <ul role="list" className="card-list">
+                {recentBooks.map((book) => {
+                  const lastPage = getBookPrefs(book.id).page || 1
+                  const progress =
+                    (book.page_count ?? 0) > 0 ? Math.min(lastPage / book.page_count!, 1) : 0
+                  const total = (book.page_count ?? 0) > 0 ? book.page_count : '?'
+                  return (
+                    <li key={book.id}>
+                      <Link
+                        to={`/library/book/${book.id}?page=${lastPage}`}
+                        state={{ from: '/library' }}
+                        title={book.title}
                       >
-                        {book.has_thumbnail ? (
-                          <LazyImg
-                            src={mediaUrl(`/books/${book.id}/thumbnail`)}
-                            alt=""
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          />
-                        ) : (
-                          <span
-                            aria-hidden="true"
-                            style={{ fontSize: 14, color: 'var(--text-muted)' }}
-                          >
-                            📄
-                          </span>
-                        )}
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <div
-                          style={{
-                            fontSize: 13,
-                            fontWeight: 500,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                            maxWidth: 170,
-                          }}
-                        >
-                          {book.title}
-                        </div>
-                        {progress > 0 && (
-                          <div style={{ fontSize: 11, color: 'var(--gold-dim)', marginTop: 2 }}>
-                            {/* "p. 12 / 300" is read aloud as "p twelve slash three
-                                hundred"; a screen reader gets the words instead. */}
-                            <span aria-hidden="true">
-                              {t('common.pageRange', { page: lastPage, total })}
-                            </span>
-                            <span className="sr-only">
-                              {t('a11y.readingProgress', { page: lastPage, total })}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </Link>
-                    <button
-                      onClick={() => {
-                        removeRecentBook(book.id)
-                        setRecentBooks(getRecentBooks())
-                      }}
-                      title={t('library.removeFromRecent')}
-                      aria-label={t('a11y.removeFromRecent', { title: book.title })}
-                      style={{
-                        position: 'absolute',
-                        top: 4,
-                        right: 4,
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        color: 'var(--text-muted)',
-                        fontSize: 12,
-                        lineHeight: 1,
-                        padding: '1px 3px',
-                        borderRadius: 3,
-                        transition: 'color 0.15s',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.color = 'var(--text)'
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.color = 'var(--text-muted)'
-                      }}
-                    >
-                      <span aria-hidden="true">✕</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
+                        <span className="library-recent-cover">
+                          {book.has_thumbnail ? (
+                            <LazyImg src={mediaUrl(`/books/${book.id}/thumbnail`)} alt="" />
+                          ) : (
+                            <LuBookOpen size={20} aria-hidden="true" />
+                          )}
+                        </span>
+                        <span className="library-recent-copy">
+                          <strong>{book.title}</strong>
+                          {progress > 0 && (
+                            <>
+                              <span aria-hidden="true">
+                                {t('common.pageRange', { page: lastPage, total })}
+                              </span>
+                              <span className="sr-only">
+                                {t('a11y.readingProgress', { page: lastPage, total })}
+                              </span>
+                              <span className="library-progress" aria-hidden="true">
+                                <span style={{ width: `${progress * 100}%` }} />
+                              </span>
+                            </>
+                          )}
+                        </span>
+                      </Link>
+                      <button
+                        onClick={() => {
+                          removeRecentBook(book.id)
+                          setRecentBooks(getRecentBooks())
+                        }}
+                        title={t('library.removeFromRecent')}
+                        aria-label={t('a11y.removeFromRecent', { title: book.title })}
+                      >
+                        <LuX aria-hidden="true" size={14} />
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           </section>
         )}
 
@@ -465,7 +370,7 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
         {/* Game Systems */}
         {hasNormalSystems && (
           <>
-            <div style={{ marginBottom: 24 }}>
+            <div style={{ marginBottom: isArmory ? 24 : 12 }}>
               {/* The grouping toggle sits on the heading row, right-aligned: it
                   reshapes what the section *contains*, unlike the sort/filter
                   bar's controls which act on a fixed set of rows. */}
@@ -479,7 +384,10 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
                   marginBottom: 8,
                 }}
               >
-                <h2 style={{ fontSize: 28, margin: 0 }}>{t(`${copy}.title`)}</h2>
+                <div className={isArmory ? undefined : 'library-title'}>
+                  <h2 style={{ fontSize: 28, margin: 0 }}>{t(`${copy}.title`)}</h2>
+                  {!isArmory && systemCount}
+                </div>
                 <div
                   style={{
                     display: 'flex',
@@ -514,28 +422,12 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
                   )}
                 </div>
               </div>
-              {/* Live, so narrowing the grid with a filter or the search box
-                  tells a screen reader how many systems are left. */}
-              <p
-                aria-live="polite"
-                aria-atomic="true"
-                style={{
-                  color: 'var(--text-dim)',
-                  fontSize: 17,
-                  fontFamily: 'Alegreya, serif',
-                  fontStyle: 'italic',
-                }}
-              >
-                {normalSystems.length === gridSystems.length
-                  ? t(`${copy}.subtitle`, { count: normalSystems.length })
-                  : t(`${copy}.subtitleFiltered`, {
-                      count: normalSystems.length,
-                      total: gridSystems.length,
-                    })}
-              </p>
+
+              {isArmory && systemCount}
             </div>
 
             <SystemSortFilterBar
+              folder={isArmory ? 'armory' : 'books'}
               systems={gridSystems}
               tags={allTags}
               state={sortFilter}
@@ -563,15 +455,17 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
                 renderItems={(rows, anchorOf) => (
                   <ul
                     role="list"
-                    className="card-list"
+                    className={shelf ? 'card-list library-shelf' : 'card-list'}
                     style={
-                      list
-                        ? { display: 'flex', flexDirection: 'column', gap: 8 }
-                        : {
-                            display: 'grid',
-                            gridTemplateColumns: `repeat(auto-fill, minmax(${minCard}, 1fr))`,
-                            gap: compact ? 12 : 20,
-                          }
+                      shelf
+                        ? undefined
+                        : list
+                          ? { display: 'flex', flexDirection: 'column', gap: 8 }
+                          : {
+                              display: 'grid',
+                              gridTemplateColumns: `repeat(auto-fill, minmax(${minCard}, 1fr))`,
+                              gap: compact ? 12 : 20,
+                            }
                     }
                   >
                     {rows.slice(0, rendered).map((system) => (
@@ -579,6 +473,7 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
                         <SystemCard
                           system={system}
                           to={`${base}/system/${system.id}`}
+                          shelf={shelf}
                           compact={compact}
                           list={list}
                           selectable={bulk.bulkMode}

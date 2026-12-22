@@ -13,6 +13,20 @@ const setup = (props = {}) =>
   render(<MapImagePane mapId="m1" filename="cave.png" hasThumbnail imageStyle={{}} {...props} />)
 
 describe('MapImagePane', () => {
+  it('opens the original on demand and keeps zoom keys inside the viewer', () => {
+    setup()
+    const trigger = screen.getByRole('button', { name: /zoomIn/ })
+    fireEvent.click(trigger)
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.querySelector('img[hidden]')?.getAttribute('src')).toContain('/maps/m1/file')
+    fireEvent.load(dialog.querySelector('img[hidden]')!)
+    expect(dialog.querySelector('img')?.getAttribute('src')).toContain('/maps/m1/file')
+    fireEvent.keyDown(dialog, { key: '+' })
+    expect(screen.getByText('150%')).toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText('maps.vtt.fit'))
+    expect(screen.getByText('100%')).toBeInTheDocument()
+  })
+
   it('requests the downscaled preview, not the original file', () => {
     setup()
     const img = screen.getByAltText('cave')

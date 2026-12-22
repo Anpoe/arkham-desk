@@ -13,6 +13,7 @@ import type { ShelfNode, ShelfOrderOptions } from './shelfTree'
 /** One node's paged list of books, as useShelf keeps it. */
 export interface ShelfPage {
   items: EditableBook[]
+  error?: unknown
   hasMore: boolean
   loading?: boolean
 }

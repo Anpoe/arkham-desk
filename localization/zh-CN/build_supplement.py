@@ -38,7 +38,7 @@ for kind, category, raw, body, fields, source, title in converter.read(root/'res
     if body:
         body = re.sub(r'\[\[%7B[^|]*\|([^\]]*)\]\]', r'\1', body)
         body = re.sub(r'^#{1,6} +', '', body, flags=re.M)
-        details[key] = converter.plain(body).replace('**','')
+        details[key] = converter.item_template(converter.plain(body).replace('**',''), raw['name'])
     if category in ('armors','weapons'):
         items[key] = {k:v for k,v in fields.items() if k in ('weaponProperties','weaponCategory','armorCategory','stealth') and v}
         items[key].update({k:raw[k] for k in ('property','dmgType','dmg2','range','type','weaponCategory') if k in raw})

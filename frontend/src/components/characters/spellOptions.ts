@@ -2,8 +2,8 @@ import { createContext } from 'react'
 import type { ContentRefValue } from './ContentBrowser'
 import { hasElfCantrip, isElfSource } from './spellLimits'
 
-type SpellPick = { ranks: number[]; count: number; hint: string }
-type SpellOption = { key: string; name: string; paths: string[]; picks: SpellPick[] }
+export type SpellPick = { ranks: number[]; count: number; hint: string }
+export type SpellOption = { key: string; name: string; paths: string[]; picks: SpellPick[] }
 type Sheet = Record<string, unknown> | null
 export const SpellPathChange = createContext<((paths: Record<string, string>) => void) | null>(null)
 
@@ -34,23 +34,27 @@ export function sourceCounts(
 ) {
   const used = new Set<ContentRefValue>()
   const groups = options.flatMap((option) =>
-    option.picks.map((pick) => ({ option, pick, selected: 0 }))
+    option.picks.map((pick) => ({ option, pick, selected: 0, rows: [] as ContentRefValue[] }))
   )
   // Allocate a matching row once, preferring the most restrictive rank range.
   for (const group of [...groups].sort((a, b) => a.pick.ranks.length - b.pick.ranks.length)) {
     for (const row of rows) {
       const per = row._per
+      const assigned = per?.grantPick
+      const targeted = assigned === group.option.key + ':' + group.pick.ranks.join(',')
       if (
         used.has(row) ||
         per?.grantedBy ||
         per?.alwaysPrepared ||
-        !group.pick.ranks.includes(rank(row))
+        (assigned && !targeted && String(assigned).startsWith(group.option.key + ':')) ||
+        (!targeted && !group.pick.ranks.includes(rank(row)))
       )
         continue
       if (
         per?.learnedFrom === group.option.name ||
         (group.option.name === '高等精灵' && isElfSource(per?.learnedFrom))
       ) {
+        group.rows.push(row)
         group.selected++
         used.add(row)
       }

@@ -32,6 +32,30 @@ FIELDS = {"klass": "class", "subclass": "subclass", "race": "race", "subrace": "
           "background": "background", "features": "classFeature"}
 
 
+# Saved paths use labels, so only translate them within their original provider.
+_PATH_RENAMES = {
+    "5et-cn-35e51f010199991159de37f2": {"绝对中立": "中立"},
+    "5et-cn-624f9d3f504b292755422d91": {"极地": "寒带"},
+    "5et-cn-0cf42d9b41d94c6a87141a30": {
+        "警戒龙纹": "守御龙纹", "守护龙纹": "哨戒龙纹", "探索龙纹": "探寻龙纹",
+    },
+}
+
+
+def clean_spell_paths(schema, paths):
+    result = {}
+    sources = SOURCES.get(schema, {})
+    for key, name in paths.items():
+        if key not in sources or not isinstance(name, str):
+            continue
+        labels = {branch["label"] for branch in sources[key]["branches"]}
+        if name not in labels:
+            name = _PATH_RENAMES.get(key, {}).get(name)
+        if name in labels:
+            result[key] = name
+    return result
+
+
 def source_options(schema, data, level, max_slot):
     """Only grant an alternative after selection. Common benefits apply immediately."""
     paths = data.get("_spell_paths") or {}
@@ -87,6 +111,8 @@ def reconcile_spells(schema, data, level, managed, max_slot=lambda: 0):
     tables = TABLES.get(schema)
     if not tables:
         return
+    if isinstance(data.get("_spell_paths"), dict):
+        data["_spell_paths"] = clean_spell_paths(schema, data["_spell_paths"])
     omitted = set(managed.get("omitted_spells", []))
     providers = {}
     sources = {}
@@ -113,6 +139,9 @@ def reconcile_spells(schema, data, level, managed, max_slot=lambda: 0):
     for key, name, labels, picks, fixed in source_options(schema, data, level, max_slot):
         if name in ("圣职", "原初职能", "游侠感知") and (fixed or picks):
             name = (data.get("_spell_paths") or {}).get(key, name)
+        if any(g["key"] == key and g["title"] in ("圣职", "原初职能")
+               for g in managed.get("feature_choices", [])):
+            labels = []
         if name == "魔法学徒" and schema.endswith("2024"):
             background = SOURCES[schema].get(spell_id(data.get("background")), {})
             if background.get("kind") == "background":

@@ -6,6 +6,7 @@
 // presence sentinel), not a list. `tags` is the grouped AND/OR expression from
 // ./tagQuery.
 
+import { compareIndexedNames } from '../../utils/thumbIndex'
 import { firstValue, matchSpecial } from './specialFilters'
 import { matchesTagQuery } from './tagQuery'
 import type { SortFilterState } from './FilterModal'
@@ -72,7 +73,7 @@ export function applySystemSortFilter<S extends SortableSystem>(
   })
   const dir = order === 'desc' ? -1 : 1
   const cmp: Record<string, SystemCompare> = {
-    name: (a, b) => a.name.localeCompare(b.name),
+    name: (a, b) => compareIndexedNames(a.name, b.name),
     book_count: (a, b) => (a.book_count || 0) - (b.book_count || 0),
     page_count: (a, b) => (a.total_page_count || 0) - (b.total_page_count || 0),
     year: (a, b) => {

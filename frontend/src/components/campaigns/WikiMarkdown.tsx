@@ -496,7 +496,7 @@ export default function WikiMarkdown({
   return (
     <div
       className="wiki-markdown"
-      style={{ fontSize: 15, lineHeight: 1.7, overflowWrap: 'anywhere' }}
+      style={{ fontSize: 15, lineHeight: 1.55, overflowWrap: 'anywhere' }}
     >
       {segments.map((seg, i) =>
         seg.block ? (

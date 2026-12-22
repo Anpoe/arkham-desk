@@ -404,7 +404,7 @@ def _files_for_gallery_folder(
     sub = folder.strip("/")
     q = book_folders.narrow(db, user, db.query(model), model)
     if model is GenericMap:
-        gallery = GenericMap.relative_path.startswith("gallery/")
+        gallery = GenericMap.folder_path.startswith("gallery/")
         q = q.filter(gallery if label == "gallery" else ~gallery)
     if not see_explicit and hasattr(model, "is_explicit"):
         q = q.filter(model.is_explicit != True)  # noqa: E712

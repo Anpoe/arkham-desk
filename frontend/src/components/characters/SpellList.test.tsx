@@ -1,4 +1,4 @@
-import { CombatFocus } from './SpellList'
+import { CombatFocus } from './CombatFocus'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -293,4 +293,121 @@ it('counts source choices separately and saves the selected path on the characte
   expect(screen.getByText('Extra spells')).toHaveTextContent('1')
   await user.selectOptions(screen.getByRole('combobox', { name: 'Magic Initiate' }), 'Wizard')
   expect(save).toHaveBeenCalledWith({ feat: 'Wizard' })
+})
+
+it('combines preparation and rank without changing hidden spells or row indexes', async () => {
+  const user = userEvent.setup()
+  const change = vi.fn()
+  const spells = [
+    ...known,
+    { _inline: true, name: 'Bless', level: 1, _per: { prepared: true, concentrating: true } },
+    { _inline: true, name: 'Aid', level: 2, _per: { alwaysPrepared: true } },
+    { _inline: true, name: 'Gift', level: 2, _per: { grantedBy: 'Trait' } },
+    { _inline: true, name: 'Feat spell', level: 2, _per: { grantPick: 'feat:2' } },
+  ]
+  render(
+    <SheetFormulaContext.Provider value={{ klass: { name: '法师' }, level: 3 }}>
+      <FieldRenderer
+        name="spells"
+        schemaId="dnd-5e-2014"
+        definition={definition}
+        entries={entries}
+        value={spells}
+        onChange={change}
+      />
+    </SheetFormulaContext.Provider>
+  )
+  const toggle = screen.getByRole('button', { name: 'Prepared only' })
+  await user.click(toggle)
+  expect(screen.queryByText('Shield')).toBeNull()
+  expect(screen.getByText('Aid')).toBeVisible()
+  expect(screen.getByText('Light')).toBeVisible()
+  expect(screen.getByText('Gift')).toBeVisible()
+  expect(screen.getByText('Feat spell')).toBeVisible()
+  await user.click(screen.getByText('Level 1'))
+  expect(screen.queryByText('Aid')).toBeNull()
+  expect(screen.getByText('Bless')).toBeVisible()
+  expect(change).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('checkbox'))
+  expect(change).toHaveBeenCalledWith([
+    ...known,
+    { ...spells[2], _per: { prepared: false, concentrating: false } },
+    ...spells.slice(3),
+  ])
+  await user.click(toggle)
+  expect(screen.getByText('Shield')).toBeVisible()
+})
+
+it('shows spell preparation and row menus only while editing on phones', async () => {
+  const user = userEvent.setup()
+  const original = window.matchMedia
+  const media = vi.spyOn(window, 'matchMedia').mockImplementation((q) => ({
+    ...original(q),
+    matches: q === '(max-width: 640px)',
+  }))
+  try {
+    const change = vi.fn()
+    const view = render(spellPage('术士', 3, change))
+    expect(screen.getByText('Light').style.color).toBe('')
+    view.rerender(spellPage('法师', 3, change))
+    expect(screen.getByText('Light').style.color).toBe('var(--gold)')
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Prepared only' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    expect(screen.getAllByRole('button', { name: 'More actions' })).toHaveLength(2)
+    await user.click(screen.getByRole('checkbox'))
+    expect(change).toHaveBeenCalledTimes(1)
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull()
+    expect(change).toHaveBeenCalledTimes(1)
+  } finally {
+    media.mockRestore()
+  }
+})
+
+it('remembers both mobile filter states and highlights all usable spells for preparation casters', async () => {
+  const user = userEvent.setup()
+  const original = window.matchMedia
+  const media = vi
+    .spyOn(window, 'matchMedia')
+    .mockImplementation((q) => ({ ...original(q), matches: q === '(max-width: 640px)' }))
+  const page = (
+    <SheetFormulaContext.Provider value={{ klass: { name: '法师' }, level: 3 }}>
+      <FieldRenderer
+        name="spells"
+        schemaId="dnd-5e-2014"
+        definition={definition}
+        entries={entries}
+        value={[
+          known[0],
+          { _ref: 'shield', _per: { prepared: true } },
+          { _inline: true, name: 'Gift', level: 2, _per: { alwaysPrepared: true } },
+          { _inline: true, name: 'Wand', level: 1, gearSource: 'Item' },
+          { _inline: true, name: 'Other', level: 1 },
+        ]}
+      />
+    </SheetFormulaContext.Provider>
+  )
+  const toggle = () => screen.getByRole('button', { name: 'Prepared only' })
+  try {
+    const first = render(page)
+    for (const name of ['Shield', 'Gift', 'Light', 'Wand'])
+      expect(screen.getByText(name).style.color).toBe('var(--gold)')
+    expect(screen.getByText('Other').style.color).toBe('')
+    await user.click(toggle())
+    first.unmount()
+    const second = render(page)
+    expect(toggle()).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('Other')).toBeNull()
+    await user.click(toggle())
+    second.unmount()
+    render(page)
+    expect(toggle()).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByText('Other')).toBeVisible()
+  } finally {
+    media.mockRestore()
+    localStorage.removeItem('grimoire:characters:mobile-prepared-only')
+  }
 })

@@ -19,6 +19,7 @@ import {
   LuPackageOpen,
   LuPencilLine,
   LuPlus,
+  LuRadio,
   LuRotateCcw,
   LuX,
 } from 'react-icons/lu'
@@ -27,6 +28,7 @@ import PrepDialog from './PrepDialog'
 import type { Attachment } from './moduleResources'
 import {
   addSceneBranch,
+  buildGlobalEventLanes,
   buildSceneBundle,
   buildSceneTree,
   getLocationPath,
@@ -137,9 +139,11 @@ export default function SceneDesk({
   const [query, setQuery] = useState('')
   const [railMode, setRailMode] = useState<'order' | 'location'>('order')
   const [introOpen, setIntroOpen] = useState(false)
+  const [sceneGlobalOpen, setSceneGlobalOpen] = useState(false)
   const [endingsOpen, setEndingsOpen] = useState(false)
   const [collapsedLocs, setCollapsedLocs] = useState<string[]>([])
   const [secretOpen, setSecretOpen] = useState(false)
+  const [newGlobalOpen, setNewGlobalOpen] = useState(false)
   const [attachOpen, setAttachOpen] = useState(false)
   const [attachQuery, setAttachQuery] = useState('')
   const [quickKind, setQuickKind] = useState(() => '人物')
@@ -217,16 +221,23 @@ export default function SceneDesk({
   )
 
   const currentScene =
-    selected !== '__unassigned__' && !selectedBookend
+    selected !== '__unassigned__' && selected !== '__global__' && !selectedBookend
       ? (tree.scenes.find((s) => s.id === selected) ?? tree.scenes[0])
       : undefined
 
   const activeKey =
     selected === '__unassigned__'
       ? '__unassigned__'
-      : selectedBookend
-        ? selectedBookend.id
-        : (currentScene?.id ?? '')
+      : selected === '__global__'
+        ? '__global__'
+        : selectedBookend
+          ? selectedBookend.id
+          : (currentScene?.id ?? '')
+
+  const globalLanes = useMemo(
+    () => buildGlobalEventLanes(entries, tree.globalEvents),
+    [entries, tree.globalEvents]
+  )
 
   const currentIndex = currentScene ? tree.scenes.findIndex((s) => s.id === currentScene.id) : -1
   const prevScene = currentIndex > 0 ? tree.scenes[currentIndex - 1] : undefined
@@ -449,6 +460,39 @@ export default function SceneDesk({
     setNewEventWhen('')
     setNewEventText('')
     setNewEventOpen(false)
+  }
+
+  function handleCreateGlobalEvent() {
+    const name = newEventName.trim()
+    if (!name) return
+    const parsedOrder = Number.parseInt(newEventOrder, 10)
+    const order = Number.isFinite(parsedOrder) ? parsedOrder : undefined
+    const eventId =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `ev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    const newEv: Entry = {
+      id: eventId,
+      kind: '事件',
+      name,
+      text: newEventText.trim() || name,
+      when: newEventWhen.trim() || undefined,
+      order,
+      global: true,
+      secret: true,
+    }
+    edit({ entries: [...entries, newEv] })
+    setNewEventName('')
+    setNewEventWhen('')
+    setNewEventText('')
+    setNewGlobalOpen(false)
+  }
+
+  function handleUnsetGlobal(ev: Entry) {
+    setUndoState({ label: `已移出暗线「${ev.name}」`, entries })
+    edit({
+      entries: entries.map((e) => (e.id === ev.id ? { ...e, global: false } : e)),
+    })
   }
 
   function handleAttach(sceneId: string, targetId: string) {
@@ -781,6 +825,22 @@ export default function SceneDesk({
           )}
         </div>
 
+        <div className="scene-rail-group">
+          <div className="scene-rail-head">
+            <button
+              type="button"
+              className="scene-rail-fold scene-rail-fold-link"
+              aria-current={activeKey === '__global__' ? 'true' : undefined}
+              onClick={() => selectItem('__global__')}
+            >
+              <LuChevronRight size={13} />
+              <LuRadio size={12} />
+              <span>暗线</span>
+              {tree.globalEvents.length > 0 && <small>{tree.globalEvents.length}</small>}
+            </button>
+          </div>
+        </div>
+
         {railMode === 'order' ? (
           <div className="scene-rail-group">
             <div className="scene-rail-loc">
@@ -840,6 +900,7 @@ export default function SceneDesk({
         </div>
 
         {!filteredIntro.length &&
+          !tree.globalEvents.some((e) => !q || e.name.toLowerCase().includes(q)) &&
           !filteredEndings.length &&
           ((railMode === 'order' && !filteredScenes.length) ||
             (railMode === 'location' && !filteredLocationTree.length)) &&
@@ -870,7 +931,211 @@ export default function SceneDesk({
       </aside>
 
       <main className="scene-desk-main">
-        {activeKey === '__unassigned__' ? (
+        {activeKey === '__global__' ? (
+          <section className="scene-stage" key="__global__">
+            <div className="scene-stage-head">
+              <div className="scene-stage-title">
+                <h2>后台暗线 · 全局事件</h2>
+                <small style={{ color: 'var(--text-dim)' }}>
+                  贯穿整个模组的幕后事件与时间轴，只需维护一份，无需复制到各个场景
+                </small>
+              </div>
+              <div className="scene-stage-actions">
+                <button
+                  type="button"
+                  aria-expanded={newGlobalOpen}
+                  onClick={() => {
+                    const maxOrder = Math.max(0, ...globalLanes.map((l) => l.order ?? 0))
+                    if (!newGlobalOpen) setNewEventOrder(String(maxOrder + 1))
+                    setNewGlobalOpen(!newGlobalOpen)
+                  }}
+                >
+                  <LuPlus size={13} />
+                  新建暗线
+                </button>
+              </div>
+            </div>
+            {newGlobalOpen && (
+              <div className="scene-attach-panel" role="region" aria-label="新建全局暗线事件">
+                <div className="scene-event-form-row">
+                  <input
+                    type="text"
+                    aria-label="暗线名称"
+                    placeholder="暗线名称（如：底密尔夺瓶行动）"
+                    value={newEventName}
+                    onChange={(e) => setNewEventName(e.target.value)}
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    aria-label="暗线顺序"
+                    title="填相同顺序号表示同时发生"
+                    placeholder="顺序"
+                    value={newEventOrder}
+                    onChange={(e) => setNewEventOrder(e.target.value)}
+                  />
+                  <input
+                    type="text"
+                    aria-label="触发时机"
+                    placeholder="触发条件/时间（可选）"
+                    value={newEventWhen}
+                    onChange={(e) => setNewEventWhen(e.target.value)}
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  aria-label="暗线描述"
+                  placeholder="幕后经过、推进条件或影响（可选）"
+                  value={newEventText}
+                  onChange={(e) => setNewEventText(e.target.value)}
+                />
+                <div className="review-footer">
+                  <button type="button" onClick={() => setNewGlobalOpen(false)}>
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!newEventName.trim()}
+                    onClick={handleCreateGlobalEvent}
+                  >
+                    <LuPlus size={13} />
+                    添加暗线
+                  </button>
+                </div>
+              </div>
+            )}
+            {globalLanes.length > 0 ? (
+              <div className="scene-timeline">
+                {globalLanes.map((lane) => {
+                  const parallel = lane.events.length > 1
+                  const laneKey = `global-lane:${String(lane.order ?? 'none')}`
+                  const laneIds = lane.events.map((item) => item.entry.id)
+                  return (
+                    <div className="scene-lane" key={laneKey}>
+                      {editingOrderKey === laneKey ? (
+                        <input
+                          type="number"
+                          min={1}
+                          autoFocus
+                          className="scene-lane-badge-input"
+                          aria-label="输入暗线顺序号"
+                          value={editingOrderValue}
+                          onChange={(e) => setEditingOrderValue(e.target.value)}
+                          onBlur={() => commitOrder(laneIds)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault()
+                              commitOrder(laneIds)
+                            } else if (e.key === 'Escape') {
+                              setEditingOrderKey(null)
+                            }
+                          }}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          className={'scene-lane-badge' + (parallel ? ' parallel' : '')}
+                          title="点击输入顺序号（输入相同数字会并入同一行同时发生）"
+                          onClick={() => startEditOrder(laneKey, lane.order)}
+                        >
+                          {lane.order != null ? `#${lane.order}` : '待排序'}
+                          {parallel ? ' · 同时' : ''}
+                        </button>
+                      )}
+                      <div className="scene-lane-cards">
+                        {lane.events.map(({ entry: ev, refs }) => {
+                          const triggered = progress.triggeredEvents.includes(ev.id)
+                          const evOrderKey = `global-ev:${ev.id}`
+                          return (
+                            <div
+                              key={ev.id}
+                              className={'scene-event-card' + (triggered ? ' is-triggered' : '')}
+                            >
+                              <div className="scene-event-top">
+                                {parallel &&
+                                  (editingOrderKey === evOrderKey ? (
+                                    <input
+                                      type="number"
+                                      min={1}
+                                      autoFocus
+                                      className="scene-event-order-input"
+                                      aria-label={`修改${ev.name}顺序号`}
+                                      value={editingOrderValue}
+                                      onChange={(e) => setEditingOrderValue(e.target.value)}
+                                      onBlur={() => commitOrder([ev.id])}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                          e.preventDefault()
+                                          commitOrder([ev.id])
+                                        } else if (e.key === 'Escape') {
+                                          setEditingOrderKey(null)
+                                        }
+                                      }}
+                                    />
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      className="scene-event-order-pill"
+                                      title="点击单独修改此暗线顺序号"
+                                      onClick={() => startEditOrder(evOrderKey, ev.order)}
+                                    >
+                                      {ev.order != null ? `#${ev.order}` : '#'}
+                                    </button>
+                                  ))}
+                                <button
+                                  type="button"
+                                  className="scene-event-open"
+                                  onClick={() => inspect(ev)}
+                                >
+                                  <strong>{ev.name}</strong>
+                                </button>
+                                <button
+                                  type="button"
+                                  className={'scene-event-check' + (triggered ? ' active' : '')}
+                                  aria-pressed={triggered}
+                                  onClick={() => toggleEventTriggered(ev.id)}
+                                >
+                                  <LuCheck size={12} />
+                                  {triggered ? '已触发' : '触发'}
+                                </button>
+                              </div>
+                              <button
+                                type="button"
+                                className="scene-hover-remove scene-floating-x"
+                                aria-label={`取消全局暗线${ev.name}`}
+                                title="取消「全局暗线」标记（不删除条目）"
+                                onClick={() => handleUnsetGlobal(ev)}
+                              >
+                                <LuX size={12} />
+                              </button>
+                              <p onClick={() => inspect(ev)}>
+                                {ev.when ? `${ev.when} · ` : ''}
+                                {ev.text}
+                              </p>
+                              {refs.length > 0 && (
+                                <small style={{ color: 'var(--gold)' }}>
+                                  {refs.map((r) => r.entry.name).join(' · ')}
+                                </small>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              !newGlobalOpen && (
+                <div className="scene-empty">
+                  <LuRadio size={24} />
+                  <strong>还没有全局暗线</strong>
+                  <span>点击「新建暗线」，或在资料库任意「事件」条目里勾选「全局暗线」</span>
+                </div>
+              )
+            )}
+          </section>
+        ) : activeKey === '__unassigned__' ? (
           <section className="scene-stage" key="__unassigned__">
             <div className="scene-stage-head">
               <div className="scene-stage-title">
@@ -1209,6 +1474,69 @@ export default function SceneDesk({
                         </div>
                       )
                     )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tree.globalEvents.length > 0 && (
+              <div className="scene-secret-box scene-global-bar">
+                <div className="scene-global-bar-head">
+                  <button
+                    type="button"
+                    className="scene-secret-toggle"
+                    aria-expanded={sceneGlobalOpen}
+                    onClick={() => setSceneGlobalOpen(!sceneGlobalOpen)}
+                  >
+                    <LuRadio size={13} />
+                    {sceneGlobalOpen ? <LuChevronDown size={14} /> : <LuChevronRight size={14} />}
+                    <span>后台暗线</span>
+                    <small className="scene-global-count">
+                      {tree.globalEvents.filter((e) => progress.triggeredEvents.includes(e.id)).length}
+                      /{tree.globalEvents.length}
+                    </small>
+                  </button>
+                  <button
+                    type="button"
+                    className="scene-global-jump"
+                    onClick={() => selectItem('__global__')}
+                  >
+                    时间轴
+                    <LuArrowRight size={12} />
+                  </button>
+                </div>
+                {sceneGlobalOpen && (
+                  <div className="scene-disclosure-list">
+                    {tree.globalEvents.map((ev) => {
+                      const triggered = progress.triggeredEvents.includes(ev.id)
+                      return (
+                        <div
+                          className={'scene-global-row' + (triggered ? ' is-triggered' : '')}
+                          key={ev.id}
+                        >
+                          <span className="scene-global-order">
+                            {ev.order != null ? `#${ev.order}` : '—'}
+                          </span>
+                          <button
+                            type="button"
+                            className="scene-global-row-open"
+                            onClick={() => inspect(ev)}
+                          >
+                            <strong>{ev.name}</strong>
+                            {ev.when && <small>{ev.when}</small>}
+                          </button>
+                          <button
+                            type="button"
+                            className={'scene-event-check' + (triggered ? ' active' : '')}
+                            aria-pressed={triggered}
+                            onClick={() => toggleEventTriggered(ev.id)}
+                          >
+                            <LuCheck size={12} />
+                            {triggered ? '已触发' : '触发'}
+                          </button>
+                        </div>
+                      )
+                    })}
                   </div>
                 )}
               </div>

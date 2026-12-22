@@ -73,6 +73,7 @@ class BookBrowse:
     folder: Optional[str] = None
     sort: str = "title"
     order: str = "asc"
+    recursive: bool = False
 
 
 def book_browse_params(
@@ -108,6 +109,7 @@ def book_browse_params(
             "category's own directory)."
         ),
     ),
+    recursive: bool = Query(False, description="Include books in descendant folders."),
     sort: str = Query("title", description=f"One of: {', '.join(sorted(BOOK_SORTS))}."),
     order: Literal["asc", "desc"] = Query("asc"),
 ) -> BookBrowse:
@@ -125,6 +127,7 @@ def book_browse_params(
         product_code=product_code,
         category=category,
         folder=folder,
+        recursive=recursive,
         sort=sort,
         order=order,
     )
@@ -198,8 +201,8 @@ class ShelfBrowser:
         like = Book.product_code.ilike if is_postgres(self.db) else Book.product_code.like
         return like(f"{_escape_like(prefix)}%", escape="!")
 
-    def _folders_in_category(self, category: str, sub: str) -> list[str]:
-        """The stored folders of ``category`` whose subfolder is exactly ``sub``."""
+    def _folders_in_category(self, category: str, sub: str, recursive: bool) -> list[str]:
+        """The stored folders of ``category`` matching the selected subfolder."""
         rows = (
             self.db.query(Book.folder_path)
             .filter(
@@ -211,7 +214,10 @@ class ShelfBrowser:
             .all()
         )
         wanted = sub.strip("/")
-        return [f or "" for (f,) in rows if self.subfolder(f) == wanted]
+        def matches(path: str) -> bool:
+            return path == wanted or (recursive and (not wanted or path.startswith(wanted + "/")))
+
+        return [f or "" for (f,) in rows if matches(self.subfolder(f))]
 
     def query(self, params: BookBrowse, columns: Optional[list] = None) -> Any:
         """The filtered books (unordered), or ``columns`` of them."""
@@ -243,7 +249,7 @@ class ShelfBrowser:
         if params.category is not None:
             q = q.filter(Book.category == params.category)
         if params.folder is not None and params.category is not None:
-            folders = self._folders_in_category(params.category, params.folder)
+            folders = self._folders_in_category(params.category, params.folder, params.recursive)
             in_folders = Book.folder_path.in_(folders) if folders else literal_column("0") == 1
             if params.folder.strip("/") == "":
                 # A linked book's folders are another system's, so it stands at

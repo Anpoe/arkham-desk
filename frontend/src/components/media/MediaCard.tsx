@@ -56,6 +56,8 @@ export default function MediaCard({
   list,
 }: MediaCardProps) {
   const { t } = useTranslation()
+  const [revision, refresh] = useState(0)
+
   const [hovered, setHovered] = useState(false)
   const { isCurrent, isPlayingId } = useAudioPlayer()
   const Icon = config.icon
@@ -186,7 +188,7 @@ export default function MediaCard({
         >
           {hasThumbnail ? (
             <LazyImg
-              src={mediaUrl(config.thumbnailUrl(item.id))}
+              src={mediaUrl(config.thumbnailUrl(item.id), revision ? { revision } : undefined)}
               alt=""
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
@@ -291,6 +293,7 @@ export default function MediaCard({
             />
             {config.type !== 'model' && (
               <MediaActions
+                onImageSaved={() => refresh(Date.now())}
                 config={config}
                 item={item}
                 label={String(label)}
@@ -351,7 +354,13 @@ export default function MediaCard({
         />
       )}
       {!bulkMode && config.type !== 'model' && (
-        <MediaActions config={config} item={item} label={String(label)} hovered={hovered} />
+        <MediaActions
+          onImageSaved={() => refresh(Date.now())}
+          config={config}
+          item={item}
+          label={String(label)}
+          hovered={hovered}
+        />
       )}
       {bulkMode && (
         <div
@@ -391,7 +400,7 @@ export default function MediaCard({
       >
         {hasThumbnail ? (
           <LazyImg
-            src={mediaUrl(config.thumbnailUrl(item.id))}
+            src={mediaUrl(config.thumbnailUrl(item.id), revision ? { revision } : undefined)}
             alt=""
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />

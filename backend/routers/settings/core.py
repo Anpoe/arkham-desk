@@ -93,6 +93,7 @@ def get_ui_settings(_: CurrentUser = Depends(get_current_user), db: Session = De
     raw = get_raw(db)
     return {
         "sidebar_order": raw.get("sidebar_order", "").split(),
+        "sidebar_hidden": raw.get("sidebar_hidden", "").split(),
         "hide_library": raw["hide_library"] == "true",
         "hide_armory": raw["hide_armory"] == "true",
         "hide_maps": raw["hide_maps"] == "true",

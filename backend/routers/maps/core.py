@@ -76,7 +76,7 @@ def _folder_path(relative_path: str) -> str:
 def _scope_images(request: Request, params: MediaBrowse) -> None:
     """Keep totals, folder counts, jump index and paged results in the same tree."""
     params.extra.append(GenericMap.is_missing.is_not(True))
-    gallery = GenericMap.relative_path.startswith("gallery/")
+    gallery = GenericMap.folder_path.startswith("gallery/")
     params.extra.append(gallery if "gallery" in request.scope["route"].path.split("/") else ~gallery)
 
 
@@ -251,6 +251,9 @@ def serve_map_file(
     # the reader for the same thing.
     framed = media == "application/pdf"
     headers = dict(_MEDIA_FILE_CACHE_HEADERS)
+    # The editor retains the asset URL. Revalidate editable rasters on reopen.
+    if media in {"image/png", "image/jpeg", "image/webp"}:
+        headers["Cache-Control"] = "private, no-cache"
     if framed:
         headers["Content-Disposition"] = content_disposition(m.filename, "inline")
         headers.update(SAME_ORIGIN_FRAME_HEADERS)
