@@ -45,15 +45,13 @@ def runtime():
     base.write_text("\n".join(line for line in requirements if line != mupdf), encoding="utf-8")
     install = ["uv", "pip", "install", "--link-mode", "copy",
                "--python", binary, "--target", python / site]
-    # Intel macOS no longer gets wheels for PyMuPDF or cryptography.
+    # Intel macOS builds cryptography against Homebrew OpenSSL.
     if sys.platform == "darwin" and platform.machine() == "x86_64":
         openssl = subprocess.check_output(["brew", "--prefix", "openssl@3"], text=True).strip()
         os.environ.update(OPENSSL_DIR=openssl, OPENSSL_STATIC="1")
-        # Compile against the original interpreter's headers without shipping them.
-        headers = source / "include/python3.12"
-        if not (headers / "Python.h").is_file():
-            raise FileNotFoundError(headers / "Python.h")
-        os.environ["CPATH"] = os.pathsep.join(filter(None, [str(headers), os.getenv("CPATH")]))
+        # The Intel wheel is distributed as pymupdf-lite. Building pymupdf
+        # from source also produces that name, which uv rejects as a mismatch.
+        mupdf = mupdf.replace("pymupdf==", "pymupdf-lite==", 1)
     else:
         install.extend(["--only-binary", ":all:"])
     run(*install, "-r", base, "tesserocr==2.13.0", "imageio-ffmpeg==0.8.2", "psutil==7.2.2",
