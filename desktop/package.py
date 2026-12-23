@@ -6,6 +6,7 @@ import platform
 import subprocess
 import shutil
 import sys
+import time
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -70,8 +71,18 @@ def mac():
         folder = Path(temp)
         run("ditto", app, folder / "ARKHAM.app")
         (folder / "Applications").symlink_to("/Applications", target_is_directory=True)
-        run("hdiutil", "create", "-ov", "-volname", "ARKHAM", "-srcfolder", folder,
-            "-format", "UDZO", OUTPUT / f"{name}.dmg")
+        image = OUTPUT / f"{name}.dmg"
+        for attempt in range(4):
+            try:
+                run("hdiutil", "create", "-ov", "-volname", "ARKHAM", "-srcfolder", folder,
+                    "-format", "UDZO", image, stderr=subprocess.PIPE, text=True)
+                break
+            except subprocess.CalledProcessError as error:
+                print(error.stderr, file=sys.stderr)
+                if "Resource busy" not in error.stderr or attempt == 3:
+                    raise
+                time.sleep(5 * (attempt + 1))
+        run("hdiutil", "verify", image)
 
 
 if __name__ == "__main__":
