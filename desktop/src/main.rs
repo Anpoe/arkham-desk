@@ -35,6 +35,8 @@ fn show(app: &tauri::AppHandle) {
 #[tauri::command]
 fn panel(app: tauri::AppHandle, action: String) -> Result<Value, String> {
     let state = app.state::<Panel>();
+    #[cfg(feature = "smoke")]
+    eprintln!("Panel {action}: {}", state.status.lock().unwrap()["phase"]);
     match action.as_str() {
         "status" => {}
         "quit" => app.exit(0),
@@ -125,7 +127,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         *state.status.lock().unwrap() =
             json!({"phase":"error","error":"管理进程已退出，请查看 manager.log 并重新启动。"});
     });
-    let hidden = cfg!(feature = "smoke") || std::env::args().any(|v| v == "--background");
+    // The smoke test waits for JavaScript polling. A hidden WKWebView can suspend timers.
+    let hidden = cfg!(all(feature = "smoke", not(target_os = "macos")))
+        || std::env::args().any(|v| v == "--background");
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("ARKHAM")
         .inner_size(528., 690.)

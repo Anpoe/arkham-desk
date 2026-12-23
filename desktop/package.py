@@ -30,8 +30,13 @@ def native_check():
             (contents / "Resources").mkdir()
             (contents / "Resources/service").symlink_to(SERVICE, target_is_directory=True)
             binary = Path(shutil.copy2(binary, contents / "MacOS"))
-        run(binary, cwd=STAGE, timeout=150, env={**os.environ, "ARKHAM_TEST_HOME": str(home)},
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        try:
+            run(binary, cwd=STAGE, timeout=150, env={**os.environ, "ARKHAM_TEST_HOME": str(home)},
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except subprocess.SubprocessError:
+            for log in home.glob("*.log"):
+                print(log.name, log.read_text(errors="replace")[-3000:], file=sys.stderr)
+            raise
         if not (home / "data/ARKHAM.db").is_file():
             raise RuntimeError("The native smoke test did not launch its own service")
 
