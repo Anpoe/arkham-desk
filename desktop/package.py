@@ -24,7 +24,8 @@ def native_check():
     with TemporaryDirectory(prefix="arkham-test-") as temp:
         home = Path(temp) / "profile"
         if not WIN:
-            contents = Path(temp) / "ARKHAM.app/Contents"
+            # macOS /var is a symlink. Tauri rejects symlinks in the executable path.
+            contents = Path(temp).resolve(strict=True) / "ARKHAM.app/Contents"
             (contents / "MacOS").mkdir(parents=True)
             (contents / "Resources").mkdir()
             (contents / "Resources/service").symlink_to(SERVICE, target_is_directory=True)
