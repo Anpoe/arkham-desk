@@ -1,5 +1,7 @@
+import SavedActions from './SavedActions'
+import { StartFrom } from '../../components/campaigns/HostStartFrom'
 import PrepMeter from './PrepMeter'
-import SourceReader from './SourceReader'
+import {sourcePages, linkedResources} from './moduleResources'
 import { finalize, collectTemplates, organizeScenes } from './finalize'
 import EntryBody from './EntryBody'
 import './folio.css'
@@ -20,6 +22,7 @@ import ReviewDialog from './ReviewDialog'
 import { resourceThumb } from './ResourcePicker'
 import Floating from '../../components/Floating'
 import ArtPanel from './ArtPanel'
+import { useQueue } from './usePropArt'
 import { associate, identify } from './art'
 import {
   qualityIssues,
@@ -47,11 +50,12 @@ import NewModuleDialog from './NewModuleDialog'
 import { reference, storyChoices, storyKey } from './story'
 import PrepDialog from './PrepDialog'
 import { archiveHeading, NoteFields } from './NoteFields'
+import {Workshop} from './MapWorkshop'
 import { Notebook } from './Notebook'
 import { resolveLinks, removeNote } from './notes'
 import PrepArt from './PrepArt'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams, useNavigate } from 'react-router-dom'
 import Link from '../../components/ResourceLink'
 import {
   LuBookOpen,
@@ -60,7 +64,7 @@ import {
   LuPlus,
   LuSparkles,
   LuLibrary,
-  LuFileUp,
+  LuFileUp, LuFileText,
   LuNotebookPen,
   LuChevronRight,
   LuChevronLeft,
@@ -142,6 +146,7 @@ function blank(): Module {
 // Only the most recently visited prep view is held in memory. Never serialize
 // source documents, draft edits or a local PDF into browser history/storage.
 type PrepSnapshot = {
+  source?: {documentId:string}
   key: string
   path: string
   draft: Module | null
@@ -162,8 +167,18 @@ export default function Prep() {
       : undefined
   )
 
-  const { modules, settings, sessions = [], saveModule, deleteModule, saveSettings } = useTable()
+  const {
+    modules,
+    settings,
+    sessions = [],
+    saveModule,
+    deleteModule,
+    saveSettings,
+    syncBlocked,
+  } = useTable()
   const [params, setParams] = useSearchParams()
+  const [deployDirty,changeDeploy]=useState(false)
+  const deploy=params.get('deploy')
 
   const [draft, setDraft] = useState<Module | null>(prior?.draft ?? null)
   const [empty, setEmpty] = useState(blank)
@@ -235,12 +250,10 @@ export default function Prep() {
   }
   const [naming, setNaming] = useState(false)
   const [startAction, setStartAction] = useState<'paste' | 'file' | 'library' | null>(null)
-  const [chosenFor, chooseRule] = useState('')
   const supported = true
-  const ruleSelected = chosenFor === m.id || !!m.prep || !!story?.campaign
   const kinds = getPrepKinds(m.system)
   const focusLabels = getFocusLabels(m.system)
-  const [mode, setMode] = useState(prior?.mode ?? '分类笔记')
+  const [mode, setMode] = useState(prior?.mode === '图片' || prior?.mode === '场景资源' ? '素材' : prior?.mode ?? '分类笔记')
   const [selected, setSelected] = useState(prior?.selected ?? '')
   const [q, search] = useState(prior?.q ?? '')
   const [kind, filter] = useState(prior?.kind ?? '人物')
@@ -249,13 +262,14 @@ export default function Prep() {
   const [progress, status] = useState('')
   const setProgress = status
   const [picking, setPicking] = useState(false)
-  const [documentId, selectDocument] = useState('')
+  const [documentId, selectDocument] = useState(prior?.source?.documentId ?? (params.get('step') ? '' : m.documents?.[0]?.id ?? ''))
   const [feedback, notify] = useState('')
   const local = useRef<{ id: string; file: File } | null>(prior?.local ?? null)
   const pdf = local.current?.id === m.id ? local.current.file : undefined
   const documents = m.documents ?? []
   const doc = documents.find((d) => d.id === documentId)
-  const canArchive = !!pdf || !!m.resources?.some((r) => r.kind === 'book')
+  const sourceResources = linkedResources(m)
+  const canArchive = !!pdf || sourceResources.some((r) => r.kind === 'book')
   const hasText = !!m.source?.trim() || documents.some((d) => d.text.trim())
   const length = (m.source?.length ?? 0) + documents.reduce((n, d) => n + d.text.length, 0)
   const raw = params.get('step')
@@ -309,6 +323,18 @@ export default function Prep() {
   const [targetReview, target] = useState<string>()
   const [undo, remember] = useState<{ before: Module; after: Entry[] }>()
   const [sourceOpen, setSourceOpen] = useState(false)
+  const booksForPreview = documents.filter(d=>!d.local)
+  const [captureOpen,showCapture] = useState(false)
+  function previewBook(book=booksForPreview.find(d=>d.id===documentId)??booksForPreview[0]){
+    if (!book) return
+    lastPrep={key:location.key,path,draft,mode,kind,selected,q,shelf,local:local.current,source:{documentId:book.id}}
+    const selectedPages=sourcePages(book)
+    void navigate('/library/book/'+encodeURIComponent(book.id)+'?page=1&view=page',{
+      state:{sourceReturn:true,selectedPages}
+    })
+  }
+  const navigate = useNavigate()
+
   const controller = useRef<AbortController | null>(null)
   const run = useCallback(async (task: (signal: AbortSignal) => Promise<void>) => {
     const c = new AbortController()
@@ -362,6 +388,7 @@ export default function Prep() {
     setDraft(null)
     setEmpty(blank())
     setSourceOpen(false)
+    showCapture(false)
     selectDocument(target?.documents?.[0]?.id ?? '')
     local.current = null
     notify('')
@@ -397,7 +424,6 @@ export default function Prep() {
     if (!duplicate && m.source && !confirm('替换手动或本地原文？资料库文件和已有条目会保留。'))
       return
     local.current = /\.pdf$/i.test(file.name) ? { id: m.id, file } : null
-    setView('原文')
     const next: Module = {
       ...m,
       pdfRef: undefined,
@@ -486,13 +512,13 @@ export default function Prep() {
     )
       return
     setPicking(false)
-    if (!items.length && !m.resources?.length) return
+    if (!items.length && !sourceResources.length) return
     void run(async (signal) => {
       const { documents: docs, warnings } = await collect(m, items, status, signal)
       signal.throwIfAborted()
       const first = items.find((r) => r.kind === 'book') ?? items[0]
       const title = m.title || first?.title || ''
-      const priorBooks = (m.resources ?? []).filter((r) => r.kind === 'book')
+      const priorBooks = sourceResources.filter((r) => r.kind === 'book')
       const addedBooks = items.filter(
         (r) =>
           r.kind === 'book' &&
@@ -516,7 +542,7 @@ export default function Prep() {
       selectDocument(docs.find((d) => !d.local)?.id ?? '')
       edit({ resources: items, documents: docs, title, assets })
       showShelf('')
-      setSourceOpen(mode !== '图片' && mode !== '地图' && (!!docs.length || !!m.source))
+      setSourceOpen(mode !== '素材' && mode !== '地图' && (!!docs.length || !!m.source))
       const notes = [
         warnings.length ? '已关联文件，以下原文未读入。' + warnings.join('；') : '',
         ...mediaWarnings,
@@ -525,7 +551,15 @@ export default function Prep() {
       else if (addedBooks.length) notify('已导入原文 · ' + assets.length + ' 张图片')
     })
   }
-  const [view, setView] = useState('原文')
+  const publicProps = current?.entries.filter(
+    (e) => !e.secret && ['物品', '宝藏与物品', '人物', '怪物', '地点', '场景', '线索', '传闻与线索'].includes(e.kind)
+  )
+  useQueue(
+    current?.id ?? '',
+    '',
+    JSON.stringify(publicProps?.map((e) => [e.id, e.kind, e.name, e.appearance])),
+    !!publicProps?.length && !draft && !progress && !syncBlocked
+  )
   const [vision, setVision] = useState('本地')
   const archived = useRef<File | null>(null)
   async function enrichDndEntries(
@@ -622,13 +656,16 @@ export default function Prep() {
     prefix = ''
   ) {
     const status = (label: string) => setProgress(prefix + label)
-    if (!imagesOnly && !ruleSelected) return
     const original = imagesOnly ? [] : sources(m)
     const reviews = proofTasks(original)
     const source =
       sourceKey(m, settings, original) +
       (story?.campaign ? JSON.stringify(story.overview ?? '') : '')
-    const resume = !imagesOnly && m.prep?.source === source ? structuredClone(m.prep) : undefined
+    const incompatible = !imagesOnly && m.prep && 'engine' in m.prep
+    if (batchSignal && incompatible)
+      throw Error('此章有不同版本的备团断点，请单独打开本章确认重新解析。')
+    const resume =
+      !imagesOnly && !incompatible && m.prep?.source === source ? structuredClone(m.prep) : undefined
     const job: Progress = resume ?? {
       source,
       parts: prepTasks(original),
@@ -646,7 +683,7 @@ export default function Prep() {
       !batchSignal &&
       canArchive &&
       !resume &&
-      (imagesOnly || archived.current !== pdf || m.resources?.some((r) => r.kind === 'book'))
+      (imagesOnly || archived.current !== pdf || sourceResources.some((r) => r.kind === 'book'))
     const recognize = !batchSignal && vision !== '本地' && (canArchive || !!m.assets?.length)
     const message = [
       imagesOnly ? '' : m.system === 'dnd' ? 'D&D 5e · ' : 'CoC 7 版 · ',
@@ -660,9 +697,11 @@ export default function Prep() {
       parts.length
         ? (resume
             ? '继续上次进度，已完成 ' + job.rows.length + ' 项提取。'
-            : m.prep
-              ? '原文或设置已改变，保留现有草稿并重新追加。'
-              : '') +
+            : incompatible
+              ? '现有断点不兼容。重新解析会替换该断点，保留已有条目。'
+              : m.prep
+                ? '原文或设置已改变，保留现有草稿并重新追加。'
+                : '') +
           (original.length === 1 ? '整篇阅读' : '分段阅读并建立索引') +
           '，分 ' +
           parts.length +
@@ -678,13 +717,14 @@ export default function Prep() {
     ].join('')
     if (!batchSignal && (!message || !confirm(message))) return
     setSourceOpen(false)
+    showShelf('')
     const execute = async (signal: AbortSignal) => {
       const entries = batchesOfEntries.flat()
       let warningsText = job.warnings
       let reused = 0
       let assets: Attachment[] = m.assets ?? []
       if (extract) {
-        const warnings = await archiveMedia(m, pdf, status, signal, (items) => {
+        const warnings = await archiveMedia({ ...m, resources: sourceResources }, pdf, status, signal, (items) => {
           assets = items
           setDraft({ ...m, assets })
         })
@@ -977,8 +1017,7 @@ export default function Prep() {
             ' 项待核对'
         )
       if (imagesOnly) {
-        setView('图片素材')
-        setSourceOpen(true)
+        showShelf('全部')
         return
       }
       filter('')
@@ -990,6 +1029,117 @@ export default function Prep() {
     }
     if (batchSignal) await execute(batchSignal)
     else await run(execute)
+  }
+  const [renameId, renameModule] = useState('')
+  const renaming = modules.find((x) => x.id === renameId)
+  const [manageId, manageCollection] = useState('')
+  const editingStory = stories.find((s) => s.id === manageId) ?? story
+  const editingBooks = editingStory?.campaign ? (editingStory.books ?? []) : []
+  function confirmDeleteModule(item: Module) {
+    setConfirmOpts({
+      title: '删除模组',
+      message: `确定永久删除模组「${item.title.trim() || '未命名模组'}」及其所有备团条目吗？该操作无法撤销。`,
+      confirmLabel: '永久删除',
+      danger: true,
+      checkboxLabel: item.assets?.length ? '同时回收本次备团创建且无其他引用的图片素材' : undefined,
+      checkboxDefault: false,
+      onConfirm: (cleanup) => {
+        if (deleteModule(item.id, cleanup) && current?.id === item.id) open('')
+      },
+    })
+  }
+  function moduleActions(item: Module) {
+    const name = item.title.trim() || '未命名模组'
+    const items = [
+      { label: '打开模组', icon: <LuBookOpen />, run: () => open(item.id) },
+      { label: '重命名', icon: <LuPencilLine />, run: () => renameModule(item.id) },
+    ]
+    if (story && !story.campaign)
+      items.push({
+        label: '移出故事集',
+        icon: <LuLibrary />,
+        run: () =>
+          setConfirmOpts({
+            title: '移出故事集',
+            message:
+              '将「' + name + '」移出「' + story.name + '」？保留模组和条目，停止与本集同步。',
+            confirmLabel: '确认移出',
+            onConfirm: () => {
+              saveModule(
+                {
+                  ...item,
+                  storyId: undefined,
+                  entries: item.entries.map((e) => ({ ...e, storyKey: uid() })),
+                },
+                { preserveEditedAt: true }
+              )
+              saveStory({
+                ...story,
+                order: story.order?.filter((id) => id !== item.id),
+                resume: story.resume?.id === item.id ? undefined : story.resume,
+              })
+            },
+          }),
+      })
+    return (
+      <SavedActions
+        name={name}
+        items={[
+          ...items,
+          {
+            label: '删除模组',
+            icon: <LuTrash2 />,
+            danger: true,
+            run: () => confirmDeleteModule(item),
+          },
+        ]}
+      />
+    )
+  }
+  function storyActions(target: Story) {
+    const title = target.campaign ? '解散长篇战役' : '删除故事集'
+    return (
+      <SavedActions
+        name={target.name}
+        items={[
+          {
+            label: target.campaign ? '打开长篇战役' : '打开故事集',
+            icon: <LuLibrary />,
+            run: () => visitStory(target.id),
+          },
+          {
+            label: '管理故事集',
+            icon: <LuSettings />,
+            run: () => {
+              manageCollection(target.id)
+              showStory('manage')
+            },
+          },
+          {
+            label: title,
+            icon: <LuTrash2 />,
+            danger: true,
+            run: () =>
+              setConfirmOpts({
+                title,
+                danger: true,
+                confirmLabel: target.campaign ? '确认解散' : '确认删除',
+                message: target.campaign
+                  ? '解散「' +
+                    target.name +
+                    '」？战役概览、记忆和章节顺序将被移除。原书和各章模组将独立保留。'
+                  : '删除故事集「' + target.name + '」？所有模组和备团内容都会保留在已保存模组中。',
+                onConfirm: () =>
+                  saveSettings(
+                    { ...settings, stories: stories.filter((s) => s.id !== target.id) },
+                    undefined,
+                    target.id
+                  ),
+              }),
+          },
+        ]}
+      />
+    )
   }
   const [more, setMore] = useState(false)
   const [confirmOpts, setConfirmOpts] = useState<ConfirmOptions | null>(null)
@@ -1130,13 +1280,44 @@ export default function Prep() {
           }}
         />
       )}
+      {current && deploy && (
+        <PrepDialog
+          width={1440}
+          title="编辑地图"
+          close={() => {
+            if (!deployDirty || confirm('未保存的地图修改将丢失，仍要关闭吗？')) {
+              changeDeploy(false)
+              setParams({ module: m.id }, { replace: true })
+            }
+          }}
+        >
+          {(() => {
+            const linked = [...(m.resources ?? []), ...(m.assets ?? [])].some(
+              (a) => a.kind === 'map' && a.id === deploy
+            )
+            const resources = linked
+              ? m.resources
+              : [
+                  ...(m.resources ?? []),
+                  { kind: 'map' as const, id: deploy, title: params.get('mapTitle') || '战斗底图' },
+                ]
+            return (
+              <Workshop
+                changed={changeDeploy}
+                m={{ ...m, resources }}
+                initial={deploy}
+                edit={(patch) => edit({ resources, ...patch })}
+              />
+            )
+          })()}
+        </PrepDialog>
+      )}
       {startAction && (
         <PrepDialog title="选择备团规则" width={420} close={() => setStartAction(null)}>
           <div className="prep-rule-options">
             <button
               style={goldBtn}
               onClick={() => {
-                chooseRule(m.id)
                 if (m.system !== 'coc') edit({ system: 'coc' })
                 setStartAction(null)
                 if (startAction === 'library') library()
@@ -1150,7 +1331,6 @@ export default function Prep() {
             <button
               style={goldBtn}
               onClick={() => {
-                chooseRule(m.id)
                 if (m.system !== 'dnd') edit({ system: 'dnd' })
                 setStartAction(null)
                 if (startAction === 'library') library()
@@ -1166,7 +1346,7 @@ export default function Prep() {
       )}
       {picking && (
         <ResourcePicker
-          value={m.resources ?? []}
+          value={sourceResources}
           onClose={() => setPicking(false)}
           onConfirm={selectResources}
         />
@@ -1231,13 +1411,28 @@ export default function Prep() {
             }}
           />
         )}
+        {renaming && (
+          <NewModuleDialog
+            initial={renaming.title}
+            close={(title) => {
+              renameModule('')
+              if (title && title !== renaming.title)
+                saveModule({ ...renaming, title }, { preserveEditedAt: true })
+            }}
+          />
+        )}
         {storyDialog === 'manage' && (
           <StoryEditor
-            story={story}
+            story={editingStory}
             stories={stories}
-            modules={modules.filter((x) => !books.includes(x))}
-            close={() => showStory(null)}
+            modules={modules.filter((x) => !editingBooks.includes(x.id))}
+            close={() => {
+              manageCollection('')
+              showStory(null)
+            }}
             save={(name, ids, campaign) => {
+              const story = editingStory
+              const resume = manageId ? story?.resume : storyResume
               const id = story?.id ?? uid()
               saveStory({
                 ...story,
@@ -1245,17 +1440,18 @@ export default function Prep() {
                 name,
                 campaign,
                 order: campaign ? [...ids] : undefined,
-                resume: storyResume && ids.has(storyResume.id) ? storyResume : undefined,
+                resume: resume && ids.has(resume.id) ? resume : undefined,
               })
               for (const x of modules) {
                 if (ids.has(x.id) && !x.storyId) saveModule({ ...x, storyId: id })
-                else if (x.storyId === id && !ids.has(x.id) && !books.includes(x))
+                else if (x.storyId === id && !ids.has(x.id) && !editingBooks.includes(x.id))
                   saveModule({
                     ...x,
                     storyId: undefined,
                     entries: x.entries.map((e) => ({ ...e, storyKey: uid() })),
                   })
               }
+              manageCollection('')
               showStory(null)
               if (!story) visitStory(id)
             }}
@@ -1295,9 +1491,13 @@ export default function Prep() {
                 <button aria-label="返回备团" title="返回备团" onClick={back}>
                   <LuChevronLeft />
                 </button>
-                <span className="prep-location" aria-current="page">
+                <h1
+                  className="prep-location"
+                  aria-current="page"
+                  style={{ margin: 0, font: 'inherit' }}
+                >
                   {heading}
-                </span>
+                </h1>
                 <label className="bar-field">
                   模组名
                   <input
@@ -1331,6 +1531,16 @@ export default function Prep() {
                   <LuBookOpen />
                   模组原文
                 </button>
+                {!!booksForPreview.length && (
+                  <button
+                    className="open-excerpt"
+                    disabled={!!progress}
+                    onClick={() => previewBook()}
+                  >
+                    <LuFileText />
+                    PDF 预览
+                  </button>
+                )}
                 {!!m.entries.length && m.system === 'dnd' && (
                   <button
                     disabled={!!progress}
@@ -1396,10 +1606,11 @@ export default function Prep() {
               </div>
             </>
           )}
+          {saved && !fresh && <StartFrom id={saved.id} />}
           {saved && !fresh && (
             <Link style={goldBtn} to={'/play?module=' + m.id}>
               <LuDices />
-              开始跑团
+              AI 带团
             </Link>
           )}
 
@@ -1427,6 +1638,16 @@ export default function Prep() {
             createPortal(
               <div className="prep module-actions" ref={panelRef} style={style}>
                 {manage}
+                {saved && !m.prepared && window.location.hostname === '127.0.0.1' && (
+                  <Link
+                    style={ghostBtn}
+                    to={'/play?module=' + encodeURIComponent(m.id)}
+                    state={{ autoPrep: m.id }}
+                  >
+                    <LuSparkles />
+                    自主备团
+                  </Link>
+                )}
                 {saved && (
                   <>
                     <Link style={ghostBtn} to={'/table-settings?module=' + m.id}>
@@ -1442,19 +1663,7 @@ export default function Prep() {
                     className="danger"
                     onClick={() => {
                       setMore(false)
-                      setConfirmOpts({
-                        title: '删除模组',
-                        message: `确定永久删除模组「${m.title.trim() || '未命名模组'}」及其所有备团条目吗？该操作无法撤销。`,
-                        confirmLabel: '永久删除',
-                        danger: true,
-                        checkboxLabel: current?.assets?.length
-                          ? '同时回收本次备团创建且无其他引用的图片素材'
-                          : undefined,
-                        checkboxDefault: false,
-                        onConfirm: (cleanup) => {
-                          if (deleteModule(m.id, cleanup)) open('')
-                        },
-                      })
+                      confirmDeleteModule(m)
                     }}
                   >
                     <LuTrash2 />
@@ -1467,6 +1676,7 @@ export default function Prep() {
         </header>
         <Floating
           text={progress || error || feedback}
+          suppressed={syncBlocked && !progress && !error}
           detail={progress || error ? <PrepMeter label={progress || error} /> : undefined}
           busy={!!progress}
           error={!!error}
@@ -1541,9 +1751,10 @@ export default function Prep() {
                       <LuBookOpen />
                       继续备团
                     </button>
+                    <StartFrom id={recent.id} />
                     <Link style={ghostBtn} to={'/play?module=' + recent.id}>
                       <LuDices />
-                      开始跑团
+                      AI 带团
                     </Link>
                   </div>
                 </>
@@ -1644,32 +1855,65 @@ export default function Prep() {
                   </button>
                 </div>
               )}
+              {!members.length && !stories.length && (
+                <div
+                  style={{
+                    marginTop: 14,
+                    padding: '28px 20px',
+                    borderRadius: 10,
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 14,
+                    color: 'var(--text-dim)',
+                    fontSize: 14,
+                    lineHeight: 1.6,
+                  }}
+                >
+                  <LuBookOpen
+                    size={20}
+                    aria-hidden="true"
+                    style={{ color: 'var(--gold)', opacity: 0.85, flexShrink: 0 }}
+                  />
+                  <span>
+                    {story
+                      ? '当前故事集还没有收录模组。'
+                      : '还没有已保存的模组，可从上方选择资料库、导入文件或新建模组开始。'}
+                  </span>
+                </div>
+              )}
               {(!!members.length || !!stories.length) && (
                 <div className="prep-saved" ref={savedList}>
                   {!story &&
                     stories.map((s) => (
-                      <button key={s.id} data-story-id={s.id} onClick={() => visitStory(s.id)}>
-                        <LuLibrary />
-                        <strong>{s.name}</strong>
-                        <small>
-                          {
-                            modules.filter(
-                              (x) => x.storyId === s.id && !(s.campaign && s.books?.includes(x.id))
-                            ).length
-                          }{' '}
-                          {s.campaign ? '章 · 长篇战役' : '个模组'}
-                        </small>
-                        <LuChevronRight />
-                      </button>
+                      <div key={s.id} className="saved-row" data-story-id={s.id}>
+                        <button onClick={() => visitStory(s.id)}>
+                          <LuLibrary />
+                          <strong>{s.name}</strong>
+                          <small>
+                            {
+                              modules.filter(
+                                (x) =>
+                                  x.storyId === s.id && !(s.campaign && s.books?.includes(x.id))
+                              ).length
+                            }{' '}
+                            {s.campaign ? '章 · 长篇战役' : '个模组'}
+                          </small>
+                        </button>
+                        {storyActions(s)}
+                      </div>
                     ))}
                   {story && !members.length && <div className="prep-empty">暂无模组</div>}
                   {books.map((x) => (
-                    <button key={x.id} onClick={() => open(x.id)}>
-                      <LuLibrary />
-                      <strong>{x.title || '整书原文'}</strong>
-                      <small>原书</small>
-                      <LuChevronRight />
-                    </button>
+                    <div key={x.id} className="saved-row">
+                      <button onClick={() => open(x.id)}>
+                        <LuLibrary />
+                        <strong>{x.title || '整书原文'}</strong>
+                        <small>原书</small>
+                      </button>
+                      {moduleActions(x)}
+                    </div>
                   ))}
                   {story?.campaign ? (
                     <ChapterOrder
@@ -1693,24 +1937,25 @@ export default function Prep() {
                           <small>
                             {x.system === 'coc' ? 'COC' : 'D&D'} · {x.entries.length} 条
                           </small>
-                          <LuChevronRight aria-hidden="true" />
+                          {moduleActions(x)}
                         </div>
                       )}
                     />
                   ) : (
                     members.map((x) => (
-                      <button
-                        key={x.id}
-                        data-module-id={canDrop ? x.id : undefined}
-                        onClick={() => open(x.id)}
-                      >
-                        {cover(x)}
-                        <strong>{x.title.trim() || '未命名模组'}</strong>
-                        <small>
-                          {x.system === 'coc' ? 'COC' : 'D&D'} · {x.entries.length} 条
-                        </small>
-                        <LuChevronRight />
-                      </button>
+                      <div key={x.id} className="saved-row">
+                        <button
+                          data-module-id={canDrop ? x.id : undefined}
+                          onClick={() => open(x.id)}
+                        >
+                          {cover(x)}
+                          <strong>{x.title.trim() || '未命名模组'}</strong>
+                          <small>
+                            {x.system === 'coc' ? 'COC' : 'D&D'} · {x.entries.length} 条
+                          </small>
+                        </button>
+                        {moduleActions(x)}
+                      </div>
                     ))
                   )}
                 </div>
@@ -1718,18 +1963,68 @@ export default function Prep() {
             </>
           )}
           {!fresh && shelf && !picking && (
-            <PrepDialog title="模组资源" close={() => showShelf('')}>
-              <ModuleShelf
-                initial={shelf}
-                m={m}
-                edit={edit}
-                choose={library}
-                archive={() => {
-                  showShelf('')
-                  parse(true)
-                }}
-                canArchive={canArchive}
-              />
+            <PrepDialog
+              title={captureOpen ? '截取图片' : '模组资源'}
+              close={() => {
+                showCapture(false)
+                showShelf('')
+              }}
+            >
+              {captureOpen ? (
+                <>
+                  <button style={ghostBtn} onClick={() => showCapture(false)}>
+                    <LuChevronLeft />
+                    返回模组资源
+                  </button>
+                  <ArtPanel m={m} pdf={pdf} update={(assets) => edit({ assets })} />
+                </>
+              ) : (
+                <>
+                  <ModuleShelf
+                    initial={shelf}
+                    m={m}
+                    edit={edit}
+                    choose={library}
+                    archive={() => parse(true)}
+                    canArchive={false}
+                    imageTools={
+                      (canArchive || !!m.assets?.length) && (
+                        <details className="source-image-tools">
+                          <summary>
+                            图片工具
+                            <LuChevronRight />
+                          </summary>
+                          <div className="row">
+                            {(!!pdf || !!booksForPreview.length) && (
+                              <button onClick={() => showCapture(true)}>截取图片</button>
+                            )}
+                            <select
+                              aria-label="图片识别方式"
+                              title="本地提取或调用模型识别图片"
+                              value={canArchive || vision !== '本地' ? vision : ''}
+                              onChange={(e) => setVision(e.target.value)}
+                            >
+                              {(canArchive ? ['本地', '智能', '深度'] : ['', '智能', '深度']).map(
+                                (v) => (
+                                  <option key={v} disabled={!v} value={v}>
+                                    {v ? v + '识别' : '识别方式'}
+                                  </option>
+                                )
+                              )}
+                            </select>
+                            <button
+                              disabled={!canArchive && vision === '本地'}
+                              onClick={() => parse(true)}
+                            >
+                              {canArchive && vision === '本地' ? '提取图片' : '识别图片'}
+                            </button>
+                          </div>
+                        </details>
+                      )
+                    }
+                  />
+                </>
+              )}
             </PrepDialog>
           )}
           {!fresh && reviewing && (
@@ -1744,7 +2039,7 @@ export default function Prep() {
                 remember({ before: m, after: entries })
                 edit({ entries, assets })
                 review(false)
-                notify('已应用整理结果')
+                notify('已在本地应用整理结果')
               }}
             />
           )}
@@ -1753,6 +2048,7 @@ export default function Prep() {
               title={'模组原文 · ' + length + ' 字'}
               close={() => {
                 setSourceOpen(false)
+                showCapture(false)
                 if (startSplit.current) {
                   startSplit.current = false
                   split(true)
@@ -1760,17 +2056,30 @@ export default function Prep() {
               }}
             >
               {(dismiss) => (
-                <div className="note-source">
-                  <div className="row">
-                    {!canArchive && !m.resources?.length && !m.assets?.length && (
-                      <button style={ghostBtn} onClick={library}>
+                <div className="note-source source-panel">
+                  <div className="source-files">
+                    {!!documents.length && (
+                      <select
+                        aria-label="原文来源"
+                        title={doc?.title || m.localName || '补充原文'}
+                        value={doc?.id ?? ''}
+                        onChange={(e) => selectDocument(e.target.value)}
+                      >
+                        {documents.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.title}
+                          </option>
+                        ))}
+                        <option value="">{m.localName || '补充原文'}</option>
+                      </select>
+                    )}
+                    {!documents.length && (
+                      <button onClick={library}>
                         <LuLibrary />
                         从资料库选择
                       </button>
                     )}
                     <button
-                      style={ghostBtn}
-                      aria-pressed={step === 'file'}
                       title={archiveHint}
                       aria-description={archiveHint}
                       onClick={() => upload.current?.click()}
@@ -1778,142 +2087,52 @@ export default function Prep() {
                       <LuFileUp />
                       导入本地文件
                     </button>
-                    {(canArchive || !!m.assets?.length) && (
-                      <select
-                        aria-label="图片识别方式"
-                        title="本地提取、智能缩略图识别或深度原页识别"
-                        value={vision}
-                        onChange={(e) => setVision(e.target.value)}
-                      >
-                        {['本地', '智能', '深度'].map((v) => (
-                          <option key={v} value={v}>
-                            {v}识别
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                    {view === '图片素材' && (canArchive || vision !== '本地') && (
-                      <button style={ghostBtn} onClick={() => parse(true)}>
-                        {vision === '本地' ? '提取图片' : '识别图片'}
-                      </button>
-                    )}
-                    {(doc?.text ?? m.source)?.trim() && (
-                      <button
-                        style={ghostBtn}
-                        disabled={!ruleSelected}
-                        title="按当前原文创建长篇战役章节"
-                        onClick={() => {
-                          startSplit.current = true
-                          dismiss()
-                        }}
-                      >
-                        <LuBookMarked />
-                        长模组分章
-                      </button>
-                    )}
-                    {!ruleSelected && (
-                      <select
-                        aria-label="AI 备团规则"
-                        value={ruleSelected ? m.system : ''}
-                        onChange={(e) => {
-                          const next = e.target.value as Module['system']
-                          chooseRule(m.id)
-                          if (m.system !== next) edit({ system: next })
-                        }}
-                      >
-                        <option value="" disabled>
-                          选择备团规则
-                        </option>
-                        <option value="coc">CoC 7 版</option>
-                        <option value="dnd">D&amp;D 5e</option>
-                      </select>
-                    )}
+                  </div>
+                  <textarea
+                    key={doc?.id ?? 'local'}
+                    aria-label="模组原文"
+                    maxLength={1000000}
+                    rows={15}
+                    value={doc?.text ?? m.source ?? ''}
+                    placeholder="粘贴模组原文…"
+                    onChange={(e) =>
+                      edit(
+                        doc
+                          ? {
+                              documents: documents.map((d) =>
+                                d === doc ? { ...d, edited: true, text: e.target.value } : d
+                              ),
+                            }
+                          : { source: e.target.value }
+                      )
+                    }
+                  />
+                  <div className="source-actions">
                     <button
-                      style={{
-                        ...(hasText && ruleSelected ? goldBtn : disabledBtn),
-                        marginLeft: 'auto',
-                      }}
-                      disabled={!hasText || !ruleSelected}
+                      disabled={!(doc?.text ?? m.source)?.trim()}
+                      title="按当前原文创建长篇战役章节"
                       onClick={() => {
-                        parse()
+                        startSplit.current = true
+                        dismiss()
                       }}
                     >
+                      <LuBookMarked />
+                      长模组分章
+                    </button>
+                    <button
+                      style={hasText ? goldBtn : disabledBtn}
+                      disabled={!hasText}
+                      title={
+                        '按主面板的 ' +
+                        (m.system === 'dnd' ? 'D&D 5e' : 'CoC 7 版') +
+                        ' 规则解析全部原文'
+                      }
+                      onClick={() => parse()}
+                    >
                       <LuSparkles />
-                      {m.prep ? '继续解析' : 'AI 解析'}
+                      {m.prep && !('engine' in m.prep) ? '继续解析' : 'AI 解析'}
                     </button>
                   </div>
-                  <div className="row prep-tabs">
-                    {['原文', '阅读', '图片素材', 'PDF 预览'].map((v) => (
-                      <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>
-                        {v}
-                        {v === '图片素材' ? ' · ' + (m.assets?.length || 0) : ''}
-                      </button>
-                    ))}
-                  </div>
-                  {view !== '原文' && view !== '阅读' ? (
-                    <ArtPanel
-                      m={m}
-                      pdf={pdf}
-                      preview={view === 'PDF 预览'}
-                      update={(assets) => edit({ assets })}
-                    />
-                  ) : (
-                    <>
-                      {!!documents.length && (
-                        <div className="row prep-tabs">
-                          {documents.map((d) => (
-                            <button
-                              key={d.id}
-                              aria-pressed={doc === d}
-                              onClick={() => selectDocument(d.id)}
-                            >
-                              {d.title}
-                            </button>
-                          ))}
-                          <button aria-pressed={!doc} onClick={() => selectDocument('')}>
-                            {m.localName || '补充原文'}
-                          </button>
-                        </div>
-                      )}
-                      {m.localName?.toLowerCase().endsWith('.pdf') && !pdf && (
-                        <p role="status">重新提取本地图片需再次选择文件。</p>
-                      )}
-                      {view === '阅读' ? (
-                        <SourceReader
-                          key={doc?.id ?? 'local'}
-                          text={doc?.text ?? m.source ?? ''}
-                          entries={m.entries}
-                          inspect={(e) => {
-                            dismiss()
-                            setSelected(e.id)
-                            setMode('编辑')
-                            filter('')
-                            search('')
-                          }}
-                        />
-                      ) : (
-                        <textarea
-                          key={doc?.id ?? 'local'}
-                          aria-label="模组原文"
-                          maxLength={1000000}
-                          rows={15}
-                          value={doc?.text ?? m.source ?? ''}
-                          placeholder="粘贴模组原文…"
-                          onChange={(e) =>
-                            edit(
-                              doc
-                                ? {
-                                    documents: documents.map((d) =>
-                                      d === doc ? { ...d, edited: true, text: e.target.value } : d
-                                    ),
-                                  }
-                                : { source: e.target.value }
-                            )
-                          }
-                        />
-                      )}
-                    </>
-                  )}
                 </div>
               )}
             </PrepDialog>
@@ -1921,20 +2140,10 @@ export default function Prep() {
           {!fresh && (
             <>
               <Notebook
+                chooseMedia={() => showShelf('全部')}
                 create={createEntry}
                 reuse={reuse}
-                media={
-                  <ModuleShelf
-                    key={mode}
-                    inline
-                    initial={mode === '图片' ? '画廊' : '地图'}
-                    m={m}
-                    edit={edit}
-                    choose={library}
-                    archive={() => parse(true)}
-                    canArchive={canArchive}
-                  />
-                }
+                media={{ choose: library, archive: () => parse(true), canArchive }}
                 key={m.id}
                 m={m}
                 edit={edit}

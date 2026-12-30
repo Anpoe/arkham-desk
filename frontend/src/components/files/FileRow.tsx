@@ -1,6 +1,6 @@
 import { memo, type DragEvent, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronRight, LuChevronDown } from 'react-icons/lu'
+import { LuChevronRight, LuChevronDown, LuEllipsis } from 'react-icons/lu'
 import Chip from './Chip'
 import EntryIcon from './EntryIcon'
 import UnreadableNameHelp from './UnreadableNameHelp'
@@ -160,8 +160,8 @@ function FileRow({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 18,
-            height: 18,
+            width: 28,
+            height: 28,
             padding: 0,
             border: 'none',
             background: 'transparent',
@@ -173,7 +173,7 @@ function FileRow({
           {isOpen ? <LuChevronDown size={14} /> : <LuChevronRight size={14} />}
         </button>
       ) : (
-        <span style={{ width: 18, flexShrink: 0 }} />
+        <span style={{ width: 28, flexShrink: 0 }} />
       )}
 
       <span
@@ -230,6 +230,42 @@ function FileRow({
           ? t('files.itemCount', { count: entry.child_count ?? 0 })
           : formatSize(entry.size)}
       </span>
+      {!locked && (
+        <button
+          type="button"
+          aria-label={t('a11y.bookActions', { title: entry.name })}
+          aria-haspopup="menu"
+          onPointerDown={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation()
+            const box = e.currentTarget.getBoundingClientRect()
+            onContext(
+              {
+                clientX: box.left,
+                clientY: box.bottom,
+                stopPropagation: () => e.stopPropagation(),
+                preventDefault: () => e.preventDefault(),
+              },
+              entry
+            )
+          }}
+          style={{
+            display: 'grid',
+            placeItems: 'center',
+            flexShrink: 0,
+            padding: 0,
+            width: 28,
+            height: 28,
+            background: 'none',
+            color: 'var(--text-dim)',
+            border: 0,
+            cursor: 'pointer',
+          }}
+        >
+          <LuEllipsis size={16} aria-hidden="true" />
+        </button>
+      )}
     </div>
   )
 }

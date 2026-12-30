@@ -55,7 +55,7 @@ button {
     border-color 0.16s;
 }
 button:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: var(--focus-outline);
   outline-offset: 2px;
 }
 button:not(:disabled):active {

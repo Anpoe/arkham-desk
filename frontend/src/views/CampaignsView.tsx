@@ -1,10 +1,13 @@
-import { useState, useEffect, type CSSProperties } from 'react'
+import { useRef, useState, useEffect, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LuScroll, LuPlus, LuMailOpen, LuArchive } from 'react-icons/lu'
-import { campaigns, type Schema } from '../api'
+import { client, campaigns, type Schema } from '../api'
 import { useAuth } from '../context/AuthContext'
+import LoadError from '../components/LoadError'
 import Spinner from '../components/Spinner'
+import HostDrafts from '../components/campaigns/HostDrafts'
+import HostHistory from '../components/campaigns/HostHistory'
 import CampaignEditor from '../components/campaigns/CampaignEditor'
 import CampaignCard from '../components/campaigns/CampaignCard'
 import CalendarMenu from '../components/campaigns/CalendarMenu'
@@ -13,9 +16,19 @@ import usePageTitle from '../hooks/usePageTitle'
 
 type Campaign = Schema<'CampaignOut'>
 
+function duplicates(values: string[]) {
+  const seen = new Set<string>()
+  const repeated = new Set<string>()
+  for (const value of values) {
+    if (seen.has(value)) repeated.add(value)
+    seen.add(value)
+  }
+  return repeated
+}
+
 const CARD_GRID: CSSProperties = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
   gap: 14,
   alignItems: 'start',
 }
@@ -29,6 +42,20 @@ export default function CampaignsView() {
   // and shed their text labels there.
   const isMobilePhone = useIsMobile(640)
   const [list, setList] = useState<Campaign[] | null>(null)
+  const [sessions, setSessions] = useState<Schema<'Recent'>>()
+  useEffect(() => {
+    if (user?.role !== 'admin') return
+    let live = true
+    void client
+      .get('/campaigns/hosting/recent')
+      .then((v) => {
+        if (live && v.actor === user.id) setSessions(v)
+      })
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [user?.id, user?.role])
   const [showEditor, setShowEditor] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // When off (the default) the server omits archived campaigns entirely, so
@@ -42,17 +69,28 @@ export default function CampaignsView() {
   // Only the /auth/me shape carries it, so a just-logged-in user reads as enabled.
   const canCreate = (user as { campaign_access?: boolean } | null)?.campaign_access !== false
 
+  const request = useRef(0)
+  const [readError, setReadError] = useState('')
   const load = (includeArchived = showArchived) => {
+    const id = ++request.current
+    setReadError('')
     campaigns
       .list(includeArchived)
-      .then(setList)
-      .catch((e: Error) => setError(e.message))
+      .then((rows) => {
+        if (request.current === id) setList(rows)
+      })
+      .catch((e: Error & { status?: number }) => {
+        if (request.current !== id) return
+        if (e.status === 401 || e.status === 403) setList(null)
+        setReadError(e.message || t('common.loadFailed'))
+      })
   }
 
   useEffect(() => {
     // Refetch on toggle: archived campaigns aren't in the current payload to
     // filter client-side. `load` is stable enough here — it only closes over
     // setState setters and the flag passed explicitly.
+    setList(null)
     load(showArchived)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showArchived])
@@ -72,6 +110,8 @@ export default function CampaignsView() {
   const archivedCampaigns = accepted.filter((c) => c.is_archived)
   const gmCampaigns = active.filter((c) => c.owner_id === user?.id && c.is_gm_campaign)
   const personalCampaigns = active.filter((c) => c.owner_id === user?.id && !c.is_gm_campaign)
+  const duplicateNames = duplicates(personalCampaigns.map((c) => c.name.trim().toLowerCase()))
+  const duplicatePrefixes = duplicates(personalCampaigns.map((c) => c.id.slice(0, 8)))
   const joinedCampaigns = active.filter((c) => c.owner_id !== user?.id)
 
   const respondToInvite = async (campaign: Campaign, status: string) => {
@@ -119,9 +159,11 @@ export default function CampaignsView() {
             alignItems: 'center',
             gap: 10,
             flexWrap: 'wrap',
-            flexShrink: 0,
+            minWidth: 0,
           }}
         >
+          {user?.id && <HostDrafts actor={user.id} key={'drafts' + user.id} />}
+          {user?.role === 'admin' && <HostHistory key={user.id} actor={user.id} />}
           {/* Global "all my campaigns" feed — no campaign prop, so the menu
               offers only the subscription link. */}
           <CalendarMenu style={{ padding: '8px 14px', fontSize: 13 }} iconOnly={isMobilePhone} />
@@ -197,18 +239,23 @@ export default function CampaignsView() {
         </div>
       )}
 
+      {readError && <LoadError message={readError} onRetry={() => load()} />}
       {list === null ? (
-        <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
-          <Spinner size={28} />
-        </div>
-      ) : list.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: 60, color: 'var(--text-muted)' }}>
-          <LuScroll size={40} style={{ marginBottom: 16, opacity: 0.3 }} />
-          <div style={{ fontSize: 18, fontWeight: 500, marginBottom: 8 }}>
-            {t('campaigns.noCampaigns')}
+        readError ? null : (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
+            <Spinner size={28} />
           </div>
-          <div style={{ fontSize: 14 }}>{t('campaigns.noCampaignsHint')}</div>
-        </div>
+        )
+      ) : list.length === 0 ? (
+        readError ? null : (
+          <div style={{ textAlign: 'center', padding: 60, color: 'var(--text-muted)' }}>
+            <LuScroll size={40} style={{ marginBottom: 16, opacity: 0.3 }} />
+            <div style={{ fontSize: 18, fontWeight: 500, marginBottom: 8 }}>
+              {t('campaigns.noCampaigns')}
+            </div>
+            <div style={{ fontSize: 14 }}>{t('campaigns.noCampaignsHint')}</div>
+          </div>
+        )
       ) : (
         <>
           {invitations.length > 0 && (
@@ -398,7 +445,21 @@ export default function CampaignsView() {
               <ul role="list" className="card-list" style={CARD_GRID}>
                 {personalCampaigns.map((c) => (
                   <li key={c.id}>
-                    <CampaignCard campaign={c} userId={user?.id} />
+                    <CampaignCard
+                      lastSession={
+                        sessions?.actor === user?.id
+                          ? sessions?.creations.find((x) => x.campaign_id === c.id)
+                          : undefined
+                      }
+                      personalCode={
+                        duplicateNames.has(c.name.trim().toLowerCase())
+                          ? '#' +
+                            (duplicatePrefixes.has(c.id.slice(0, 8)) ? c.id : c.id.slice(0, 8))
+                          : undefined
+                      }
+                      campaign={c}
+                      userId={user?.id}
+                    />
                   </li>
                 ))}
               </ul>
@@ -436,6 +497,8 @@ export default function CampaignsView() {
 
       {showEditor && (
         <CampaignEditor
+          key={user?.id}
+          hostActor={user?.role === 'admin' ? user.id : undefined}
           isGmOrAdmin={isGmOrAdmin}
           onClose={() => setShowEditor(false)}
           onSaved={(c: Campaign) => {

@@ -12,19 +12,22 @@
  */
 import { rowId, type Combatant, type InitiativeState, type Side } from './types'
 
+import { tick } from './effects'
 export function nextTurn(state: InitiativeState): InitiativeState {
   if (!state.entries.length) return state
   const turn = state.turn + 1
+  const entries = state.entries.map((e, i) => (i === turn % state.entries.length ? tick(e, 1) : e))
   return turn >= state.entries.length
-    ? { ...state, turn: 0, round: state.round + 1 }
-    : { ...state, turn }
+    ? { ...state, entries, turn: 0, round: state.round + 1 }
+    : { ...state, entries, turn }
 }
 
 export function previousTurn(state: InitiativeState): InitiativeState {
   if (!state.entries.length) return state
-  if (state.turn > 0) return { ...state, turn: state.turn - 1 }
+  const entries = state.entries.map((e, i) => (i === state.turn ? tick(e, -1) : e))
+  if (state.turn > 0) return { ...state, entries, turn: state.turn - 1 }
   if (state.round <= 1) return state
-  return { ...state, turn: state.entries.length - 1, round: state.round - 1 }
+  return { ...state, entries, turn: state.entries.length - 1, round: state.round - 1 }
 }
 
 /** Highest score first; a combatant without one goes last, in the order added. */
@@ -37,7 +40,9 @@ export function sortByScore(state: InitiativeState): InitiativeState {
       return right - left || a.index - b.index
     })
     .map(({ entry }) => entry)
-  return { ...state, entries, turn: 0 }
+  const active = state.entries[state.turn]
+  const started = state.turn !== 0 || state.round > 1
+  return { ...state, entries, turn: started && active ? entries.indexOf(active) : 0 }
 }
 
 /** The next side after `from`, in order, that still has someone to act. */
@@ -56,7 +61,9 @@ export function markActed(
   id: string,
   acted: boolean
 ): InitiativeState {
-  const entries = state.entries.map((entry) => (entry.id === id ? { ...entry, acted } : entry))
+  const entries = state.entries.map((entry) =>
+    entry.id === id && entry.acted !== acted ? { ...tick(entry, acted ? 1 : -1), acted } : entry
+  )
   const marked = state.entries.find((entry) => entry.id === id)
   // One of the acting side has gone: the turn passes on.
   const side =

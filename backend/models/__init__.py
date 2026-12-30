@@ -32,6 +32,7 @@ from .campaigns import (
     WikiPageShare,
     WikiTemplate,
 )
+from . import hosting as hosting
 from .db import init_db
 from .gm_screen import GmScreenPanel
 from .wiki_maps import WikiMapPin

@@ -129,6 +129,8 @@ def reassign_user_data(db: Session, source_id: str, target_id: str) -> int:
 
     Returns the number of campaign memberships moved. Does not commit.
     """
+    from .hosting import guard_account
+    guard_account(db, source_id)
     # A membership dropped for one the target already holds takes its art,
     # token and sheet with it; the rest move with their rows.
     target_campaigns = select(CampaignMember.campaign_id).where(
@@ -320,6 +322,10 @@ def purge_user_data(db: Session, user_id: str) -> None:
     SQLite's foreign_keys=ON. Does not delete the User itself, and does not commit.
     Their characters' portraits and pictures are removed once the caller commits.
     """
+    from .hosting import guard_account
+    from .lifecycle import protect_legacy_cleanup
+
+    guard_account(db, user_id)
     remove_files_after_commit(
         db, [row[0] for row in db.query(Character.id).filter_by(user_id=user_id).all()]
     )
@@ -330,11 +336,10 @@ def purge_user_data(db: Session, user_id: str) -> None:
     owned = db.query(Campaign).filter_by(owner_id=user_id).all()
     # Their campaigns' banners, files and member uploads, and their own art,
     # tokens and sheets in other people's campaigns, once the caller commits.
-    remove_after_commit(
-        db,
-        campaign_upload_paths(db, [c.id for c in owned])
-        + member_upload_paths(db.query(CampaignMember).filter_by(user_id=user_id).all()),
-    )
+    owned_ids = [c.id for c in owned]
+    paths = campaign_upload_paths(db, owned_ids)
+    paths += member_upload_paths(db.query(CampaignMember).filter_by(user_id=user_id).all())
+    remove_after_commit(db, protect_legacy_cleanup(db, paths, owned_ids))
     # Guests merged into one of these campaigns and others keep the others; one
     # whose working code lived here gets a fresh one rather than keeping a code
     # this campaign's owner knew. A guest left with no campaign is kept, as

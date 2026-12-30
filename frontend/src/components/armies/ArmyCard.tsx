@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Schema } from '../../api'
 import { card, chip, muted } from './armyStyles'
-import { overLimit } from './armyText'
+import { overLimit, costLabel } from './armyText'
 
 interface ArmyCardProps {
   army: Schema<'ArmySummary'>
@@ -29,7 +29,7 @@ export default function ArmyCard({ army }: ArmyCardProps) {
         {t('armies.points', {
           points: army.points ?? 0,
           limit: army.points_limit || '-',
-          cost: army.cost_name || 'pts',
+          cost: costLabel(army.cost_name, t('armies.pointUnit')),
         })}
       </div>
     </Link>

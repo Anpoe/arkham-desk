@@ -92,10 +92,9 @@ def _link(client, gm_headers, cid, m, visibility="public"):
 
 
 def _delete_map(map_id, delete_file=True):
-    db = SessionLocal()
-    record = db.query(GenericMap).filter_by(id=map_id).one()
-    delete_record(db, GenericMap, record, delete_file=delete_file)
-    db.close()
+    with SessionLocal() as db:
+        record = db.query(GenericMap).filter_by(id=map_id).one()
+        delete_record(db, GenericMap, record, delete_file=delete_file)
 
 
 def _resources(cid):
@@ -240,9 +239,8 @@ class TestDeleteKeepsACopy:
         m = _library_map(map_dir)
         _link(client, gm_headers, cid, m)
         page = _map_page(client, gm_headers, cid, m.id)
-        db = SessionLocal()
-        unindex_path(db, f"{rel}/coast.png")
-        db.close()
+        with SessionLocal() as db:
+            unindex_path(db, f"{rel}/coast.png")
         assert _get(client, gm_headers, cid, page["id"])["map"]["source"] == "file"
 
     def test_a_failed_delete_leaves_no_copy_behind(self, client, gm_headers, map_dir, monkeypatch):
@@ -335,7 +333,7 @@ class TestMovesKeepTheMap:
 
             db = SessionLocal()
             moved = db.query(GenericMap).filter_by(id=map_id).one()
-            assert moved.filepath.endswith("Elsewhere/shore.png")
+            assert Path(moved.filepath).as_posix().endswith("Elsewhere/shore.png")
             db.close()
             got = _get(client, gm_headers, cid, page["id"])
             assert got["map"]["source"] == "library" and got["map"]["id"] == map_id
@@ -352,11 +350,10 @@ class TestMovesKeepTheMap:
         keep, dupe = make_map(), make_map()
         _link_map_record(client, gm_headers, cid, dupe)
         page = _map_page(client, gm_headers, cid, dupe.id)
-        db = SessionLocal()
-        report = rehome_references(db, GenericMap, dupe.id, keep.id)
-        db.commit()
-        assert db.query(WikiPage).filter_by(id=page["id"]).one().map_id == keep.id
-        db.close()
+        with SessionLocal() as db:
+            report = rehome_references(db, GenericMap, dupe.id, keep.id)
+            db.commit()
+            assert db.query(WikiPage).filter_by(id=page["id"]).one().map_id == keep.id
         assert report["notes"]["moved"] >= 1
 
 

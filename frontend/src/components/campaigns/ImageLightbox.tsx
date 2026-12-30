@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type TouchEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { LuX } from 'react-icons/lu'
@@ -8,6 +8,8 @@ import useImageGestures from '../../hooks/useImageGestures'
 interface ImageLightboxProps {
   src: string
   alt?: string
+  animate?: boolean
+  zIndex?: number
   onClose: () => void
 }
 
@@ -52,8 +54,23 @@ const closeStyle: CSSProperties = {
  * browser may still fire when the last finger lifts neither toggles the size
  * nor closes the lightbox.
  */
-export default function ImageLightbox({ src, alt = '', onClose }: ImageLightboxProps) {
+export default function ImageLightbox({
+  src,
+  alt = '',
+  onClose: done,
+  zIndex = 1000,
+  animate,
+}: ImageLightboxProps) {
   const { t } = useTranslation()
+  const [closing, setClosing] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  function onClose() {
+    if (closing) return
+    if (!animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return done()
+    setClosing(true)
+    timer.current = window.setTimeout(done, 160)
+  }
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const [actualSize, setActualSize] = useState(false)
@@ -102,7 +119,8 @@ export default function ImageLightbox({ src, alt = '', onClose }: ImageLightboxP
       role="dialog"
       aria-modal="true"
       aria-label={alt || t('wiki.embed_image')}
-      style={overlayStyle}
+      className={animate ? 'stage-lightbox' + (closing ? ' is-closing' : '') : undefined}
+      style={{ ...overlayStyle, zIndex }}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onClick={(e) => {

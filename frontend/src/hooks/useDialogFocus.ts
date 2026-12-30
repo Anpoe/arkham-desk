@@ -41,6 +41,9 @@ export default function useDialogFocus(
     target.focus?.()
 
     const onKeyDown = (event: KeyboardEvent) => {
+      // A nested native modal owns Escape and Tab before React receives the event.
+      const inner = event.target instanceof Element && event.target.closest('dialog[open]')
+      if (inner && inner !== node && node.contains(inner)) return
       if (event.key === 'Escape') {
         event.stopPropagation()
         closeRef.current?.()

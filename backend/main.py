@@ -75,6 +75,8 @@ from .routers import (
     logs as logs_router,
     table as table_router,
     table_data as table_data_router,
+    table_host as table_host_router,
+    table_prep as table_prep_router,
     table_media as table_media_router,
     lookups as lookups_router,
     duplicates as duplicates_router,
@@ -364,6 +366,8 @@ async def lifespan(app: FastAPI):
     quarantine.abandon()
     startup_guard.finish()
     scan_isolation.shutdown(kill_busy=True)
+    await table_prep_router.prep_worker.shutdown()
+    await table_host_router.close_all()
     session_purger.stop()
     library_watch.stop()
     idle.stop()
@@ -486,6 +490,9 @@ app.include_router(auth_router.public_router)
 app.include_router(oidc_router.public_router)
 # Calendar feeds carry their credential in the path; see campaigns/calendar.py.
 app.include_router(campaigns_router.public_router)
+from .routers.mcp.personal import router as personal_router
+
+app.include_router(personal_router)
 # Share links carry their credential in the path too (issue #541).
 app.include_router(share_router.public_router)
 if OPDS_ENABLED:
@@ -510,6 +517,10 @@ if MCP_ENABLED:
             mount_mcp_oauth(app)
 elif MCP_OAUTH_ENABLED:
     logger.warning("MCP_OAUTH_ENABLED is on but MCP_ENABLED is off - OAuth sign-in is off.")
+
+# Local desktop listener and per-branch MCP bearer checks live in this route.
+app.include_router(table_host_router.mcp_router)
+app.include_router(table_prep_router.mcp_router)
 
 # --- Authenticated /api/* routes ---------------------------------------------
 api = APIRouter(prefix="/api", dependencies=[Depends(get_current_user)])
@@ -556,6 +567,8 @@ api.include_router(naming_router.router)
 api.include_router(logs_router.router)
 api.include_router(table_router.router)
 api.include_router(table_data_router.router)
+api.include_router(table_host_router.router)
+api.include_router(table_prep_router.router)
 api.include_router(table_media_router.router)
 app.include_router(api)
 

@@ -8,6 +8,7 @@ import type { Schema } from '../../api'
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }))
 
 vi.mock('../../api', () => ({
+  mediaUrl: (path: string) => '/api' + path,
   imageSources: {
     search: vi.fn(),
     thumbUrl: (type: string, id: string) => `/api/${type}s/${id}/thumbnail`,
@@ -34,6 +35,22 @@ describe('ImageSourceBrowser', () => {
     await waitFor(() => expect(screen.getByText('ruins.png')).toBeInTheDocument())
     // Maps lead when there is no campaign context.
     expect(imageSources.search).toHaveBeenCalledWith('', 'map', expect.any(Number), '')
+  })
+
+  it('offers gallery originals even when thumbnails have not been generated', async () => {
+    vi.mocked(imageSources.search).mockResolvedValue([row({ has_thumbnail: false })])
+    const onChange = vi.fn()
+    render(
+      <ImageSourceBrowser types={['gallery', 'map']} initialTab="gallery" onChange={onChange} />
+    )
+    await userEvent.click(await screen.findByText('ruins.png'))
+    expect(imageSources.search).toHaveBeenCalledWith('', 'gallery', expect.any(Number), '')
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source_id: 'm1',
+        preview: '/api/maps/m1/file',
+      })
+    )
   })
 
   it('drops items that cannot produce an image', async () => {

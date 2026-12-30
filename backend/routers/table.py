@@ -86,6 +86,9 @@ class Module(BaseModel):
 
 
 class Actor(BaseModel):
+    away: str | None = None
+    paused: bool = False
+    location: str | None = None
     id: str
     name: str
     stats: dict[str, float]
@@ -599,9 +602,9 @@ def decode_prep(raw, interrupted=False):
     return Entries(entries=entries, suggestedTitle=title, warnings=errors, interrupted=interrupted)
 
 
-async def ask(r: RequestBody, task: str, data: dict, schema: type[BaseModel]):
+async def ask(r: RequestBody, task: str, data: dict, schema: type[BaseModel], *, approved_config=None):
     scope = "prep" if isinstance(r, ParseRequest) else "character" if schema is DraftAnswer else "play"
-    cfg = resolve_model(read_model(scope))
+    cfg = approved_config or resolve_model(read_model(scope))
     if not cfg["model"] or not cfg["baseUrl"]:
         raise HTTPException(503, "请先在 AI 跑团设置中配置模型服务。")
     url = cfg["baseUrl"] + "/chat/completions"
@@ -828,12 +831,22 @@ def require_current_prep(request: Request, r: ParseRequest):
         raise HTTPException(409, "备团页面版本已过期，请保存编辑并刷新页面后继续。本次请求未调用模型。")
 
 
+INDEX_GUIDE = """只建实体索引。通读本批原文，按原文最长无歧义全名统一人物、派系/组织、地点、场景、事件、怪物、遭遇、物品、线索（传闻与线索）。
+仅收录原文明确等同且实际出现的简称、房号、称呼。不同副本、上下级地点、同姓人物不能混为一体。
+"""
+
+PROOF_GUIDE = """你是独立校对员。逐页比对source和整合后的notes，检查漏掉的调查方法、关键证据、
+证词来源、知情边界、时间变化、分支、失败代价、评分表每一行、奖惩、骰式和结局。仅补实质遗漏，已覆盖不重复。
+同时重点核查「地点>场景>事件」三层骨架：每个场景是否关联所属地点（发生于）并填整数order；每个事件是否关联所属场景（属于场景）并填整数order（同时发生的并行事件使用相同order）；场景正文提及的人物、怪物、遭遇、可互动物、线索是否漏建links（标准角色词：子地点位于/发生于/属于场景/包含事件/在场/驻守/可互动/触发/线索或秘密/提及）。
+时间节点只建事件，附when与整数order。原文冲突、骨架断裂、漏连关联、模型虚构或无法确认的数字放warnings，注明页码和条目名。禁止把猜测写成事实。
+优先逐个检查missing列出的编号，为缺少披露条件的条目填写exposures。ref为notes中的编号。
+每项quote必须是对应原文连续短引，disclosure为一行[等级]条件→能感知的具体事实。等级只用{grades}。
+看见物品不代表知道用途。角色内心与真相不能当场公开。无原文依据就跳过，不能编造技能或检定。"""
+
 @router.post("/prep-index", dependencies=[Depends(require_current_prep)])
 async def prep_index(r: ParseRequest) -> PrepIndex:
     require_coc_prep(r)
-    result = await ask(r, """只建实体索引。通读本批原文，按原文最长无歧义全名统一人物、派系/组织、地点、场景、事件、怪物、遭遇、物品、线索（传闻与线索）。
-仅收录原文明确等同且实际出现的简称、房号、称呼。不同副本、上下级地点、同姓人物不能混为一体。
-已有索引仅供统一命名，输出本批涉及的实体。只返回{"entities":[{"kind":"人物","name":"全名","aliases":["简称"]}]}。""",
+    result = await ask(r, INDEX_GUIDE + """已有索引仅供统一命名，输出本批涉及的实体。只返回{"entities":[{"kind":"人物","name":"全名","aliases":["简称"]}]}。""",
                        {"source": r.text, "prior": relevant_index(r)}, PrepIndex)
     compact = re.sub(r"\s+", "", r.text)
     prior = {e.name for e in r.index}
@@ -847,7 +860,7 @@ async def prep_index(r: ParseRequest) -> PrepIndex:
     return result
 
 
-def canonicalize(entries, index):
+def canonicalize(entries, index, *, id_links=False):
     targets = {}
     for entity in index:
         for alias in [entity.name, *entity.aliases]:
@@ -857,6 +870,8 @@ def canonicalize(entries, index):
         names = targets.get((entry.kind, entry.name), set())
         if len(names) == 1:
             entry.name = next(iter(names))
+        if id_links:
+            continue
         for link in (entry.links or []) + (entry.branches or []):
             names = targets.get((None, link.to), set())
             if len(names) == 1:
@@ -925,14 +940,7 @@ async def prep_proof(r: ParseRequest) -> Proofread:
     missing = [i for i, e in enumerate(r.module.entries, 1)
                if tools.get(e.kind, {}).get("gated") and not e.disclosure]
     grades = "直接、成功" if r.module.system == "dnd" else "直接、成功、困难成功、极难成功、大成功"
-    result = await ask(r, """你是独立校对员。逐页比对source和整合后的notes，检查漏掉的调查方法、关键证据、
-证词来源、知情边界、时间变化、分支、失败代价、评分表每一行、奖惩、骰式和结局。仅补实质遗漏，已覆盖不重复。
-同时重点核查「地点>场景>事件」三层骨架：每个场景是否关联所属地点（发生于）并填整数order；每个事件是否关联所属场景（属于场景）并填整数order（同时发生的并行事件使用相同order）；场景正文提及的人物、怪物、遭遇、可互动物、线索是否漏建links（标准角色词：子地点位于/发生于/属于场景/包含事件/在场/驻守/可互动/触发/线索或秘密/提及）。
-时间节点只建事件，附when与整数order。原文冲突、骨架断裂、漏连关联、模型虚构或无法确认的数字放warnings，注明页码和条目名。禁止把猜测写成事实。
-优先逐个检查missing列出的编号，为缺少披露条件的条目填写exposures。ref为notes中的编号。
-每项quote必须是对应原文连续短引，disclosure为一行[等级]条件→能感知的具体事实。等级只用""" + grades + """。
-看见物品不代表知道用途。角色内心与真相不能当场公开。无原文依据就跳过，不能编造技能或检定。
-只返回{"exposures":[{"ref":1,"quote":"原文依据","disclosure":"[直接]进入房间→看见桌子"}],"additions":[{"page":4,"quote":"原文连续逐字短引","kind":"规则","name":"原条目名或新名称","disclosure":"[直接]满足的条件→能感知的事实"}],"warnings":[]}。
+    result = await ask(r, PROOF_GUIDE.replace("{grades}", grades) + "\n" + """只返回{"exposures":[{"ref":1,"quote":"原文依据","disclosure":"[直接]进入房间→看见桌子"}],"additions":[{"page":4,"quote":"原文连续逐字短引","kind":"规则","name":"原条目名或新名称","disclosure":"[直接]满足的条件→能感知的事实"}],"warnings":[]}。
 没有遗漏返回空数组，页码整数，无页码省略。以索引为准，优先复用已有条目名。quote须独立可理解，不得改写，披露条件无依据则省略。""",
                        {"source": r.text, "missing": missing, "targets": missing_targets(r.module.entries, r.text, r.module.system),
                         "notes": [dict(ref=i, **e.model_dump(exclude={"id", "sources", "quote", "pages"}, exclude_none=True))
@@ -1034,7 +1042,8 @@ EXTRACTION = (
 
 PREP_GUIDE = (
     "原文【第N页】对应整数page，例如【第4页】写成\"page\":4，禁止页码字符串，无页码省略page。禁止虚构。"
-    "kind取概览、真相、导入、场景、地点、人物、怪物、组织、事件、线索、遭遇、物品、结局、规则。"
+    "kind取概览、真相、导入、场景、地点、人物、怪物、组织、事件、线索、遭遇、物品、结局、规则、随机表。"
+    "随机表保留条件、页码，按 | 原骰式 | 结果 | 说明 | 逐行保留点数范围和内容，关联使用场景。"
     "先通读并建立唯一名称索引，再按事实拆分实体、时间、可玩流程，最后逐条核查关联。"
     "地点是能去的空间，公寓、房间、办公室、图书馆等各建地点，写布局、出入口、可调查物，子地点用links（label=子地点位于）链接所属建筑。"
     "整体采用「地点>场景>事件」三层骨架：地点大于场景，一个地点可包含多个场景；一个场景可包含多个事件，事件用整数order表示先后顺序，同时发生的并行事件使用相同order。"
@@ -1217,13 +1226,13 @@ def entirely_off_topic(r, result):
 # Check each extraction against its own source before cross-page merging.
 # A combat mention does not authorize borrowing a stat block from a different page.
 _STAT = re.compile(
-    r"(?<![A-Za-z])(?P<label>护甲等级|生命值|AC|HP|MP|STR|DEX|CON|INT|APP|POW|EDU|SIZ|MOV)"
-    r"\s*[:：]?\s*(?P<value>\d+|N/A)", re.I)
-_LABELS = {"护甲等级": "AC", "生命值": "HP"}
+    r"(?<![A-Za-z])(?P<label>护甲等级|生命值|Armor\s+Class|Hit\s+Points|AC|HP|MP|STR|DEX|CON|INT|APP|POW|EDU|SIZ|MOV)"
+    r"[\s—_]*[:：]?\s*(?P<value>\d+|N/A)", re.I)
+_LABELS = {"护甲等级": "AC", "生命值": "HP", "ARMOR CLASS": "AC", "HIT POINTS": "HP"}
 
 
 def stat_pairs(text):
-    return {(_LABELS.get(m[1], m[1].upper()), m[2].upper())
+    return {(_LABELS.get(" ".join(m[1].upper().split()), m[1].upper()), m[2].upper())
             for m in _STAT.finditer(unicodedata.normalize("NFKC", text))}
 
 
@@ -1238,7 +1247,7 @@ def verify_stat_source(item, pages, warnings):
     # Never combine values from two different monsters printed on one page.
     if {"AC", "HP"} <= {label for label, _ in values}:
         candidates = [block for body in candidates
-                      for block in re.split(r"(?=(?:AC|护甲等级)[:：]?\d)", body, flags=re.I)]
+                      for block in re.split(r"(?=(?:\bAC\b|Armor\s+Class|护甲等级)[\s—_:：]*\d)", body, flags=re.I)]
         if candidates:
             candidates = [max(candidates, key=lambda block: len(stat_pairs(block) & values))]
     if any(values <= stat_pairs(body) for body in candidates):
@@ -1590,20 +1599,9 @@ def roll(system: str, actor: Actor, check: Check) -> str:
     if system == "coc":
         n = secrets.randbelow(100) + 1
         target = actor.stats.get(check.skill, check.target)
-        grade = (
-            "大成功"
-            if n == 1
-            else "大失败"
-            if n == 100 or (n >= 96 and target < 50)
-            else "极难成功"
-            if n <= target // 5
-            else "困难成功"
-            if n <= target // 2
-            else "成功"
-            if n <= target
-            else "失败"
-        )
-        return f"{title} D100 {n} / {target:g} · {grade}"
+        from ..services.keeper import grade
+
+        return f"{title} D100 {n} / {target:g} · {grade(n, target)}"
     n = secrets.randbelow(20) + 1
     total = n + check.modifier
     return f"{title} D20 {n} {check.modifier:+d} = {total} / DC {check.target} · " + (
@@ -1720,7 +1718,8 @@ def context(r: Action, actor: Actor | None = None):
     audience = actor.id if actor else "player"
     visible = [t for t in r.session.turns if not t.privateTo or t.privateTo == audience]
     if actor:
-        visible = [t for t in visible if t.witnesses is None or actor.id in t.witnesses]
+        visible = [t for t in visible if (t.witnesses is None or actor.id in t.witnesses)
+                   and (not t.privateTo or r.action == "companion")]
     query = r.input[:600] + " " + state.scene
     recent = visible[-40:]
     older = []
@@ -2040,8 +2039,8 @@ async def resolve_action(r: Action, path: Path | None, saved: dict) -> Result:
     turns = []
     if r.action == "companion":
         actor = next((a for a in state.actors[1:] if a.id == r.actorId), None)
-        if not actor:
-            raise HTTPException(422, "请选择一名队友。")
+        if not actor or actor.away or actor.paused or actor.location:
+            raise HTTPException(422, "请选择一名在场且能回应的队友。")
         turns.append(await companion(r, actor))
     elif r.action == "query" or r.session.mode == "assist":
         gm = r.session.mode == "assist"
@@ -2108,7 +2107,7 @@ async def resolve_action(r: Action, path: Path | None, saved: dict) -> Result:
         if not o.text.strip() or o.check:
             raise HTTPException(502, "主持未完成本轮，请重试。")
         await review_turn(r, data, state, o)
-        witnesses = [a.id for a in state.actors[1:] if a.id in o.witnesses]
+        witnesses = [a.id for a in state.actors[1:] if a.id in o.witnesses and not a.away and not a.location]
         for turn in turns:
             turn.witnesses = witnesses
         update(state, o)
@@ -2123,7 +2122,7 @@ async def resolve_action(r: Action, path: Path | None, saved: dict) -> Result:
         )
         if notice:
             turns.append(Turn(role="system", text=notice, witnesses=[]))
-        present = [a for a in state.actors[1:] if a.id in witnesses]
+        present = [a for a in state.actors[1:] if a.id in witnesses and not a.paused]
         if r.session.mode == "party" and present:
             idx = sum(1 for t in r.session.turns if t.role == "user" and not t.privateTo) % (
                 len(present)
@@ -2412,4 +2411,3 @@ def dnd_lookup(r: DndLookupRequest, db=Depends(get_db)):
         if best is not None:
             matches[item.id] = best[1]
     return {"matches": matches}
-

@@ -43,7 +43,7 @@ export default function FavoriteButton({
         }
         // Hidden until the card is hovered, but it still takes Tab focus - and
         // must then show itself, or a keyboard user is on an invisible button.
-        className="reveal-on-focus"
+        className="reveal-on-focus favorite-action"
         style={{
           position: 'absolute',
           top: 6,

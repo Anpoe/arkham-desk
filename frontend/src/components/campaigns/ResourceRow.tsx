@@ -1,3 +1,4 @@
+import './resourceRow.css'
 import { displayType } from './resourcesShared'
 import { useState, type CSSProperties, type DragEvent, type SyntheticEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -66,6 +67,7 @@ export default function ResourceRow({
   const { Icon } = TYPE_ICONS[displayType(resource)] || { Icon: LuBookOpen }
   const isBook = resource.resource_type === 'book'
   const isFile = resource.resource_type === 'file'
+  const openRow = resource.resource_type === 'map' || resource.resource_type === 'token'
   const isAudio = resource.resource_type === 'audio'
   const isImage = isFile && resource.is_image
 
@@ -90,10 +92,11 @@ export default function ResourceRow({
   // in a new tab (issue #313). Uploaded files aren't app routes: they open in
   // their own tab on any click via a plain anchor.
   const titleStyle: CSSProperties = {
-    display: 'flex',
     alignItems: 'center',
     gap: 6,
     cursor: 'pointer',
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0,1fr) auto',
     minWidth: 0,
     color: 'inherit',
     textDecoration: 'none',
@@ -111,25 +114,32 @@ export default function ResourceRow({
           fontSize: 15,
           fontWeight: isActiveTrack ? 600 : 500,
           color: isActiveTrack ? 'var(--gold)' : undefined,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
+          gridColumn: 1,
+          overflowWrap: 'anywhere',
         }}
       >
         {resource.name || resource.resource_id}
       </span>
       {resource.subtitle && (
-        <span style={{ fontSize: 12, color: 'var(--text-muted)', flexShrink: 0 }}>
+        <span
+          style={{
+            fontSize: 12,
+            color: 'var(--text-muted)',
+            gridColumn: 1,
+            overflowWrap: 'anywhere',
+          }}
+        >
           {resource.subtitle}
         </span>
       )}
-      <LuChevronRight size={15} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+      <LuChevronRight size={15} color="var(--text-muted)" style={{ gridColumn: 2, gridRow: 1 }} />
     </>
   )
   const titleLink =
     displayType(resource) === 'gallery' ? (
       <a
         href={mediaUrl('/maps/' + resource.resource_id + '/file')}
+        draggable={false}
         target="_blank"
         rel="noopener noreferrer"
         style={titleStyle}
@@ -149,6 +159,7 @@ export default function ResourceRow({
     ) : (
       <Link
         to={RESOURCE_NAV[resource.resource_type]?.(resource.resource_id) ?? '/'}
+        draggable={openRow ? false : undefined}
         // Must stay render-fresh — don't memoize this row (see CardLink).
         state={{ from: location.pathname + location.search + location.hash }}
         aria-label={titleLabel}
@@ -160,16 +171,14 @@ export default function ResourceRow({
 
   return (
     <div
+      className="campaign-resource"
+      data-open-row={openRow || undefined}
       draggable={isOwner}
       onDragStart={(e) => onDragStart?.(e, resource)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       aria-current={isActiveTrack ? 'true' : undefined}
       style={{
-        display: 'flex',
-        alignItems: 'stretch',
-        gap: 10,
-        padding: '10px 12px',
         background: hovered || isActiveTrack ? 'var(--bg-card-hover)' : 'var(--bg-card)',
         border: isActiveTrack ? '1px solid var(--gold-dim)' : '1px solid var(--border)',
         borderLeft: isActiveTrack ? '3px solid var(--gold)' : undefined,
@@ -181,8 +190,8 @@ export default function ResourceRow({
     >
       <div
         style={{
-          width: isBook ? 36 : 44,
-          height: isBook ? 48 : 44,
+          width: isBook ? 'var(--book-width, 36px)' : 'var(--thumb-size, 44px)',
+          height: isBook ? 'var(--book-height, 48px)' : 'var(--thumb-size, 44px)',
           borderRadius: 4,
           overflow: 'hidden',
           flexShrink: 0,
@@ -203,7 +212,10 @@ export default function ResourceRow({
         )}
       </div>
 
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div
+        className="campaign-resource-body"
+        data-compact={!isGmCampaign && categories.length === 0 && !isFile ? 'true' : undefined}
+      >
         {isFile ? (
           // An uploaded file - a token from the editor, a handout - is often
           // wanted as a file rather than a tab (issue #946). An empty
@@ -286,7 +298,7 @@ export default function ResourceRow({
                 ))}
               </select>
             )}
-            {/* Shown on hover, and whenever one has keyboard focus. */}
+            {/* Keep movement discoverable without hover. */}
             {onMove && canMoveUp && (
               <button
                 type="button"
@@ -295,7 +307,7 @@ export default function ResourceRow({
                 aria-label={t('a11y.campaign.moveUp', { name })}
                 title={t('a11y.campaign.moveUp', { name })}
                 className="reveal-on-focus"
-                style={{ ...moveBtn, opacity: hovered ? 1 : 0 }}
+                style={{ ...moveBtn, opacity: hovered ? 1 : 0.85 }}
               >
                 <LuArrowUp size={13} aria-hidden="true" />
               </button>
@@ -308,7 +320,7 @@ export default function ResourceRow({
                 aria-label={t('a11y.campaign.moveDown', { name })}
                 title={t('a11y.campaign.moveDown', { name })}
                 className="reveal-on-focus"
-                style={{ ...moveBtn, opacity: hovered ? 1 : 0 }}
+                style={{ ...moveBtn, opacity: hovered ? 1 : 0.85 }}
               >
                 <LuArrowDown size={13} aria-hidden="true" />
               </button>
@@ -321,7 +333,7 @@ export default function ResourceRow({
                 border: 'none',
                 cursor: 'pointer',
                 color: 'var(--text-muted)',
-                padding: 4,
+                padding: 8,
                 display: 'flex',
               }}
             >
@@ -412,6 +424,6 @@ const moveBtn: CSSProperties = {
   border: 'none',
   cursor: 'pointer',
   color: 'var(--text-muted)',
-  padding: 4,
+  padding: 8,
   display: 'flex',
 }

@@ -1,4 +1,12 @@
-import { useLayoutEffect, useRef, useState, type MouseEventHandler, type ReactNode } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEventHandler,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+import useMenuKeyboard from '../../hooks/useMenuKeyboard'
 
 // Breathing room kept between the menu and the viewport edge, so a clamped
 // menu never sits flush against the window.
@@ -26,12 +34,25 @@ const MARGIN = 8
 export interface ContextMenuProps {
   x: number
   y: number
+  open?: boolean
+  triggerRef?: RefObject<HTMLElement | null>
+  onDismiss?: () => void
   onClick?: MouseEventHandler<HTMLDivElement>
   children?: ReactNode
 }
 
-export default function ContextMenu({ x, y, onClick, children }: ContextMenuProps) {
+export default function ContextMenu({
+  x,
+  y,
+  open = true,
+  triggerRef,
+  onDismiss,
+  onClick,
+  children,
+}: ContextMenuProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const fallback = useRef<HTMLElement>(null)
+  useMenuKeyboard(open, ref, triggerRef ?? fallback, () => onDismiss?.())
   // null until measured; the menu stays invisible (but laid out, so it has a
   // height to read) for that first pass.
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
@@ -40,7 +61,9 @@ export default function ContextMenu({ x, y, onClick, children }: ContextMenuProp
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const { width, height } = el.getBoundingClientRect()
+    const box = el.getBoundingClientRect()
+    const width = el.offsetWidth || box.width
+    const height = el.offsetHeight || box.height
     const vw = window.innerWidth
     const vh = window.innerHeight
     const room = vh - 2 * MARGIN
@@ -72,9 +95,14 @@ export default function ContextMenu({ x, y, onClick, children }: ContextMenuProp
     <div
       ref={ref}
       role="menu"
+      inert={!open}
+      className="grimoire-popover"
+      tabIndex={-1}
       data-testid="file-context-menu"
       style={{
         position: 'fixed',
+        transformOrigin: pos ? `${x - pos.left}px ${y - pos.top}px` : undefined,
+        maxWidth: 'calc(100vw - 16px)',
         top: pos ? pos.top : y,
         left: pos ? pos.left : x,
         // Hidden rather than unmounted for the measuring pass: it needs to be in

@@ -23,10 +23,11 @@ const bannerBtnStyle: CSSProperties = {
 export interface BannerHeroProps {
   campaign: Schema<'CampaignOut'>
   isOwner: boolean
+  compact?: boolean
   onChanged: () => void
 }
 
-export default function BannerHero({ campaign, isOwner, onChanged }: BannerHeroProps) {
+export default function BannerHero({ campaign, isOwner, onChanged, compact }: BannerHeroProps) {
   const { t } = useTranslation()
   const [showModal, setShowModal] = useState(false)
   const [controlsVisible, setControlsVisible] = useState(false)
@@ -91,14 +92,14 @@ export default function BannerHero({ campaign, isOwner, onChanged }: BannerHeroP
         // but never stretching past the aspect ratio.
         width: '100%',
         maxWidth: 800,
-        aspectRatio: '2 / 1',
+        aspectRatio: bannerSrc && !compact ? '2 / 1' : undefined,
         borderRadius: 12,
         overflow: 'hidden',
         background: 'var(--bg-deep)',
         border: '1px solid var(--border)',
       }}
     >
-      {bannerSrc ? (
+      {bannerSrc && !compact ? (
         <img
           src={bannerSrc}
           alt=""
@@ -117,11 +118,12 @@ export default function BannerHero({ campaign, isOwner, onChanged }: BannerHeroP
         <button
           type="button"
           onClick={() => setShowModal(true)}
+          title={compact ? t(bannerSrc ? 'campaignDetail.banner.edit' : 'campaignDetail.banner.empty') : undefined}
           style={{
             width: '100%',
             height: '100%',
             display: 'flex',
-            flexDirection: 'column',
+            padding: '8px 12px',
             alignItems: 'center',
             justifyContent: 'center',
             color: 'var(--text-muted)',
@@ -131,15 +133,17 @@ export default function BannerHero({ campaign, isOwner, onChanged }: BannerHeroP
             cursor: isOwner ? 'pointer' : 'default',
           }}
         >
-          <LuImagePlus size={28} style={{ opacity: 0.4 }} />
-          <span style={{ fontSize: 13 }}>{t('campaignDetail.banner.empty')}</span>
+          <LuImagePlus size={16} aria-hidden="true" />
+          <span style={{ fontSize: 13 }}>
+            {t(bannerSrc ? 'campaignDetail.banner.edit' : 'campaignDetail.banner.empty')}
+          </span>
         </button>
       )}
 
       {/* Edit control — shows after a >1s hover (or always when there's no
           banner yet). Always in the page, though, so a keyboard user can Tab to
           it: it shows itself whenever it has focus. */}
-      {isOwner && campaign.has_banner && (
+      {isOwner && campaign.has_banner && !compact && (
         <div style={{ position: 'absolute', top: 10, right: 10 }}>
           <button
             type="button"

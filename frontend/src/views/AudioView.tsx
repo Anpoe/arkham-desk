@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBookmark } from 'react-icons/lu'
+import LoadError from '../components/LoadError'
 import Spinner from '../components/Spinner'
 import DownloadArchiveModal, {
   type DownloadArchiveModalProps,
@@ -32,6 +33,7 @@ export default function AudioView() {
   const [showBulkEdit, setShowBulkEdit] = useState(false)
   const [showSavedSets, setShowSavedSets] = useState(false)
 
+  if (!gallery.data && gallery.readFailed) return <LoadError onRetry={gallery.retryList} />
   if (!gallery.data)
     return (
       <div style={{ padding: 40, textAlign: 'center' }}>

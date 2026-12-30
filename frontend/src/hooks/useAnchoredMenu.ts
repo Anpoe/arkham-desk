@@ -17,6 +17,8 @@ export interface MenuPoint {
 export interface AnchoredMenuOptions<T extends Element> {
   /** Fixed panel width; omit to let content size it. */
   width?: number
+  /** Cap the visible box before choosing which side of the anchor to use. */
+  maxHeight?: number
   /** Which trigger edge to align to (default right). */
   align?: 'left' | 'right'
   /** Space between the trigger and the panel (default 4). */
@@ -84,7 +86,14 @@ export default function useAnchoredMenu<
   P extends Element = HTMLDivElement,
 >(
   open: boolean,
-  { width, align = 'right', gap = 4, anchorRef, at = null }: AnchoredMenuOptions<T> = {}
+  {
+    width,
+    maxHeight: cap,
+    align = 'right',
+    gap = 4,
+    anchorRef,
+    at = null,
+  }: AnchoredMenuOptions<T> = {}
 ): AnchoredMenu<T, P> {
   const ownTriggerRef = useRef<T | null>(null)
   const triggerRef = anchorRef ?? ownTriggerRef
@@ -98,7 +107,7 @@ export default function useAnchoredMenu<
   const panelRef = useRef<P | null>(null)
   // null until measured; the panel stays invisible (but laid out, so it has a
   // box to read) for that first pass.
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
+  const [pos, setPos] = useState<{ top: number; left: number; origin: string } | null>(null)
   const [maxHeight, setMaxHeight] = useState<number | null>(null)
 
   const place = useCallback(() => {
@@ -112,16 +121,20 @@ export default function useAnchoredMenu<
     const r = pt ? pointRect(pt) : trigger.getBoundingClientRect()
     const space = pt ? 0 : gap
     const box = panel.getBoundingClientRect()
-    const panelWidth = width ?? box.width
+    // Transforms during entry shrink the client rect. Clamp the final layout box.
+    const panelWidth = width ?? ((panel instanceof HTMLElement && panel.offsetWidth) || box.width)
     // The panel may already be clamped to a scrolling maxHeight from an earlier
     // pass, so measure what it *wants* to be, not what it was last cut down to.
-    const height = panel.scrollHeight || box.height
+    const naturalHeight =
+      Math.max(panel.scrollHeight, panel instanceof HTMLElement ? panel.offsetHeight : 0) ||
+      box.height
+    const height = Math.min(naturalHeight, cap ?? Infinity)
     const vw = window.innerWidth
     const vh = window.innerHeight
     const room = vh - 2 * MARGIN
 
     let top: number
-    let limit: number | null = null
+    let limit: number | null = cap ?? null
     if (height > room) {
       // Taller than the window: it has to scroll, so anchor it at the top.
       top = MARGIN
@@ -145,9 +158,15 @@ export default function useAnchoredMenu<
 
     // Scroll fires constantly; skip the re-render when the placement is
     // unchanged, which is the common case while scrolling a pinned menu.
-    setPos((prev) => (prev && prev.top === top && prev.left === left ? prev : { top, left }))
+    const x = Math.min(panelWidth, Math.max(0, (pt || align === 'left' ? r.left : r.right) - left))
+    const origin = x + 'px ' + (top < r.top ? 'bottom' : 'top')
+    setPos((prev) =>
+      prev && prev.top === top && prev.left === left && prev.origin === origin
+        ? prev
+        : { top, left, origin }
+    )
     setMaxHeight(limit)
-  }, [width, align, gap])
+  }, [width, cap, align, gap])
 
   // Re-runs on a new point too, so a second right-click while the panel is open
   // moves it rather than leaving it where the first one put it.
@@ -175,6 +194,9 @@ export default function useAnchoredMenu<
     left: pos ? pos.left : 0,
     // Hidden rather than unmounted for the measuring pass: it needs to be in the
     // document to have a height, but must not flash at the provisional spot.
+    // The reduced-motion duration override must not transition visibility.
+    transitionProperty: 'opacity, transform',
+    transformOrigin: pos?.origin,
     visibility: pos ? 'visible' : 'hidden',
     ...(width != null ? { width } : null),
     ...(maxHeight != null ? { maxHeight, overflowY: 'auto' } : null),

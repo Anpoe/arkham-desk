@@ -73,6 +73,27 @@ export default function useViewport(
     fit()
   }, [fit])
 
+  // Preserve the map point under the centre when the workspace changes size.
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    let width = el.clientWidth
+    let height = el.clientHeight
+    const observer = new ResizeObserver(() => {
+      const w = el.clientWidth,
+        h = el.clientHeight
+      if (!w || !h) return
+      const dx = (w - width) / 2,
+        dy = (h - height) / 2
+      if (!width || !height) fit()
+      else if (dx || dy) setView((v) => ({ ...v, tx: v.tx + dx, ty: v.ty + dy }))
+      width = w
+      height = h
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [containerRef, fit])
+
   /** Screen (client) coordinates → image pixels. */
   const toImage = useCallback(
     (clientX: number, clientY: number) => {

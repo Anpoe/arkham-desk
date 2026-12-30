@@ -1,8 +1,10 @@
+import type { TableProp, PropAction, PropView } from './tableProps'
 import type { Attachment, DocumentPart } from './moduleResources'
 import { useOutletContext } from 'react-router-dom'
 import api from '../../api/client'
 export type System = 'coc' | 'dnd'
 export type Entry = {
+  propId?: string
   storyKey?: string
   id: string
   kind: string
@@ -37,6 +39,13 @@ export type Entry = {
 }
 export type Prompts = Record<string, string>
 export type Module = {
+  prepEdition?: string
+  visualTask?: string
+  scenePlans?: import('./scenePlans').ScenePlan[]
+  prepared?: boolean
+  mapSetVersion?: string
+  mapVersion?: string
+  mapVersions?: string[]
   chapterStatus?: '未备团' | '已备团' | '进行中' | '已完成'
   chapterIndex?: import('./campaign').Outline[]
   campaignLog?: string
@@ -62,6 +71,14 @@ export type Module = {
   prompts?: Prompts
 }
 export type Actor = {
+  paused?: boolean
+  away?: string
+  location?: string
+  task?: string
+  hostInjury?: string
+  hostEffects?: { name: string; actions: number; stat: string; delta: number }[]
+  hostConditions?: Record<string, number>
+  hostBaseline?: Record<string, number>
   id: string
   name: string
   stats: Record<string, number>
@@ -78,6 +95,19 @@ export type Actor = {
   memory?: string
 }
 export type Turn = {
+  pieceAction?: import('./battleGrid').PieceAction & {branch:string}
+  propAction?: PropAction
+  propIds?: string[]
+  propPreviews?: string[]
+  hostDice?: number[]
+  hostCheck?: HostCheck
+  hostEvent?: string
+  speakingAs?: string
+  mention?: string
+  speakerId?: string
+  afterParagraphs?: number
+  companion?: { gesture: string; speech: string; intent: string; action?: string; relayed?: boolean }
+  hostKind?: 'action' | 'query' | 'roll' | 'recap'
   role: 'user' | 'assistant' | 'system'
   text: string
   speaker?: string
@@ -87,7 +117,31 @@ export type Turn = {
   note?: boolean
   favorite?: boolean
 }
+export type LiveBoard = {
+  grid?: import('./battleGrid').Grid
+  revision?: string
+  canAct?: boolean
+  acted?: boolean
+  paths?: Record<number,{x:number;y:number}[]>
+  shot?: number[]
+  changes?: Record<number,number>
+  event?: string
+  remaining?: number
+  reach?: number
+  range?: number
+  spell?: number
+  scene: string
+  image: string
+  round: number
+  units: { x: number; y: number; side: string; token: string | null; active: boolean; down: boolean; mine?:boolean; threat?:number; dead?:boolean; invisible?:boolean; number?:number; conditions?:string[] }[]
+}
+
 export type State = {
+  deployment?: LiveBoard
+  exploration?: import('./ExplorationMap').PlayerMap
+  propViews?: Record<string,PropView>
+  props?: TableProp[]
+  loot?: string[]
   actors: Actor[]
   scene: string
   time: string
@@ -95,6 +149,7 @@ export type State = {
     string,
     {
       stage: string
+      entryId?: string
       time: string
       turn: number
       method: string
@@ -115,7 +170,27 @@ export type Investigation = {
   positions?: Record<string, { x: number; y: number }>
   edges?: { from: string; to: string; label: string; note: string }[]
 }
+export type HostCheck = {
+  mode?: '攻击' | '豁免' | '属性检定'
+  proficient?: boolean
+  edge?: number
+  rules?: 'CoC 7' | 'D&D 5e'
+  requestId?: string
+  modifier?: number
+  skill: string
+  target: number
+  difficulty: 1 | 2 | 5
+  actorId?: string
+  sheetId?: string
+}
 export type Session = {
+  teamOptions?: { mode?: string; initiative?: string; manualDice?: boolean }
+  hostCampaign?: { id: string; name: string; revision?: number }
+  hostEnded?: boolean
+  hostManual?: boolean
+  codexHost?: boolean
+  hostCheck?: HostCheck
+  hostPending?: string
   investigation?: Investigation
   parentId?: string
   branchAt?: number
@@ -142,11 +217,14 @@ export type Library = {
   revision: number
 }
 export type Table = Library & {
+  refreshSaved?: (revision: number) => Promise<void>
+  savedRevision?: (flushPending?: boolean) => Promise<number>
+  syncBlocked?: boolean
   saveModule(m: Module, options?: { preserveEditedAt?: boolean }): void
   deleteModule(id: string, cleanup?: boolean): boolean
-  saveSession(s: Session): void
+  saveSession(s: Session, display?: 'confirmed'): void
   deleteSession(id: string): void
-  saveSettings(s: Settings, chapters?: Module[]): void
+  saveSettings(s: Settings, chapters?: Module[], removeStory?: string): void
 }
 export function useTable() {
   return useOutletContext<Table>()
@@ -183,6 +261,9 @@ const scopes = new WeakMap<Module, Settings>()
 export function bindSettings(m: Module, s: Settings) {
   scopes.set(m, s)
   return m
+}
+export function teamInitiative(m: Module) {
+  return payload(m).prompts.队友主动性
 }
 function payload(m: Module) {
   const s = scopes.get(m)
@@ -266,15 +347,13 @@ export async function act(
   cards: Record<string, import('./sheet').Card> = {},
   signal?: AbortSignal
 ) {
-  const turns = s.turns
-    .filter((t) => !t.note)
-    .map(({ role, text, speaker, privateTo, witnesses }) => ({
-      role,
-      text,
-      speaker,
-      privateTo,
-      witnesses,
-    }))
+  let external = false
+  const turns = s.turns.filter(t=>!t.note).map((t)=>{
+    if (t.role === 'user' || t.hostKind) external=!!t.hostKind
+    const {role,text,speaker,privateTo}=t
+    // A keeper's narration can contain player-only observations. Preserve explicit listeners.
+    return {role,text,speaker,privateTo,witnesses:t.witnesses ?? (external && !privateTo ? [] : undefined)}
+  })
   const sheets: Record<string, unknown> = {}
   const actors = s.state.actors.map(({ link, ...actor }) => {
     if (link) {

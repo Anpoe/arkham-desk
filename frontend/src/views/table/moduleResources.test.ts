@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import api from '../../api/client'
-import { archiveMedia, collect, sources, resourceLink } from './moduleResources'
+import { linkedResources, archiveMedia, collect, sources, resourceLink } from './moduleResources'
 import type { Module } from './store'
 const m: Module = {
   id: 'id',
@@ -44,4 +44,18 @@ it('chunks ranges, deduplicates returned artwork, and skips standalone media', a
   } finally {
     post.mockRestore()
   }
+})
+
+it('keeps source books alongside images without duplicating or including local imports', () => {
+  const doc = { id: 'book', title: '海湾', first: 16, last: 22, text: '原文' }
+  const image = { id: 'img', kind: 'gallery' as const, title: '插画' }
+  const module = {
+    ...m,
+    documents: [doc, { ...doc, id: 'local', local: true }],
+    resources: [image],
+  }
+  const refs = linkedResources(module)
+  expect(refs).toMatchObject([{ kind: 'book', id: 'book', first: 16, last: 22 }, image])
+  expect(refs[0].pages).toBeUndefined()
+  expect(linkedResources({ ...module, resources: refs })).toEqual(refs)
 })

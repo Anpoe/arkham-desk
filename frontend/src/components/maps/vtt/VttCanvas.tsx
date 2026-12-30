@@ -8,10 +8,14 @@ import type { Tool } from './tools'
 import useViewport from './useViewport'
 import type { Viewport } from './useViewport'
 import { gridOverlayStyle } from './gridOverlay'
-import { LIGHT_MARKER_PX } from './hitTest'
+import { translateFeature, vertices } from './moveFeature'
+import { LIGHT_MARKER_PX, hitTest } from './hitTest'
 import type { Draft, LineKey, Point, PreviewState, Selection, SnapMode, VttDoc } from './types'
 
 export interface VttCanvasProps {
+  stageRef?: (node: HTMLDivElement | null) => void
+  passive?: boolean
+  hand?: boolean
   imageUrl: string | null
   pixelWidth: number
   pixelHeight: number
@@ -27,6 +31,7 @@ export interface VttCanvasProps {
   onCanvasClick?: (pt: Point, e: ReactMouseEvent<HTMLDivElement>) => void
   onCanvasDoubleClick?: (pt: Point, e: ReactMouseEvent<HTMLDivElement>) => void
   onPointerMove?: (pt: Point, free: boolean) => void
+  onMoveFeature?: (next: VttDoc) => void
   onTokenMove?: (token: Point) => void
   viewportRef?: MutableRefObject<Viewport | null>
 }
@@ -46,12 +51,16 @@ export interface VttCanvasProps {
  * pixels for rendering). Nothing outside the editor sees pixel coordinates.
  */
 export default function VttCanvas({
+  stageRef,
+  passive,
+  hand,
   imageUrl,
   pixelWidth,
   pixelHeight,
   cellPx,
   offset,
-  doc,
+  doc: base,
+  onMoveFeature,
   tool,
   snap,
   showGrid,
@@ -64,6 +73,34 @@ export default function VttCanvas({
   onTokenMove,
   viewportRef,
 }: VttCanvasProps) {
+  const [moving, showMove] = useState<VttDoc | null>(null)
+  const drag = useRef<{
+    id: number
+    selection: Selection
+    vertex: number
+    start: Point
+    anchor: Point
+    original: VttDoc
+    next: VttDoc
+  } | null>(null)
+  const doc = moving ?? base
+  function stopMove(commit = false) {
+    const action = drag.current
+    drag.current = null
+    showMove(null)
+    if (commit && action && action.original === base && action.next !== base)
+      onMoveFeature?.(action.next)
+  }
+  useEffect(() => {
+    function cancel(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        drag.current = null
+        showMove(null)
+      }
+    }
+    window.addEventListener('keydown', cancel)
+    return () => window.removeEventListener('keydown', cancel)
+  }, [])
   const containerRef = useRef<HTMLDivElement>(null)
   // Dragging the preview token. Held here rather than lifted: it lasts exactly
   // as long as one gesture on this surface and nothing above needs to know.
@@ -223,11 +260,79 @@ export default function VttCanvas({
     <div
       ref={containerRef}
       data-testid="vtt-canvas"
-      onMouseDown={handleDown}
+      onPointerDown={(e) => {
+        if (hand && e.isPrimary) {
+          e.preventDefault()
+          e.currentTarget.setPointerCapture(e.pointerId)
+          startPan(e.clientX, e.clientY)
+          return
+        }
+        if (!onMoveFeature || tool !== TOOL_SELECT || previewOn || e.button !== 0 || !e.isPrimary)
+          return
+        const start = toGridPoint(e.clientX, e.clientY, true)
+        const hit = hitTest(base, start, { cellPx, scale: view.scale })
+        if (!hit) return
+        e.preventDefault()
+        onCanvasClick?.(start, e)
+        const points = vertices(base, hit)
+        const vertex = points.findIndex(
+          (pt) => Math.hypot(pt.x - start.x, pt.y - start.y) * cellPx * view.scale <= 10
+        )
+        drag.current = {
+          id: e.pointerId,
+          selection: hit,
+          vertex,
+          start,
+          anchor: points[vertex] ?? points[0],
+          original: base,
+          next: base,
+        }
+        e.currentTarget.setPointerCapture(e.pointerId)
+      }}
+      onPointerMove={(e) => {
+        if (hand && e.isPrimary) {
+          movePan(e.clientX, e.clientY)
+          return
+        }
+        const action = drag.current
+        if (!action || action.id !== e.pointerId) return
+        const { start, anchor, original, selection: hit, vertex } = action
+        const pt = toGridPoint(e.clientX, e.clientY, true)
+        const dx = pt.x - start.x,
+          dy = pt.y - start.y
+        const raw = { x: anchor.x + dx, y: anchor.y + dy }
+        const target =
+          e.altKey || snap === 'free' ? raw : snap === 'half' ? snapToHalf(raw) : snapToGrid(raw)
+        action.next =
+          Math.hypot(dx, dy) * cellPx * view.scale < 3
+            ? original
+            : translateFeature(original, hit, target.x - anchor.x, target.y - anchor.y, vertex)
+        showMove(action.next)
+      }}
+      onPointerUp={(e) => {
+        if (hand) endPan()
+        if (drag.current?.id === e.pointerId) stopMove(true)
+      }}
+      onLostPointerCapture={(e) => {
+        if (drag.current?.id === e.pointerId) stopMove()
+      }}
+      onPointerCancel={() => {
+        endPan()
+        stopMove()
+      }}
+      onMouseDown={
+        passive
+          ? (e) => {
+              if (e.button !== 0) startPan(e.clientX, e.clientY)
+            }
+          : handleDown
+      }
       onMouseMove={handleMove}
       onMouseUp={endDrag}
       onMouseLeave={endDrag}
-      onDoubleClick={(e) => onCanvasDoubleClick?.(toGridPoint(e.clientX, e.clientY, e.altKey), e)}
+      onDoubleClick={(e) =>
+        !hand && !passive && onCanvasDoubleClick?.(toGridPoint(e.clientX, e.clientY, e.altKey), e)
+      }
       onContextMenu={(e) => e.preventDefault()}
       style={{
         position: 'relative',
@@ -235,7 +340,18 @@ export default function VttCanvas({
         minHeight: 0,
         overflow: 'hidden',
         background: 'var(--bg-deep)',
-        cursor: isPanning ? 'grabbing' : tool === TOOL_SELECT ? 'default' : 'crosshair',
+        touchAction: hand || tool === TOOL_SELECT ? 'none' : undefined,
+        cursor: hand
+          ? isPanning
+            ? 'grabbing'
+            : 'grab'
+          : passive
+            ? 'default'
+            : moving || isPanning
+              ? 'grabbing'
+              : tool === TOOL_SELECT
+                ? 'default'
+                : 'crosshair',
       }}
     >
       <div
@@ -441,6 +557,24 @@ export default function VttCanvas({
             )
           })}
 
+          {!previewOn &&
+            tool === TOOL_SELECT &&
+            selection &&
+            onMoveFeature &&
+            vertices(doc, selection).map((pt, i) => {
+              const c = toPx(pt)
+              return (
+                <circle
+                  key={i}
+                  cx={c.x}
+                  cy={c.y}
+                  r={5 / view.scale}
+                  fill="var(--gold)"
+                  stroke="var(--bg-deep)"
+                  strokeWidth={2 / view.scale}
+                />
+              )
+            })}
           {/* The shape being drawn right now, including the rubber-band segment
               to the cursor so the user can see where the next click lands. */}
           {draft && draft.points?.length > 0 && (
@@ -515,6 +649,21 @@ export default function VttCanvas({
             )}
         </svg>
       </div>
+      {hand && <div style={{ position: 'absolute', inset: 0, touchAction: 'none', zIndex: 4 }} />}
+      {stageRef && (
+        <div
+          ref={stageRef}
+          className="scene-overlay"
+          style={{
+            position: 'absolute',
+            left: view.tx,
+            top: view.ty,
+            width: pixelWidth * view.scale,
+            height: pixelHeight * view.scale,
+            pointerEvents: passive && !hand ? 'auto' : 'none',
+          }}
+        />
+      )}
     </div>
   )
 }

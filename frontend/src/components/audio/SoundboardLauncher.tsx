@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { LuGrid2X2 } from 'react-icons/lu'
 import { useSoundboard } from '../../context/SoundboardContext'
@@ -15,7 +16,7 @@ const MARGIN = 16
  */
 export default function SoundboardLauncher({ bottomOffset = 0 }: { bottomOffset?: number }) {
   const { t } = useTranslation()
-  const { pads, open, setOpen } = useSoundboard()
+  const { pads, open, setOpen, launcherHost } = useSoundboard()
   const ref = useRef<HTMLButtonElement>(null)
   const shown = !open && pads.length > 0
 
@@ -27,6 +28,23 @@ export default function SoundboardLauncher({ bottomOffset = 0 }: { bottomOffset?
   }, [shown])
 
   if (!shown) return null
+
+  // A full-height editor can supply a slot in its own toolbar. One button,
+  // one focus target, regardless of the composer or player height.
+  if (launcherHost) {
+    return createPortal(
+      <button
+        ref={ref}
+        type="button"
+        onClick={() => setOpen(true)}
+        title={t('soundboard.open')}
+        aria-label={t('soundboard.open')}
+      >
+        <LuGrid2X2 size={18} aria-hidden="true" />
+      </button>,
+      launcherHost
+    )
+  }
 
   return (
     <button

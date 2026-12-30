@@ -1,5 +1,6 @@
 import Floating from '../components/Floating'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import FieldHelp from '../components/FieldHelp'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -29,6 +30,7 @@ import NewFolderModal from '../components/files/NewFolderModal'
 import RenameModal from '../components/files/RenameModal'
 import MenuSubmenu from '../components/files/MenuSubmenu'
 import ContextMenu from '../components/files/ContextMenu'
+import useExitPresence from '../hooks/useExitPresence'
 import LinkedNote from '../components/files/LinkedNote'
 import UploadPanel from '../components/files/UploadPanel'
 import useUploadQueue from '../hooks/useUploadQueue'
@@ -151,7 +153,10 @@ export default function FileManagerView() {
 
   const [busy, setBusy] = useState(false)
   const [flash, setFlash] = useState<Flash | null>(null)
-  const [context, setContext] = useState<ContextTarget | null>(null) // right-click menu
+  const [target, setTarget] = useState<ContextTarget | null>(null)
+  const [menuOpen, showMenu] = useState(false)
+  const context = useExitPresence(menuOpen) ? target : null
+  const menuTrigger = useRef<HTMLElement | null>(null)
   // Grimoire reads through a symbolic link and never writes through one (issue
   // #978), so a linked row's menu offers nothing that changes the disk.
   const contextLinked = !!context?.entry.linked
@@ -181,15 +186,22 @@ export default function FileManagerView() {
   const { status: scanStatus, startRescan } = useScanStatus()
 
   useEffect(() => {
-    if (!context) return
-    const close = () => setContext(null)
-    window.addEventListener('click', close)
-    window.addEventListener('scroll', close, true)
-    return () => {
-      window.removeEventListener('click', close)
-      window.removeEventListener('scroll', close, true)
+    if (!context || !menuOpen) return
+    const close = () => showMenu(false)
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[role="menu"]')) return
+      close()
     }
-  }, [context])
+    window.addEventListener('click', close)
+    // Selecting a partly visible row scrolls the virtual tree into place.
+    // Ignore this initial adjustment, but close on subsequent outside scrolls.
+    const frame = requestAnimationFrame(() => window.addEventListener('scroll', onScroll, true))
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('click', close)
+      window.removeEventListener('scroll', onScroll, true)
+    }
+  }, [context, menuOpen])
 
   // Refresh whatever is open. A move changes the source *and* the destination,
   // and with one pane both ends are frequently in the same tree.
@@ -519,7 +531,11 @@ export default function FileManagerView() {
       onDropFiles={handleExternalDrop}
       onOpenContext={(payload: ContextTarget) => {
         focusSide.current = payload.side
-        setContext(payload)
+        const active = document.activeElement
+        menuTrigger.current =
+          active instanceof HTMLElement && active.closest('[role="listbox"]') ? active : null
+        setTarget(payload)
+        showMenu(true)
       }}
       onNewFolder={(path: string) =>
         setCreatingIn({
@@ -603,7 +619,7 @@ export default function FileManagerView() {
           marginBottom: 4,
         }}
       >
-        <h2 style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>{t('files.title')}</h2>
+        <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>{t('files.title')}</h1>
         <div
           style={{
             marginLeft: 'auto',
@@ -665,7 +681,7 @@ export default function FileManagerView() {
           flexShrink: 0,
         }}
       >
-        {t('files.description')}
+        {t('files.diskNotice')} <FieldHelp label={t('files.title')} text={t('files.dragHint')} />
       </p>
 
       <Floating polite text={flash?.text || ''} error={flash?.tone === 'error'} />
@@ -705,21 +721,15 @@ export default function FileManagerView() {
         {panes}
       </div>
 
-      <p
-        style={{
-          fontSize: 12,
-          color: 'var(--text-muted)',
-          margin: '10px 0 0',
-          lineHeight: 1.6,
-          flexShrink: 0,
-        }}
-      >
-        {t('files.dragHint')}
-      </p>
-
       {context && (
         <ContextMenu
           key={`${context.x},${context.y}`}
+          open={menuOpen}
+          triggerRef={menuTrigger}
+          onDismiss={() => {
+            showMenu(false)
+            if (!menuTrigger.current?.isConnected) refocusPane()
+          }}
           x={context.x}
           y={context.y}
           onClick={(e: MouseEvent) => e.stopPropagation()}
@@ -728,12 +738,13 @@ export default function FileManagerView() {
               record but nothing to show. */}
           {context.entry.record_id && !context.entry.is_dir && (
             <button
+              role="menuitem"
               style={menuItem}
               {...menuHover}
               data-testid="preview-entry"
               onClick={() => {
                 void openPreview(context.entry)
-                setContext(null)
+                showMenu(false)
               }}
             >
               <LuEye size={13} /> {t('files.preview')}
@@ -745,12 +756,13 @@ export default function FileManagerView() {
               use is reused here rather than a second, diverging form. */}
           {context.entry.record_id && context.entry.collection && (
             <button
+              role="menuitem"
               style={menuItem}
               {...menuHover}
               data-testid="edit-metadata"
               onClick={() => {
                 void openMetadata(context.entry)
-                setContext(null)
+                showMenu(false)
               }}
             >
               <LuTags size={13} /> {t('files.editMetadata')}
@@ -762,13 +774,14 @@ export default function FileManagerView() {
               beats re-walking the whole library. Disabled while a scan runs,
               since the backend takes one at a time. */}
           <button
+            role="menuitem"
             style={{ ...menuItem, opacity: scanStatus.running ? 0.5 : 1 }}
             {...menuHover}
             disabled={scanStatus.running}
             data-testid="rescan-entry"
             onClick={() => {
               setRescanning(context.entry.path)
-              setContext(null)
+              showMenu(false)
             }}
           >
             <LuRefreshCw size={13} /> {t('files.rescanHere')}
@@ -781,12 +794,13 @@ export default function FileManagerView() {
                   for. That is the whole point of asking for it from the file
                   manager, which browses the filesystem rather than the index. */}
               <button
+                role="menuitem"
                 style={menuItem}
                 {...menuHover}
                 data-testid="download-folder"
                 onClick={() => {
                   setDownloading(context.entry)
-                  setContext(null)
+                  showMenu(false)
                 }}
               >
                 <LuDownload size={13} /> {t('files.downloadFolder')}
@@ -799,6 +813,7 @@ export default function FileManagerView() {
               {!contextLinked && (
                 <>
                   <button
+                    role="menuitem"
                     style={menuItem}
                     {...menuHover}
                     onClick={() => {
@@ -811,30 +826,32 @@ export default function FileManagerView() {
                         allowKinds: !!context.entry.category_host,
                         allowFrames: !!context.entry.accepts_frames_marker,
                       })
-                      setContext(null)
+                      showMenu(false)
                     }}
                   >
                     <LuFolderPlus size={13} /> {t('files.newFolderInside')}
                   </button>
 
                   <button
+                    role="menuitem"
                     style={menuItem}
                     {...menuHover}
                     data-testid="upload-files"
                     onClick={() => {
                       pickFiles(context.entry.path, 'files')
-                      setContext(null)
+                      showMenu(false)
                     }}
                   >
                     <LuUpload size={13} /> {t('files.uploadFiles')}
                   </button>
                   <button
+                    role="menuitem"
                     style={menuItem}
                     {...menuHover}
                     data-testid="upload-folder"
                     onClick={() => {
                       pickFiles(context.entry.path, 'folder')
-                      setContext(null)
+                      showMenu(false)
                     }}
                   >
                     <LuFolderUp size={13} /> {t('files.uploadFolder')}
@@ -848,12 +865,13 @@ export default function FileManagerView() {
                   containers nest. */}
               {context.entry.category_host && !contextLinked && (
                 <button
+                  role="menuitem"
                   style={menuItem}
                   {...menuHover}
                   data-testid="scaffold-categories"
                   onClick={() => {
                     void scaffold(context.entry.path)
-                    setContext(null)
+                    showMenu(false)
                   }}
                 >
                   <LuLayoutGrid size={13} /> {t('files.scaffoldCategories')}
@@ -872,13 +890,14 @@ export default function FileManagerView() {
                     const Icon = SPLIT_ICONS[edge]
                     return (
                       <button
+                        role="menuitem"
                         key={edge}
                         style={menuItem}
                         {...menuHover}
                         data-testid={`pin-${edge}`}
                         onClick={() => {
                           pinTo(context.entry.path, edge)
-                          setContext(null)
+                          showMenu(false)
                         }}
                       >
                         <Icon size={13} /> {t(`files.pin.${edge}`)}
@@ -910,13 +929,14 @@ export default function FileManagerView() {
                     >
                       {availableKinds(context.entry).map((k) => (
                         <button
+                          role="menuitem"
                           key={k || 'none'}
                           {...menuHover}
                           data-testid={`kind-${k || 'none'}`}
                           style={menuItem}
                           onClick={() => {
                             void toggleMarker(context.entry, { containerKind: k })
-                            setContext(null)
+                            showMenu(false)
                           }}
                         >
                           {k ? t(`files.kind.${k}`) : t('files.kind.none')}
@@ -931,6 +951,7 @@ export default function FileManagerView() {
                   tokens/. */}
                   {(context.entry.accepts_frames_marker || context.entry.frames_container) && (
                     <button
+                      role="menuitem"
                       style={menuItem}
                       {...menuHover}
                       data-testid="toggle-frames"
@@ -938,7 +959,7 @@ export default function FileManagerView() {
                         void toggleMarker(context.entry, {
                           framesContainer: !context.entry.frames_container,
                         })
-                        setContext(null)
+                        showMenu(false)
                       }}
                     >
                       <LuFrame size={13} />{' '}
@@ -949,11 +970,12 @@ export default function FileManagerView() {
                   )}
 
                   <button
+                    role="menuitem"
                     style={menuItem}
                     {...menuHover}
                     onClick={() => {
                       void toggleMarker(context.entry, { nsfw: !context.entry.nsfw })
-                      setContext(null)
+                      showMenu(false)
                     }}
                   >
                     {context.entry.nsfw ? t('files.markSfw') : t('files.markNsfw')}
@@ -973,23 +995,25 @@ export default function FileManagerView() {
           ) : (
             <>
               <button
+                role="menuitem"
                 style={menuItem}
                 {...menuHover}
                 data-testid="move-entry"
                 onClick={() => {
                   setMovingEntries([context.entry])
-                  setContext(null)
+                  showMenu(false)
                 }}
               >
                 <LuFolderInput size={13} /> {t('files.moveTo')}
               </button>
               <button
+                role="menuitem"
                 style={menuItem}
                 {...menuHover}
                 data-testid="rename-entry"
                 onClick={() => {
                   setRenaming(context.entry)
-                  setContext(null)
+                  showMenu(false)
                 }}
               >
                 <LuPencil size={13} /> {t('files.rename')}
@@ -999,12 +1023,13 @@ export default function FileManagerView() {
           {/* Offered on a linked entry too: there the dialog can only forget
               the rows, never delete the files. */}
           <button
+            role="menuitem"
             style={{ ...menuItem, color: 'var(--danger)' }}
             {...menuHover}
             data-testid="delete-entry"
             onClick={() => {
               setDeleting(context.entry)
-              setContext(null)
+              showMenu(false)
             }}
           >
             <LuTrash2 size={13} /> {t('files.delete')}

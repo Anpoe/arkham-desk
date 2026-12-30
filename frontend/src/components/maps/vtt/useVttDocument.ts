@@ -68,12 +68,12 @@ export function normalizeDoc(raw: RawVttDoc | null | undefined): VttDoc {
   }
 }
 
-export default function useVttDocument(initial: RawVttDoc | null | undefined) {
-  const [doc, setDocState] = useState(() => normalizeDoc(initial))
+export function useDocumentHistory<T, R>(initial: R, normalize: (raw: R) => T) {
+  const [doc, setDocState] = useState(() => normalize(initial))
   // Stacks live in refs: they are never rendered, and keeping them out of state
   // avoids re-rendering the canvas on every push.
-  const undoStack = useRef<VttDoc[]>([])
-  const redoStack = useRef<VttDoc[]>([])
+  const undoStack = useRef<T[]>([])
+  const redoStack = useRef<T[]>([])
   // Mirrors `doc` so callbacks can read the current value without depending on
   // it — otherwise every tool handler would be re-created on each edit.
   const docRef = useRef(doc)
@@ -88,7 +88,7 @@ export default function useVttDocument(initial: RawVttDoc | null | undefined) {
   )
 
   const commit = useCallback(
-    (next: VttDoc) => {
+    (next: T) => {
       const prev = docRef.current
       if (next === prev) return
       undoStack.current.push(prev)
@@ -105,7 +105,7 @@ export default function useVttDocument(initial: RawVttDoc | null | undefined) {
 
   /** Apply a mutation described as `prev => next`. */
   const update = useCallback(
-    (fn: (prev: VttDoc) => VttDoc) => {
+    (fn: (prev: T) => T) => {
       commit(fn(docRef.current))
     },
     [commit]
@@ -135,16 +135,27 @@ export default function useVttDocument(initial: RawVttDoc | null | undefined) {
   const markSaved = useCallback(() => setDirty(false), [])
 
   /** Replace the document wholesale — used when the editor (re)loads. */
-  const reset = useCallback((raw: RawVttDoc | null | undefined) => {
-    const next = normalizeDoc(raw)
-    undoStack.current = []
-    redoStack.current = []
-    docRef.current = next
-    setDocState(next)
-    setDirty(false)
-    setDepths({ undo: 0, redo: 0 })
-  }, [])
+  const reset = useCallback(
+    (raw: R) => {
+      const next = normalize(raw)
+      undoStack.current = []
+      redoStack.current = []
+      docRef.current = next
+      setDocState(next)
+      setDirty(false)
+      setDepths({ undo: 0, redo: 0 })
+    },
+    [normalize]
+  )
 
+  return { doc, docRef, update, undo, redo, reset, markSaved, dirty, depths }
+}
+
+export default function useVttDocument(initial: RawVttDoc | null | undefined) {
+  const { doc, docRef, update, undo, redo, reset, markSaved, dirty, depths } = useDocumentHistory(
+    initial,
+    normalizeDoc
+  )
   const counts = useMemo<FeatureCounts>(
     () => ({
       line_of_sight: doc.line_of_sight.length,

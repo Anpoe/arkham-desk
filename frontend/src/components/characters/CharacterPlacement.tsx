@@ -136,18 +136,27 @@ export default function CharacterPlacement({
       {open && (
         <AnchoredPopover
           anchorRef={anchor}
+          className="character-placement-popover"
           width={260}
           label={t('characters.campaign')}
           onClose={() => setOpen(false)}
         >
           <div style={{ maxHeight: '50vh', overflowY: 'auto' }}>
             {!options.length && t('characters.noCampaign')}
+            {!!options.length && (
+              <div style={{ padding: '8px 10px', color: 'var(--text-dim)', fontSize: 13 }}>
+                {t(joined.length ? 'campaignCharacters.placement' : 'campaignCharacters.firstJoin')}
+              </div>
+            )}
             {options.map(({ id, name }) => {
+              const label = options.some(x=>x.id!==id && x.name===name) ? name+' · '+id.slice(-6) : name
               const active = id === character.campaign_id
               const selected = joined.includes(id)
               const toggle = () => {
                 const ids = selected ? joined.filter((cid) => cid !== id) : [...joined, id]
-                void save({ campaign_ids: ids, campaign_id: ids[0] || '' })
+                void save(selected
+                  ? { campaign_ids: ids, campaign_id: ids[0] || '', expected_campaign_ids: joined }
+                  : { join_campaign_id: id })
               }
               return (
                 <div key={id} style={{ display: 'flex', alignItems: 'center' }}>
@@ -155,14 +164,15 @@ export default function CharacterPlacement({
                     type="button"
                     role="checkbox"
                     aria-checked={selected}
-                    aria-label={name}
-                    title={selected ? '退出战役' : '加入战役'}
+                    aria-label={label}
+                    title={t(selected ? 'campaignCharacters.leave' : 'campaignCharacters.join')}
                     className="campaign-placement-option"
                     disabled={busy}
                     onClick={toggle}
                     style={{
                       color: active ? 'var(--gold)' : 'var(--text-dim)',
-                      width: 38,
+                      width: 44,
+                      minHeight: 44,
                       fontSize: 17,
                     }}
                   >
@@ -173,18 +183,19 @@ export default function CharacterPlacement({
                     aria-pressed={active}
                     disabled={busy}
                     className="campaign-placement-option"
-                    title={active ? '活跃战役' : '设为活跃战役，重置 GM 编辑权限'}
+                    title={t(active ? 'campaignCharacters.primary' : 'campaignCharacters.makePrimary')}
                     style={{ flex: 1, textAlign: 'left', overflowWrap: 'anywhere' }}
                     onClick={() => {
                       if (!active)
                         void save({
                           campaign_id: id,
+                          expected_campaign_ids: joined,
                           campaign_ids: selected ? joined : [...joined, id],
                         })
                       setOpen(false)
                     }}
                   >
-                    {name}
+                    {label}
                   </button>
                 </div>
               )

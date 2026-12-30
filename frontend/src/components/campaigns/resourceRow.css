@@ -1,0 +1,75 @@
+.campaign-resource-list {
+  container-type: inline-size;
+}
+
+.campaign-resource {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.campaign-resource-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+
+@container (min-width: 361px) {
+  .campaign-resource-body[data-compact='true'] {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .campaign-resource-body[data-compact='true'] > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .campaign-resource-body[data-compact='true'] > :not(:first-child) {
+    flex-shrink: 0;
+  }
+}
+
+/* Keep the full name readable and give owner actions the entire next line. */
+@container (max-width: 360px) {
+  .campaign-resource {
+    --thumb-size: 24px;
+    --book-width: 24px;
+    --book-height: 32px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .campaign-resource-body {
+    display: contents;
+  }
+
+  .campaign-resource-body > :not(:first-child),
+  .campaign-resource > [role='presentation'] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Stretch the existing link without adding a second tab stop. Let the row
+   own drag gestures, and keep management controls above the link. */
+.campaign-resource[data-open-row] {
+  position: relative;
+  isolation: isolate;
+}
+.campaign-resource[data-open-row] .campaign-resource-body > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+.campaign-resource[data-open-row] :is(button, select, label) {
+  position: relative;
+  z-index: 1;
+}

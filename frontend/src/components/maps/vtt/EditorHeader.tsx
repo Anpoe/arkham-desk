@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { LuArrowLeft } from 'react-icons/lu'
 
 export interface EditorHeaderProps {
+  embedded?: boolean
   title: ReactNode
   subtitle?: ReactNode
   onBack: () => void
@@ -18,6 +19,7 @@ export interface EditorHeaderProps {
  * and only what sits at its right-hand end differs.
  */
 export default function EditorHeader({
+  embedded,
   title,
   subtitle,
   onBack,
@@ -27,6 +29,7 @@ export default function EditorHeader({
 }: EditorHeaderProps) {
   return (
     <div
+      className="vtt-header"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -37,25 +40,30 @@ export default function EditorHeader({
         flexShrink: 0,
       }}
     >
-      <button
-        onClick={onBack}
-        aria-label={backAria || backLabel}
-        style={{
-          background: 'none',
-          border: 'none',
-          color: 'var(--text-dim)',
-          fontSize: 15,
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 5,
-        }}
-      >
-        <LuArrowLeft size={15} aria-hidden="true" /> {backLabel}
-      </button>
-      <div style={{ width: 1, height: 20, background: 'var(--border)' }} />
-      <span style={{ fontSize: 15, fontWeight: 500 }}>{title}</span>
+      {!embedded && (
+        <>
+          <button
+            onClick={onBack}
+            aria-label={backAria || backLabel}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'var(--text-dim)',
+              fontSize: 15,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+            }}
+          >
+            <LuArrowLeft size={15} aria-hidden="true" /> {backLabel}
+          </button>
+          <div style={{ width: 1, height: 20, background: 'var(--border)' }} />
+          <span style={{ fontSize: 15, fontWeight: 500 }}>{title}</span>
+        </>
+      )}
       <span
+        title={typeof subtitle === 'string' ? subtitle : undefined}
         style={{
           fontSize: 13,
           color: 'var(--text-muted)',

@@ -110,6 +110,9 @@ def purge_many_references(
     if not item_type or not record_ids:
         return
 
+    from .protection import protect
+
+    protect(db,model,record_ids)
     if model is GenericMap:
         # Campaigns using a map keep their own copy before its links go, while
         # the file can still be read (issue #578). A map whose file is already

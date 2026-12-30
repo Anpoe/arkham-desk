@@ -52,6 +52,7 @@ describe('SidebarVisibilitySection', () => {
           'characters',
           'maps',
           'gallery',
+          'tables',
           'search',
           'tags',
           'favorites',

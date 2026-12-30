@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { LuSearch, LuBookOpen, LuTrash2, LuTags } from 'react-icons/lu'
 import { campaigns, tags as tagsApi, type Schema } from '../../api'
 import { useUISettings, type UISettings } from '../../context/UISettingsContext'
+import LoadError from '../LoadError'
+import ResourceTypeSelector from './ResourceTypeSelector'
 import Spinner from '../Spinner'
 import ResourceGroup from './ResourceGroup'
 import {
@@ -98,6 +100,8 @@ export default function ResourcePicker({
     (type) => !uiSettings[HIDE_SETTING[type] as keyof UISettings]
   )
   // Resources for the active type tab, as returned by the server.
+  const [readFailed, setReadFailed] = useState(false)
+  const [attempt, retry] = useState(0)
   const [all, setAll] = useState<SearchHit[] | null>(null)
   const [query, setQuery] = useState('')
   // The query actually sent to the server, trailing the input by DEBOUNCE_MS so
@@ -125,14 +129,15 @@ export default function ResourcePicker({
   useEffect(() => {
     let cancelled = false
     setAll(null)
+    setReadFailed(false)
     campaigns
       .searchResources(debouncedQuery, typeFilter, typeFilter === 'book' ? systemId || '' : '')
       .then((rows) => !cancelled && setAll(rows || []))
-      .catch(() => !cancelled && setAll([]))
+      .catch(() => !cancelled && setReadFailed(true))
     return () => {
       cancelled = true
     }
-  }, [systemId, typeFilter, debouncedQuery])
+  }, [systemId, typeFilter, debouncedQuery, attempt])
 
   // Load the tag list once, for the "add by tag" picker.
   useEffect(() => {
@@ -271,23 +276,8 @@ export default function ResourcePicker({
         {t('campaignEditor.resources.intro')}
       </p>
 
-      {/* Type filter: one pressed button at a time, like a segmented control. */}
-      <div
-        role="group"
-        aria-label={t('a11y.campaign.resourceType')}
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}
-      >
-        {types.map((type) => (
-          <button
-            key={type}
-            type="button"
-            onClick={() => setActiveTab(type)}
-            aria-pressed={typeFilter === type}
-            style={typeTab(typeFilter === type)}
-          >
-            {type === 'gallery' ? t('nav.gallery') : t(`campaignEditor.resources.type_${type}`)}
-          </button>
-        ))}
+      <div style={{ marginBottom: 10 }}>
+        <ResourceTypeSelector types={types} value={typeFilter} onChange={setActiveTab} />
       </div>
 
       {/* Search */}
@@ -348,7 +338,9 @@ export default function ResourcePicker({
 
       {/* Folder browser */}
       <div style={browserBox}>
-        {all === null ? (
+        {readFailed ? (
+          <LoadError compact onRetry={() => retry((n) => n + 1)} />
+        ) : all === null ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: 24 }}>
             <Spinner size={18} />
           </div>

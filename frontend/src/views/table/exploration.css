@@ -1,0 +1,238 @@
+.atlas,
+.atlas-edit {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.atlas {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  padding: 6px 12px;
+  margin-block: 10px;
+}
+.atlas button,
+.atlas-edit button,
+.atlas select,
+.atlas-edit :is(select, input) {
+  font: inherit;
+  color: inherit;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 11px;
+  transition:
+    background-color 0.16s var(--ease-out, ease-out),
+    border-color 0.16s var(--ease-out, ease-out),
+    color 0.16s var(--ease-out, ease-out);
+}
+.atlas button,
+.atlas-edit button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.atlas button:disabled,
+.atlas-edit button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (hover: hover) {
+  .atlas button:hover:not(:disabled),
+  .atlas-edit button:hover:not(:disabled) {
+    color: var(--gold);
+    border-color: color-mix(in srgb, var(--gold) 50%, var(--border));
+    background: var(--bg-card-hover, var(--bg-card));
+  }
+}
+.atlas-edit button[aria-pressed='true'],
+.atlas .atlas-toggle {
+  color: var(--gold);
+}
+.atlas .atlas-toggle {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 6px 0;
+  font-weight: 500;
+}
+.atlas-toggle span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  flex: 1;
+  text-align: left;
+}
+.atlas-toggle svg:last-child {
+  transition: transform 0.18s;
+}
+.atlas-toggle[aria-expanded='false'] svg:last-child {
+  transform: rotate(-90deg);
+}
+.atlas-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.2s ease;
+}
+.atlas-fold[inert] {
+  grid-template-rows: 0fr;
+}
+.atlas-fold > div {
+  overflow: hidden;
+  min-width: 0;
+}
+.atlas-stage {
+  position: relative;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--bg-card) 92%, var(--gold) 4%),
+    var(--bg-deep)
+  );
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.atlas-canvas {
+  width: 100%;
+  height: clamp(148px, 28dvh, 320px);
+  display: block;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.atlas-canvas [data-room] {
+  cursor: pointer;
+}
+.atlas-zoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bg-deep) 88%, transparent);
+  border: 1px solid var(--border);
+}
+.atlas-zoom button {
+  color: var(--gold);
+  background: transparent;
+  border-color: transparent;
+  min-height: 30px;
+  padding: 4px 8px;
+}
+.atlas-bar,
+.atlas-edit label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.atlas-bar {
+  margin-block: 8px;
+}
+.atlas-bar select {
+  flex: 1 1 80px;
+}
+.atlas-caption {
+  overflow-wrap: anywhere;
+  padding-bottom: 6px;
+}
+.atlas-edit label input:not([type='checkbox']) {
+  flex: 1;
+  width: 6em;
+}
+.atlas-edit input[type='checkbox'] {
+  min-height: 0;
+  accent-color: var(--gold);
+}
+.atlas-edit .atlas-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 8px;
+}
+.atlas-edit .atlas-fields label {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+}
+.atlas-edit .atlas-fields input {
+  width: 100% !important;
+}
+.atlas-edit [role='alert'] {
+  color: var(--warning);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .atlas button,
+  .atlas select,
+  .atlas-edit :is(button, select) {
+    min-height: 38px;
+  }
+  .atlas-canvas {
+    height: clamp(146px, 23dvh, 204px);
+  }
+  .atlas-bar {
+    gap: 4px;
+  }
+  .atlas-bar select {
+    flex-basis: 33%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas *,
+  .atlas-edit * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-token {
+    transition: transform 0.22s ease-out;
+  }
+  .atlas-canvas [data-room] {
+    animation: atlas-arrive 0.2s ease-out;
+    transition: opacity 0.2s ease;
+  }
+  @keyframes atlas-arrive {
+    from {
+      opacity: 0;
+    }
+  }
+}
+.atlas-edit summary {
+  cursor: pointer;
+  color: var(--gold);
+  padding-block: 9px;
+}
+.atlas-edit details {
+  border-top: 1px solid var(--border);
+}
+.atlas-edit .atlas-bar > select {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: min(100%, 20em);
+}
+.atlas-edit .atlas-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+.atlas-edit .atlas-zoom button {
+  background: #191914de;
+  color: var(--gold);
+}
+@media (max-width: 600px) {
+  .prep.prep-modal:has(.atlas-edit) {
+    padding: 0;
+  }
+  .atlas-edit .atlas-bar > select {
+    flex: 1 1 72px;
+  }
+  .atlas-edit .atlas-bar {
+    gap: 4px;
+  }
+}

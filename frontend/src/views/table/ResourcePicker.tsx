@@ -1,34 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import {
-  LuBookOpen,
-  LuBox,
-  LuCheck,
-  LuFolder,
-  LuImage,
-  LuMap,
-  LuMusic,
-  LuSearch,
-  LuUser,
-  LuX,
-} from 'react-icons/lu'
+import { LuBookOpen, LuCheck, LuFolder, LuSearch, LuX } from 'react-icons/lu'
+import { currentImage } from '../../api/imageVersions'
 import { client, mediaUrl } from '../../api'
 import { useEmbedLibrary } from '../../components/campaigns/useEmbedLibrary'
-import SegmentControl from '../../components/campaigns/SegmentControl'
+import ResourceTypeSelector from '../../components/campaigns/ResourceTypeSelector'
+import { TYPE_ICONS } from '../../components/campaigns/resourcesShared'
 import LazyImg from '../../components/LazyImg'
 import { goldBtn, ghostBtn } from '../../components/characters/characterStyles'
 import useDialogFocus from '../../hooks/useDialogFocus'
 import './resource-picker.css'
 
-const types = [
-  { key: 'book', label: '资料库', Icon: LuBookOpen },
-  { key: 'map', label: '地图', Icon: LuMap },
-  { key: 'gallery', label: '画廊', Icon: LuImage },
-  { key: 'token', label: '棋子', Icon: LuUser },
-  { key: 'audio', label: '音频', Icon: LuMusic },
-  { key: 'model', label: '模型', Icon: LuBox },
-] as const
-type Kind = (typeof types)[number]['key']
+const types = ['book', 'map', 'gallery', 'token', 'audio', 'model'] as const
+type Kind = (typeof types)[number]
 export type Resource = {
   kind: Kind
   id: string
@@ -39,18 +23,23 @@ export type Resource = {
   first?: number
   last?: number
 }
-type Props = { value: Resource[]; onConfirm: (items: Resource[]) => void; onClose: () => void }
+type Props = {
+  initialKind?: Kind
+  value: Resource[]
+  onConfirm: (items: Resource[]) => void
+  onClose: () => void
+}
 const keyOf = (r: Resource) => r.kind + ':' + r.id
 export function resourceThumb(r: Resource): string | undefined {
   if (r.id.startsWith('draft-')) return mediaUrl('/table/media/draft/' + encodeURIComponent(r.id))
-  if (r.thumb?.startsWith('/api/') && !r.thumb.includes('?')) return r.thumb
+  if (r.thumb?.startsWith('/api/') && !r.thumb.includes('?')) return currentImage(r.thumb)
   const id = encodeURIComponent(r.id)
   if (r.kind === 'audio') return mediaUrl('/audio/' + id + '/artwork')
   const segment = r.kind === 'gallery' ? 'maps' : r.kind + 's'
   return mediaUrl('/' + segment + '/' + id + '/thumbnail')
 }
 function Preview({ r }: { r: Resource }) {
-  const Icon = types.find((t) => t.key === r.kind)?.Icon ?? LuBookOpen
+  const Icon = TYPE_ICONS[r.kind]?.Icon ?? LuBookOpen
   const [failed, setFailed] = useState(false)
   return (
     <span className="trp-thumb">
@@ -75,9 +64,43 @@ function invalid(r: Resource) {
       r.last < r.first)
   )
 }
-export default function ResourcePicker({ value, onConfirm, onClose }: Props) {
+export default function ResourcePicker({ value, onConfirm, onClose: dismiss, initialKind }: Props) {
+  const [closing, setClosing] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  function leave(done: () => void) {
+    if (closing) return
+    if (!initialKind || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+      return done()
+    setClosing(true)
+    timer.current = window.setTimeout(done, 160)
+  }
+  const onClose = () => leave(dismiss)
+  const exit = closing ? ' is-closing' : ''
   const [chosen, setChosen] = useState(value)
-  const [kind, setKind] = useState<Kind>('book')
+  // A restored document has excerpt bounds, but no reliable full-book page count.
+  const initial = useRef(value)
+  useEffect(() => {
+    let active = true
+    for (const book of initial.current) {
+      if (book.kind !== 'book' || book.pages || !book.last) continue
+      void client
+        .get('/books/{book_id}', { path: { book_id: book.id } })
+        .then(({ page_count }) => {
+          if (active && page_count)
+            setChosen((items) =>
+              items.map((item) => (item === book ? { ...item, pages: page_count } : item))
+            )
+        })
+        .catch(() => {
+          // Keep the existing excerpt usable while the source is offline.
+        })
+    }
+    return () => {
+      active = false
+    }
+  }, [])
+  const [kind, setKind] = useState<Kind>(initialKind ?? 'book')
   const [query, setQuery] = useState('')
   const [folder, setFolder] = useState('')
   const [limit, setLimit] = useState(72)
@@ -142,7 +165,10 @@ export default function ResourcePicker({ value, onConfirm, onClose }: Props) {
   function range(item: Resource, k: 'first' | 'last', n: number) {
     setChosen((prev) => prev.map((x) => (x === item ? { ...x, [k]: n } : x)))
   }
-  const bad = chosen.some(invalid) && !pending.size
+  const bad =
+    chosen.some(
+      (item) => !(!item.pages && item.last && initial.current.includes(item)) && invalid(item)
+    ) && !pending.size
   const selection = (
     <aside className="trp-basket" data-review={review}>
       <h3>已选素材 · {chosen.length}</h3>
@@ -171,6 +197,8 @@ export default function ResourcePicker({ value, onConfirm, onClose }: Props) {
                   aria-label={item.title + ' 起始页'}
                   type="number"
                   min={1}
+                  disabled={!item.pages}
+                  title={item.pages ? undefined : '未获取全书页数，保留原选页'}
                   max={item.pages}
                   value={item.first ?? ''}
                   onChange={(e) => range(item, 'first', e.target.valueAsNumber || 0)}
@@ -180,11 +208,13 @@ export default function ResourcePicker({ value, onConfirm, onClose }: Props) {
                   aria-label={item.title + ' 结束页'}
                   type="number"
                   min={1}
+                  disabled={!item.pages}
+                  title={item.pages ? undefined : '未获取全书页数，保留原选页'}
                   max={item.pages}
                   value={item.last ?? ''}
                   onChange={(e) => range(item, 'last', e.target.valueAsNumber || 0)}
                 />
-                页 / {item.pages}
+                页{item.pages ? ' / ' + item.pages : ''}
               </div>
             ))}
         </div>
@@ -193,7 +223,7 @@ export default function ResourcePicker({ value, onConfirm, onClose }: Props) {
   )
   return createPortal(
     <div
-      className="trp-overlay"
+      className={'trp-overlay' + (initialKind ? ' grimoire-dialog-scrim' + exit : '')}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -203,7 +233,7 @@ export default function ResourcePicker({ value, onConfirm, onClose }: Props) {
         aria-modal="true"
         aria-labelledby="trp-title"
         ref={dialog}
-        className="trp-dialog fade-in"
+        className={'trp-dialog' + (initialKind ? ' grimoire-dialog-panel' + exit : ' fade-in')}
       >
         <header>
           <h2 id="trp-title">
@@ -216,6 +246,15 @@ export default function ResourcePicker({ value, onConfirm, onClose }: Props) {
         </header>
         <div className="trp-body">
           <div className="trp-main" data-review={review}>
+            <ResourceTypeSelector
+              types={initialKind ? types.filter((t) => t !== 'book') : types}
+              value={kind}
+              onChange={(k) => {
+                setKind(k)
+                setFolder('')
+                setLimit(72)
+              }}
+            />
             <label className="trp-search">
               <LuSearch />
               <input
@@ -231,16 +270,6 @@ export default function ResourcePicker({ value, onConfirm, onClose }: Props) {
                 }}
               />
             </label>
-            <SegmentControl
-              label="素材类型"
-              options={types}
-              value={kind}
-              onChange={(k) => {
-                setKind(k)
-                setFolder('')
-                setLimit(72)
-              }}
-            />
             <select
               value={folder}
               aria-label="文件夹"
@@ -304,7 +333,7 @@ export default function ResourcePicker({ value, onConfirm, onClose }: Props) {
             type="button"
             style={goldBtn}
             disabled={!!pending.size || bad || (!chosen.length && !value.length)}
-            onClick={() => onConfirm(chosen)}
+            onClick={() => leave(() => onConfirm(chosen))}
           >
             确认选择{chosen.length ? ' (' + chosen.length + ')' : ''}
           </button>

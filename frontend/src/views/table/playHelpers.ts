@@ -1,5 +1,5 @@
 import type { Actor, System, State, Session } from './store'
-import { project } from './sheet'
+import { cocChecks, project } from './sheet'
 import type { Schema } from '../../api'
 
 export const uid = () => Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
@@ -32,12 +32,16 @@ export function fromSheet(system: System, c: Schema<'CharacterDetail'>) {
   }
   const { stats, persona, items, sections } = project(c)
   actor.stats = { ...actor.stats, ...stats }
+  if (system === 'coc') {
+    for (const { name, value } of cocChecks(actor, c))
+      if (!Object.hasOwn(actor.stats, name) && name !== '__proto__') actor.stats[name] = value
+  }
   actor.items = items
   actor.persona = persona
   actor.link = { id: c.id, name: c.name, stats: actor.stats, items, persona, sections }
   return actor
 }
-export function roll(
+export function rollResult(
   expr: string,
   random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296
 ) {
@@ -45,20 +49,21 @@ export function roll(
   if (!m || +m[2] < 2 || m[1] === '0' || m[1] === '00')
     throw Error('请输入骰式，例如 1d100 或 2d6+3')
   const dice = Array.from({ length: +m[1] || 1 }, () => 1 + Math.floor(random() * +m[2]))
-  return (
-    expr +
-    '  ·  ' +
-    dice.join(' + ') +
-    (m[3] || '') +
-    ' = ' +
-    dice.reduce((sum, n) => sum + n, Number(m[3] || 0))
-  )
+  return { dice, modifier: m[3] || '', total: dice.reduce((sum, n) => sum + n, Number(m[3] || 0)) }
+}
+export function roll(expr: string, random?: () => number) {
+  const { dice, modifier, total } = rollResult(expr, random)
+  return expr + '  ·  ' + dice.join(' + ') + modifier + ' = ' + total
 }
 export function fork(s: Session, index: number, before: State): Session {
   return {
     ...s,
     id: uid(),
     parentId: s.id,
+    codexHost: undefined,
+    hostEnded: undefined,
+    hostCheck: undefined,
+    hostPending: undefined,
     branchAt: index + 1,
     investigation: undefined,
     title: s.title + ' · 分支 ' + (index + 1),

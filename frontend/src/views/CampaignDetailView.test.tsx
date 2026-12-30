@@ -259,6 +259,13 @@ describe('CampaignDetailView rendering', () => {
     expect(screen.getAllByTestId('member-row')).toHaveLength(2)
   })
 
+  it('opens the personal campaign introduction on entry', async () => {
+    mockUser = { id: 'owner1', role: 'admin', campaign_access: true }
+    mockLoad({ campaign: makeCampaign({ is_gm_campaign: false, description: 'A grand quest' }) })
+    renderView()
+    expect((await screen.findByTestId('wiki-md')).closest('details')).toHaveAttribute('open')
+  })
+
   it('renders the description via WikiMarkdown when present', async () => {
     mockLoad({ campaign: makeCampaign({ description: 'A grand quest' }) })
     renderView()

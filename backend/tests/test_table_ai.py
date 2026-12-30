@@ -131,6 +131,8 @@ def test_parse_transport(monkeypatch):
         body = json.loads(req.content)
         assert "style" not in body["messages"][0]["content"]
         assert t.PREP_GUIDE + t.EXTRACTION + t.BASELINE_OUTPUT in body["messages"][0]["content"]
+        from backend.services.prep_quality import WRITING
+        assert WRITING not in body["messages"][0]["content"]
         content = json.dumps(
             {
                 "entries": [

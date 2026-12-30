@@ -300,10 +300,6 @@
   border-color: var(--gold);
 }
 .folio-meter progress {
-  display: block;
-  accent-color: var(--gold);
-  height: 7px;
-  width: 100%;
   margin-top: 4px;
 }
 @media (max-width: 950px) {

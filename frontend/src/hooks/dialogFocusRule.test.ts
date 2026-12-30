@@ -13,13 +13,11 @@ import { describe, it, expect } from 'vitest'
  * onto the hook and take it off the list (the second test fails until you do).
  */
 const NOT_YET = new Set([
-  'components/AddToCampaignModal.tsx',
   'components/BulkEditModal.tsx',
   'components/DownloadArchiveModal.tsx',
   'components/RescanModal.tsx',
   'components/StatsModal.tsx',
   'components/characters/AllValuesDialog.tsx',
-  'components/characters/ContentBrowser.tsx',
   'components/characters/PackCatalogue.tsx',
   'components/characters/RulesetEntryDialog.tsx',
   'components/characters/SheetCatalogue.tsx',
@@ -29,7 +27,6 @@ const NOT_YET = new Set([
   'components/files/PreviewModal.tsx',
   'components/files/RenameModal.tsx',
   'components/files/ShortcutsOverlay.tsx',
-  'components/library/FilterModal.tsx',
   'components/maps/vtt/SendVttToCampaignDialog.tsx',
   'components/reader/BookmarkDialog.tsx',
   'components/reader/ReaderToolbar.tsx',
@@ -52,7 +49,12 @@ const sources = import.meta.glob<string>(['../**/*.tsx', '!../**/*.test.tsx'], {
 const RENDERS_DIALOG = /(?<!\[)\brole=(?:"dialog"|\{\s*['"]dialog['"]\s*\})/
 
 function rendersDialog(source: string): boolean {
-  return RENDERS_DIALOG.test(source)
+  // Native auto popovers are non-modal. Browser light-dismiss and Tab
+  // traversal must remain available. Never skip a second dialog in the file.
+  const modals = source.replace(/<div\b[^<>]*>/g, (tag) =>
+    /\spopover="auto"/.test(tag) && /\saria-modal="false"/.test(tag) ? '' : tag
+  )
+  return RENDERS_DIALOG.test(modals)
 }
 
 const dialogs = Object.entries(sources)
@@ -85,5 +87,9 @@ describe('every dialog uses useDialogFocus', () => {
     expect(rendersDialog("<div role={'dialog'}>")).toBe(true)
     expect(rendersDialog(`document.querySelector('[role="dialog"]')`)).toBe(false)
     expect(rendersDialog('<div role="dialogue">')).toBe(false)
+    const tray = '<div popover="auto" role="dialog" aria-modal="false">'
+    expect(rendersDialog(tray)).toBe(false)
+    expect(rendersDialog(tray + '<div role="dialog">')).toBe(true)
+    expect(rendersDialog(tray.replace('false', 'true'))).toBe(true)
   })
 })

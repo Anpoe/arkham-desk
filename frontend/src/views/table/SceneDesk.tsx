@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {Clip} from "./SceneResources"
+import { useTranslation } from 'react-i18next'
+import FieldHelp from '../../components/FieldHelp'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   LuArrowRight,
   LuBookOpen,
@@ -23,7 +26,7 @@ import {
   LuRotateCcw,
   LuX,
 } from 'react-icons/lu'
-import { mediaUrl } from '../../api'
+import { assetSrc, splitSceneSections, parseDisclosureRows } from './sceneReading'
 import PrepDialog from './PrepDialog'
 import type { Attachment } from './moduleResources'
 import {
@@ -48,6 +51,7 @@ type Props = {
   openEdit: (e: Entry) => void
   create: (category?: string) => void
   openGraph?: () => void
+  resources?: (id:string)=>void
   onOpenLibrary: () => void
 }
 
@@ -76,52 +80,8 @@ function loadProgress(moduleId: string): RunProgress {
   }
 }
 
-function assetSrc(a: Attachment) {
-  return mediaUrl(
-    a.id.startsWith('draft-')
-      ? '/table/media/draft/' + encodeURIComponent(a.id)
-      : '/maps/' + encodeURIComponent(a.id) + '/file'
-  )
-}
-
-function splitSceneSections(text: string): { label?: string; body: string }[] {
-  const cleaned = text.replace(/(^|\r?\n)【第\s*\d+\s*页】\s*/g, '$1').trim()
-  if (!cleaned) return []
-  const parts = cleaned.split(/\r?\n(?=【[^】\n]{1,32}】)/)
-  return parts
-    .map((part) => {
-      const m = part.match(/^【([^】\n]{1,32})】\s*/)
-      return m ? { label: m[1], body: part.slice(m[0].length).trim() } : { body: part.trim() }
-    })
-    .filter((p) => p.body)
-}
-
-type DisclosureRow =
-  | { kind: 'rule'; grade: string; condition: string; result: string }
-  | { kind: 'text'; raw: string }
-
-function parseDisclosureRows(text: string): DisclosureRow[] {
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((raw) => {
-      const m = raw.match(/^\[([^\]]+)\]\s*(.+?)\s*→\s*(.+)$/)
-      if (m) {
-        return { kind: 'rule', grade: m[1].trim(), condition: m[2].trim(), result: m[3].trim() }
-      }
-      return { kind: 'text', raw }
-    })
-}
-
-export default function SceneDesk({
-  m,
-  edit,
-  inspect,
-  openEdit,
-  create,
-  onOpenLibrary,
-}: Props) {
+export default function SceneDesk({ m, edit, inspect, openEdit, create, onOpenLibrary, resources }: Props) {
+  const { t } = useTranslation()
   const entries = m.entries
   const tree = useMemo(() => buildSceneTree(entries), [entries])
   const overviewEntries = useMemo(() => entries.filter((e) => e.kind === '概览'), [entries])
@@ -288,21 +248,24 @@ export default function SceneDesk({
   }, [bundle, m.assets])
 
   const q = query.trim().toLowerCase()
-  const matchesScene = (s: Entry, locName = '') => {
-    if (!q) return true
-    if (
-      locName.toLowerCase().includes(q) ||
-      s.name.toLowerCase().includes(q) ||
-      s.text.toLowerCase().includes(q)
-    ) {
-      return true
-    }
-    return entries.some(
-      (e) =>
-        e.name.toLowerCase().includes(q) &&
-        (tree.sceneAppearances.get(e.id) ?? []).some((x) => x.id === s.id)
-    )
-  }
+  const matchesScene = useCallback(
+    (s: Entry, locName = '') => {
+      if (!q) return true
+      if (
+        locName.toLowerCase().includes(q) ||
+        s.name.toLowerCase().includes(q) ||
+        s.text.toLowerCase().includes(q)
+      ) {
+        return true
+      }
+      return entries.some(
+        (e) =>
+          e.name.toLowerCase().includes(q) &&
+          (tree.sceneAppearances.get(e.id) ?? []).some((x) => x.id === s.id)
+      )
+    },
+    [q, entries, tree.sceneAppearances]
+  )
 
   const filteredIntro = useMemo(
     () =>
@@ -331,7 +294,7 @@ export default function SceneDesk({
           tree.groups.find((g) => g.scenes.some((x) => x.id === s.id))?.location?.name ?? ''
         return matchesScene(s, locName)
       }),
-    [q, tree.scenes, tree.groups, tree.sceneAppearances, entries]
+    [matchesScene, tree.scenes, tree.groups]
   )
 
   const filteredLocationTree = useMemo(() => {
@@ -341,16 +304,12 @@ export default function SceneDesk({
       const scenes = locHit
         ? node.scenes
         : node.scenes.filter((s) => matchesScene(s, node.location?.name ?? ''))
-      const children = node.children
-        .map((c) => prune(c))
-        .filter((c): c is SceneLocationNode => !!c)
+      const children = node.children.map((c) => prune(c)).filter((c): c is SceneLocationNode => !!c)
       if (!scenes.length && !children.length) return null
       return { ...node, scenes, children }
     }
-    return tree.locationTree
-      .map((n) => prune(n))
-      .filter((n): n is SceneLocationNode => !!n)
-  }, [q, tree.locationTree, tree.sceneAppearances, entries])
+    return tree.locationTree.map((n) => prune(n)).filter((n): n is SceneLocationNode => !!n)
+  }, [q, tree.locationTree, matchesScene])
 
   function toggleLoc(locKey: string) {
     setCollapsedLocs((prev) =>
@@ -573,7 +532,14 @@ export default function SceneDesk({
 
   useEffect(() => {
     function onKeyDown(ev: KeyboardEvent) {
-      if (ev.ctrlKey || ev.metaKey || ev.altKey) return
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented || ev.isComposing) return
+      if (ev.key !== '[' && ev.key !== ']') return
+      if (
+        document.querySelector('[aria-modal="true"]') ||
+        (ev.target instanceof Element &&
+          ev.target.closest('[role="dialog"], [role="menu"], [contenteditable="true"]'))
+      )
+        return
       const tag = (ev.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       if (ev.key === '[' && prevScene) {
@@ -677,9 +643,7 @@ export default function SceneDesk({
           <div
             key={`${sec.label ?? 'body'}-${idx}`}
             className={
-              sec.label && /朗读|场景描述/.test(sec.label)
-                ? 'scene-readaloud'
-                : 'scene-copy-block'
+              sec.label && /朗读|场景描述/.test(sec.label) ? 'scene-readaloud' : 'scene-copy-block'
             }
           >
             {sec.label && <h4>{sec.label}</h4>}
@@ -744,11 +708,7 @@ export default function SceneDesk({
             </div>
             {searchHits.map(({ entry, scenes }) => (
               <div className="scene-hit-card" key={entry.id}>
-                <button
-                  type="button"
-                  className="scene-hit-name"
-                  onClick={() => inspect(entry)}
-                >
+                <button type="button" className="scene-hit-name" onClick={() => inspect(entry)}>
                   <strong>{entry.name}</strong>
                   <small>出现在 {scenes.length} 个场景</small>
                 </button>
@@ -785,9 +745,7 @@ export default function SceneDesk({
             <button
               type="button"
               className="scene-rail-overview-btn"
-              aria-current={
-                overviewEntries.some((e) => e.id === activeKey) ? 'true' : undefined
-              }
+              aria-current={overviewEntries.some((e) => e.id === activeKey) ? 'true' : undefined}
               onClick={() =>
                 overviewEntries.length > 0 ? selectItem(overviewEntries[0].id) : create('概览')
               }
@@ -812,11 +770,7 @@ export default function SceneDesk({
                 </button>
               ))}
               {!filteredIntro.length && !q && (
-                <button
-                  type="button"
-                  className="scene-rail-sub-add"
-                  onClick={() => create('导入')}
-                >
+                <button type="button" className="scene-rail-sub-add" onClick={() => create('导入')}>
                   <LuPlus size={12} />
                   新建导入
                 </button>
@@ -844,7 +798,7 @@ export default function SceneDesk({
         {railMode === 'order' ? (
           <div className="scene-rail-group">
             <div className="scene-rail-loc">
-              <span>场景（长按拖动排序）</span>
+              <span>场景</span>
               <span className="scene-rail-progress">
                 {doneCount}/{tree.scenes.length}
               </span>
@@ -886,11 +840,7 @@ export default function SceneDesk({
                 </button>
               ))}
               {!filteredEndings.length && !q && (
-                <button
-                  type="button"
-                  className="scene-rail-sub-add"
-                  onClick={() => create('结局')}
-                >
+                <button type="button" className="scene-rail-sub-add" onClick={() => create('结局')}>
                   <LuPlus size={12} />
                   新建结局
                 </button>
@@ -930,7 +880,7 @@ export default function SceneDesk({
         )}
       </aside>
 
-      <main className="scene-desk-main">
+      <section className="scene-desk-main">
         {activeKey === '__global__' ? (
           <section className="scene-stage" key="__global__">
             <div className="scene-stage-head">
@@ -965,15 +915,20 @@ export default function SceneDesk({
                     value={newEventName}
                     onChange={(e) => setNewEventName(e.target.value)}
                   />
-                  <input
-                    type="number"
-                    min={1}
-                    aria-label="暗线顺序"
-                    title="填相同顺序号表示同时发生"
-                    placeholder="顺序"
-                    value={newEventOrder}
-                    onChange={(e) => setNewEventOrder(e.target.value)}
-                  />
+                  <div className="scene-order-field">
+                    <input
+                      type="number"
+                      min={1}
+                      aria-label={t('tableRecovery.plotOrder')}
+                      placeholder={t('tableRecovery.order')}
+                      value={newEventOrder}
+                      onChange={(e) => setNewEventOrder(e.target.value)}
+                    />
+                    <FieldHelp
+                      label={t('tableRecovery.plotOrder')}
+                      text={t('tableRecovery.simultaneous')}
+                    />
+                  </div>
                   <input
                     type="text"
                     aria-label="触发时机"
@@ -1087,7 +1042,7 @@ export default function SceneDesk({
                                   className="scene-event-open"
                                   onClick={() => inspect(ev)}
                                 >
-                                  <strong>{ev.name}</strong>
+                                  <strong>{ev.name} <Clip id={ev.id}/></strong>
                                 </button>
                                 <button
                                   type="button"
@@ -1154,7 +1109,7 @@ export default function SceneDesk({
                     onClick={() => inspect(e)}
                   >
                     <div className="scene-entity-card-top">
-                      <strong>{e.name}</strong>
+                      <strong>{e.name} <Clip id={e.id}/></strong>
                       <span className="scene-entity-source">{e.kind}</span>
                     </div>
                     <span>{e.text || '点击查看条目明细'}</span>
@@ -1283,6 +1238,7 @@ export default function SceneDesk({
                   <LuLink2 size={14} />
                   关联条目
                 </button>
+                {resources&&<button type="button" onClick={()=>resources(bundle.scene.id)}><LuLayers/>本幕资源</button>}
                 <button type="button" onClick={() => openEdit(bundle.scene)}>
                   <LuPencilLine size={14} />
                   编辑
@@ -1379,38 +1335,45 @@ export default function SceneDesk({
                     </button>
                   )}
                 </div>
-                {assetAttachOpen && (() => {
-                  const linkedKeys = new Set(sceneAssets.map((a) => `${a.kind}:${a.id}`))
-                  const candidates = (m.assets ?? []).filter(
-                    (a) => !linkedKeys.has(`${a.kind}:${a.id}`)
-                  )
-                  return (
-                    <div className="scene-attach-panel" role="region" aria-label="选择要关联到当前场景的图片">
-                      {candidates.length > 0 ? (
-                        <div className="scene-asset-picker-grid">
-                          {candidates.map((a) => (
-                            <button
-                              type="button"
-                              key={`${a.kind}:${a.id}`}
-                              className="scene-asset-pick-btn"
-                              onClick={() => handleAttachAsset(bundle.scene.id, a)}
-                            >
-                              <img loading="lazy" src={assetSrc(a)} alt={a.title} />
-                              <span>
-                                <strong>{a.title}</strong>
-                                <small>{a.category || (a.kind === 'map' ? '地图' : '图片')}</small>
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      ) : (
-                        <small style={{ color: 'var(--text-dim)' }}>
-                          模组里的图片都已关联到当前场景
-                        </small>
-                      )}
-                    </div>
-                  )
-                })()}
+                {assetAttachOpen &&
+                  (() => {
+                    const linkedKeys = new Set(sceneAssets.map((a) => `${a.kind}:${a.id}`))
+                    const candidates = (m.assets ?? []).filter(
+                      (a) => !linkedKeys.has(`${a.kind}:${a.id}`)
+                    )
+                    return (
+                      <div
+                        className="scene-attach-panel"
+                        role="region"
+                        aria-label="选择要关联到当前场景的图片"
+                      >
+                        {candidates.length > 0 ? (
+                          <div className="scene-asset-picker-grid">
+                            {candidates.map((a) => (
+                              <button
+                                type="button"
+                                key={`${a.kind}:${a.id}`}
+                                className="scene-asset-pick-btn"
+                                onClick={() => handleAttachAsset(bundle.scene.id, a)}
+                              >
+                                <img loading="lazy" src={assetSrc(a)} alt={a.title} />
+                                <span>
+                                  <strong>{a.title}</strong>
+                                  <small>
+                                    {a.category || (a.kind === 'map' ? '地图' : '图片')}
+                                  </small>
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <small style={{ color: 'var(--text-dim)' }}>
+                            模组里的图片都已关联到当前场景
+                          </small>
+                        )}
+                      </div>
+                    )
+                  })()}
                 {sceneAssets.length > 0 && (
                   <div className="scene-media-grid">
                     {sceneAssets.map((a) => (
@@ -1458,14 +1421,17 @@ export default function SceneDesk({
                         <div className="scene-disclosure-row" key={idx}>
                           <span
                             className={
-                              'scene-disclosure-grade' +
-                              (row.grade === '直接' ? '' : ' is-check')
+                              'scene-disclosure-grade' + (row.grade === '直接' ? '' : ' is-check')
                             }
                           >
                             {row.grade}
                           </span>
                           <span className="scene-disclosure-cond">{row.condition}</span>
-                          <LuArrowRight size={12} className="scene-disclosure-arrow" aria-hidden="true" />
+                          <LuArrowRight
+                            size={12}
+                            className="scene-disclosure-arrow"
+                            aria-hidden="true"
+                          />
                           <span className="scene-disclosure-result">{row.result}</span>
                         </div>
                       ) : (
@@ -1492,7 +1458,10 @@ export default function SceneDesk({
                     {sceneGlobalOpen ? <LuChevronDown size={14} /> : <LuChevronRight size={14} />}
                     <span>后台暗线</span>
                     <small className="scene-global-count">
-                      {tree.globalEvents.filter((e) => progress.triggeredEvents.includes(e.id)).length}
+                      {
+                        tree.globalEvents.filter((e) => progress.triggeredEvents.includes(e.id))
+                          .length
+                      }
                       /{tree.globalEvents.length}
                     </small>
                   </button>
@@ -1522,7 +1491,7 @@ export default function SceneDesk({
                             className="scene-global-row-open"
                             onClick={() => inspect(ev)}
                           >
-                            <strong>{ev.name}</strong>
+                            <strong>{ev.name} <Clip id={ev.id}/></strong>
                             {ev.when && <small>{ev.when}</small>}
                           </button>
                           <button
@@ -1546,29 +1515,29 @@ export default function SceneDesk({
               <div className="scene-section-head">
                 <h3>
                   <LuClock size={14} />
-                  场景事件流
+                  {t('tableRecovery.events')}
                 </h3>
                 <div className="scene-stage-actions">
-                  <small>相同顺序号表示同时发生</small>
                   <button
                     type="button"
                     aria-expanded={newEventOpen}
                     onClick={() => {
-                      const maxOrder = Math.max(
-                        0,
-                        ...bundle.eventLanes.map((l) => l.order ?? 0)
-                      )
+                      const maxOrder = Math.max(0, ...bundle.eventLanes.map((l) => l.order ?? 0))
                       if (!newEventOpen) setNewEventOrder(String(maxOrder + 1))
                       setNewEventOpen(!newEventOpen)
                     }}
                   >
                     <LuPlus size={13} />
-                    新建事件
+                    {t('tableRecovery.addEvent')}
                   </button>
                 </div>
               </div>
               {newEventOpen && (
-                <div className="scene-attach-panel" role="region" aria-label="在当前场景新建事件">
+                <div
+                  className="scene-attach-panel"
+                  role="region"
+                  aria-label={t('tableRecovery.eventRegion')}
+                >
                   <div className="scene-event-form-row">
                     <input
                       type="text"
@@ -1577,15 +1546,20 @@ export default function SceneDesk({
                       value={newEventName}
                       onChange={(e) => setNewEventName(e.target.value)}
                     />
-                    <input
-                      type="number"
-                      min={1}
-                      aria-label="事件顺序"
-                      title="填相同顺序号表示同时发生"
-                      placeholder="顺序"
-                      value={newEventOrder}
-                      onChange={(e) => setNewEventOrder(e.target.value)}
-                    />
+                    <div className="scene-order-field">
+                      <input
+                        type="number"
+                        min={1}
+                        aria-label={t('tableRecovery.eventOrder')}
+                        placeholder={t('tableRecovery.order')}
+                        value={newEventOrder}
+                        onChange={(e) => setNewEventOrder(e.target.value)}
+                      />
+                      <FieldHelp
+                        label={t('tableRecovery.eventOrder')}
+                        text={t('tableRecovery.simultaneous')}
+                      />
+                    </div>
                     <input
                       type="text"
                       aria-label="触发时机"
@@ -1699,7 +1673,7 @@ export default function SceneDesk({
                                     className="scene-event-open"
                                     onClick={() => inspect(ev)}
                                   >
-                                    <strong>{ev.name}</strong>
+                                    <strong>{ev.name} <Clip id={ev.id}/></strong>
                                   </button>
                                   <button
                                     type="button"
@@ -1743,7 +1717,7 @@ export default function SceneDesk({
               ) : (
                 !newEventOpen && (
                   <small style={{ color: 'var(--text-dim)' }}>
-                    当前场景还没有事件，点击右上角「新建事件」即可添加
+                    {t('tableRecovery.emptyEvent')}
                   </small>
                 )
               )}
@@ -1789,7 +1763,9 @@ export default function SceneDesk({
                         return (
                           <div
                             key={item.id}
-                            className={'scene-entity-card scene-entity-wrap' + (hit ? ' is-match' : '')}
+                            className={
+                              'scene-entity-card scene-entity-wrap' + (hit ? ' is-match' : '')
+                            }
                           >
                             <button
                               type="button"
@@ -1797,7 +1773,7 @@ export default function SceneDesk({
                               onClick={() => inspect(item)}
                             >
                               <div className="scene-entity-card-top">
-                                <strong>{item.name}</strong>
+                                <strong>{item.name} <Clip id={item.id}/></strong>
                                 {layer !== 'scene' && via && (
                                   <span className="scene-entity-source">
                                     {layer === 'event' ? `事件·${via}` : `地点·${via}`}
@@ -1813,7 +1789,9 @@ export default function SceneDesk({
                               className="scene-hover-remove scene-floating-x"
                               aria-label={`移出${item.name}`}
                               title={removeTitle}
-                              onClick={() => handleUnlinkFromSource(removeSourceId, item.id, item.name)}
+                              onClick={() =>
+                                handleUnlinkFromSource(removeSourceId, item.id, item.name)
+                              }
                             >
                               <LuX size={12} />
                             </button>
@@ -1941,7 +1919,7 @@ export default function SceneDesk({
             </div>
           </div>
         )}
-      </main>
+      </section>
 
       {lightbox && (
         <PrepDialog title={lightbox.title} width={960} close={() => setLightbox(null)}>

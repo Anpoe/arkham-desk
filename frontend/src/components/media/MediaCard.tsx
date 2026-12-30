@@ -141,7 +141,9 @@ export default function MediaCard({
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 16,
+          minWidth: 0,
+          gap: isAudio ? '6px 12px' : 'clamp(8px, 2.5vw, 16px)',
+          flexWrap: isAudio ? 'wrap' : undefined,
           padding: '10px 14px',
           background: selected || isActiveTrack ? 'var(--bg-card-hover)' : 'var(--bg-card)',
           border:
@@ -202,13 +204,11 @@ export default function MediaCard({
             />
           )}
         </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ flex: 1, minWidth: isAudio ? 112 : 0 }}>
           <div
             style={{
               fontSize: 15,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
+              overflowWrap: 'anywhere',
               color: isActiveTrack ? 'var(--gold)' : undefined,
               fontWeight: isActiveTrack ? 600 : undefined,
             }}
@@ -259,6 +259,7 @@ export default function MediaCard({
               display: 'flex',
               alignItems: 'center',
               gap: 4,
+              marginLeft: 'auto',
               flexShrink: 0,
               position: 'relative',
             }}
@@ -282,14 +283,14 @@ export default function MediaCard({
                 id={item.id}
                 item={item}
                 name={String(label)}
-                style={{ position: 'static', background: 'transparent', width: 28, height: 28 }}
+                style={{ position: 'static', background: 'transparent', width: 32, height: 32 }}
               />
             )}
             <FavoriteButton
               type={config.type}
               id={item.id}
               name={String(label)}
-              style={{ position: 'static', background: 'transparent', width: 28, height: 28 }}
+              style={{ position: 'static', background: 'transparent', width: 32, height: 32 }}
             />
             {config.type !== 'model' && (
               <MediaActions
@@ -307,8 +308,10 @@ export default function MediaCard({
     )
   }
 
-  const thumbStyle =
-    config.thumb.kind === 'square'
+  const natural = config.type === 'map' && hasThumbnail
+  const thumbStyle = natural
+    ? { width: '100%', minHeight: 64 }
+    : config.thumb.kind === 'square'
       ? { width: '100%', aspectRatio: '1/1' }
       : { width: '100%', height: config.thumb.height }
 
@@ -342,11 +345,12 @@ export default function MediaCard({
           item={item}
           name={String(label)}
           cardHovered={hovered}
+          style={{ width: 32, height: 32, right: 44 }}
         />
       )}
       {!bulkMode && (
         <FavoriteButton
-          style={config.type === 'model' ? undefined : { right: 40 }}
+          style={{ width: 32, height: 32, right: config.type === 'model' ? 6 : 44 }}
           type={config.type}
           id={item.id}
           name={String(label)}
@@ -402,7 +406,11 @@ export default function MediaCard({
           <LazyImg
             src={mediaUrl(config.thumbnailUrl(item.id), revision ? { revision } : undefined)}
             alt=""
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            style={
+              natural
+                ? { width: '100%', height: 'auto' }
+                : { width: '100%', height: '100%', objectFit: 'cover' }
+            }
           />
         ) : (
           <PlaceholderIcon

@@ -2,7 +2,7 @@ import { useRef, useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { LuDices, LuPalette, LuArrowLeft, LuUndo2, LuX } from 'react-icons/lu'
 import { goldBtn } from '../../components/characters/characterStyles'
-import type { System } from './store'
+import type { HostCheck, System } from './store'
 import { throwDice, type Check, type Die } from './tableDice'
 import Preview from './DiePreview'
 import PhysicsCast from './PhysicsCast'
@@ -29,7 +29,15 @@ export default function DiceTray({
   busy,
   record,
   onOpen,
+  requested,
+  rollerName,
+  onCheck,
+  onDecline,
 }: {
+  onDecline?: () => void
+  requested?: HostCheck
+  rollerName?: string
+  onCheck?: (text: string, dice: number[]) => void
   system: System
   checks: { id: string; name: string; value: number }[]
   busy: boolean
@@ -89,7 +97,7 @@ export default function DiceTray({
       el.removeEventListener('toggle', place)
       el.removeEventListener('beforetoggle', opening)
     }
-  }, [])
+  }, [onOpen])
   const chosen = free && pool.length ? pool : [main]
   const sizes = free ? [main, ...[4, 6, 8, 10, 12, 20, 100].filter((n) => n !== main)] : [main]
   const label = free
@@ -102,6 +110,42 @@ export default function DiceTray({
   const id = 'pt-dice-tray'
   return (
     <>
+      {requested && onCheck && (
+        <div className="pt-row pt-host-check">
+          <button
+            style={goldBtn}
+            disabled={busy || !!cast.length}
+            title={requested.modifier !== undefined
+              ? `D20 · 调整值 ${requested.modifier} · ${requested.mode === '攻击' ? 'AC' : 'DC'} ${requested.target}`
+              : `目标 ${Math.floor(requested.target / requested.difficulty)} · D100`}
+            onClick={() => {
+              const result = throwDice(
+                requested.modifier !== undefined ? [20] : [100],
+                requested.modifier !== undefined ? (requested.mode ?? '属性检定') : '技能检定',
+                requested.target,
+                requested.modifier ?? 0,
+                requested.edge ?? 0,
+                requested.difficulty
+              )
+              onCheck(`${requested.skill} · ${result.text}`, result.dice.map((die) => die.value))
+              setCast(result.dice)
+            }}
+          >
+            <LuDices />
+            {rollerName && rollerName + " · "}
+            {!!requested.edge &&
+              (requested.modifier !== undefined
+                ? requested.edge > 0 ? '优势 · ' : '劣势 · '
+                : (requested.edge > 0 ? '奖励' : '惩罚') + Math.abs(requested.edge) + ' · ')}
+            {requested.modifier !== undefined
+              ? `${requested.mode ? requested.mode + ' · ' : ''}${requested.skill} ${requested.modifier >= 0 ? '+' : ''}${requested.modifier} · ${requested.mode === '攻击' ? 'AC' : 'DC'} ${requested.target}`
+              : `${{ 1: '普通', 2: '困难', 5: '极难' }[requested.difficulty]} · ${requested.skill} ${Math.floor(requested.target / requested.difficulty)}`}
+          </button>
+          <button disabled={busy} onClick={onDecline}>
+            放弃检定
+          </button>
+        </div>
+      )}
       <button ref={anchor} disabled={busy || !!cast.length} popoverTarget={id}>
         <LuDices />
         骰子
@@ -113,6 +157,7 @@ export default function DiceTray({
           className="pt-root pt-card pt-dice"
           popover="auto"
           role="dialog"
+          aria-modal="false"
           aria-label="选择骰子"
           onKeyDown={(e) => e.stopPropagation()}
         >

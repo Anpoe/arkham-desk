@@ -1,3 +1,6 @@
+import { useContext } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ActorContext } from '../../components/gmScreen/ActorLinks'
 import { useEffect, useState } from 'react'
 import Link from '../../components/ResourceLink'
 import { characters } from '../../api'
@@ -24,6 +27,8 @@ export function stripHoistedMonsterMeta(text: string): string {
 }
 
 export function NpcData({ m, e }: Props) {
+  const ref = useContext(ActorContext)
+  const { t } = useTranslation()
   const id = e.useCard ? e.characterId : undefined
   const [data, set] = useState<{ id: string; text?: string; error?: boolean }>()
   useEffect(() => {
@@ -53,15 +58,22 @@ export function NpcData({ m, e }: Props) {
       ? data?.text || '角色卡未填写数值'
       : '读取中…'
     : standard(m, e)
-  const value = !e.useCard && m.system === 'dnd' && e.kind === '怪物' && rawValue
-    ? withFallbackMeta(rawValue, e.text ?? '')
-    : rawValue
+  const value =
+    !e.useCard && m.system === 'dnd' && e.kind === '怪物' && rawValue
+      ? withFallbackMeta(rawValue, e.text ?? '')
+      : rawValue
   if (!value) return null
   return (
     <div className="fade-in" key={id ?? 'standard'}>
       <div className="record-heading">
         {id ? (
-          <Link to={'/characters/' + encodeURIComponent(id)}>查看角色卡</Link>
+          ref ? (
+            <button className="enc-trigger" type="button" onClick={() => ref.sheet(id)}>
+              {t('desk.viewCard')}
+            </button>
+          ) : (
+            <Link to={'/characters/' + encodeURIComponent(id)}>查看角色卡</Link>
+          )
         ) : (
           e.templateName || '属性与能力'
         )}

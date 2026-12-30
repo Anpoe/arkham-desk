@@ -12,6 +12,7 @@ import VirtualGrid from './VirtualGrid'
 import type { VirtualGridHandle } from './VirtualGridRows'
 import BulkActionBar from '../BulkActionBar'
 import LoadMoreSentinel from '../LoadMoreSentinel'
+import LoadError from '../LoadError'
 import Spinner from '../Spinner'
 import BulkToggleButton from '../BulkToggleButton'
 import { LuEllipsis } from 'react-icons/lu'
@@ -500,6 +501,8 @@ export default function GalleryLayout({
             key={gallery.grouped ? 'folders' : gallery.list ? 'list' : 'gallery'}
             className="fade-in"
           >
+            {gallery.readFailed && <LoadError compact onRetry={gallery.retryList} />}
+            {gallery.retryTree && <LoadError compact onRetry={gallery.retryTree} />}
             {gallery.grouped ? (
               <>
                 {gallery.ownFolder && renderGroup(gallery.ownFolder, 2, true)}
@@ -562,6 +565,7 @@ export default function GalleryLayout({
                       </div>
                     )}
                     <VirtualGrid
+                      masonry={config.type === 'map'}
                       items={flatItems}
                       minColumn={size}
                       gap={gallery.list ? 8 : config.gridGap}
@@ -591,7 +595,7 @@ export default function GalleryLayout({
                       </div>
                     )}
                     <LoadMoreSentinel
-                      active={gallery.flatHasMore && !gallery.flatLoading}
+                      active={gallery.flatHasMore && !gallery.flatLoading && !gallery.readFailed}
                       count={gallery.flatItems.length}
                       onVisible={gallery.loadMoreFlat}
                     />
@@ -611,7 +615,7 @@ export default function GalleryLayout({
               )
             )}
 
-            {gallery.noItems && (
+            {!gallery.readFailed && gallery.noItems && (
               <div style={{ textAlign: 'center', padding: 60, color: 'var(--text-muted)' }}>
                 <Icon size={48} style={{ marginBottom: 16, opacity: 0.3 }} />
                 <p>

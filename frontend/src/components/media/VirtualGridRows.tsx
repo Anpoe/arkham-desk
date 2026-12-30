@@ -40,6 +40,7 @@ export interface VirtualGridProps<T> {
   gap?: number
   /** One item per row (no tiling); `minColumn` is then unused. */
   list?: boolean
+  masonry?: boolean
   /** Where `items` starts in the whole list, when it was opened part-way. */
   indexOffset?: number
   /** The whole list's length, when more of it exists than `items`. */
@@ -69,6 +70,7 @@ export default function VirtualGridRows<T>({
   minColumn,
   gap = 16,
   list = false,
+  masonry = false,
   indexOffset = 0,
   setSize,
   onFirstVisible,
@@ -94,11 +96,21 @@ export default function VirtualGridRows<T>({
     // lifetime; listed so the rule can see that, not because it ever changes.
   }, [containerRef])
 
-  const columns = list ? 1 : columnsFor(width, minColumn, gap)
+  const waterfall = masonry && !list
+  // In masonry mode each measured item has its own virtual row and lane.
+  // Keep two previews on narrow screens at the default size. Respect enlarged cards.
+  const track =
+    width <= 440 && minColumn <= 200
+      ? Math.min(minColumn, Math.max(132, (width - gap) / 2))
+      : minColumn
+  const lanes = waterfall ? columnsFor(width, track, gap) : 1
+  const columns = list || waterfall ? 1 : columnsFor(width, minColumn, gap)
   const rowCount = Math.ceil(items.length / columns)
 
   const virtualizer = useVirtualizer({
     count: rowCount,
+    lanes,
+    laneAssignmentMode: waterfall ? 'measured' : 'estimate',
     getScrollElement: () => scrollEl,
     // The virtualizer attaches to the scroll element on its first update and
     // immediately re-applies the offset it believes it is at. That offset
@@ -123,7 +135,7 @@ export default function VirtualGridRows<T>({
   // heights no longer describe the rows they were taken from.
   useEffect(() => {
     virtualizer.measure()
-  }, [columns, virtualizer])
+  }, [columns, lanes, virtualizer])
 
   const rows = virtualizer.getVirtualItems()
 
@@ -169,8 +181,8 @@ export default function VirtualGridRows<T>({
             style={{
               position: 'absolute',
               top: 0,
-              left: 0,
-              width: '100%',
+              left: waterfall ? `calc((100% + ${gap}px) * ${row.lane} / ${lanes})` : 0,
+              width: waterfall ? `calc((100% + ${gap}px) / ${lanes} - ${gap}px)` : '100%',
               // Rows are positioned from the top of the scroller, so the
               // container's own offset within it comes back out here.
               transform: `translateY(${row.start - virtualizer.options.scrollMargin}px)`,

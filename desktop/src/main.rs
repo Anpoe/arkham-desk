@@ -25,6 +25,18 @@ impl Panel {
         writeln!(pipe, "{}", action).map_err(|_| "管理进程已退出，请重新打开 ARKHAM".into())
     }
 }
+fn play_request(args: impl Iterator<Item = String>) -> Option<String> {
+    args.filter_map(|arg| arg.strip_prefix("--play:").map(str::to_owned))
+        .find(|s| {
+            s.split_once(':').is_some_and(|(intent, title)| {
+                matches!(intent, "resume" | "new")
+                    && (2..=1024).contains(&title.len())
+                    && title.len() % 2 == 0
+                    && title.bytes().all(|b| b.is_ascii_hexdigit())
+            })
+        })
+        .map(|s| format!("play:{s}"))
+}
 fn show(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
@@ -113,7 +125,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         child: Mutex::new(child),
         status: Mutex::new(json!({"phase":"starting","tray":true})),
     });
-    if std::env::args().any(|v| v == "--open") {
+    if let Some(request) = play_request(std::env::args()) {
+        let _ = app.state::<Panel>().send(&request);
+    } else if std::env::args().any(|v| v == "--open") {
         let _ = app.state::<Panel>().send("open");
     }
     let handle = app.handle().clone();
@@ -188,7 +202,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                 ..
             } = e
             {
-                let _ = tray.app_handle().state::<Panel>().send("open");
+                show(tray.app_handle());
             }
             #[cfg(target_os = "macos")]
             if let TrayIconEvent::Click {
@@ -212,6 +226,10 @@ fn main() {
             if args.iter().any(|v| v == "--stop") {
                 if let Some(panel) = app.try_state::<Panel>() {
                     let _ = panel.send("stop");
+                }
+            } else if let Some(request) = play_request(args.iter().cloned()) {
+                if let Some(panel) = app.try_state::<Panel>() {
+                    let _ = panel.send(&request);
                 }
             } else if args.iter().any(|v| v == "--open") {
                 if let Some(panel) = app.try_state::<Panel>() {

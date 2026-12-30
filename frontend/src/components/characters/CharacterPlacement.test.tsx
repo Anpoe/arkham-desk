@@ -48,6 +48,7 @@ describe('CharacterPlacement', () => {
     expect(mockUpdate).toHaveBeenCalledWith('c1', {
       campaign_id: 'personal',
       campaign_ids: ['personal'],
+      expected_campaign_ids: [],
     })
     await waitFor(() =>
       expect(onChanged).toHaveBeenCalledWith(expect.objectContaining({ campaign_id: 'personal' }))
@@ -60,7 +61,7 @@ describe('CharacterPlacement', () => {
     await userEvent.click(screen.getByLabelText('Campaign'))
     await screen.findByRole('checkbox', { name: 'Strahd' })
     await userEvent.click(screen.getByRole('checkbox', { name: 'Strahd' }))
-    expect(mockUpdate).toHaveBeenCalledWith('c1', { campaign_id: '', campaign_ids: [] })
+    expect(mockUpdate).toHaveBeenCalledWith('c1', { campaign_id: '', campaign_ids: [], expected_campaign_ids: ['joined'] })
   })
 
   it('keeps the current campaign selectable when the list leaves it out', async () => {
@@ -80,8 +81,7 @@ describe('CharacterPlacement', () => {
     await userEvent.click(screen.getByLabelText('Campaign'))
     await userEvent.click(await screen.findByRole('checkbox', { name: 'My Notes' }))
     expect(mockUpdate).toHaveBeenCalledWith('c1', {
-      campaign_id: 'joined',
-      campaign_ids: ['joined', 'personal'],
+      join_campaign_id: 'personal',
     })
   })
 

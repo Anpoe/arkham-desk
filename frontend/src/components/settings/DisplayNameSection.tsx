@@ -3,14 +3,18 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCircleCheck } from 'react-icons/lu'
 import api from '../../api'
+import FieldHelp from '../FieldHelp'
 import Spinner from '../Spinner'
 import { useAuth } from '../../context/AuthContext'
 import SavedAnnouncement from './SavedAnnouncement'
+import { useUnsavedChanges } from './settingsDirty'
 
 export default function DisplayNameSection() {
   const { t } = useTranslation()
   const { user, refreshUser } = useAuth()!
   const [value, setValue] = useState(user?.display_name ?? '')
+  const [savedName, setSavedName] = useState(value)
+  useUnsavedChanges('display-name', value !== savedName)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const errorId = useId()
@@ -22,6 +26,8 @@ export default function DisplayNameSection() {
     setSaving(true)
     try {
       await api.patch('/users/me/preferences', { display_name: value.trim() })
+      setSavedName(value.trim())
+      setValue((current) => (current === value ? value.trim() : current))
       await refreshUser()
       setSaved(true)
       setTimeout(() => setSaved(false), 2500)
@@ -36,9 +42,6 @@ export default function DisplayNameSection() {
   // field's own label names it. The saved tick moves next to the field label.
   return (
     <div>
-      <p style={{ fontSize: 14, color: 'var(--text-dim)', marginBottom: 14, lineHeight: 1.6 }}>
-        {t('userSettings.displayName.description')}
-      </p>
       <form
         onSubmit={(e) => void handleSubmit(e)}
         style={{
@@ -50,22 +53,27 @@ export default function DisplayNameSection() {
         }}
       >
         <div style={{ flex: 1, minWidth: 180 }}>
-          <label
-            htmlFor="display-name"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              fontSize: 13,
-              color: 'var(--text-dim)',
-              marginBottom: 5,
-            }}
-          >
-            {t('userSettings.displayName.label')}
-            {saved && <LuCircleCheck size={14} style={{ color: 'var(--green)' }} />}
-          </label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
+            <label
+              htmlFor="display-name-input"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                fontSize: 13,
+                color: 'var(--text-dim)',
+              }}
+            >
+              {t('userSettings.displayName.label')}
+              {saved && <LuCircleCheck size={14} style={{ color: 'var(--green)' }} />}
+            </label>
+            <FieldHelp
+              label={t('userSettings.displayName.title')}
+              text={t('userSettings.displayName.description')}
+            />
+          </div>
           <input
-            id="display-name"
+            id="display-name-input"
             name="display_name"
             autoComplete="nickname"
             aria-invalid={error ? true : undefined}
@@ -74,13 +82,20 @@ export default function DisplayNameSection() {
             onChange={(e) => setValue(e.target.value)}
             placeholder={user?.username}
             maxLength={100}
-            style={{ width: '100%', fontSize: 14, padding: '8px 12px', boxSizing: 'border-box' }}
+            style={{
+              width: '100%',
+              minHeight: 38,
+              fontSize: 14,
+              padding: '8px 12px',
+              boxSizing: 'border-box',
+            }}
           />
         </div>
         <button
           type="submit"
           disabled={saving}
           style={{
+            minHeight: 38,
             padding: '8px 18px',
             borderRadius: 6,
             fontSize: 14,

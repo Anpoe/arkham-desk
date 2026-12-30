@@ -15,6 +15,7 @@ read by ``services/gm_screen/boards.py``, which knows only the built-in panel
 kinds.
 """
 from typing import Optional
+from ...models.hosting import HostState, HostSession
 
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -68,9 +69,33 @@ def _rows(db: Session, campaign_id: str) -> list[GmScreenPanel]:
     )
 
 
-def _serialize(row: GmScreenPanel) -> dict:
+def _epoch(db, cid, lock=False):
+    # SQLite ignores FOR UPDATE. Acquire its writer lock before reading the
+    # session boundary. On PostgreSQL this locks only this campaign's host.
+    q = db.query(HostState).filter_by(campaign_id=cid)
+    if lock:
+        q.update({HostState.revision: HostState.revision}, synchronize_session=False)
+    if q.first() is None:
+        return None
+    last = db.query(HostSession).filter_by(campaign_id=cid).order_by(HostSession.number.desc()).first()
+    return "new" if last is None else last.id + ("-ended" if last.ended else "-live")
+
+
+def _version(row, epoch):
+    return f"{epoch}/{row.updated_at.isoformat() if row.updated_at else '-'}" if epoch else None
+
+
+def _conflict():
+    raise HTTPException(409, "Panel or session changed. Review the latest values before retrying.")
+
+
+def _serialize(row: GmScreenPanel, epoch=None) -> dict:
     return {
         "id": row.id,
+        "version": _version(row, epoch),
+        "reset_scopes": [scope for scope in ("scene", "session", "rest")
+                         if (value := p.reset_state(row.kind, row.config or {}, row.state or {}, scope))
+                         is not None and value != row.state] if epoch else None,
         "kind": row.kind,
         "title": row.title or "",
         "x": row.x,
@@ -84,7 +109,8 @@ def _serialize(row: GmScreenPanel) -> dict:
 
 
 def _board(db: Session, campaign_id: str) -> dict:
-    return {"panels": [_serialize(row) for row in _rows(db, campaign_id)]}
+    epoch = _epoch(db, campaign_id)
+    return {"panels": [_serialize(row, epoch) for row in _rows(db, campaign_id)]}
 
 
 def _panel_or_404(db: Session, campaign_id: str, panel_id: str) -> GmScreenPanel:
@@ -198,9 +224,11 @@ def create_gm_panel(
         **cell,
     )
     db.add(row)
-    db.commit()
+    db.flush()
     db.refresh(row)
-    return _serialize(row)
+    result = _serialize(row, _epoch(db, campaign_id))
+    db.commit()
+    return result
 
 
 def update_gm_panel(
@@ -216,7 +244,10 @@ def update_gm_panel(
     brings its value down with it.
     """
     _gm_campaign(db, campaign_id, current_user, write=True)
+    epoch = _epoch(db, campaign_id, lock=True)
     row = _panel_or_404(db, campaign_id, panel_id)
+    if epoch and data.expected != _version(row, epoch):
+        _conflict()
     if data.title is not None:
         row.title = p.clean_title(data.title)
     if any(value is not None for value in (data.x, data.y, data.w, data.h)):
@@ -238,9 +269,11 @@ def update_gm_panel(
         # Reassigned rather than mutated: SQLAlchemy does not see in-place
         # edits to a JSON column.
         row.state = p.clean_state(row.kind, source, config)
-    db.commit()
+    db.flush()
     db.refresh(row)
-    return _serialize(row)
+    result = _serialize(row, _epoch(db, campaign_id))
+    db.commit()
+    return result
 
 
 def delete_gm_panel(
@@ -275,6 +308,9 @@ def update_gm_layout(
         if row is None:
             continue
         _move(row, cell.x, cell.y, cell.w, cell.h)
+        # A move has no bearing on the contents. Preserve the database value
+        # without writing a stale timestamp back over another device's update.
+        row.updated_at = GmScreenPanel.updated_at
     db.commit()
     return _board(db, campaign_id)
 
@@ -290,7 +326,11 @@ def reset_gm_screen(
     Ending a session clears what clears with a scene too.
     """
     _gm_campaign(db, campaign_id, current_user, write=True)
-    for row in _rows(db, campaign_id):
+    epoch = _epoch(db, campaign_id, lock=True)
+    rows = _rows(db, campaign_id)
+    if epoch and data.expected != {r.id: _version(r, epoch) for r in rows}:
+        _conflict()
+    for row in rows:
         config = row.config if isinstance(row.config, dict) else {}
         state = row.state if isinstance(row.state, dict) else {}
         cleared = p.reset_state(row.kind, config, state, data.scope)

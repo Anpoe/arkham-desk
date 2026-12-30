@@ -205,3 +205,55 @@ it('reads expansion progression from tables and level headings and uses the corr
     family: 'EI',
   })
 })
+
+it('formats granted features and spells and keeps credits inside the entry', async () => {
+  const terms = vi.spyOn(content, 'terms').mockResolvedValue({
+    types: {},
+    terms: [['引导神力', 'feature', 'channel', {}]],
+  })
+  const guide = (level: number) => {
+    const data = {
+      level,
+      klass: { _inline: true, name: '圣武士' },
+      features: level === 3 ? [{ _ref: 'oath' }] : [],
+      spells: level === 3 ? [{ _ref: 'bane' }] : [],
+    }
+    return (
+      <UpgradeGuide
+        document={{ id: 'dnd-5e-2014', fields: { level: { type: 'number' } } }}
+        saved={data}
+        data={data}
+        entries={{
+          oath: {
+            name: '复仇之誓',
+            level: 3,
+            description: '引导神力\n出处　玩家手册\n翻译　不全书',
+          },
+          bane: { name: '灾祸术', description: '**豁免**' },
+        }}
+        storageKey="upgrade-format"
+        busy={false}
+        blocked={false}
+      />
+    )
+  }
+  try {
+    const view = render(guide(2))
+    view.rerender(guide(3))
+    fireEvent.click(screen.getByText('复仇之誓'))
+    expect(await screen.findByRole('button', { name: '引导神力' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog'
+    )
+    expect(terms).toHaveBeenCalledWith('dnd-5e-2014')
+    const credits = screen.getByText('出处')
+    expect(credits.closest('details')).not.toHaveAttribute('open')
+    fireEvent.click(credits)
+    expect(screen.getByText('翻译 不全书')).toBeVisible()
+    fireEvent.click(screen.getByText('灾祸术'))
+    expect(await screen.findByText('豁免', { selector: 'strong' })).toBeVisible()
+  } finally {
+    terms.mockRestore()
+    localStorage.removeItem('upgrade-format')
+  }
+})

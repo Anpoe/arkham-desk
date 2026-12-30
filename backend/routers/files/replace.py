@@ -66,6 +66,10 @@ def replace_file(
     claimed: list[str] = []
 
     def claim(record_type: str, record_id: str) -> None:
+        from ...services.library_fs.protection import protect
+
+        if record_type in ("book", "map"):
+            protect(db,Book if record_type=="book" else GenericMap,[record_id])
         if record_type != "book":
             return
         # With no job running, a claim still held was left by one that died.

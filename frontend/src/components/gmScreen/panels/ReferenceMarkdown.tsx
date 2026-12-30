@@ -1,2 +1,4 @@
-// A reference section's Markdown: the shared text-only renderer.
-export { default } from '../../TextMarkdown'
+import TextMarkdown from '../../TextMarkdown'
+export default function ReferenceMarkdown({ text }: { text: string }) {
+  return <TextMarkdown text={text} panelHeadings />
+}

@@ -127,6 +127,7 @@ export default function CharacterDetailView() {
     if (!mobile || !expanded) return
     const dismiss = (event: Event) => {
       const target = event.target as Node
+      if (target instanceof Element && target.closest('.character-placement-popover')) return
       if (!menu.current?.contains(target) && !moreButton.current?.contains(target)) {
         setExpanded(false)
       }

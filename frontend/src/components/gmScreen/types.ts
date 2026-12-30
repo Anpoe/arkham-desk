@@ -91,6 +91,15 @@ export interface Side {
 export interface Combatant {
   id: string
   name: string
+  hp?: number | null
+  temp_hp?: number
+  max_hp?: number
+  ac?: number
+  modifier?: number
+  origin?: string
+  speed?: string
+  reference?: string
+  conditions?: string
   score: number | null
   side: string
   acted: boolean
@@ -103,6 +112,8 @@ export interface InitiativeConfig {
   resets: ResetScope
 }
 export interface InitiativeState {
+  paused?: boolean
+  finished?: boolean
   round: number
   turn: number
   side: string
@@ -167,6 +178,8 @@ export function initiativeState(
   config: InitiativeConfig
 ): InitiativeState {
   return {
+    ...(state.paused ? { paused: true } : {}),
+    ...(state.finished ? { finished: true } : {}),
     round: num(state.round, 1),
     turn: num(state.turn, 0),
     side: typeof state.side === 'string' ? state.side : config.sides[0].key,

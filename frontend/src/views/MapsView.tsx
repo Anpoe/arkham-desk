@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LuPencilRuler } from 'react-icons/lu'
+import LoadError from '../components/LoadError'
 import Spinner from '../components/Spinner'
 import DownloadArchiveModal, {
   type DownloadArchiveModalProps,
@@ -32,6 +33,7 @@ export default function MapsView({
   const [showAddToCampaign, setShowAddToCampaign] = useState(false)
   const [showBulkEdit, setShowBulkEdit] = useState(false)
 
+  if (!gallery.data && gallery.readFailed) return <LoadError onRetry={gallery.retryList} />
   if (!gallery.data)
     return (
       <div style={{ padding: 40, textAlign: 'center' }}>

@@ -1,7 +1,9 @@
+import ActorLinks from '../ActorLinks'
+import CombatantVitals from './CombatantVitals'
 import { useTranslation } from 'react-i18next'
 import { LuCheck, LuRefreshCw, LuTrash2 } from 'react-icons/lu'
 import { goldBtn, iconBtn } from '../../characters/characterStyles'
-import { goesFirst, markActed, nextRound, removeCombatant } from '../initiative'
+import { updateCombatant, goesFirst, markActed, nextRound, removeCombatant } from '../initiative'
 import type { InitiativeState, Side } from '../types'
 
 interface SidesInitiativeProps {
@@ -88,16 +90,23 @@ export default function SidesInitiative({ state, sides, onChange }: SidesInitiat
                   >
                     <LuCheck size={14} aria-hidden="true" />
                   </button>
-                  <span
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      color: entry.acted ? 'var(--text-muted)' : undefined,
-                      textDecoration: entry.acted ? 'line-through' : undefined,
-                    }}
-                  >
-                    {entry.name}
-                  </span>
+                  <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                    <span
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        color: entry.acted ? 'var(--text-muted)' : undefined,
+                        textDecoration: entry.acted ? 'line-through' : undefined,
+                      }}
+                    >
+                      {entry.name}
+                    </span>
+                    <ActorLinks actor={entry} />
+                    <CombatantVitals
+                      entry={entry}
+                      save={(patch) => onChange(updateCombatant(state, entry.id, patch))}
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={() => onChange(removeCombatant(state, entry.id))}

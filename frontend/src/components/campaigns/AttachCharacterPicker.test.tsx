@@ -39,8 +39,8 @@ describe('AttachCharacterPicker', () => {
     renderPicker()
     const options = await screen.findAllByRole('button')
     expect(options.map((o) => o.textContent)).toEqual([
-      'Untitled characterDemo',
-      'Ghostdemo · Dead',
+      'Untitled characterDemo · First campaign becomes primary',
+      'Ghostdemo · First campaign becomes primary · Dead',
     ])
   })
 

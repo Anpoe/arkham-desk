@@ -1,5 +1,7 @@
 import { useState, useEffect, Suspense } from 'react'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, CSSProperties } from 'react'
+import DeskFloat from '../views/table/DeskFloat'
+import { PlayDrafts } from '../views/table/playDrafts'
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import useScrollRestoration from '../hooks/useScrollRestoration'
@@ -21,6 +23,7 @@ import {
   SystemDetailView,
   MapsView,
   GalleryView,
+  RollTablesView,
   MapDetailView,
   VttEditorView,
   TokensView,
@@ -62,10 +65,15 @@ const SIDEBAR_COLLAPSED_KEY = 'grimoire_sidebar_collapsed'
 
 /** Authenticated app layout: sidebar(s) + routed main content. */
 export default function AppShell() {
+  const [playDrafts] = useState(() => new Map())
   const { t } = useTranslation()
   const auth = useAuth()
   const user = auth?.user ?? null
-  const logout = auth?.logout
+  const logout =
+    auth?.logout &&
+    (() => {
+      if (!document.querySelector('[data-unsaved-table]')) return auth.logout()
+    })
   const [stats, setStats] = useState<Schema<'StatsResponse'> | null>(null)
   // Build info (version/commit/python) lives on a login-only endpoint, kept off
   // the API-key-gated /stats so it isn't exposed to external integrations.
@@ -102,6 +110,11 @@ export default function AppShell() {
       return next
     })
   const location = useLocation()
+  // These full-page lists enter from 8px below the viewport. A classic
+  // scrollbar can otherwise flash for one animation and shift the columns.
+  const resourceList = /^\/(library|armory|maps|gallery|tokens|audio|models)\/?$/.test(
+    location.pathname
+  )
   const navigate = useNavigate()
   const isGuest = user?.role === 'guest'
   const guestScope = guestScopeOf(user)
@@ -181,7 +194,10 @@ export default function AppShell() {
     // Until /settings/ui answers, consumers see these partial defaults; any key
     // still missing reads as undefined, which every consumer treats as off.
     <UISettingsProvider value={uiSettings as ComponentProps<typeof UISettingsProvider>['value']}>
-      <div className="app-shell">
+      <div
+        className="app-shell"
+        style={{ '--shell-bottom': overlayOffset + 'px' } as CSSProperties}
+      >
         {/* First in the tab order, so a keyboard or screen reader user can jump
             past the sidebar's links straight to the page. */}
         <a href="#main-content" className="skip-link">
@@ -211,7 +227,8 @@ export default function AppShell() {
             minWidth: 0,
             height: '100%',
             overflow: isFullHeight ? 'hidden' : 'auto',
-            paddingBottom: (isMobile ? 64 : 0) + (playerActive ? PLAYER_HEIGHT : 0),
+            scrollbarGutter: resourceList ? 'stable' : undefined,
+            paddingBottom: overlayOffset,
             // Full-height routes size themselves to what's left after the
             // banner rather than to `main` itself, so a column layout here is
             // what lets them claim the remaining space exactly.
@@ -293,6 +310,7 @@ export default function AppShell() {
                     element={<SystemDetailView />}
                   />
                   <Route path="/library/book/:bookId" element={<BookReader />} />
+                  <Route path="/tables" element={<RollTablesView />} />
                   <Route path="/gallery" element={<GalleryView />} />
                   <Route path="/maps" element={<MapsView />} />
                   <Route path="/maps/:mapId" element={<MapDetailView />} />
@@ -329,9 +347,16 @@ export default function AppShell() {
                   />
                   <Route path="/campaigns/:campaignId/notes" element={<CampaignNotesView />} />
                   {user?.role === 'admin' && (
-                    <Route element={<TableLayout key={user.username} />}>
+                    <Route element={<TableLayout key={user.id} actor={user.id} />}>
                       <Route path="/prep" element={<TablePrep />} />
-                      <Route path="/play" element={<TablePlay />} />
+                      <Route
+                        path="/play"
+                        element={
+                          <PlayDrafts.Provider value={playDrafts}>
+                            <TablePlay />
+                          </PlayDrafts.Provider>
+                        }
+                      />
                       <Route path="/table-settings" element={<TableSettings />} />
                     </Route>
                   )}
@@ -383,6 +408,8 @@ export default function AppShell() {
           <MobileSidebar user={user} onLogout={logout} uiSettings={uiSettings} stats={stats} />
         )}
 
+        {user?.role === 'admin' && window.location.hostname === '127.0.0.1' &&
+          <DeskFloat key={user.id} bottom={overlayOffset} />}
         <GlobalAudioPlayer isMobile={isMobile} sidebarWidth={sidebarCollapsed ? 64 : 220} />
 
         {soundboardOpen ? (

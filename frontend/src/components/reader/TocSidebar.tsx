@@ -10,6 +10,7 @@ import ReaderSidebarShell from './ReaderSidebarShell'
 import { shouldAutoCollapse } from '../../utils/autoCollapse'
 
 interface Props {
+  selectedPages?: number[]
   bookId: string
   currentPage: number
   onGoToPage: (page: number) => void
@@ -20,7 +21,13 @@ function countEntries(nodes: TocNode[]): number {
   return nodes.reduce((n: number, node) => n + 1 + countEntries(node.children || []), 0)
 }
 
-export default function TocSidebar({ bookId, currentPage, onGoToPage, onClose }: Props) {
+export default function TocSidebar({
+  selectedPages,
+  bookId,
+  currentPage,
+  onGoToPage,
+  onClose,
+}: Props) {
   const { t } = useTranslation()
   const [toc, setToc] = useState<TocNode[] | null>(null)
   const [loading, setLoading] = useState(true)
@@ -29,14 +36,21 @@ export default function TocSidebar({ bookId, currentPage, onGoToPage, onClose }:
     api
       .get(`/books/${bookId}/toc`)
       .then((r) => {
-        setToc((r as Schema<'TocResponse'>).toc)
+        const toc = (r as Schema<'TocResponse'>).toc
+        function within(nodes: TocNode[]): TocNode[] {
+          return nodes.flatMap((node) => {
+            const children = within(node.children ?? [])
+            return selectedPages?.includes(node.page) ? [{ ...node, children }] : children
+          })
+        }
+        setToc(selectedPages ? within(toc) : toc)
         setLoading(false)
       })
       .catch(() => {
         setToc([])
         setLoading(false)
       })
-  }, [bookId])
+  }, [bookId, selectedPages])
 
   // A long TOC starts with every entry collapsed, leaving the top-level
   // chapters as the overview.

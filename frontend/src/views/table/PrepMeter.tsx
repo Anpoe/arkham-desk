@@ -1,3 +1,4 @@
+import './prepMeter.css'
 export default function PrepMeter({ label }: { label: string }) {
   const step = Number(label.match(/^第 (\d+) 步/)?.[1])
   const count = label.match(/(\d+)\s*\/\s*(\d+)/)

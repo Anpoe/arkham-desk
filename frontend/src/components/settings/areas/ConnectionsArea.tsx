@@ -1,4 +1,6 @@
 import SettingsSection from '../SettingsSection'
+import PersonalMcpSettings from '../PersonalMcpSettings'
+import CodexSessions from '../CodexSessions'
 import OPDSSection from '../OPDSSection'
 import ApiKeySection from '../ApiKeySection'
 import ShareLinksSection from '../ShareLinksSection'
@@ -17,6 +19,8 @@ export default function ConnectionsArea({ user, visibility }: ConnectionsAreaPro
       <SettingsSection id="opds">
         <OPDSSection />
       </SettingsSection>
+      {visibility.apiKeys && visibility.isAdmin && <PersonalMcpSettings />}
+      {visibility.isAdmin && <CodexSessions />}
       {visibility.apiKeys && (
         <SettingsSection id="api-keys">
           <ApiKeySection />

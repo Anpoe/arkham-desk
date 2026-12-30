@@ -313,9 +313,9 @@ export default function DuplicatesView() {
         </button>
       </div>
 
-      <h2 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 6px' }}>
+      <h1 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 6px' }}>
         {t('maintenance.dupes.title')}
-      </h2>
+      </h1>
       <p style={{ fontSize: 14, color: 'var(--text-dim)', marginBottom: 20, lineHeight: 1.6 }}>
         {t('maintenance.dupes.description')}
       </p>

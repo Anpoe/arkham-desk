@@ -50,6 +50,8 @@ export interface SoundboardContextValue {
   position: SoundboardPosition | null
   open: boolean
   editing: boolean
+  launcherHost: HTMLElement | null
+  setLauncherHost: (node: HTMLElement | null) => void
   // actions
   addPads: (tracks: SoundboardTrack | SoundboardTrack[] | null | undefined) => number
   removePad: (id: string) => void
@@ -177,6 +179,7 @@ export function SoundboardProvider({ children }: { children?: ReactNode }) {
   // corner until the user drags it somewhere.
   const [position, setPosition] = usePersistentState<SoundboardPosition | null>(POSITION_KEY, null)
 
+  const [launcherHost, setLauncherHost] = useState<HTMLElement | null>(null)
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   // Ids of pads with a sound currently playing, for the pad's active styling.
@@ -425,6 +428,8 @@ export function SoundboardProvider({ children }: { children?: ReactNode }) {
     position,
     open,
     editing,
+    launcherHost,
+    setLauncherHost,
     // actions
     addPads,
     removePad,
@@ -464,6 +469,8 @@ const NOOP_BOARD: SoundboardContextValue = {
   position: null,
   open: false,
   editing: false,
+  launcherHost: null,
+  setLauncherHost: NOOP,
   addPads: () => 0,
   removePad: NOOP,
   movePad: NOOP,

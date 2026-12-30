@@ -1,7 +1,17 @@
+import { lazy, Suspense } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LuDownload, LuSave, LuTriangleAlert, LuUsers } from 'react-icons/lu'
+import {
+  LuHand,
+  LuMinus,
+  LuPlus,
+  LuMaximize,
+  LuDownload,
+  LuSave,
+  LuTriangleAlert,
+  LuUsers,
+} from 'react-icons/lu'
 import api, { campaigns as campaignsApi, mediaUrl } from '../../../api'
 import type { Schema } from '../../../api'
 import { useAuth } from '../../../context/AuthContext'
@@ -10,13 +20,14 @@ import GridCalibrator from './GridCalibrator'
 import VttCanvas from './VttCanvas'
 import VttToolbar from './VttToolbar'
 import VttSidebar from './VttSidebar'
-import useVttDocument from './useVttDocument'
+import useVttDocument, { EMPTY_DOC } from './useVttDocument'
 import type { RawVttDoc } from './useVttDocument'
 import type { Viewport } from './useViewport'
 import type { Draft, Point, PreviewState, Selection, SnapMode } from './types'
 import type { Tool } from './tools'
 import type { VttSendChoice } from './SendVttToCampaignDialog'
 import { gridDimensions, round4 } from './geometry'
+import { translateFeature } from './moveFeature'
 import { hitTest } from './hitTest'
 import {
   DEFAULT_LIGHT,
@@ -29,6 +40,7 @@ import {
   TOOL_WALL,
 } from './tools'
 import { btnStyle } from './ui'
+import Workspace from './Workspace'
 import EditorHeader from './EditorHeader'
 import VttSourcePicker from './VttSourcePicker'
 import SendVttToCampaignDialog from './SendVttToCampaignDialog'
@@ -74,9 +86,39 @@ type Phase = 'calibrate' | 'edit'
  * download — the user's own files are never modified and no sidecar appears
  * beside them.
  */
-export default function VttEditorView() {
-  const { mapId } = useParams()
+export type MapLayer = {
+  doc: import('./types').VttDoc
+  cellPx: number
+  offset: Point
+  imageUrl: string
+  pixelWidth: number
+  pixelHeight: number
+  id?: string
+}
+const BattlePicker = lazy(() => import('../../../views/table/BattlePicker'))
+export default function VttEditorView({
+  embedded,
+}: {
+  embedded?: {
+    board?: {
+      active: boolean
+      observer?: Point
+      stage: (node: HTMLDivElement | null) => void
+      geometry: boolean
+      unavailable: () => void
+    }
+    changed?: (value: boolean) => void
+    id?: string
+    close: () => void
+    apply: (layer: MapLayer) => void
+  }
+} = {}) {
+  const board = embedded?.board
+  const passive = !!board && !board.active
+  const params = useParams()
+  const mapId = embedded ? embedded.id : params.mapId
   const navigate = useNavigate()
+  const [deploy, deploying] = useState(false)
   const { t } = useTranslation()
   // Defensive: `useAuth` returns null outside a provider, and the editor is
   // mounted in tests and (for a library map) needs nothing from it — only
@@ -84,7 +126,10 @@ export default function VttEditorView() {
   const { user } = useAuth() || {}
 
   const [meta, setMeta] = useState<Schema<'VttAuthoringResponse'> | null>(null)
+  const boardUnavailable = useRef(board?.unavailable)
   const [loadError, setLoadError] = useState(false)
+  const [hand, setHand] = useState(false)
+  useEffect(() => setHand(false), [passive])
   const [phase, setPhase] = useState<Phase>('calibrate')
   const [cellPx, setCellPx] = useState(0)
   const [offset, setOffset] = useState<Point>({ x: 0, y: 0 })
@@ -131,6 +176,7 @@ export default function VttEditorView() {
         if (cancelled) return
         const d = res as Schema<'VttAuthoringResponse'>
         const data = d.data as AuthoringData | null | undefined
+        if (!d.pixel_width || !d.pixel_height) boardUnavailable.current?.()
         setMeta(d)
         reset(data)
         // Seed the grid from what the map already resolves to, so the
@@ -153,7 +199,10 @@ export default function VttEditorView() {
         if (data) setPhase('edit')
       })
       .catch(() => {
-        if (!cancelled) setLoadError(true)
+        if (!cancelled) {
+          setLoadError(true)
+          boardUnavailable.current?.()
+        }
       })
     return () => {
       cancelled = true
@@ -356,6 +405,30 @@ export default function VttEditorView() {
     [cellPx, meta]
   )
 
+  // A deployment uses percentages of the raster, while the visibility engine
+  // expects cells relative to the calibrated grid origin.
+  const observed = useRef<Point | undefined>(undefined)
+  const observer = board?.observer
+  useEffect(() => {
+    if (
+      !observer ||
+      observed.current === observer ||
+      phase !== 'edit' ||
+      !meta?.pixel_width ||
+      !meta.pixel_height ||
+      !cellPx
+    )
+      return
+    observed.current = observer
+    togglePreview({
+      enabled: true,
+      token: {
+        x: ((observer.x * meta.pixel_width) / 100 - offset.x) / cellPx,
+        y: ((observer.y * meta.pixel_height) / 100 - offset.y) / cellPx,
+      },
+    })
+  }, [observer, phase, meta, cellPx, offset, togglePreview])
+
   // Arrow keys nudge the token a square at a time, which is how a VTT moves
   // one. Shift takes a half step, for checking a sightline that a whole square
   // overshoots.
@@ -369,6 +442,7 @@ export default function VttEditorView() {
   // Delete removes the selection, and Ctrl/Cmd+Z / +Shift+Z drive history.
   // While the preview is on, the arrow keys walk the token instead.
   useEffect(() => {
+    if (passive || phase !== 'edit') return
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
@@ -383,6 +457,18 @@ export default function VttEditorView() {
         const step = e.shiftKey ? 0.5 : 1
         const [dx, dy] = arrows[e.key]
         nudgeToken(dx * step, dy * step)
+        return
+      }
+      if (preview.enabled && e.key === 'Escape') {
+        setPreview((p) => ({ ...p, enabled: false }))
+        return
+      }
+      if (preview.enabled && ['Delete', 'Backspace', 'Enter'].includes(e.key)) return
+      if (!preview.enabled && tool === TOOL_SELECT && selection && arrows[e.key]) {
+        e.preventDefault()
+        const [x, y] = arrows[e.key]
+        const step = e.shiftKey ? 0.5 : 1
+        update((prev) => translateFeature(prev, selection, x * step, y * step))
         return
       }
       if (e.key === 'Escape') {
@@ -406,6 +492,8 @@ export default function VttEditorView() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [
+    passive,
+    phase,
     cancelDraft,
     commitPolyline,
     selection,
@@ -415,8 +503,13 @@ export default function VttEditorView() {
     preview.enabled,
     preview.token,
     nudgeToken,
+    tool,
   ])
 
+  useEffect(
+    () => embedded?.changed?.(dirty || draft.points.length > 0),
+    [embedded?.changed, dirty, draft.points.length]
+  )
   const save = async () => {
     setSaving(true)
     setSaveError(false)
@@ -436,7 +529,7 @@ export default function VttEditorView() {
           environment: current.environment,
         },
       })
-      markSaved()
+      if (docRef.current === current) markSaved()
     } catch {
       setSaveError(true)
     } finally {
@@ -526,14 +619,20 @@ export default function VttEditorView() {
   }, [dirty])
 
   const goBack = () => {
-    if (dirty && !window.confirm(t('maps.vtt.unsavedConfirm'))) return
+    if ((dirty || draft.points.length) && !window.confirm(t('maps.vtt.unsavedConfirm'))) return
+    if (embedded) return embedded.close()
     void navigate(mapId ? `/maps/${mapId}` : '/maps')
   }
 
   if (loadError)
     return (
       <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
-        {t('maps.vtt.loadFailed')}
+        {t('maps.vtt.loadFailed')}{' '}
+        {embedded && (
+          <button style={btnStyle} onClick={goBack}>
+            {t('common.back')}
+          </button>
+        )}
       </div>
     )
 
@@ -543,6 +642,7 @@ export default function VttEditorView() {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
         <EditorHeader
+          embedded={!!embedded}
           title={t('maps.vtt.title')}
           subtitle={t('maps.vtt.source.subtitle')}
           onBack={goBack}
@@ -581,13 +681,55 @@ export default function VttEditorView() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+      {deploy && mapId && (
+        <Suspense fallback={null}>
+          <BattlePicker id={mapId} title={source.filename} close={() => deploying(false)} />
+        </Suspense>
+      )}
       <EditorHeader
+        embedded={!!embedded}
         title={t('maps.vtt.title')}
         subtitle={source.filename}
         onBack={goBack}
         backLabel={t('common.back')}
         backAria={t('maps.detail.back')}
       >
+        {!embedded && mapId && (
+          <button
+            type="button"
+            style={btnStyle}
+            onClick={() => {
+              if (dirty) {
+                window.alert('请先保存当前 VTT 修改，再进入战斗部署。')
+                return
+              }
+              deploying(true)
+            }}
+          >
+            战斗部署
+          </button>
+        )}
+        {embedded && phase === 'edit' && imageUrl && (
+          <button
+            type="button"
+            style={btnStyle}
+            onClick={() => {
+              if (objectUrl.current === imageUrl) objectUrl.current = null
+              const url = imageUrl
+              embedded.apply({
+                doc,
+                cellPx,
+                offset,
+                imageUrl: url,
+                pixelWidth: source.pixelWidth,
+                pixelHeight: source.pixelHeight,
+                id: mapId,
+              })
+            }}
+          >
+            用于探索地图
+          </button>
+        )}
         {dirty && (
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('maps.vtt.unsaved')}</span>
         )}
@@ -637,7 +779,7 @@ export default function VttEditorView() {
         )}
       </EditorHeader>
 
-      {phase === 'calibrate' ? (
+      {!passive && phase === 'calibrate' && (
         <GridCalibrator
           imageUrl={imageUrl}
           pixelWidth={source.pixelWidth}
@@ -650,11 +792,25 @@ export default function VttEditorView() {
           }}
           onConfirm={() => setPhase('edit')}
         />
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+      )}
+      {(phase === 'edit' || board) && (
+        <div
+          className="scene-drawing"
+          style={{
+            display: !passive && phase === 'calibrate' ? 'none' : 'flex',
+            flexDirection: 'column',
+            flex: 1,
+            minHeight: 0,
+          }}
+        >
           <VttToolbar
+            separateCamera={!!board}
             tool={tool}
-            onTool={setTool}
+            onTool={(next) => {
+              setHand(false)
+              if (preview.enabled) togglePreview({ enabled: false })
+              setTool(next)
+            }}
             snap={snap}
             onSnap={setSnap}
             showGrid={showGrid}
@@ -667,27 +823,74 @@ export default function VttEditorView() {
             onZoomOut={() => viewportRef.current?.zoomBy(1 / 1.3)}
             onFit={() => viewportRef.current?.fit()}
           />
-          <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
-            <VttCanvas
-              imageUrl={imageUrl}
-              pixelWidth={source.pixelWidth}
-              pixelHeight={source.pixelHeight}
-              cellPx={cellPx}
-              offset={offset}
-              doc={doc}
-              tool={tool}
-              snap={snap}
-              showGrid={showGrid}
-              draft={draft}
-              selection={selection}
-              onCanvasClick={handleClick}
-              onCanvasDoubleClick={handleDoubleClick}
-              onPointerMove={(pt, free) => setDraft((d) => ({ ...d, cursor: pt, free }))}
-              preview={preview}
-              onTokenMove={(token) => setPreview((p) => ({ ...p, token }))}
-              viewportRef={viewportRef}
-            />
+          <Workspace label={t('maps.vtt.properties')}>
+            <div
+              className="scene-viewport"
+              style={{ position: 'relative', display: 'flex', flex: 1, minWidth: 0, minHeight: 0 }}
+            >
+              {board && (passive || phase === 'edit') && (
+                <div className="scene-camera">
+                  <button
+                    type="button"
+                    aria-label="平移地图"
+                    title="平移地图"
+                    aria-pressed={hand}
+                    onClick={() => setHand(!hand)}
+                  >
+                    <LuHand />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="缩小"
+                    onClick={() => viewportRef.current?.zoomBy(1 / 1.3)}
+                  >
+                    <LuMinus />
+                  </button>
+                  <button
+                    type="button"
+                    title="适应窗口"
+                    aria-label="适应窗口"
+                    onClick={() => viewportRef.current?.fit()}
+                  >
+                    <LuMaximize />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="放大"
+                    onClick={() => viewportRef.current?.zoomBy(1.3)}
+                  >
+                    <LuPlus />
+                  </button>
+                </div>
+              )}
+              <VttCanvas
+                stageRef={board?.stage}
+                hand={hand}
+                passive={passive}
+                imageUrl={imageUrl}
+                pixelWidth={source.pixelWidth}
+                pixelHeight={source.pixelHeight}
+                cellPx={cellPx || DEFAULT_PIXELS_PER_GRID}
+                offset={offset}
+                doc={passive && !board?.geometry ? EMPTY_DOC : doc}
+                tool={tool}
+                snap={snap}
+                showGrid={showGrid && (!passive || !!board?.geometry)}
+                draft={passive || preview.enabled ? null : draft}
+                selection={passive ? null : selection}
+                onMoveFeature={passive ? undefined : (next) => update(() => next)}
+                onCanvasClick={preview.enabled ? (token) => togglePreview({ token }) : handleClick}
+                onCanvasDoubleClick={preview.enabled ? undefined : handleDoubleClick}
+                onPointerMove={
+                  passive ? undefined : (pt, free) => setDraft((d) => ({ ...d, cursor: pt, free }))
+                }
+                preview={passive ? null : preview}
+                onTokenMove={(token) => setPreview((p) => ({ ...p, token }))}
+                viewportRef={viewportRef}
+              />
+            </div>
             <VttSidebar
+              compact={!!board}
               doc={doc}
               counts={counts}
               dims={dims}
@@ -715,7 +918,7 @@ export default function VttEditorView() {
                 setPhase('calibrate')
               }}
             />
-          </div>
+          </Workspace>
         </div>
       )}
 

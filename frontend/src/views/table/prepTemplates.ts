@@ -60,6 +60,7 @@ const DND_ENTRY_TEMPLATES: Record<string, string> = {
 }
 
 const COC_ENTRY_TEMPLATES: Record<string, string> = {
+  随机表: DND_ENTRY_TEMPLATES.随机表,
   概览: '【选团信息】时代 / 人数 / 预计时长 / 要求\n【模组简介】\n',
   真相: '【幕后事实】\n【因果关系】\n',
   导入: '【公开背景】\n【建卡说明】\n',

@@ -11,6 +11,9 @@ player never gets a GM-only page or ``||secret||`` text.
 from __future__ import annotations
 
 from typing import Any
+import hashlib
+import json
+from fastapi import HTTPException
 
 from pydantic import BaseModel, Field
 
@@ -35,10 +38,13 @@ def campaign_rows(ctx: ToolContext, include_archived: bool = False) -> list[dict
 
 
 def list_campaigns(args: ListCampaignsArgs, ctx: ToolContext) -> str:
-    rows = campaign_rows(ctx, args.include_archived)
+    visible = campaign_rows(ctx, True)
+    rows = [c for c in visible if args.include_archived or not c.get("is_archived")]
     if not rows:
+        if visible:
+            return "No active campaigns. Use include_archived=true to review archived campaigns."
         return "The user has no campaigns."
-    lines = [f"Campaigns ({len(rows)}):"]
+    lines = [f"Campaigns ({len(rows)}), " + ("including archives:" if args.include_archived else "active only:")]
     for c in rows:
         owner = inline(c["owner_display_name"])
         role = "runs it" if c["owner_id"] == ctx.user.id else f"GM: {owner}"
@@ -47,7 +53,12 @@ def list_campaigns(args: ListCampaignsArgs, ctx: ToolContext) -> str:
         bits = [b for b in (c["system_display_name"], role) if b]
         if c.get("next_session"):
             bits.append(f"next session {c['next_session']}")
-        lines.append(f"- {inline(c['name'])} ({'; '.join(bits)}) [campaign_id: {c['id']}]")
+        flags = ["group" if c.get("is_gm_campaign") else "personal"]
+        if c.get("is_archived"):
+            flags.append("archived")
+        if c.get("locked") or c.get("invitation_status") == "invited":
+            flags.append("read-only or invitation pending")
+        lines.append(f"- {inline(c['name'])} ({'; '.join(bits)}) [campaign_id: {c['id']}] · {', '.join(flags)}")
     return "\n".join(lines)
 
 
@@ -57,10 +68,10 @@ class CampaignArgs(BaseModel):
 
 def describe_campaign(ctx: ToolContext, campaign_id: str) -> str:
     """A campaign's overview and wiki outline. Shared with the resource."""
-    from ...routers.campaigns.core import get_campaign
+    from ...routers.campaigns.core import campaign_detail
     from ...routers.campaigns.wiki import list_pages
 
-    c = get_campaign(campaign_id=campaign_id, current_user=ctx.user, db=ctx.db)
+    c = campaign_detail(campaign_id, ctx.user, ctx.db)
     lines = [f"# {inline(c['name'])}", f"campaign_id: {c['id']}"]
     if c["system_display_name"]:
         lines.append(f"System: {inline(c['system_display_name'])}")
@@ -152,6 +163,8 @@ def read_wiki_page(args: WikiPageArgs, ctx: ToolContext) -> str:
 
 
 class SearchWikiArgs(BaseModel):
+    offset: int = Field(0, ge=0, le=1000000)
+    snapshot: str | None = Field(None, max_length=64)
     campaign_id: str = Field(max_length=ID_MAX_LENGTH, description="The campaign whose wiki to search.")
     query: str = Field(
         min_length=1, max_length=200, description="Text to find in page titles and bodies."
@@ -164,12 +177,20 @@ def search_campaign_wiki(args: SearchWikiArgs, ctx: ToolContext) -> str:
     found = search_pages(
         campaign_id=args.campaign_id, q=args.query, current_user=ctx.user, db=ctx.db
     )["results"]
+    found.sort(key=lambda row: (row["title"].casefold(), row["id"]))
+    stamp = hashlib.sha256(json.dumps(
+        [ctx.user.id, args.campaign_id, args.query, found], sort_keys=True, default=str
+    ).encode()).hexdigest()
+    if (args.offset or args.snapshot) and args.snapshot != stamp:
+        raise HTTPException(409, "Results changed. Repeat the search without offset or snapshot.")
     if not found:
         return f"No wiki pages mention {quoted(args.query)}."
     lines = [f"Wiki pages mentioning {quoted(args.query)} ({len(found)}):"]
-    for p in found[:LIST_LIMIT]:
+    for p in found[args.offset:args.offset + LIST_LIMIT]:
         snippet = " ".join((p.get("snippet") or "").split())
         lines.append(f"- {_page_line(p)}" + (f": {quoted(snippet)}" if snippet else ""))
+    if args.offset + LIST_LIMIT < len(found):
+        lines.append(f"Partial results. Repeat with offset={args.offset + LIST_LIMIT} and snapshot={stamp}.")
     return "\n".join(lines)
 
 
@@ -202,7 +223,8 @@ TOOLS = (
         title="List campaigns",
         description=(
             "The campaigns the user runs or plays in, with their game system and next "
-            "session date. Start here for anything about the user's own games."
+            "scheduled date. Use include_archived for archives. Disambiguate duplicates by ID, "
+            "never by list order. No creation here. Use Campaigns → New campaign in the app."
         ),
         arguments=ListCampaignsArgs,
         permission="campaigns",
@@ -248,10 +270,9 @@ TOOLS = (
         name="create_wiki_page",
         title="Create a campaign wiki page",
         description=(
-            "Adds a new page to a campaign's wiki, private to the user; they can share "
-            "it from the wiki themselves. Use it when the user asks you to write "
-            "something into their campaign, such as session prep, an NPC or a recap. It "
-            "never changes existing pages."
+            "Only for an explicitly requested private Wiki note. No casting, preparation or play "
+            "records. Links may create extra pages. No retry receipt. Check the Wiki after timeout "
+            "and do not replay."
         ),
         arguments=CreateWikiPageArgs,
         permission="campaigns",

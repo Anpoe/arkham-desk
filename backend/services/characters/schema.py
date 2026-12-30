@@ -1941,6 +1941,12 @@ def _coerce_per_entry(definition: dict, value: Any) -> dict:
         for key, item in value.items()
         if key in declared
     }
+    # Keep only the opaque lot identity when the sheet edits an inventory row.
+    # Ownership and quantities are always checked against the campaign history.
+    lot = value.get("_host_lot")
+    if ("qty" in declared and definition.get("content_type") in ("item", "magic_item")
+            and isinstance(lot, str) and 8 <= len(lot) <= 60 and lot.replace("-", "").isalnum()):
+        per["_host_lot"] = lot
     return {"_per": per} if per else {}
 
 

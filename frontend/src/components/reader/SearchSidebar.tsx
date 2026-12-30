@@ -9,13 +9,14 @@ import type { Schema } from '../../api'
 import ReaderSidebarShell from './ReaderSidebarShell'
 
 interface Props {
+  selectedPages?: number[]
   bookId: string
   /** Jumps to a hit, passing the query so the page can highlight it. */
   onGoToPage: (page: number, query?: string) => void
   onClose: () => void
 }
 
-export default function SearchSidebar({ bookId, onGoToPage, onClose }: Props) {
+export default function SearchSidebar({ selectedPages, bookId, onGoToPage, onClose }: Props) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Schema<'SearchResponse'> | null>(null)
@@ -37,12 +38,16 @@ export default function SearchSidebar({ bookId, onGoToPage, onClose }: Props) {
       api
         .get(`/search?q=${encodeURIComponent(q)}&book_id=${bookId}`)
         .then((r) => {
-          setResults(r)
+          const data = r as Schema<'SearchResponse'>
+          const hits = selectedPages
+            ? data.results.filter((hit) => selectedPages.includes(hit.page_number))
+            : data.results
+          setResults(selectedPages ? { ...data, total: hits.length, results: hits } : data)
           setSearching(false)
         })
         .catch(() => setSearching(false))
     },
-    [bookId]
+    [bookId, selectedPages]
   )
 
   const handleInput = (e: ChangeEvent<HTMLInputElement>) => {

@@ -145,6 +145,9 @@ class Listener:
             if scope["type"] == "websocket":
                 return await send({"type": "websocket.close", "code": 1008})
             return await PlainTextResponse("Forbidden", status_code=403)(scope, receive, send)
+        # Only the verified sharing listener can authorize same-origin player requests.
+        scope["arkham.play"] = (scope["type"] == "http" and
+                                [v for k, v in headers if k == b"origin"] == [self.url.encode()])
         scope["headers"] = [(k, v) for k, v in headers if not k.startswith(b"x-forwarded-")]
         await self.app(scope, receive, send)
 

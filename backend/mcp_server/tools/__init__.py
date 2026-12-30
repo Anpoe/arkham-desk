@@ -19,7 +19,7 @@ from typing import Any, Optional
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from . import campaigns, library, pages
+from . import campaigns, library, pages, personal, roll_tables
 from ._base import Tool, ToolContext, result
 
 __all__ = ["TOOLS", "Tool", "ToolContext", "call_tool", "list_tools"]
@@ -27,13 +27,14 @@ __all__ = ["TOOLS", "Tool", "ToolContext", "call_tool", "list_tools"]
 logger = logging.getLogger("grimoire.mcp")
 
 TOOLS: dict[str, Tool] = {
-    tool.name: tool for tool in (*library.TOOLS, *pages.TOOLS, *campaigns.TOOLS)
+    tool.name: tool for tool in (*library.TOOLS, *pages.TOOLS, *campaigns.TOOLS, *personal.TOOLS, *roll_tables.TOOLS)
 }
 
 
 def list_tools(ctx: ToolContext) -> list[dict[str, Any]]:
     """The tools this key may call - the model never sees one it can't use."""
-    return [t.definition() for t in TOOLS.values() if t.allowed(ctx)]
+    return [t.scoped_definition(ctx) if isinstance(t, personal.PersonalTool) else t.definition()
+            for t in TOOLS.values() if t.allowed(ctx)]
 
 
 def validation_problems(exc: ValidationError) -> str:
@@ -48,6 +49,8 @@ def call_tool(name: str, arguments: dict[str, Any], ctx: ToolContext) -> Optiona
     if tool is None:
         return None
     if not tool.allowed(ctx):
+        if isinstance(tool, personal.PersonalTool):
+            return result("A dedicated personal campaign connection is required. No changes made.", is_error=True)
         return result(
             f"This API key needs {tool.level!r} access to {tool.permission!r}"
             + (f" and a {tool.min_role} account" if tool.min_role != "player" else "")

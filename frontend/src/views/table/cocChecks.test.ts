@@ -17,6 +17,8 @@ it('读取当前角色的技能和已命名专长，保留零值并排除其他�
     computed: { sk_spot_hidden_half: 31 },
   } as unknown as Card
   const actor = fromSheet('coc', card)
+  expect(actor.stats['科学（物理）']).toBe(45)
+  expect(actor.link?.stats['科学（物理）']).toBe(45)
   actor.stats.侦查 = 67
   expect(cocChecks(actor, card).map(({ name, value }) => [name, value])).toEqual([
     ['侦查', 67],

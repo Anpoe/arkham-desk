@@ -1,5 +1,7 @@
 import Floating from '../../components/Floating'
-import { useEffect, useRef, useState } from 'react'
+import FieldHelp from '../../components/FieldHelp'
+import { useTranslation } from 'react-i18next'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import {
   LuSlidersHorizontal,
@@ -30,7 +32,8 @@ const options: Record<string, string[]> = {
   叙事人称: ['第一人称', '第二人称', '第三人称'],
   行动建议: ['不显示', '按需显示', '始终显示'],
 }
-const disclosureHelp = '宽松会多描述可见细节，标准交代显眼异常，克制随调查展开，硬核严格考虑视角、知识和时间成本。所有模式均保留秘密。'
+const disclosureHelp =
+  '宽松会多描述可见细节，标准交代显眼异常，克制随调查展开，硬核严格考虑视角、知识和时间成本。所有模式均保留秘密。'
 const styles: Record<string, Prompts> = {
   经典守秘人: {
     叙事文风: '克制地交代可观察到的细节，逐层暴露不合常理的迹象，留给调查员推理。',
@@ -105,21 +108,38 @@ export default function TableSettings() {
     }
   }
   const [confirmOpts, setConfirmOpts] = useState<ConfirmOptions | null>(null)
+  const { t } = useTranslation()
+  const navRef = useRef<HTMLElement>(null)
   const [tab, setTab] = useState(params.get('tab') === 'model' ? '模型服务' : '带团风格')
   useEffect(() => {
-    document.title = 'AI 跑团设置 - ARKHAM'
-  }, [])
+    document.title = t('tableSettings.title') + ' - ARKHAM'
+  }, [t])
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const reveal = () => {
+      const current = nav.querySelector<HTMLElement>('[aria-current="page"]')
+      if (!current || nav.scrollWidth <= nav.clientWidth) return
+      const item = current.getBoundingClientRect()
+      const frame = nav.getBoundingClientRect()
+      if (item.left < frame.left || item.right > frame.right)
+        nav.scrollLeft += item.left - frame.left - (frame.width - item.width) / 2
+    }
+    reveal()
+    window.addEventListener('resize', reveal)
+    return () => window.removeEventListener('resize', reveal)
+  }, [tab, t])
   useEffect(() => {
     const q = params.get('tab')
     if (q === 'model') setTab('模型服务')
     else if (q === 'style') setTab('带团风格')
   }, [params])
   const sections = [
-    { title: '带团风格', Icon: LuSlidersHorizontal },
-    { title: '提示词', Icon: LuFeather },
-    { title: '预设管理', Icon: LuLibrary },
-    { title: '生效预览', Icon: LuEye },
-    { title: '模型服务', Icon: LuSettings },
+    { title: '带团风格', label: 'tableSettings.style', Icon: LuSlidersHorizontal },
+    { title: '提示词', label: 'tableSettings.prompts', Icon: LuFeather },
+    { title: '预设管理', label: 'tableSettings.presets', Icon: LuLibrary },
+    { title: '生效预览', label: 'tableSettings.preview', Icon: LuEye },
+    { title: '模型服务', label: 'tableSettings.model', Icon: LuSettings },
   ]
   const presets = settings.presets ?? {}
   return (
@@ -127,19 +147,22 @@ export default function TableSettings() {
       <aside className="settings-aside">
         <div className="ts-row">
           <button
-            title="返回"
-            aria-label="返回"
+            title={t('tableSettings.back')}
+            aria-label={t('tableSettings.back')}
             onClick={() => void (window.history.length > 1 ? navigate(-1) : navigate('/play'))}
           >
             <LuArrowLeft />
           </button>
-          <p className="settings-title">AI 跑团设置</p>
+          <p className="settings-title">{t('tableSettings.title')}</p>
         </div>
         {tab !== '模型服务' && (
-          <label className="ts-scope" title="留空会逐项继承上一级设置">
-            设置范围{' '}
+          <div className="ts-scope">
+            <span>
+              <label htmlFor="ts-scope">{t('tableSettings.scope')}</label>
+              <FieldHelp label={t('tableSettings.scope')} text={t('tableSettings.inheritHelp')} />
+            </span>
             <select
-              aria-label="设置范围"
+              id="ts-scope"
               value={m ? 'm:' + m.id : scope}
               onChange={(e) => {
                 const v = e.target.value
@@ -160,10 +183,10 @@ export default function TableSettings() {
                 </option>
               ))}
             </select>
-          </label>
+          </div>
         )}
-        <nav className="ts-nav">
-          {sections.map(({ title, Icon }) => (
+        <nav ref={navRef} className="ts-nav">
+          {sections.map(({ title, Icon, label }) => (
             <button
               key={title}
               className="settings-nav-link"
@@ -171,7 +194,7 @@ export default function TableSettings() {
               onClick={() => setTab(title)}
             >
               <Icon />
-              {title}
+              {t(label)}
             </button>
           ))}
         </nav>
@@ -193,7 +216,7 @@ export default function TableSettings() {
           <>
             <header className="settings-header">
               <div>
-                <h1>{tab}</h1>
+                <h1>{t(sections.find((s) => s.title === tab)!.label)}</h1>
                 <div className="settings-header-description">
                   {m
                     ? m.title
@@ -202,7 +225,7 @@ export default function TableSettings() {
                       : scope === 'coc'
                         ? 'COC 7 版'
                         : 'D&D 5e'}{' '}
-                  · 留空继承
+                  · {t('tableSettings.inherit')}
                 </div>
               </div>
             </header>

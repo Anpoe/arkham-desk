@@ -293,6 +293,8 @@
   --bg-card-hover: var(--p-bg-card-hover);
   --bg-input: var(--p-bg-input);
   --border: var(--p-border);
+  --focus-line: color-mix(in srgb, var(--text-dim) 70%, var(--border));
+  --focus-outline: 1px solid var(--focus-line);
   --border-light: var(--p-border-light);
   --border-control: var(--p-border-control);
   --gold: var(--p-accent);
@@ -466,22 +468,42 @@ select {
     :disabled,
     [aria-invalid='true']
   ) {
-    --border-control: color-mix(in srgb, var(--p-border-control) 30%, var(--border));
+    --border-control: var(--p-border-control);
   }
   :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):hover:not(
       :focus,
       :disabled,
       [aria-invalid='true']
     ) {
-    --border-control: color-mix(in srgb, var(--p-border-control) 62%, var(--border));
+    --border-control: var(--text-dim);
   }
 }
 
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 25%, transparent);
+/* Keep the highlight on the existing edge, even with inline field borders. */
+:is(input, textarea, select):focus-visible {
+  outline: var(--focus-outline);
+  --field-focus-offset: -1px;
+  outline-offset: var(--field-focus-offset);
+}
+
+:is(input, textarea, select)[aria-invalid='true']:focus-visible {
+  --field-focus-offset: 2px;
+}
+
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+    textarea,
+    select
+  ):focus-visible:not([aria-invalid='true']) {
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--text) 5%, transparent);
+  }
+}
+
+@media (forced-colors: active), (prefers-contrast: more) {
+  :root {
+    --focus-outline: 2px solid Highlight;
+  }
 }
 
 button {
@@ -512,7 +534,7 @@ button {
 }
 
 button:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: var(--focus-outline);
   outline-offset: 2px;
 }
 
@@ -524,7 +546,7 @@ a:hover {
   color: var(--gold-bright);
 }
 a:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: var(--focus-outline);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -533,7 +555,7 @@ a:focus-visible {
 [tabindex]:not([tabindex='-1']):focus-visible,
 [role='button']:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: var(--focus-outline);
   outline-offset: 2px;
 }
 /* Focus moved here by script (the route change lands on <main>) is a reading
@@ -554,7 +576,7 @@ summary:focus-visible {
 }
 /* ToggleSwitch hides its checkbox, so the ring goes on the switch's label. */
 .toggle-switch:has(input:focus-visible) {
-  outline: 2px solid var(--gold);
+  outline: var(--focus-outline);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -669,7 +691,7 @@ summary:focus-visible {
   color: var(--on-accent);
 }
 .thumb-index__tab:focus-visible {
-  outline: 2px solid var(--gold-bright);
+  outline: var(--focus-outline);
   outline-offset: 1px;
   border-radius: 13px;
 }
@@ -724,6 +746,7 @@ summary:focus-visible {
 }
 /* A keyboard shortcut means nothing on a touch screen or phone viewport. */
 @media (hover: none) and (pointer: coarse) {
+  .favorite-action,
   .media-action-card > .reveal-on-focus {
     opacity: 1 !important;
     pointer-events: auto !important;
@@ -1348,6 +1371,25 @@ table.detail-table {
   contain: inline-size;
   min-width: 0;
 }
+.embedded-art,
+.wiki-picture {
+  margin: 8px 0;
+}
+.wiki-picture-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0;
+}
+.wiki-picture-row > span {
+  flex: 1 1 16rem;
+  min-width: 0;
+  max-width: max-content;
+}
+.wiki-picture-row > span > :is(img, .embedded-art) {
+  margin: 0;
+}
 .embedded-art .embedded-kind {
   opacity: 0;
   pointer-events: none;
@@ -1363,7 +1405,7 @@ table.detail-table {
 }
 
 /* Unified toolbar button touch height on mobile (matches SortFilterBar 38px) */
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .grimoire-toolbar-btn {
     min-height: 38px !important;
     min-width: 38px !important;
@@ -1399,8 +1441,22 @@ table.detail-table {
   background: transparent;
   border-radius: 3px;
 }
-.sidebar-scroll:hover::-webkit-scrollbar-thumb {
-  background: var(--border);
+.sidebar-content { display: contents; }
+.sidebar-scroll, .sidebar-content, .sidebar-scroll:hover {
+  scrollbar-color: var(--border-control) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb, .sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: var(--border-control);
+}
+@media (max-height: 620px) {
+  .sidebar-content {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
 }
 
 /* Origin-aware popover enter animation (menus, saved filters, dropdowns) */
@@ -1410,17 +1466,15 @@ table.detail-table {
 }
 @media (prefers-reduced-motion: no-preference) {
   .grimoire-popover {
-    animation: grimoirePopoverIn 0.16s var(--ease-out) both;
+    transition: opacity 0.16s var(--ease-out), transform 0.16s var(--ease-out);
   }
-}
-@keyframes grimoirePopoverIn {
-  from {
+  @starting-style {
+    .grimoire-popover { opacity: 0; transform: scale(0.97); }
+  }
+  .grimoire-popover[inert] {
     opacity: 0;
-    transform: translateY(-4px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scale(0.97);
+    transition-duration: 0.15s;
   }
 }
 
@@ -1469,40 +1523,42 @@ table.detail-table {
 }
 @media (prefers-reduced-motion: no-preference) {
   .mobile-more-scrim {
-    animation: grimoireScrimIn 0.16s var(--ease-out) both;
+    transition: opacity 0.16s var(--ease-out);
   }
   .mobile-more-drawer {
-    animation: mobileDrawerIn 0.22s var(--ease-out) both;
+    transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out);
   }
-}
-@keyframes mobileDrawerIn {
-  from {
+  @starting-style {
+    .mobile-more-scrim, .mobile-more-drawer { opacity: 0; }
+    .mobile-more-drawer { transform: translateY(16px); }
+  }
+  .mobile-more-scrim[inert], .mobile-more-drawer[inert] {
     opacity: 0;
-    transform: translateY(16px);
+    transition-duration: 0.15s;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .mobile-more-drawer[inert] { transform: translateY(16px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .grimoire-dialog-scrim {
-    animation: grimoireScrimIn 0.18s var(--ease-out) both;
-    transition: opacity 0.15s var(--ease-out);
-  }
-  .grimoire-dialog-scrim.is-closing {
-    opacity: 0;
+    transition: opacity 0.18s var(--ease-out);
   }
   .grimoire-dialog-panel {
-    animation: grimoirePanelIn 0.2s var(--ease-out) both;
-    transition:
-      opacity 0.15s var(--ease-out),
-      transform 0.15s var(--ease-out);
+    transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
   }
+  @starting-style {
+    .grimoire-dialog-scrim,
+    .grimoire-dialog-panel { opacity: 0; }
+    .grimoire-dialog-panel { transform: translateY(8px) scale(0.985); }
+  }
+  .grimoire-dialog-scrim.is-closing,
   .grimoire-dialog-panel.is-closing {
     opacity: 0;
+    transition-duration: 0.15s;
+  }
+  .grimoire-dialog-panel.is-closing {
     transform: translateY(6px) scale(0.985);
+    pointer-events: none;
   }
 }
 @keyframes grimoireScrimIn {

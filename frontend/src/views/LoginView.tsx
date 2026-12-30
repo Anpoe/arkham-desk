@@ -216,6 +216,7 @@ export default function LoginView({ onLogin }: LoginViewProps) {
         >
           {oidcError && (
             <div
+              role="alert"
               style={{
                 background: 'color-mix(in srgb, var(--danger) 12%, transparent)',
                 border: '1px solid color-mix(in srgb, var(--danger) 40%, transparent)',
@@ -292,8 +293,10 @@ export default function LoginView({ onLogin }: LoginViewProps) {
 
                   {error && (
                     <div
+                      role="alert"
                       style={{
-                        color: 'var(--red)',
+                        overflowWrap: 'anywhere',
+                        color: 'var(--danger)',
                         fontSize: 13,
                         marginBottom: 16,
                         textAlign: 'center',
@@ -377,8 +380,10 @@ export default function LoginView({ onLogin }: LoginViewProps) {
                   />
                   {guestError && (
                     <div
+                      role="alert"
                       style={{
-                        color: 'var(--red)',
+                        overflowWrap: 'anywhere',
+                        color: 'var(--danger)',
                         fontSize: 13,
                         marginBottom: 12,
                         textAlign: 'center',

@@ -21,7 +21,7 @@ import {
   sectionTitle,
   title,
 } from '../components/armies/armyStyles'
-import { errorMessage, flattenForces, overLimit } from '../components/armies/armyText'
+import { costLabel, errorMessage, flattenForces, overLimit } from '../components/armies/armyText'
 import usePageTitle from '../hooks/usePageTitle'
 
 /**
@@ -173,7 +173,7 @@ export default function ArmyDetailView() {
             {t('armies.points', {
               points: army.points ?? 0,
               limit: army.points_limit || '-',
-              cost: costName,
+              cost: costLabel(costName, t('armies.pointUnit')),
             })}
           </strong>
           {over && <span style={{ color: 'var(--danger)' }}>{t('armies.overLimit')}</span>}

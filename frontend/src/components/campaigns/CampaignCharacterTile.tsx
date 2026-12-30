@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Link from '../ResourceLink'
 import { characters as charactersApi } from '../../api'
@@ -21,6 +22,10 @@ const THUMB = 40
 export default function CampaignCharacterTile({ character }: { character: CampaignCharacter }) {
   const { t } = useTranslation()
   const name = character.name || t('characters.untitled')
+  const [failed, setFailed] = useState<string>()
+  const portrait = character.portrait_path
+    ? charactersApi.portraitUrl(character.id, character.portrait_version)
+    : undefined
   const inactive = !isActive(character)
   const initials = name
     .split(/\s+/)
@@ -40,8 +45,8 @@ export default function CampaignCharacterTile({ character }: { character: Campai
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 10,
-          padding: 6,
+          gap: 12,
+          padding: 10,
           borderRadius: 8,
           border: '1px solid var(--border)',
           background: 'var(--bg-deep)',
@@ -68,9 +73,10 @@ export default function CampaignCharacterTile({ character }: { character: Campai
             filter: inactive ? 'grayscale(1)' : 'none',
           }}
         >
-          {character.portrait_path ? (
+          {portrait && portrait !== failed ? (
             <LazyImg
-              src={charactersApi.portraitUrl(character.id, character.portrait_version)}
+              src={portrait}
+              onError={() => setFailed(portrait)}
               alt=""
               style={framedImageStyle(character.portrait_crop)}
             />
@@ -78,7 +84,7 @@ export default function CampaignCharacterTile({ character }: { character: Campai
             initials || '?'
           )}
         </span>
-        <span style={{ minWidth: 0, flex: 1 }}>
+        <span style={{ minWidth: 0, flex: 1, display: 'grid', gap: 3, lineHeight: 1.4 }}>
           <span
             style={{
               display: 'block',

@@ -388,9 +388,10 @@ export default function WikiMarkdown({
       img({ src, alt }) {
         return (
           <LazyImg
+            className="wiki-picture"
             src={src}
             alt={alt || ''}
-            style={{ maxWidth: '100%', borderRadius: 8, display: 'block', margin: '8px 0' }}
+            style={{ maxWidth: '100%', borderRadius: 8, display: 'block' }}
           />
         )
       },

@@ -15,6 +15,7 @@ const mockPost: Mock = vi.fn(() => Promise.resolve({}))
 const mockGet: Mock = vi.fn(() => Promise.resolve({}))
 const mockCampaignList: Mock = vi.fn(() => Promise.resolve([]))
 vi.mock('../../api', () => ({
+  client: { get: async () => ({ actor: 'u1', creations: [], writable: true }) },
   default: {
     post: (...args: unknown[]) => mockPost(...args),
     get: (...args: unknown[]) => mockGet(...args),
@@ -22,6 +23,7 @@ vi.mock('../../api', () => ({
   mediaUrl: (path: string) => `http://localhost${path}`,
   // Used by AddToCampaignModal, which the "add to campaign" item opens.
   campaigns: {
+    listResources: async () => [],
     list: (...args: unknown[]) => mockCampaignList(...args),
     bulkAddResources: vi.fn(() => Promise.resolve([])),
   },
@@ -261,7 +263,7 @@ describe('BookActionsMenu', () => {
     // The modal loads the user's campaigns and offers this one book.
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     await waitFor(() => expect(mockCampaignList).toHaveBeenCalled())
-    expect(screen.getByRole('option', { name: 'Curse of Strahd' })).toBeInTheDocument()
+    expect(await screen.findByRole('option', { name: /#c1.*Curse of Strahd/ })).toBeInTheDocument()
   })
 
   it('keeps the modal open after the menu closes', async () => {
@@ -291,7 +293,7 @@ describe('BookActionsMenu', () => {
     onRowClick.mockClear()
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }))
     expect(onRowClick).not.toHaveBeenCalled()
-    expect(dialog).not.toBeInTheDocument()
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
   })
 
   it('is available to non-editors, unlike edit', () => {
@@ -467,6 +469,20 @@ describe('BookActionsMenu', () => {
 
   describe('file actions', () => {
     const withFile = { relative_path: 'books/System/core/tome.pdf', filename: 'tome.pdf' }
+
+    it('reveals the selected file only on the desktop host', async () => {
+      mockRole = 'admin'
+      vi.stubGlobal('location', new URL('http://127.0.0.1:19481'))
+      try {
+        renderMenu(withFile)
+        fireEvent.click(screen.getByLabelText('a11y.bookActions'))
+        fireEvent.click(screen.getByText('bookActions.reveal'))
+        expect(mockPost).toHaveBeenCalledWith('/files/reveal', { path: withFile.relative_path })
+        await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
 
     it('offers move, rename and delete to an admin on a writable library', () => {
       mockRole = 'admin'

@@ -1,6 +1,7 @@
 import { LuClock, LuGitBranch, LuMapPin } from 'react-icons/lu'
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
+import { launchChoices, playLaunch } from './playLaunch'
 import {
   LuBookOpen,
   LuDices,
@@ -21,7 +22,9 @@ import { exampleId, exampleModule, exampleSession } from './exampleAdventure'
 import TableConfirmDialog, { type ConfirmOptions } from './TableConfirmDialog'
 import TableArt from './TableArt'
 import Setup from './PlaySetup'
+import AutoPrep from './AutoPrep'
 import Game from './PlayGame'
+import DeskLaunch, { type DeskGrant } from './DeskLaunch'
 import './play.css'
 import './lobby.css'
 const choices = [
@@ -30,8 +33,12 @@ const choices = [
   { key: 'party', Icon: LuUsers, hint: '与有独立性格的伙伴同行' },
 ] as const
 export default function Play() {
-  const { modules, sessions, saveSession, deleteSession, saveModule } = useTable()
+  const { modules, sessions, saveSession, deleteSession, saveModule, savedRevision, refreshSaved, syncBlocked } = useTable()
   const [params, setParams] = useSearchParams()
+  const { hash, state: navigation } = useLocation()
+  const fromCodex = navigation?.codex === true || params.get('handoff') === '1'
+  const local = window.location.hostname === '127.0.0.1'
+  const [desk, setDesk] = useState<DeskGrant>()
   const [mode, setMode] = useState<Mode>('solo')
   const [confirmOpts, setConfirmOpts] = useState<ConfirmOptions | null>(null)
   const [quick, setQuick] = useState(false)
@@ -52,17 +59,31 @@ export default function Play() {
     setQuick(false)
     setParams({ module: exampleId })
   }
-  const selected = params.get('module')
-  const m = modules.find((x) => x.id === selected) || modules[0]
+  const s = sessions.find((x) => x.id === params.get('session'))
+  useEffect(() => {
+    if (desk && params.get('session') !== desk.branch && !hash.startsWith('#desk=')) setDesk(undefined)
+  }, [desk, hash, params])
+  const selected = params.get('module') ?? s?.moduleId
+  const target = selected == null ? modules[0] : modules.find((x) => x.id === selected)
+  const missingSession = params.has('session') && (!s || target?.id !== s.moduleId)
+  const m = missingSession ? undefined : target
+  useEffect(() => {
+    // Consume the launch intent once. Reloading a saved roll must show recovery, not reopen consent.
+    if (fromCodex && local && s?.mode === 'solo' && m)
+      setParams((prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('handoff')
+        return next
+      }, { replace: true, state: null })
+  }, [fromCodex, local, s?.mode, m, params, setParams])
   useEffect(() => {
     document.title = m ? `${m.title} · AI 带团 - ARKHAM` : 'AI 带团 - ARKHAM'
   }, [m])
-  const s = sessions.find((x) => x.id === params.get('session'))
   const creating = params.get('new') === '1'
   const saved = sessions.filter((x) => x.moduleId === m?.id)
   const draft = { id, title: title.trim(), system, entries: [] }
   function open(x: Session) {
-    setParams({ module: x.moduleId, session: x.id })
+    setParams({ module: x.moduleId, session: x.id }, { state: { codex: fromCodex } })
   }
   function start(x: Session) {
     if (!m && x.moduleId === draft.id) saveModule(draft)
@@ -70,8 +91,118 @@ export default function Play() {
     setQuick(false)
     open(x)
   }
+  const ticket = local && !params.size && /^#desk=([a-f0-9-]{36})$/.exec(hash)
+  const paired = local && !params.size && navigation?.deskPair
+  if (ticket || paired)
+    return <DeskLaunch paired={!!paired} key={paired || (ticket && ticket[1])} ticket={paired || (ticket && ticket[1])} enter={(game, grant) => {
+      setDesk(grant)
+      setParams({ module: game.moduleId, session: game.id }, { replace: true })
+    }} />
+  const launch = !params.size && playLaunch(hash, modules, sessions)
+  if (launch)
+    return (
+      <Navigate
+        replace
+        state={{ codex: true }}
+        to={{ pathname: '/play', search: launch.toString() }}
+      />
+    )
+  const requested = !params.size && launchChoices(hash, modules, sessions)
+  if (requested)
+    return (
+      <div className="pt-root fade-in lobby">
+        <div className="lb-wrap">
+          <header className="lb-row">
+            <h1>
+              <LuDices />
+              {requested.creating ? '选择模组' : '选择存档'}
+            </h1>
+            <Link to="/play" replace style={ghostBtn}>
+              返回 AI 带团
+            </Link>
+          </header>
+          {requested.candidates.length === 0 ? (
+            <p role="alert">
+              未找到「{requested.title}」对应的{requested.creating ? '模组' : '存档'}
+              ，请核对名称和当前账号。
+            </p>
+          ) : (
+            <div className="lb-saves" style={{ marginTop: 16 }}>
+              {requested.candidates.map(({ module, session }) => (
+                <div className="lb-row" key={session?.id ?? module.id}>
+                  <button
+                    className="lb-save"
+                    onClick={() =>
+                      setParams(
+                        session
+                          ? { module: module.id, session: session.id }
+                          : { module: module.id, new: '1' },
+                        { replace: true, state: { codex: true } }
+                      )
+                    }
+                  >
+                    <span className="save-story">
+                      <strong>{session?.title ?? module.title}</strong>
+                      <span title={session?.id ?? module.id}>
+                        {session
+                          ? [
+                              module.title,
+                              session.state.scene,
+                              session.state.time,
+                              session.state.actors.map((a) => a.name).join('、'),
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')
+                          : module.system.toUpperCase()}{' '}
+                        · {(session?.id ?? module.id).slice(-8)}
+                      </span>
+                    </span>
+                    <LuChevronRight />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  const launchError = missingSession
+    ? '未找到匹配的冒险存档，请核对当前账号和存档。'
+    : selected != null && !m
+      ? '未找到指定模组，请核对当前账号和模组。'
+      : fromCodex && (!local || !m || (s && s.mode !== 'solo'))
+        ? 'AI 主持仅支持本机桌面版的单人存档。'
+        : ''
+  if (launchError)
+    return (
+      <div className="pt-root fade-in lobby">
+        <div className="lb-wrap">
+          <p role="alert">{launchError}</p>
+          <Link to="/play" replace style={ghostBtn}>
+            返回 AI 带团
+          </Link>
+        </div>
+      </div>
+    )
+  const remote = !local && !!s?.codexHost && s.mode === 'solo' && !s.hostCampaign &&
+    !s.hostManual && !s.hostEnded && !m?.prepared
   if (s && m && m.id === s.moduleId)
-    return <Game key={s.id} m={m} s={s} save={saveSession} start={start} />
+    return (
+      <Game
+        key={s.id}
+        m={m}
+        s={s}
+        save={saveSession}
+        start={start}
+        remote={remote}
+        savedRevision={local || remote ? savedRevision : undefined}
+        refreshSaved={local || remote ? refreshSaved : undefined}
+        fromCodex={fromCodex}
+        desk={desk?.branch === s.id ? desk : undefined}
+        campaign={navigation?.hostCampaign}
+        syncBlocked={syncBlocked}
+      />
+    )
   return (
     <div className="pt-root fade-in lobby">
       <div className="lb-wrap">
@@ -133,6 +264,7 @@ export default function Play() {
                   {creating ? <LuHistory size={15} /> : <LuPlus size={15} />}
                   {creating ? '返回列表' : '新存档'}
                 </button>
+                {local && !m.prepared && <AutoPrep key={m.id} m={m} />}
               </div>
             ) : (
               <div className="lb-row">
@@ -215,26 +347,28 @@ export default function Play() {
                 {m ? '新存档 · 选择玩法' : '选择玩法'}
               </h3>
               <div className="lb-choices">
-                {choices.map(({ key, Icon, hint }) => (
-                  <button
-                    className="lb-choice"
-                    key={key}
-                    aria-pressed={mode === key}
-                    onClick={() => {
-                      setMode(key)
-                      if (!m && !quick) showQuickStart()
-                    }}
-                  >
-                    <span className="lb-emblem">
-                      <Icon size={30} strokeWidth={1.35} />
-                    </span>
-                    <span>
-                      <strong>{modes[key]}</strong>
-                      <small>{hint}</small>
-                    </span>
-                    {mode === key && <LuCheck size={16} className="lb-check" />}
-                  </button>
-                ))}
+                {choices
+                  .filter(({ key }) => !fromCodex || key === 'solo')
+                  .map(({ key, Icon, hint }) => (
+                    <button
+                      className="lb-choice"
+                      key={key}
+                      aria-pressed={mode === key}
+                      onClick={() => {
+                        setMode(key)
+                        if (!m && !quick) showQuickStart()
+                      }}
+                    >
+                      <span className="lb-emblem">
+                        <Icon size={30} strokeWidth={1.35} />
+                      </span>
+                      <span>
+                        <strong>{modes[key]}</strong>
+                        <small>{hint}</small>
+                      </span>
+                      {mode === key && <LuCheck size={16} className="lb-check" />}
+                    </button>
+                  ))}
               </div>
             </section>
             {!m && quick && (

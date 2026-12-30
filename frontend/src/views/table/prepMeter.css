@@ -1,0 +1,36 @@
+.auto-prep progress,
+.folio-meter progress {
+  --meter-fill: color-mix(in srgb, var(--gold) 72%, var(--bg-panel));
+  --meter-track: color-mix(in srgb, var(--text) 9%, transparent);
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 3px;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--meter-track);
+  color: var(--meter-fill);
+  accent-color: var(--meter-fill);
+}
+:is(.auto-prep, .folio-meter) progress::-webkit-progress-bar {
+  background: transparent;
+}
+:is(.auto-prep, .folio-meter) progress::-webkit-progress-value {
+  background: var(--meter-fill);
+  border-radius: inherit;
+}
+:is(.auto-prep, .folio-meter) progress::-moz-progress-bar {
+  background: var(--meter-fill);
+  border-radius: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.auto-prep, .folio-meter) progress::-webkit-progress-value {
+    transition: width 150ms ease;
+  }
+}
+@media (forced-colors: active) {
+  :is(.auto-prep, .folio-meter) progress {
+    appearance: auto;
+  }
+}

@@ -42,10 +42,14 @@ export const gmScreen = {
       path: campaign(campaignId),
       body: { panels },
     }),
-  reset: (campaignId: string, scope: 'scene' | 'session' | 'rest') =>
+  reset: (
+    campaignId: string,
+    scope: 'scene' | 'session' | 'rest',
+    expected?: Record<string, string>
+  ) =>
     client.post('/campaigns/{campaign_id}/gm-screen/reset', {
       path: campaign(campaignId),
-      body: { scope },
+      body: { scope, expected },
     }),
   sources: (campaignId: string) =>
     client.get('/campaigns/{campaign_id}/gm-screen/sources', { path: campaign(campaignId) }),

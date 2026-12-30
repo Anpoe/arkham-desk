@@ -17,6 +17,7 @@ import os
 from fastapi import Depends, File, HTTPException, Request, UploadFile
 from sqlalchemy.orm import Session
 
+from ...services.image_links import bind_image
 from ...auth import CurrentUser, require_gm_or_admin
 from ...config import AUDIO_COVER_DIR, get_db, logger
 from ...file_cache import cached_file_response
@@ -115,6 +116,7 @@ def upload_audio_cover(
     validate_image(data)
 
     filename = _store_cover(track, data, _IMAGE_TYPES[file.content_type])
+    bind_image(db, "audio", track.id)
     db.commit()
     return {"cover_image": filename}
 
@@ -130,6 +132,7 @@ def set_audio_cover_from_source(
     data = load_source_image(db, current_user, body.source_type, body.source_id)
     validate_image(data, source_formats(body.source_type))
     filename = _store_cover(track, data, source_ext(data))
+    bind_image(db, "audio", track.id, body, data)
     db.commit()
     return {"cover_image": filename}
 
@@ -145,6 +148,7 @@ def delete_audio_cover(
     track = _get_audio_or_404(db, audio_id, current_user)
     _remove_existing(track.id)
     track.cover_image = ""
+    bind_image(db, "audio", track.id)
     # `has_artwork` must go back to describing what is actually left, or the UI
     # keeps requesting artwork that now 404s.
     folder = _find_folder_artwork(os.path.dirname(track.filepath or ""))
@@ -173,5 +177,6 @@ def serve_audio_cover(
         raise HTTPException(404, "No cover image")
     ext = os.path.splitext(path)[1].lower()
     return cached_file_response(
-        request, path, media_type=_MEDIA_TYPES.get(ext, "application/octet-stream")
+        request, path, media_type=_MEDIA_TYPES.get(ext, "application/octet-stream"),
+        headers={"Cache-Control": "private, no-cache"},
     )

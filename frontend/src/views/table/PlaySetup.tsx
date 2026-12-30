@@ -17,11 +17,12 @@ export default function Setup({
 }) {
   const slot = () => ({ id: uid(), card: '' })
   const [actors, setActors] = useState(() => [slot(), slot()])
+  const [companions, setCompanions] = useState<typeof actors>([])
   const [error, fail] = useState('')
   const [loading, setLoading] = useState(false)
   const [customName, setName] = useState<string>()
   const name = customName ?? (m.title.trim() || '新冒险') + ' · ' + new Date().toLocaleDateString()
-  const team = mode === 'party' ? actors : actors.slice(0, 1)
+  const team = mode === 'party' ? actors : mode === 'solo' ? [actors[0], ...companions] : actors.slice(0, 1)
   const ready = team.every((a) => a.card) && new Set(team.map((a) => a.card)).size === team.length
   async function enter() {
     if (!ready || loading) return
@@ -71,11 +72,14 @@ export default function Setup({
                 exclude={team.filter((x) => x !== a).map((x) => x.card)}
                 change={(card) => {
                   fail('')
-                  setActors((prev) => prev.map((x) => (x.id === a.id ? { ...x, card } : x)))
+                  const update = i && mode === 'solo' ? setCompanions : setActors
+                  update((prev) => prev.map((x) => (x.id === a.id ? { ...x, card } : x)))
                 }}
               />
-              {i > 1 && (
-                <button disabled={loading} onClick={() => setActors(actors.filter((x) => x !== a))}>
+              {(i > 1 || (i > 0 && mode === 'solo')) && (
+                <button disabled={loading} onClick={() => mode === 'solo'
+                  ? setCompanions(companions.filter(x => x !== a))
+                  : setActors(actors.filter((x) => x !== a))}>
                   移除
                 </button>
               )}
@@ -83,8 +87,10 @@ export default function Setup({
           </section>
         )
       })}
-      {mode === 'party' && (
-        <button disabled={loading} onClick={() => setActors([...actors, slot()])}>
+      {mode !== 'assist' && (
+        <button disabled={loading} onClick={() => mode === 'solo'
+          ? setCompanions([...companions, slot()]) : setActors([...actors, slot()])}
+          title={mode === 'solo' ? '连接 AI 主持后可与队友交谈、分工、检定和战斗' : undefined}>
           <LuPlus size={15} />
           添加队友
         </button>

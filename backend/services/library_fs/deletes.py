@@ -39,6 +39,7 @@ from .paths import (
     sidecars_for,
     to_relative,
 )
+from .protection import protect, protect_path
 from .references import purge_references, purge_system_references
 
 
@@ -108,6 +109,8 @@ def _delete_records(
     database and roll back with everything else.
     """
     for model, record, _old in affected:
+        protect(db, model, [record.id])
+    for model, record, _old in affected:
         if purge:
             _purge_derived(db, model, record)
         purge_references(db, model, record.id)
@@ -133,7 +136,12 @@ def delete_record(db: Session, model: Any, record: Any, *, delete_file: bool = T
         assert_not_linked(target)
     companions = sidecars_for(target) if delete_file else []
 
-    purge_references(db, model, record.id)
+    try:
+        purge_references(db, model, record.id)
+    except LibraryFSError:
+        # This single-item endpoint owns the commit, unlike delete_records.
+        db.rollback()
+        raise
     _purge_derived(db, model, record)
     db.delete(record)
 
@@ -294,6 +302,7 @@ def delete_path(db: Session, path: str, *, confirm_name: Optional[str] = None) -
     assert_not_linked(target)
     assert_holds_no_link(target)
     assert_writable(target.parent)
+    protect_path(db, to_relative(target))
 
     if not target.is_dir():
         return _delete_file(db, target)
@@ -316,6 +325,8 @@ def delete_path(db: Session, path: str, *, confirm_name: Optional[str] = None) -
 def _delete_file(db: Session, target: Path) -> dict:
     """Delete one file, its sidecars, and the record that indexed it."""
     affected = _records_under(db, target)
+    for model, record, _ in affected:
+        protect(db, model, [record.id])
     companions = sidecars_for(target)
     # The file goes before its row here, so a campaign's copy of a map has to
     # be taken first: the purge below would find nothing left to copy.

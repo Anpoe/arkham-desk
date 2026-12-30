@@ -21,6 +21,7 @@ from .core import (
     folder_contents,
     move_files,
     rename_file,
+    reveal_file,
     scaffold_categories,
     update_markers,
     upload_file,
@@ -34,6 +35,7 @@ router.add_api_route(
     summary="List a library folder with indexing state",
     response_model=BrowseResponse,
 )
+router.add_api_route("/reveal", reveal_file, methods=["POST"], include_in_schema=False)
 router.add_api_route(
     "/move",
     move_files,

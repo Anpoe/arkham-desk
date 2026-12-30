@@ -1946,7 +1946,13 @@ class TestMigrationLock:
         sidecar = f"{db_path}.migrate.lock"
         with db_module._migration_lock(db_path):
             assert held_elsewhere(sidecar)
-            assert os.path.exists(local_twin(sidecar))
+            if os.name == "nt":
+                # Windows uses the native byte-range lock; it never creates a POSIX twin.
+                from backend.file_locks import FileLock
+                contender = FileLock(sidecar)
+                assert not contender.acquire(blocking=False)
+            else:
+                assert os.path.exists(local_twin(sidecar))
         assert not held_elsewhere(sidecar)
 
     def test_no_usable_lock_file_still_migrates(self, tmp_path):

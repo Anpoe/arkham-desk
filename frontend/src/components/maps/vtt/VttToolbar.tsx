@@ -20,6 +20,7 @@ import { iconBtnStyle } from './ui'
 import type { SnapMode } from './types'
 
 export interface VttToolbarProps {
+  separateCamera?: boolean
   tool: Tool
   onTool: (tool: Tool) => void
   snap: SnapMode
@@ -44,6 +45,7 @@ export interface VttToolbarProps {
  * Forcing that into on/off would make one of those three cases impossible.
  */
 export default function VttToolbar({
+  separateCamera = false,
   tool,
   onTool,
   snap,
@@ -80,6 +82,7 @@ export default function VttToolbar({
 
   return (
     <div
+      className="vtt-toolstrip"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -107,11 +110,15 @@ export default function VttToolbar({
             }}
           >
             <Icon size={15} aria-hidden="true" />
+            <span>{label}</span>
           </button>
         ))}
       </div>
 
-      <div style={{ width: 1, height: 22, background: 'var(--border)' }} />
+      <div
+        className="vtt-separator"
+        style={{ width: 1, height: 22, background: 'var(--border)' }}
+      />
 
       <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('maps.vtt.snap.title')}</span>
       <div style={{ display: 'flex', gap: 4 }} role="group" aria-label={t('maps.vtt.snap.title')}>
@@ -148,7 +155,10 @@ export default function VttToolbar({
         <LuGrid3X3 size={15} aria-hidden="true" />
       </button>
 
-      <div style={{ width: 1, height: 22, background: 'var(--border)' }} />
+      <div
+        className="vtt-separator"
+        style={{ width: 1, height: 22, background: 'var(--border)' }}
+      />
 
       <button
         type="button"
@@ -171,27 +181,31 @@ export default function VttToolbar({
         <LuRedo2 size={15} aria-hidden="true" />
       </button>
 
-      <div style={{ flex: 1 }} />
+      {!separateCamera && (
+        <>
+          <div style={{ flex: 1 }} />
 
-      <button
-        type="button"
-        onClick={onZoomOut}
-        style={iconBtnStyle}
-        aria-label={t('maps.vtt.zoomOut')}
-      >
-        <LuZoomOut size={15} aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        onClick={onZoomIn}
-        style={iconBtnStyle}
-        aria-label={t('maps.vtt.zoomIn')}
-      >
-        <LuZoomIn size={15} aria-hidden="true" />
-      </button>
-      <button type="button" onClick={onFit} style={iconBtnStyle} aria-label={t('maps.vtt.fit')}>
-        <LuMaximize size={15} aria-hidden="true" />
-      </button>
+          <button
+            type="button"
+            onClick={onZoomOut}
+            style={iconBtnStyle}
+            aria-label={t('maps.vtt.zoomOut')}
+          >
+            <LuZoomOut size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onZoomIn}
+            style={iconBtnStyle}
+            aria-label={t('maps.vtt.zoomIn')}
+          >
+            <LuZoomIn size={15} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={onFit} style={iconBtnStyle} aria-label={t('maps.vtt.fit')}>
+            <LuMaximize size={15} aria-hidden="true" />
+          </button>
+        </>
+      )}
     </div>
   )
 }

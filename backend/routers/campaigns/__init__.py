@@ -7,6 +7,8 @@ from ... import api_keys
 from ...auth import require_ttrpg_access
 from .._get_and_head import add_get_and_head_route
 
+from . import hosting, play, preparation, episodes, connection, markers
+from ..mcp.personal import settings as connection_settings
 from .core import (
     list_campaigns,
     create_campaign,
@@ -245,6 +247,14 @@ router.add_api_route(
     summary="Admin: list campaigns owned by a user (read-only, minimal fields)",
     response_model=list[AdminCampaignOut],
 )
+
+router.include_router(hosting.router)
+router.include_router(play.router)
+router.include_router(preparation.router)
+router.include_router(episodes.router)
+router.include_router(markers.router)
+router.include_router(connection.router)
+router.include_router(connection_settings)
 
 # --- Campaign CRUD ---
 router.add_api_route(

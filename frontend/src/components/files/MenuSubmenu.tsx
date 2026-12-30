@@ -38,10 +38,12 @@ export default function MenuSubmenu({
 }: MenuSubmenuProps) {
   const [open, setOpen] = useState(false)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const focusFirst = useRef(false)
   const panelRef = useRef<HTMLDivElement>(null)
   // Offsets applied to the panel's default position (right of the row, aligned
   // to its top) to keep it inside the window — see the layout effect below.
-  const [shift, setShift] = useState({ up: 0, flip: false })
+  const [shift, setShift] = useState({ up: 0, flip: false, overlap: false })
 
   // The parent menu is already clamped to the viewport, but a panel opening off
   // its bottom-right corner can still overflow: the container-kind list is
@@ -49,7 +51,7 @@ export default function MenuSubmenu({
   // pull it up (and to the left of the row) by however much it overhangs.
   useLayoutEffect(() => {
     if (!open) {
-      setShift({ up: 0, flip: false })
+      setShift({ up: 0, flip: false, overlap: false })
       return
     }
     const el = panelRef.current
@@ -62,7 +64,13 @@ export default function MenuSubmenu({
     setShift({
       up: overflowY > 0 ? Math.min(overflowY, r.top - 8) : 0,
       flip: overflowX > 0,
+      overlap:
+        overflowX > 0 && (buttonRef.current?.getBoundingClientRect().left ?? 0) < r.width + 10,
     })
+    if (focusFirst.current) {
+      focusFirst.current = false
+      el.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
+    }
   }, [open])
 
   const cancelClose = () => clearTimeout(closeTimer.current)
@@ -81,15 +89,35 @@ export default function MenuSubmenu({
         setOpen(true)
       }}
       onMouseLeave={scheduleClose}
+      onKeyDownCapture={(event) => {
+        if (open && (event.key === 'ArrowLeft' || event.key === 'Escape')) {
+          event.preventDefault()
+          event.stopPropagation()
+          setOpen(false)
+          buttonRef.current?.focus()
+        }
+      }}
     >
       <button
         style={{ ...itemStyle, justifyContent: 'space-between' }}
         {...hoverProps}
+        role="menuitem"
+        ref={buttonRef}
         aria-haspopup="menu"
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') {
+            event.preventDefault()
+            event.currentTarget.click()
+          }
+        }}
         aria-expanded={open}
         data-testid={testId}
         onClick={(e) => {
           e.stopPropagation()
+          cancelClose()
+          if (panelRef.current)
+            panelRef.current.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
+          else focusFirst.current = true
           // Open, never toggle. Hovering the row already opened the panel, so a
           // toggle here would close it on the very click meant to commit to it —
           // which is what a pointer user does naturally, and what a click
@@ -116,8 +144,15 @@ export default function MenuSubmenu({
             top: -4 - shift.up,
             // Flipped to the row's left edge when opening rightwards would run
             // off the window (a menu already clamped to the right edge).
-            ...(shift.flip ? { right: '100%', marginRight: 2 } : { left: '100%', marginLeft: 2 }),
+            ...(shift.overlap
+              ? { left: 0 }
+              : shift.flip
+                ? { right: '100%', marginRight: 2 }
+                : { left: '100%', marginLeft: 2 }),
             minWidth: 200,
+            maxWidth: 'min(210px, 100vw - 20px)',
+            maxHeight: 'calc(100dvh - 16px)',
+            overflowY: 'auto',
             background: 'var(--bg-panel)',
             border: '1px solid var(--border)',
             borderRadius: 8,

@@ -134,16 +134,16 @@ describe('GmScreenView', () => {
     expect(api.addPanel).toHaveBeenCalledWith('camp', { kind: 'pools', title: 'Token pools' })
   })
 
-  it('ends a scene, a session and a rest', async () => {
+  it('names each reset scope and runs it once', async () => {
     api.reset.mockResolvedValue({ panels: [{ ...counter, state: { value: 0 } }] })
     renderView()
     await screen.findByRole('heading', { name: 'Fear' })
-    fireEvent.click(screen.getByRole('button', { name: /End scene/ }))
-    expect(await screen.findByText('Scene ended.')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /End session/ }))
-    expect(await screen.findByText('Session ended.')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /^Rest/ }))
-    expect(await screen.findByText('Rested.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Reset scene panels/ }))
+    expect(await screen.findByText('Scene panels reset.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Reset scene and session panels/ }))
+    expect(await screen.findByText('Scene and session panels reset.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Reset rest panels/ }))
+    expect(await screen.findByText('Rest panels reset.')).toBeInTheDocument()
     expect(api.reset.mock.calls.map((call) => call[1])).toEqual(['scene', 'session', 'rest'])
   })
 
@@ -151,15 +151,15 @@ describe('GmScreenView', () => {
     api.reset.mockResolvedValueOnce({ panels: [{ ...counter, state: { value: 0 } }] })
     renderView()
     await screen.findByRole('heading', { name: 'Fear' })
-    fireEvent.click(screen.getByRole('button', { name: /End scene/ }))
-    expect(await screen.findByText('Scene ended.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Reset scene panels/ }))
+    expect(await screen.findByText('Scene panels reset.')).toBeInTheDocument()
 
     api.reset.mockRejectedValueOnce(new Error('Campaign is archived'))
-    fireEvent.click(screen.getByRole('button', { name: /End session/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Reset scene and session panels/ }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Campaign is archived')
     // Neither this reset's "done" nor the last one's is left beside the error.
-    expect(screen.queryByText('Session ended.')).not.toBeInTheDocument()
-    expect(screen.queryByText('Scene ended.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Scene and session panels reset.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Scene panels reset.')).not.toBeInTheDocument()
   })
 
   it('reports an export that fails', async () => {

@@ -9,6 +9,16 @@ from .base import BYTES_TYPE, Base, _utcnow, _uuid
 from .browse import FOLDER_PATH_TYPE, SORT_KEY_TYPE
 
 
+class ImageLink(Base):
+    """Library artwork used by a separately served cover."""
+    __tablename__ = "image_links"
+
+    kind: Mapped[str] = mapped_column(String(16), primary_key=True)
+    target: Mapped[str] = mapped_column(String(128), primary_key=True)
+    source: Mapped[str] = mapped_column(String(128), index=True)
+    digest: Mapped[str] = mapped_column(String(64))
+
+
 def _browse_indexes(table: str, *, explicit: bool = False) -> tuple:
     """The indexes paged browsing reads (issue #221), one set per media table.
 

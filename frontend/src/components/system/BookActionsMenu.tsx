@@ -12,6 +12,7 @@ import {
   LuRefreshCw,
   LuScroll,
   LuFolderInput,
+  LuFolderOpen,
   LuFilePen,
   LuTrash2,
   LuBookmarkX,
@@ -25,8 +26,10 @@ import { useFavorites } from '../../context/FavoritesContext'
 import useAsyncAction from '../../hooks/useAsyncAction'
 import { getBookPrefs, saveBookPrefs } from '../../hooks/useBookPrefs'
 import useFileActions from '../../hooks/useFileActions'
+import useExitPresence from '../../hooks/useExitPresence'
 import useAnchoredMenu, { pointFromEvent } from '../../hooks/useAnchoredMenu'
 import useMenuKeyboard from '../../hooks/useMenuKeyboard'
+import { SourcePicker } from '../campaigns/HostSourcePicker'
 import AddToCampaignModal from '../AddToCampaignModal'
 import ShareLinkDialog from '../share/ShareLinkDialog'
 import useCanShare from '../share/useCanShare'
@@ -123,6 +126,7 @@ export default function BookActionsMenu({
   const kind = media?.type ?? 'book'
   const fav = isFavorite(kind, book.id)
   const [open, setOpen] = useState(false)
+  const mounted = useExitPresence(open)
   const [addToCampaign, setAddToCampaign] = useState(false)
   const [sharing, setSharing] = useState(false)
   const canShare = useCanShare()
@@ -140,7 +144,7 @@ export default function BookActionsMenu({
     panelRef: menuRef,
     style: menuStyle,
     place,
-  } = useAnchoredMenu(open, { width: MENU_WIDTH, at })
+  } = useAnchoredMenu(mounted, { width: MENU_WIDTH, at })
   const fileActions = useFileActions({ onChanged: onFileChanged })
   // A book only has file actions once we know where its file lives; rows served
   // by an older payload without `relative_path` simply do not offer them.
@@ -149,6 +153,12 @@ export default function BookActionsMenu({
   // Removing is offered on a read-only library too: its default is the soft
   // remove, which drops the record and never touches the file.
   const showRemove = fileActions.canRemove && knowsFile
+  const canReveal = showRemove && window.location.hostname === '127.0.0.1'
+  const [revealing, setRevealing] = useState(false)
+  const [revealFailed, setRevealFailed] = useState(false)
+  useEffect(() => {
+    if (!open) setRevealFailed(false)
+  }, [open])
 
   const isPdf = book.mime_type === 'application/pdf'
   // Whether Re-OCR applies is the server's call (`can_reocr`), the same rule the
@@ -203,6 +213,8 @@ export default function BookActionsMenu({
   }, [open, triggerRef, menuRef])
 
   const close = () => {
+    if (menuRef.current?.contains(document.activeElement))
+      triggerRef.current?.focus({ preventScroll: true })
     setOpen(false)
     setShowDpi(false)
     setState('idle')
@@ -283,11 +295,12 @@ export default function BookActionsMenu({
           border: 'none',
           cursor: 'pointer',
           display: 'flex',
-          padding: '6px',
+          padding: '8px',
           color: open || editing ? 'var(--gold)' : 'var(--text-muted)',
           ...(media && {
-            width: 28,
-            height: 28,
+            width: 32,
+            height: 32,
+            padding: 0,
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: '50%',
@@ -310,11 +323,13 @@ export default function BookActionsMenu({
         <LuEllipsisVertical size={16} aria-hidden="true" />
       </button>
 
-      {open &&
+      {mounted &&
         createPortal(
           <div
             ref={menuRef}
             role="menu"
+            className="grimoire-popover"
+            inert={!open}
             onClick={(e) => e.stopPropagation()}
             style={{
               ...menuStyle,
@@ -404,6 +419,7 @@ export default function BookActionsMenu({
                 onClick={(e) => {
                   e.stopPropagation()
                   close()
+                  triggerRef.current?.focus()
                   setAddToCampaign(true)
                 }}
                 style={itemStyle}
@@ -449,6 +465,35 @@ export default function BookActionsMenu({
                 <LuDownload size={15} aria-hidden="true" />
                 {t('bookActions.download')}
               </a>
+            )}
+
+            {canReveal && (
+              <button
+                role="menuitem"
+                style={itemStyle}
+                disabled={revealing}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setRevealing(true)
+                  setRevealFailed(false)
+                  void api
+                    .post('/files/reveal', { path: book.relative_path })
+                    .then(close)
+                    .catch(() => setRevealFailed(true))
+                    .finally(() => setRevealing(false))
+                }}
+              >
+                <LuFolderOpen size={15} aria-hidden="true" />
+                {t('bookActions.reveal')}
+              </button>
+            )}
+            {revealFailed && (
+              <div
+                role="alert"
+                style={{ fontSize: 11, color: 'var(--danger)', padding: '2px 12px 8px' }}
+              >
+                {t('bookActions.revealError')}
+              </div>
             )}
 
             {hasProgress && (
@@ -653,11 +698,20 @@ export default function BookActionsMenu({
       {addToCampaign &&
         createPortal(
           <div onClick={(e) => e.stopPropagation()}>
-            <AddToCampaignModal
-              items={[{ resource_type: kind, resource_id: book.id }]}
-              onClose={() => setAddToCampaign(false)}
-              onAdded={() => setAddToCampaign(false)}
-            />
+            {kind === 'book' ? (
+              <SourcePicker
+                resourceTitle={book.title}
+                id={book.id}
+                onClose={() => setAddToCampaign(false)}
+              />
+            ) : (
+              <AddToCampaignModal
+                resourceTitle={book.title}
+                items={[{ resource_type: kind, resource_id: book.id }]}
+                onClose={() => setAddToCampaign(false)}
+                onAdded={() => setAddToCampaign(false)}
+              />
+            )}
           </div>,
           document.body
         )}

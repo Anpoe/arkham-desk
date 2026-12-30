@@ -9,8 +9,8 @@ const GRID = {
   padding: 0,
   margin: 0,
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-  gap: 8,
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+  gap: 12,
 } as const
 
 /**
@@ -33,19 +33,21 @@ export default function CampaignCharacterGroup({
   const pastId = `campaign-past-characters-${group.userId}`
 
   return (
-    <section aria-label={group.name} style={{ marginBottom: 14 }}>
+    <section aria-label={group.name} style={{ marginTop: 18 }}>
       {/* A heading per player under the Characters h2, in the caption look. */}
       <h3
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
+          flexWrap: 'wrap',
+          overflowWrap: 'anywhere',
           fontFamily: 'inherit',
           fontWeight: 400,
           letterSpacing: 'normal',
           fontSize: 12,
           color: 'var(--text-muted)',
-          marginBottom: 6,
+          marginBottom: 10,
         }}
       >
         <LuUser size={11} aria-hidden="true" />

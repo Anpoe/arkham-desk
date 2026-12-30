@@ -59,6 +59,7 @@ export interface SubfolderEntry<T extends GalleryItem = GalleryItem> {
   loading: boolean
   hasMore: boolean
   started: boolean
+  retry?: () => void
 }
 
 // Stable empty list, so memos depending on the flat items do not rebuild on
@@ -313,6 +314,7 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     }
   })
   const seenFolders = useRef<Set<string> | null>(null)
+  const [groupsFailed, setGroupsFailed] = useState(false)
   const applyGroups = useCallback(
     (body: Groups) => {
       const keys = collapseKeysOf(body.groups.map((g) => g.path))
@@ -337,13 +339,19 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
   // not blank between keystrokes.
   useEffect(() => {
     let cancelled = false
+    setGroupsFailed(false)
     api
       .get(withQuery(`${listUrl}/groups`, commonFilterParams(filtersRef.current)))
       .then((res) => {
         const body = res as Partial<Groups> | null
         if (!cancelled) applyGroups({ total: body?.total ?? 0, groups: body?.groups || [] })
       })
-      .catch(() => !cancelled && applyGroups({ total: 0, groups: [] }))
+      .catch(() => {
+        if (!cancelled) {
+          setGroups(null)
+          setGroupsFailed(true)
+        }
+      })
     return () => {
       cancelled = true
     }
@@ -379,7 +387,7 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
     }
   }, [indexed, filterKey, sort, order, listUrl, base, metadataRevision])
 
-  const { ensure, loadMore, get: getList } = pages
+  const { ensure, loadMore, retry, get: getList } = pages
   const loadFolder = useCallback(
     (key: string) => (getList(key) ? loadMore(key) : ensure(key)),
     [getList, loadMore, ensure]
@@ -556,6 +564,7 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
           loading: list ? list.loading : false,
           hasMore: list ? list.hasMore : true,
           started: !!list,
+          ...(list?.error ? { retry: () => retry(g.path) } : {}),
         }
       })()
       if (base && g.path === base) {
@@ -573,7 +582,7 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
       .map(([folder, subs]): FolderEntry<T> => [folder, subs, names[folder]])
       .sort((a, b) => dir * compareIndexedNames(a[2], b[2]))
     return [entries, own && base ? [base, own, base.split('/').pop() || base] : null]
-  }, [groups, getList, dir, base])
+  }, [groups, getList, dir, base, retry])
 
   // Every folder level the current filters reach, for the path bar's
   // neighbouring-folder lists.
@@ -642,6 +651,9 @@ export default function useMediaGallery<T extends GalleryItem = GalleryItem>(
   return {
     // raw + status
     data,
+    readFailed: grouped ? groupsFailed : !!flatList?.error,
+    retryList: () => (grouped ? refreshMetadata((n) => n + 1) : retry(FLAT)),
+    retryTree: !grouped && groupsFailed ? () => refreshMetadata((n) => n + 1) : undefined,
     folderTags,
     frameFolders,
     // sort/filter state (shared SortFilterBar)

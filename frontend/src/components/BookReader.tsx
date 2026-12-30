@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import ReaderView from '../views/ReaderView'
 
 /**
@@ -8,5 +8,6 @@ import ReaderView from '../views/ReaderView'
  */
 export default function BookReader() {
   const { bookId } = useParams()
-  return <ReaderView key={bookId} />
+  const { state } = useLocation()
+  return <ReaderView key={bookId + (state?.selectedPages ? ':excerpt' : ':full')} />
 }

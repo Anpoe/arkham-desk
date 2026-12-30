@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import Floating from '../../components/Floating'
 import { useLayoutEffect, useEffect, useRef, useState } from 'react'
 import { LuPlug, LuRefreshCw, LuPencil } from 'react-icons/lu'
@@ -5,6 +6,8 @@ import api from '../../api/client'
 
 type Config = { mode: string; model: string; baseUrl: string; hasKey: boolean; active: string }
 export default function ModelForm({ scope }: { scope: string }) {
+  const { t, i18n } = useTranslation()
+  const [success, setSuccess] = useState(false)
   const url = '/table/model/' + scope
   const [saved, setSaved] = useState<Config>()
   const [draft, setDraft] = useState<Config>()
@@ -17,8 +20,8 @@ export default function ModelForm({ scope }: { scope: string }) {
     api
       .get(url)
       .then((data) => setSaved(data as Config))
-      .catch(() => setMessage('读取模型配置失败，请刷新重试。'))
-  }, [url])
+      .catch(() => setMessage(i18n.t('tableSettings.load')))
+  }, [url, i18n])
   const cfg = draft ?? saved
   const pending = useRef<(() => void) | null>(null)
   const writes = useRef(Promise.resolve())
@@ -53,7 +56,7 @@ export default function ModelForm({ scope }: { scope: string }) {
             setClear(false)
           }
         } catch (e) {
-          setFailure(e instanceof Error ? e.message : '配置保存失败')
+          setFailure(e instanceof Error ? e.message : i18n.t('tableSettings.save'))
         } finally {
           setSaving(false)
         }
@@ -65,7 +68,7 @@ export default function ModelForm({ scope }: { scope: string }) {
       clearTimeout(id)
       if (pending.current === commit) pending.current = null
     }
-  }, [draft, key, keep, clear, url, valid, saved, attempt])
+  }, [draft, key, keep, clear, url, valid, saved, attempt, i18n])
   useEffect(() => {
     function warn(e: BeforeUnloadEvent) {
       if (pending.current || saving || failure) {
@@ -83,7 +86,7 @@ export default function ModelForm({ scope }: { scope: string }) {
     []
   )
   if (!saved || !cfg)
-    return <Floating text={message || '读取中…'} busy={!message} error={!!message} />
+    return <Floating text={message || t('common.loading')} busy={!message} error={!!message} />
 
   function edit(change: Partial<Config>) {
     setFailure('')
@@ -92,7 +95,7 @@ export default function ModelForm({ scope }: { scope: string }) {
       change.mode !== 'custom' &&
       saved?.hasKey &&
       cfg?.mode === 'custom' &&
-      !confirm('切换后会清除此项独立配置和密钥，继续吗？')
+      !confirm(t('tableSettings.switch'))
     )
       return
     if (change.baseUrl !== undefined && key) setKey('')
@@ -102,7 +105,8 @@ export default function ModelForm({ scope }: { scope: string }) {
   }
   async function submit(action: 'list' | 'test') {
     if (!cfg || busy) return
-    setBusy(action === 'list' ? '拉取中…' : '测试中…')
+    setSuccess(false)
+    setBusy(action === 'list' ? t('tableSettings.loading') : t('tableSettings.testing'))
     setMessage('')
     const body = {
       mode: cfg.mode,
@@ -113,16 +117,18 @@ export default function ModelForm({ scope }: { scope: string }) {
     try {
       if (action === 'list') {
         const ids = (await api.post(url + '/models', body)) as string[]
+        setSuccess(ids.length > 0)
         setModels(ids)
         setMessage(
-          ids.length ? '已拉取 ' + ids.length + ' 个模型' : '服务未返回可用模型，请手动填写。'
+          ids.length ? t('tableSettings.received', { total: ids.length }) : t('tableSettings.empty')
         )
       } else if (action === 'test') {
         await api.post(url + '/test', body)
-        setMessage('连接成功')
+        setSuccess(true)
+        setMessage(t('tableSettings.ok'))
       }
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : '请求失败')
+      setMessage(e instanceof Error ? e.message : t('tableSettings.fail'))
     } finally {
       setBusy('')
     }
@@ -131,28 +137,27 @@ export default function ModelForm({ scope }: { scope: string }) {
     <>
       <header className="settings-header ts-row">
         <div>
-          <h1>模型服务</h1>
+          <h1>{t('tableSettings.model')}</h1>
           <div className="settings-header-description">
             {failure
-              ? '保存失败'
+              ? t('tableSettings.save')
               : saving
-                ? '保存中…'
+                ? t('tableSettings.saving')
                 : draft
                   ? valid
-                    ? '等待自动保存'
-                    : '请补全配置'
-                  : saved.active || '未配置模型'}
+                    ? t('tableSettings.pending')
+                    : t('tableSettings.required')
+                  : saved.active || t('tableSettings.missing')}
           </div>
         </div>
         <div className="ts-row">
           <button
             disabled={!!busy}
             onClick={() => void submit('test')}
-            title="仅发送数字 1，最多生成 1 个 token，输入仍可能计费"
-            aria-label="测试连接，最多输出 1 个 token，输入仍可能计费"
+            aria-describedby="model-test-fee"
           >
             <LuPlug />
-            测试连接
+            {t('tableSettings.test')}
           </button>
           {failure && (
             <button
@@ -161,30 +166,33 @@ export default function ModelForm({ scope }: { scope: string }) {
                 retry((n) => n + 1)
               }}
             >
-              重试
+              {t('common.tryAgain')}
             </button>
           )}
         </div>
       </header>
+      <p id="model-test-fee" style={{ fontSize: 13, color: 'var(--text-dim)', lineHeight: 1.5 }}>
+        {t('tableSettings.fee')}
+      </p>
       <Floating
         text={failure || busy || message}
         busy={!!busy}
-        error={!!failure || (!!message && !/^(连接成功|已保存|已拉取)/.test(message))}
+        error={!!failure || (!!message && !success)}
       />
       <fieldset className="ts-model" disabled={!!busy}>
         {scope !== 'global' && (
           <label>
-            配置方式
+            {t('tableSettings.mode')}
             <select value={cfg.mode} onChange={(e) => edit({ mode: e.target.value })}>
-              <option value="inherit">沿用全局</option>
-              <option value="model">仅更换模型</option>
-              <option value="custom">独立配置</option>
+              <option value="inherit">{t('tableSettings.follow')}</option>
+              <option value="model">{t('tableSettings.override')}</option>
+              <option value="custom">{t('tableSettings.custom')}</option>
             </select>
           </label>
         )}
         {cfg.mode === 'custom' && (
           <label>
-            服务地址
+            {t('tableSettings.url')}
             <input
               type="url"
               placeholder="https://api.example.com/v1"
@@ -196,7 +204,7 @@ export default function ModelForm({ scope }: { scope: string }) {
         )}
         {cfg.mode !== 'inherit' && (
           <div className="ts-model-row">
-            <label htmlFor="ts-model-name">模型名称</label>
+            <label htmlFor="ts-model-name">{t('tableSettings.modelName')}</label>
             <div className="ts-model-picker">
               {models.length ? (
                 <>
@@ -206,7 +214,7 @@ export default function ModelForm({ scope }: { scope: string }) {
                     onChange={(e) => edit({ model: e.target.value })}
                   >
                     {!models.includes(cfg.model) && (
-                      <option value={cfg.model}>{cfg.model || '选择模型'}</option>
+                      <option value={cfg.model}>{cfg.model || t('tableSettings.choose')}</option>
                     )}
                     {models.map((id) => (
                       <option key={id} value={id}>
@@ -215,8 +223,8 @@ export default function ModelForm({ scope }: { scope: string }) {
                     ))}
                   </select>
                   <button
-                    title="手动填写"
-                    aria-label="手动填写"
+                    title={t('tableSettings.manual')}
+                    aria-label={t('tableSettings.manual')}
                     onClick={() => {
                       setModels([])
                       setMessage('')
@@ -233,8 +241,8 @@ export default function ModelForm({ scope }: { scope: string }) {
                 />
               )}
               <button
-                title="拉取可用模型"
-                aria-label="拉取可用模型"
+                title={t('tableSettings.fetch')}
+                aria-label={t('tableSettings.fetch')}
                 onClick={() => void submit('list')}
               >
                 <LuRefreshCw />
@@ -244,12 +252,14 @@ export default function ModelForm({ scope }: { scope: string }) {
         )}
         {cfg.mode === 'custom' && (
           <label>
-            访问密钥
+            {t('tableSettings.key')}
             <input
               autoComplete="new-password"
               type="password"
               value={key}
-              placeholder={keep && !clear ? '已保存，留空保留' : '免鉴权服务可留空'}
+              placeholder={
+                keep && !clear ? t('tableSettings.savedKey') : t('tableSettings.optionalKey')
+              }
               onChange={(e) => {
                 setKey(e.target.value)
                 edit({})
@@ -261,20 +271,20 @@ export default function ModelForm({ scope }: { scope: string }) {
           <button
             aria-pressed={clear}
             onClick={() => {
-              if (!clear && !confirm('确认清除已保存的密钥？')) return
+              if (!clear && !confirm(t('tableSettings.clear'))) return
               setClear(!clear)
               edit({})
             }}
           >
-            {clear ? '撤销清除' : '清除密钥'}
+            {clear ? t('tableSettings.undo') : t('tableSettings.clearKey')}
           </button>
         )}
       </fieldset>
 
       {saved.hasKey && cfg.mode === 'custom' && !keep && !key && (
-        <p>地址已更改，旧密钥不会沿用。需要鉴权时请重新填写。</p>
+        <p>{t('tableSettings.baseChanged')}</p>
       )}
-      <p>调用模型时，相关模组内容、角色或对话会发送至所选服务。</p>
+      <p>{t('tableSettings.disclosure')}</p>
     </>
   )
 }

@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from ...auth import CurrentUser, get_current_user
 from ...config import get_db
+from ...services.campaigns.hosting import lock_writes
 from ...models import (
     Audio,
     Book,
@@ -154,6 +155,7 @@ def add_resource(
     campaign_id: str, data: ResourceAdd, current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    lock_writes(db)
     c = get_campaign_or_404(db, campaign_id)
     assert_can_manage(c, current_user, db)
     if data.resource_type not in ("book", "map", "token", "audio", "model", "file"):
@@ -207,6 +209,7 @@ def bulk_add_resources(
     """Link many resources at once. Duplicates, unknown types and items the
     caller cannot link are skipped silently so one bad entry doesn't fail the
     whole batch. Returns the rows that were actually created."""
+    lock_writes(db)
     c = get_campaign_or_404(db, campaign_id)
     assert_can_manage(c, current_user, db)
 
@@ -307,34 +310,40 @@ def remove_resource(
     campaign_id: str, resource_id: str, current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    lock_writes(db)
     c = get_campaign_or_404(db, campaign_id)
     assert_can_manage(c, current_user, db)
     res = db.query(CampaignResource).filter_by(id=resource_id, campaign_id=campaign_id).first()
     if res:
-        # If this links a campaign-uploaded file, remove the file too.
+        from ...models.hosting import HostOrigin, HostState
+        from ...models import WikiPage
+
         if res.resource_type == "file":
-            _delete_campaign_file(db, campaign_id, res.resource_id)
+            cf = db.query(CampaignFile).filter_by(campaign_id=c.id, id=res.resource_id).first()
+            if (
+                not cf
+                or cf.map_copy
+                or db.query(WikiPage)
+                .filter_by(campaign_id=c.id)
+                .filter((WikiPage.map_file_id == cf.id) | WikiPage.body.contains(cf.id))
+                .first()
+            ):
+                raise HTTPException(409, "附件仍在使用或受限，保留原关系")
+        if res.resource_type in ("book", "map", "file"):
+            origin = db.get(HostOrigin, (c.id, res.resource_type, res.resource_id))
+            if origin:
+                origin.active = False
+            else:
+                db.add(
+                    HostOrigin(
+                        campaign_id=c.id,
+                        kind=res.resource_type,
+                        source_id=res.resource_id,
+                        active=False,
+                    )
+                )
+            state = db.get(HostState, c.id)
+            if state:
+                state.revision += 1
         db.delete(res)
         db.commit()
-
-
-def _delete_campaign_file(db, campaign_id: str, file_id: str) -> None:
-    import os
-
-    from ...config import CAMPAIGN_UPLOAD_DIR, logger
-
-    f = db.query(CampaignFile).filter_by(id=file_id, campaign_id=campaign_id).first()
-    if not f:
-        return
-    path = os.path.join(CAMPAIGN_UPLOAD_DIR, "files", f.stored_path)
-    try:
-        if os.path.isfile(path):
-            os.remove(path)
-    except OSError as e:
-        # DB row is still deleted below; a leftover file on disk is not fatal but
-        # is logged so it can be cleaned up manually.
-        logger.warning("Failed to remove campaign file %s: %s", path, e)
-    from ...services.campaigns.token_recipes import clear_recipe
-
-    clear_recipe(f"file-{f.id}")
-    db.delete(f)

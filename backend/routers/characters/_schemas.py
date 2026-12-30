@@ -265,6 +265,8 @@ class CharacterCreate(BaseModel):
 
 
 class CharacterUpdate(BaseModel):
+    join_campaign_id: Optional[str] = Field(default=None, min_length=1, max_length=36)
+    expected_campaign_ids: Optional[list[str]] = None
     campaign_ids: Optional[list[str]] = None
     name: Optional[str] = None
     data: Optional[dict[str, Any]] = None

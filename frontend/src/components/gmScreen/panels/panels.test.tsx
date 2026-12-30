@@ -342,7 +342,7 @@ describe('InitiativePanel', () => {
     expect(screen.getAllByRole('listitem')[0]).toHaveAttribute('aria-current', 'step')
     fireEvent.click(screen.getByRole('button', { name: /Next turn/ }))
     expect(onState.mock.lastCall![0].turn).toBe(1)
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Previous turn/ }))
     expect(onState.mock.lastCall![0]).toMatchObject({ turn: 0, round: 1 })
     fireEvent.click(screen.getByRole('button', { name: /Sort by score/ }))
     expect(onState.mock.lastCall![0].entries.map((e: { id: string }) => e.id)).toEqual(['b', 'a'])

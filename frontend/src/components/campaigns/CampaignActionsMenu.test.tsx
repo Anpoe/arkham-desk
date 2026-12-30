@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { StageMenuContext, StageMenuItem, type StageMenu } from './StageMenuItem'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import CampaignActionsMenu from './CampaignActionsMenu'
@@ -25,6 +27,31 @@ const allProps = () => ({
 })
 
 describe('CampaignActionsMenu', () => {
+  it('closes the menu without unmounting the selected hosting dialog', () => {
+    function Campaign() {
+      const [menu, setMenu] = useState<StageMenu | null>(null)
+      const [dialog, show] = useState(false)
+      return (
+        <>
+          <CampaignActionsMenu stageMenu={setMenu} onEdit={vi.fn()} />
+          <StageMenuContext.Provider value={menu}>
+            <StageMenuItem>
+              <button onClick={() => show(true)}>Excerpts</button>
+            </StageMenuItem>
+            {dialog && <div role="dialog">Saved excerpts</div>}
+          </StageMenuContext.Provider>
+        </>
+      )
+    }
+    render(<Campaign />)
+    expect(screen.queryByText('Excerpts')).toBeNull()
+    open()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Excerpts' }))
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(screen.getByRole('dialog')).toHaveTextContent('Saved excerpts')
+    expect(screen.getByRole('button', { name: 'Campaign actions' })).toHaveFocus()
+  })
+
   it('renders nothing when the user has no available actions', () => {
     const { container } = render(<CampaignActionsMenu />)
     expect(container).toBeEmptyDOMElement()

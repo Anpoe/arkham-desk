@@ -1859,6 +1859,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/hosting/cleanup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending Uploads */
+        get: operations["pending_uploads_api_campaigns_hosting_cleanup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/hosting/cleanup/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Upload */
+        post: operations["retry_upload_api_campaigns_hosting_cleanup__job_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/hosting/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Personal */
+        post: operations["create_personal_api_campaigns_hosting_create_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/hosting/imports/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect Pdf */
+        get: operations["inspect_pdf_api_campaigns_hosting_imports__key__get"];
+        put?: never;
+        /** Import Pdf */
+        post: operations["import_pdf_api_campaigns_hosting_imports__key__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/hosting/imports/{key}/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scan Pdf */
+        post: operations["scan_pdf_api_campaigns_hosting_imports__key__scan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/hosting/local": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status */
+        get: operations["status_api_campaigns_hosting_local_get"];
+        put?: never;
+        /** Switch */
+        post: operations["switch_api_campaigns_hosting_local_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/hosting/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent */
+        get: operations["recent_api_campaigns_hosting_recent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/hosting/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Source */
+        get: operations["source_api_campaigns_hosting_source_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/invites": {
         parameters: {
             query?: never;
@@ -2611,6 +2749,267 @@ export interface paths {
         };
         /** Get share text and links for a guest invite code */
         get: operations["guest_share_template_api_campaigns__campaign_id__guests__member_id__share_template_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Play View */
+        get: operations["play_view_api_campaigns__campaign_id__hosting_get"];
+        put?: never;
+        /** Play Action */
+        post: operations["play_action_api_campaigns__campaign_id__hosting_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/blank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Allow Blank */
+        post: operations["allow_blank_api_campaigns__campaign_id__hosting_blank_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Panel */
+        get: operations["panel_api_campaigns__campaign_id__hosting_connections_get"];
+        put?: never;
+        /** Grant */
+        post: operations["grant_api_campaigns__campaign_id__hosting_connections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/connections/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_campaigns__campaign_id__hosting_connections_decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/connections/references": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Options */
+        get: operations["options_api_campaigns__campaign_id__hosting_connections_references_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/connections/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse Cast */
+        post: operations["reverse_cast_api_campaigns__campaign_id__hosting_connections_undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/connections/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke */
+        delete: operations["revoke_api_campaigns__campaign_id__hosting_connections__key_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/episodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Episodes */
+        get: operations["episodes_api_campaigns__campaign_id__hosting_episodes_get"];
+        put?: never;
+        /** Append Excerpt */
+        post: operations["append_excerpt_api_campaigns__campaign_id__hosting_episodes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Campaign Impact */
+        get: operations["campaign_impact_api_campaigns__campaign_id__hosting_impact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/markers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_campaigns__campaign_id__hosting_markers_get"];
+        put?: never;
+        /** Keep */
+        post: operations["keep_api_campaigns__campaign_id__hosting_markers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/module-index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Module Index */
+        get: operations["module_index_api_campaigns__campaign_id__hosting_module_index_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/origins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Origins */
+        get: operations["origins_api_campaigns__campaign_id__hosting_origins_get"];
+        put?: never;
+        /** Attach */
+        post: operations["attach_api_campaigns__campaign_id__hosting_origins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/preparation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Preparation */
+        get: operations["read_preparation_api_campaigns__campaign_id__hosting_preparation_get"];
+        put?: never;
+        /** Update Preparation */
+        post: operations["update_preparation_api_campaigns__campaign_id__hosting_preparation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/preparation/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Preparation */
+        post: operations["verify_preparation_api_campaigns__campaign_id__hosting_preparation_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaign_id}/hosting/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Stage */
+        get: operations["read_stage_api_campaigns__campaign_id__hosting_stage_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7817,6 +8216,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/table/exploration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare */
+        post: operations["prepare_api_table_exploration_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/exploration/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Material */
+        post: operations["material_api_table_exploration_material_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/exploration/paint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Paint */
+        post: operations["paint_api_table_exploration_paint_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/host": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Connections */
+        get: operations["connections_api_table_host_get"];
+        put?: never;
+        /** Control */
+        post: operations["control_api_table_host_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/host/pair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pair */
+        post: operations["pair_api_table_host_pair_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/host/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke */
+        post: operations["revoke_api_table_host_revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/table/library": {
         parameters: {
             query?: never;
@@ -7829,6 +8331,23 @@ export interface paths {
         /** Change */
         put: operations["change_api_table_library_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/library/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify */
+        post: operations["verify_api_table_library_verify_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7897,7 +8416,7 @@ export interface paths {
         put?: never;
         /**
          * Delete Media
-         * @description Permanently delete a module image/map source file, its thumbnail, and DB record.
+         * @description Delete a source only after explicit confirmation and saved detachment.
          */
         post: operations["delete_media_api_table_media_delete_post"];
         delete?: never;
@@ -8080,6 +8599,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/table/prep-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tasks */
+        get: operations["list_tasks_api_table_prep_tasks_get"];
+        put?: never;
+        /** Create */
+        post: operations["create_api_table_prep_tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/prep-tasks/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** List Tasks */
+        post: operations["list_tasks_api_table_prep_tasks_overview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/prep-tasks/provider": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Service */
+        post: operations["service_api_table_prep_tasks_provider_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/prep-tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect */
+        get: operations["inspect_api_table_prep_tasks__task_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/prep-tasks/{task_id}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Launch */
+        post: operations["launch_api_table_prep_tasks__task_id__launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/prep-tasks/{task_id}/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Update */
+        post: operations["update_api_table_prep_tasks__task_id__update_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/prep-tasks/{task_id}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Control */
+        post: operations["control_api_table_prep_tasks__task_id___action__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/prop-art": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prop Artwork */
+        post: operations["prop_artwork_api_table_prop_art_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/table/review": {
         parameters: {
             query?: never;
@@ -8091,6 +8747,57 @@ export interface paths {
         put?: never;
         /** Review */
         post: operations["review_api_table_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/roll-tables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Library */
+        get: operations["library_api_table_roll_tables_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/roll-tables/draw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Execute */
+        post: operations["execute_api_table_roll_tables_draw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/table/roll-tables/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save */
+        post: operations["save_api_table_roll_tables_save_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8914,10 +9621,14 @@ export interface components {
         };
         /** Actor */
         Actor: {
+            /** Away */
+            away?: string | null;
             /** Id */
             id: string;
             /** Items */
             items: string[];
+            /** Location */
+            location?: string | null;
             /**
              * Memory
              * @default
@@ -8925,6 +9636,11 @@ export interface components {
             memory?: string;
             /** Name */
             name: string;
+            /**
+             * Paused
+             * @default false
+             */
+            paused?: boolean;
             /**
              * Persona
              * @default
@@ -9041,6 +9757,43 @@ export interface components {
             /** System Name */
             system_name?: string | null;
         };
+        /** Adopt */
+        Adopt: {
+            /**
+             * Accept Legacy
+             * @default false
+             */
+            accept_legacy?: boolean;
+            /** Actor */
+            actor: string;
+            /** Branch */
+            branch: string;
+            /** First */
+            first: number;
+            /**
+             * Generation
+             * Format: uuid
+             */
+            generation: string;
+            /** Indexes */
+            indexes?: number[] | null;
+            /** Last */
+            last: number;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Session
+             * Format: uuid
+             */
+            session: string;
+            /** Version */
+            version: string;
+        };
         /** ApiKeyCreate */
         ApiKeyCreate: {
             /** Expires At */
@@ -9125,6 +9878,17 @@ export interface components {
             /** Key */
             key: string;
         };
+        /** Appearance */
+        Appearance: {
+            /** Person */
+            person: string;
+            /** Purpose */
+            purpose: string;
+            /** Revision */
+            revision: number;
+            /** Scene */
+            scene: string;
+        };
         /** ApplyRequest */
         ApplyRequest: {
             /** Ids */
@@ -9138,6 +9902,20 @@ export interface components {
             skipped: components["schemas"]["SkippedItem"][];
             /** Updated */
             updated: string[];
+        };
+        /** Approval */
+        Approval: {
+            /** Issued */
+            issued: number;
+            /**
+             * Narrow
+             * @default false
+             */
+            narrow?: boolean;
+            /** Proof */
+            proof: string;
+            /** Remove Open */
+            remove_open?: string | null;
         };
         /**
          * ArmyCreate
@@ -9361,6 +10139,53 @@ export interface components {
             page: number;
             /** Title */
             title: string;
+        };
+        /** ArtCommand */
+        ArtCommand: {
+            /**
+             * Action
+             * @default status
+             * @enum {string}
+             */
+            action?: "status" | "configure" | "generate" | "retry" | "cancel" | "read" | "select";
+            /**
+             * Branch
+             * @default
+             */
+            branch?: string;
+            /**
+             * Includeworld
+             * @default false
+             */
+            includeWorld?: boolean;
+            /**
+             * Key
+             * @default
+             */
+            key?: string;
+            /**
+             * Limit
+             * @default 0
+             */
+            limit?: number;
+            /** Module */
+            module: string;
+            /**
+             * Scope
+             * @default off
+             * @enum {string}
+             */
+            scope?: "off" | "prep" | "play" | "both";
+            /**
+             * Thumb
+             * @default false
+             */
+            thumb?: boolean;
+            /**
+             * Version
+             * @default
+             */
+            version?: string;
         };
         /** Attempt */
         Attempt: {
@@ -10062,6 +10887,15 @@ export interface components {
              * @description Name for the army; the roster's own otherwise.
              */
             name?: string | null;
+        };
+        /** Body_import_pdf_api_campaigns_hosting_imports__key__post */
+        Body_import_pdf_api_campaigns_hosting_imports__key__post: {
+            /** Actor */
+            actor: string;
+            /** Epoch */
+            epoch: string;
+            /** File */
+            file: string;
         };
         /** Body_import_wiki_api_campaigns__campaign_id__wiki_import_post */
         Body_import_wiki_api_campaigns__campaign_id__wiki_import_post: {
@@ -10853,6 +11687,19 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** Branch */
+        Branch: {
+            /** Id */
+            id: string;
+            /** Lines */
+            lines: components["schemas"]["Line"][];
+            /** Module */
+            module: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
+        };
         /**
          * BrowseEntry
          * @description One row in a folder listing — a folder or an indexed/unindexed file.
@@ -11083,6 +11930,10 @@ export interface components {
         CampaignArchive: {
             /** Archived */
             archived: boolean;
+            /** Open Session */
+            open_session?: string | null;
+            /** Play Revision */
+            play_revision?: number | null;
         };
         /**
          * CampaignCategoryOut
@@ -11111,6 +11962,7 @@ export interface components {
          *     optional and defaults to the campaign's existing title.
          */
         CampaignConvert: {
+            approval?: components["schemas"]["Approval"] | null;
             /** Gm Title */
             gm_title?: string | null;
         };
@@ -11141,6 +11993,56 @@ export interface components {
             system_id?: string | null;
             /** System Name */
             system_name?: string | null;
+        };
+        /** CampaignImpact */
+        CampaignImpact: {
+            /** Active */
+            active: string | null;
+            /** Actor */
+            actor: string;
+            /** Blocked */
+            blocked: string | null;
+            /** Campaign Id */
+            campaign_id: string;
+            /** Characters */
+            characters: number;
+            /** Exposures */
+            exposures: components["schemas"]["backend__services__campaigns__lifecycle__Exposure"][];
+            /** Issued */
+            issued: number;
+            /** Members */
+            members: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "convert" | "delete";
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: number;
+            /** Number */
+            number: number | null;
+            /** Pages */
+            pages: number;
+            /** Pending Tasks */
+            pending_tasks: number;
+            /** Preparation */
+            preparation: number;
+            /** Proof */
+            proof: string;
+            /** Receipts */
+            receipts: number;
+            /** Resources */
+            resources: number;
+            /** Revision */
+            revision: number;
+            /** Sessions */
+            sessions: number;
+            /** Shared */
+            shared: number;
+            /** Uploads */
+            uploads: number;
         };
         /**
          * CampaignInviteOut
@@ -11351,6 +12253,27 @@ export interface components {
             system_id?: string | null;
             /** System Name */
             system_name?: string | null;
+        };
+        /** Candidate */
+        Candidate: {
+            /** Ambiguous */
+            ambiguous: boolean;
+            /** Attitude */
+            attitude: string;
+            /** Identity */
+            identity: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "place" | "scene" | "person";
+            /** Label */
+            label: string;
+            /** Module Title */
+            module_title: string;
+            /** Object Id */
+            object_id: string | null;
+            source: components["schemas"]["SourceKey"];
         };
         /**
          * CatalogEntry
@@ -11796,6 +12719,8 @@ export interface components {
         };
         /** Change */
         Change: {
+            /** Actor */
+            actor?: string | null;
             /** Chapters */
             chapters?: {
                 [key: string]: unknown;
@@ -11805,6 +12730,8 @@ export interface components {
              * @default false
              */
             cleanup?: boolean;
+            /** Generation */
+            generation?: string | null;
             /** Id */
             id: string;
             /**
@@ -11812,6 +12739,8 @@ export interface components {
              * @enum {string}
              */
             kind: "modules" | "sessions" | "settings";
+            /** Request Id */
+            request_id?: string | null;
             /** Revision */
             revision: number;
             /** Value */
@@ -12178,8 +13107,12 @@ export interface components {
             data?: {
                 [key: string]: unknown;
             } | null;
+            /** Expected Campaign Ids */
+            expected_campaign_ids?: string[] | null;
             /** Gm Can Edit */
             gm_can_edit?: boolean | null;
+            /** Join Campaign Id */
+            join_campaign_id?: string | null;
             /** Name */
             name?: string | null;
             portrait_crop?: components["schemas"]["PortraitCrop"] | null;
@@ -12224,6 +13157,13 @@ export interface components {
         /** CleanupResponse */
         CleanupResponse: {
             removed: components["schemas"]["CleanupCounts"];
+        };
+        /** CleanupStatus */
+        CleanupStatus: {
+            /** Id */
+            id: string;
+            /** State */
+            state: string;
         };
         /** CodexAccount */
         CodexAccount: {
@@ -12455,6 +13395,43 @@ export interface components {
             models: number;
             /** Tokens */
             tokens: number;
+        };
+        /** Command */
+        Command: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "start" | "turn" | "stop" | "takeover" | "inspect" | "replay";
+            /**
+             * Allow Audio
+             * @default false
+             */
+            allow_audio?: boolean;
+            /** Branch */
+            branch: string;
+            /** Campaign */
+            campaign?: string | null;
+            /** Campaign Revision */
+            campaign_revision?: number | null;
+            /** Event */
+            event?: string | null;
+            /** Mcp Pair */
+            mcp_pair?: string | null;
+            /**
+             * Remember
+             * @default false
+             */
+            remember?: boolean;
+            /** Revision */
+            revision?: number | null;
+            /** Rule Books */
+            rule_books?: string[];
+            /**
+             * Token
+             * Format: uuid
+             */
+            token: string;
         };
         /** CompareDifference */
         CompareDifference: {
@@ -12980,6 +13957,53 @@ export interface components {
             /** Sort Default */
             sort_default?: string[];
         };
+        /** Create */
+        Create: {
+            /**
+             * Allow Map
+             * @default false
+             */
+            allow_map?: boolean;
+            /**
+             * Allow Media
+             * @default false
+             */
+            allow_media?: boolean;
+            /**
+             * Automatic
+             * @default false
+             */
+            automatic?: boolean;
+            /** Document */
+            document: string;
+            /** Extra Documents */
+            extra_documents?: string[];
+            /** Max Requests */
+            max_requests: number;
+            /** Minutes */
+            minutes: number;
+            /** Module */
+            module: string;
+            /**
+             * Original Only
+             * @default false
+             */
+            original_only?: boolean;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Revision */
+            revision: number;
+            /** Service */
+            service: string;
+            /**
+             * Structured
+             * @default false
+             */
+            structured?: boolean;
+        };
         /** CreateFolderRequest */
         CreateFolderRequest: {
             /**
@@ -13001,6 +14025,48 @@ export interface components {
             nsfw?: boolean;
             /** Parent */
             parent: string;
+        };
+        /** Created */
+        Created: {
+            /**
+             * Active
+             * @default false
+             */
+            active?: boolean;
+            /** Campaign Id */
+            campaign_id: string;
+            /** Created */
+            created: string | null;
+            /** Intent */
+            intent: string;
+            /** Last Number */
+            last_number?: number | null;
+            /** Name */
+            name: string;
+            /** Open Request */
+            open_request: string | null;
+            /** Request Id */
+            request_id: string;
+            /** System */
+            system: string | null;
+        };
+        /** Decision */
+        Decision: {
+            /** Approve */
+            approve: boolean;
+            /** Correction */
+            correction?: string | null;
+            /** Proof */
+            proof: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Revisions */
+            revisions?: components["schemas"]["Revision"][];
+            /** Selected */
+            selected?: number[] | null;
         };
         /** DeleteFolderRequest */
         DeleteFolderRequest: {
@@ -13042,6 +14108,11 @@ export interface components {
         };
         /** DeleteMedia */
         DeleteMedia: {
+            /**
+             * Deletesource
+             * @default false
+             */
+            deleteSource?: boolean;
             /** Id */
             id: string;
             /**
@@ -13307,6 +14378,30 @@ export interface components {
             /** Suggested Parent Id */
             suggested_parent_id?: string | null;
         };
+        /** Edit */
+        Edit: {
+            /**
+             * Category
+             * @default 其他
+             */
+            category?: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Remove
+             * @default false
+             */
+            remove?: boolean;
+            /** Text */
+            text: string;
+            /** Version */
+            version: number;
+        };
         /** EligibleMember */
         EligibleMember: {
             /** Id */
@@ -13435,6 +14530,38 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** Episodes */
+        Episodes: {
+            /** Actor */
+            actor: string;
+            /** Branches */
+            branches: components["schemas"]["Branch"][];
+            /** Campaign Id */
+            campaign_id: string;
+            /** Generation */
+            generation: string;
+            /** History */
+            history: components["schemas"]["Excerpt"][];
+            /** Revision */
+            revision: number;
+        };
+        /** Excerpt */
+        Excerpt: {
+            /** Available */
+            available: boolean;
+            /** Branch */
+            branch: string;
+            /** First */
+            first: number;
+            /** Last */
+            last: number;
+            /** Record */
+            record: string;
+            /** Session */
+            session: string;
+            /** Title */
+            title: string;
+        };
         /** ExportRegionIn */
         ExportRegionIn: {
             /** H */
@@ -13495,15 +14622,6 @@ export interface components {
              * @enum {integer}
              */
             spread_offset?: 0 | 1;
-        };
-        /** Exposure */
-        Exposure: {
-            /** Disclosure */
-            disclosure: string;
-            /** Quote */
-            quote: string;
-            /** Ref */
-            ref: number;
         };
         /**
          * ExternalCharacterImport
@@ -13746,12 +14864,59 @@ export interface components {
             /** Items */
             items: (components["schemas"]["FavoriteBookItem"] | components["schemas"]["FavoriteMapItem"] | components["schemas"]["FavoriteTokenItem"] | components["schemas"]["FavoriteAudioItem"] | components["schemas"]["FavoriteModelItem"] | components["schemas"]["FavoriteSystemItem"] | components["schemas"]["FavoriteTagItem"])[];
         };
+        /** FieldChange */
+        FieldChange: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "person" | "item" | "clue" | "quest" | "scene" | "event" | "check" | "other" | "combat" | "sale" | "undo";
+            /** Detail */
+            detail: string;
+            guest?: components["schemas"]["GuestProfile"] | null;
+            /** Key */
+            key: string;
+            move?: components["schemas"]["ItemMove"] | null;
+            /** Name */
+            name: string;
+            /** Participant */
+            participant?: string | null;
+            /** Result */
+            result: string;
+            sale?: components["schemas"]["Sale"] | null;
+            /** Scene Key */
+            scene_key: string;
+            /** Scene Name */
+            scene_name: string;
+            /** Undo */
+            undo?: string | null;
+            /**
+             * Version
+             * @constant
+             */
+            version: 1;
+        };
         /** FilterOption */
         FilterOption: {
             /** Count */
             count: number;
             /** Value */
             value: unknown;
+        };
+        /** Flag */
+        Flag: {
+            /** Digest */
+            digest: string;
+            /** Entry */
+            entry: string;
+            /** Kind */
+            kind: string;
+            /** Module */
+            module: string;
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
         };
         /**
          * FolderAccessRuleIn
@@ -13968,6 +15133,21 @@ export interface components {
              * @default
              */
             variant_label?: string;
+        };
+        /** Furniture */
+        Furniture: {
+            /** At */
+            at: [
+                number,
+                number
+            ];
+            /**
+             * Locked
+             * @default false
+             */
+            locked?: boolean;
+            /** Name */
+            name: string;
         };
         /**
          * GMNoteOut
@@ -14282,6 +15462,8 @@ export interface components {
             id: string;
             /** Kind */
             kind: string;
+            /** Reset Scopes */
+            reset_scopes?: string[] | null;
             /** State */
             state: {
                 [key: string]: unknown;
@@ -14290,6 +15472,8 @@ export interface components {
             title: string;
             /** Updated At */
             updated_at?: string | null;
+            /** Version */
+            version?: string | null;
             /** W */
             w: number;
             /** X */
@@ -14307,6 +15491,8 @@ export interface components {
             config?: {
                 [key: string]: unknown;
             } | null;
+            /** Expected */
+            expected?: string | null;
             /** H */
             h?: number | null;
             /** State */
@@ -14409,6 +15595,10 @@ export interface components {
         };
         /** GmResetRequest */
         GmResetRequest: {
+            /** Expected */
+            expected?: {
+                [key: string]: string;
+            } | null;
             /**
              * Scope
              * @enum {string}
@@ -14436,6 +15626,26 @@ export interface components {
         GmSourcesOut: {
             /** Campaigns */
             campaigns: components["schemas"]["GmSourceCampaign"][];
+        };
+        /** Grant */
+        Grant: {
+            /** Actor */
+            actor: string;
+            /** Branch */
+            branch?: string | null;
+            /** Capabilities */
+            capabilities?: ("create" | "wiki" | "wiki_only" | "organize" | "prepare" | "original" | "play" | "memory" | "cards" | "branches" | "sources" | "rules" | "tags" | "combat")[];
+            /** Compare */
+            compare?: string | null;
+            /** Generation */
+            generation: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "read" | "draft" | "review";
+            /** References */
+            references?: components["schemas"]["Reference"][];
         };
         /**
          * GroupEdge
@@ -14588,6 +15798,13 @@ export interface components {
             /** Merged Ids */
             merged_ids: string[];
         };
+        /** GuestProfile */
+        GuestProfile: {
+            /** Ac */
+            ac?: number | null;
+            /** Hp */
+            hp?: number | null;
+        };
         /**
          * GuestShareTemplate
          * @description Copy-paste share text and links for a league guest's code.
@@ -14641,6 +15858,43 @@ export interface components {
             checks: components["schemas"]["HealthChecks"];
             /** Status */
             status: string;
+        };
+        /** History */
+        History: {
+            /** Actor */
+            actor: string;
+            /** Campaign Id */
+            campaign_id: string;
+            /** Generation */
+            generation: string;
+            /** Markers */
+            markers: components["schemas"]["Flag"][];
+            /** Revision */
+            revision: number;
+        };
+        /** Holding */
+        Holding: {
+            /** Key */
+            key: string;
+            /** Lot */
+            lot: string;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Scene */
+            scene: string;
+            /** Via */
+            via: string;
+        };
+        /** HostSourceRef */
+        HostSourceRef: {
+            /** Digest */
+            digest: string;
+            /** Module Id */
+            module_id: string;
+            /** Revision */
+            revision: number;
         };
         /** ImageFieldResponse */
         ImageFieldResponse: {
@@ -14700,6 +15954,18 @@ export interface components {
              * @default 0
              */
             skipped?: number;
+        };
+        /** ImportStatus */
+        ImportStatus: {
+            /** Book Id */
+            book_id?: string | null;
+            /** Request Id */
+            request_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "waiting" | "busy" | "indexed" | "open" | "missing";
         };
         /**
          * ImportedCharacter
@@ -15140,6 +16406,28 @@ export interface components {
             /** User Id */
             user_id: string;
         };
+        /** ItemMove */
+        ItemMove: {
+            /** Lot */
+            lot: string;
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "buy" | "gift" | "take" | "transfer" | "consume" | "lose" | "return";
+            /** Origin */
+            origin?: string | null;
+            /** Other */
+            other?: string | null;
+            /** Payer */
+            payer?: string | null;
+            /** Quantity */
+            quantity: number;
+            /** Recipient */
+            recipient?: string | null;
+            /** Sender */
+            sender?: string | null;
+        };
         /**
          * LatestReleaseResponse
          * @description None when version checking is disabled or the GitHub proxy call failed.
@@ -15439,6 +16727,19 @@ export interface components {
             /** Licenses */
             licenses: components["schemas"]["LookupOut"][];
         };
+        /** Line */
+        Line: {
+            /** Adopted */
+            adopted: boolean;
+            /** Index */
+            index: number;
+            /** Known */
+            known: boolean;
+            /** Role */
+            role: string;
+            /** Text */
+            text: string;
+        };
         /**
          * LinkChild
          * @description One item to file under a parent, with the label the picker will show.
@@ -15469,6 +16770,36 @@ export interface components {
              * @default
              */
             url?: string;
+        };
+        /** LinkInput */
+        LinkInput: {
+            /** Actor */
+            actor: string;
+            /** Detach Revision */
+            detach_revision?: number | null;
+            /** Digest */
+            digest: string;
+            /** Expected Page */
+            expected_page?: number | null;
+            /** Generation */
+            generation: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "book" | "module";
+            /**
+             * Page
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Source Id */
+            source_id: string;
         };
         /**
          * LinkRef
@@ -15922,6 +17253,29 @@ export interface components {
             /** Tags */
             tags?: string[] | null;
         };
+        /** Markers */
+        Markers: {
+            /** Actor */
+            actor: string;
+            /** Digest */
+            digest: string;
+            /** Entries */
+            entries: string[];
+            /**
+             * Generation
+             * Format: uuid
+             */
+            generation: string;
+            /** Module */
+            module: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Revision */
+            revision: number;
+        };
         /** MarkersRequest */
         MarkersRequest: {
             /** Container Kind */
@@ -15932,6 +17286,52 @@ export interface components {
             nsfw?: boolean | null;
             /** Path */
             path: string;
+        };
+        /** Material */
+        Material: {
+            /** Approved */
+            approved?: true | null;
+            /** Art */
+            art: string;
+            /** Branch */
+            branch: string;
+        };
+        /** Meeting */
+        Meeting: {
+            /** Attitude */
+            attitude: string;
+            /** Id */
+            id?: string;
+            /** Label */
+            label: string;
+            /** Person */
+            person: string;
+            /** Place */
+            place: string;
+            /** Recorded */
+            recorded?: string;
+            /** Session Id */
+            session_id: string;
+        };
+        /** Member */
+        Member: {
+            /** Ac */
+            ac?: number | null;
+            /** Hp */
+            hp?: number | null;
+            /** Id */
+            id: string;
+            /** Items */
+            items: components["schemas"]["Holding"][];
+            /**
+             * Memo
+             * @default
+             */
+            memo?: string;
+            /** Name */
+            name: string;
+            /** Schema Ref */
+            schema_ref: string;
         };
         /** MemberAdd */
         MemberAdd: {
@@ -16393,6 +17793,17 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** Missing */
+        Missing: {
+            /** Digest */
+            digest: string;
+            /** Page */
+            page: number;
+            /** Source Id */
+            source_id: string;
+            /** Title */
+            title?: string | null;
+        };
         /**
          * Model3DBulkItem
          * @description One Model3D entry in a bulk update.
@@ -16633,6 +18044,32 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ModuleIndex */
+        ModuleIndex: {
+            /** Actor */
+            actor: string;
+            /** Campaign Id */
+            campaign_id: string;
+            /** Generation */
+            generation: string;
+            /** Modules */
+            modules: components["schemas"]["ModuleSummary"][];
+            /** Revision */
+            revision: number;
+        };
+        /** ModuleSummary */
+        ModuleSummary: {
+            /** Id */
+            id: string;
+            /** People */
+            people: number;
+            /** Places */
+            places: number;
+            /** Scenes */
+            scenes: number;
+            /** Title */
+            title: string;
+        };
         /** MoveRequest */
         MoveRequest: {
             /** Destination */
@@ -16670,6 +18107,48 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** NewCampaign */
+        NewCampaign: {
+            /** Actor */
+            actor: string;
+            campaign: components["schemas"]["CampaignCreate"];
+            /**
+             * Generation
+             * Format: uuid
+             */
+            generation: string;
+            /**
+             * Intent
+             * @default create
+             * @enum {string}
+             */
+            intent?: "create" | "host";
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Required Books */
+            required_books?: components["schemas"]["RequiredBook"][];
+        };
+        /** Note */
+        Note: {
+            /** Body */
+            body: string;
+            change?: components["schemas"]["FieldChange"] | null;
+            /** Completed In */
+            completed_in: string | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Occurred */
+            occurred: string | null;
+            /** Recorded */
+            recorded: string | null;
+            /** Session Id */
+            session_id: string;
+        };
         /** OAuthApproveIn */
         OAuthApproveIn: {
             /** Permissions */
@@ -16700,6 +18179,19 @@ export interface components {
             /** Redirect Uri */
             redirect_uri?: string | null;
         };
+        /** ObjectRef */
+        ObjectRef: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Parent */
+            parent: string | null;
+            /** Revision */
+            revision: number;
+        };
         /** OpdsFeedUrl */
         OpdsFeedUrl: {
             /** Url */
@@ -16717,6 +18209,37 @@ export interface components {
             has_token?: boolean | null;
             /** Opds Enabled */
             opds_enabled: boolean;
+        };
+        /** Origin */
+        Origin: {
+            /** Changed For */
+            changed_for?: string[];
+            /** Digest */
+            digest: string;
+            /** Kind */
+            kind: string;
+            /** Linked Pages */
+            linked_pages?: {
+                [key: string]: number;
+            };
+            /** Page */
+            page: number;
+            /**
+             * Revised
+             * @default false
+             */
+            revised?: boolean;
+            /** Shares */
+            shares?: {
+                [key: string]: string;
+            };
+            /** Source Id */
+            source_id: string;
+            summary?: components["schemas"]["ModuleSummary"] | null;
+            /** Title */
+            title: string;
+            /** Used By */
+            used_by?: string[];
         };
         /**
          * OtfbmPlanResponse
@@ -16868,6 +18391,26 @@ export interface components {
             /** Words */
             words: components["schemas"]["PageWord"][];
         };
+        /** Paint */
+        Paint: {
+            /**
+             * Approved
+             * @constant
+             */
+            approved: true;
+            /** Prompt */
+            prompt: string;
+        };
+        /** Pair */
+        Pair: {
+            /** Service */
+            service: string;
+        };
+        /** PairRequest */
+        PairRequest: {
+            /** Branch */
+            branch: string;
+        };
         /** ParentSystemCreate */
         ParentSystemCreate: {
             /** Name */
@@ -16905,6 +18448,68 @@ export interface components {
             };
             /** Text */
             text: string;
+        };
+        /** Passage */
+        Passage: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /** Cost */
+            cost?: number | null;
+            /** Id */
+            id: string;
+            /**
+             * Key
+             * @default
+             */
+            key?: string;
+            /**
+             * Kind
+             * @default door
+             * @enum {string}
+             */
+            kind?: "door" | "stairs" | "window" | "path" | "wall";
+            /**
+             * Locked
+             * @default false
+             */
+            locked?: boolean;
+            /**
+             * Oneway
+             * @default false
+             */
+            oneWay?: boolean;
+            /**
+             * Opened
+             * @default false
+             */
+            opened?: boolean;
+            /**
+             * Secret
+             * @default false
+             */
+            secret?: boolean;
+            /**
+             * Skill
+             * @default
+             */
+            skill?: string;
+            /**
+             * Source
+             * @default
+             */
+            source?: string;
+            /**
+             * Uncertain
+             * @default false
+             */
+            uncertain?: boolean;
+            /** Via */
+            via?: [
+                number,
+                number
+            ] | null;
         };
         /** PasswordChange */
         PasswordChange: {
@@ -16950,6 +18555,189 @@ export interface components {
         PinsResponse: {
             /** Pins */
             pins: components["schemas"]["PinOut"][];
+        };
+        /** Plan */
+        Plan: {
+            /**
+             * Analyzed
+             * @default false
+             */
+            analyzed?: boolean;
+            /**
+             * Fingerprint
+             * @default
+             */
+            fingerprint?: string;
+            /**
+             * Grid
+             * @default free
+             * @enum {string}
+             */
+            grid?: "free" | "square" | "hex";
+            /** Lights */
+            lights?: [
+                [
+                    number,
+                    number
+                ],
+                number
+            ][];
+            /** Links */
+            links?: components["schemas"]["Passage"][];
+            /** Notes */
+            notes?: string[];
+            /**
+             * Offset
+             * @default [
+             *       0,
+             *       0
+             *     ]
+             */
+            offset?: [
+                number,
+                number
+            ];
+            /**
+             * Pixels
+             * @default 1
+             */
+            pixels?: number;
+            /** Portals */
+            portals?: [
+                [
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number
+                ],
+                boolean
+            ][];
+            /** Rooms */
+            rooms: components["schemas"]["Room"][];
+            /** Scale */
+            scale?: number | null;
+            /**
+             * Sourceid
+             * @default
+             */
+            sourceId?: string;
+            /** Start */
+            start: string;
+            /**
+             * Unit
+             * @default m
+             * @enum {string}
+             */
+            unit?: "m" | "ft";
+            /** Walls */
+            walls?: [
+                [
+                    number,
+                    number
+                ],
+                [
+                    number,
+                    number
+                ]
+            ][];
+        };
+        /** PlayAction */
+        PlayAction: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "start" | "note" | "task" | "complete" | "end" | "append" | "change" | "add_member";
+            /** Actor */
+            actor: string;
+            /**
+             * Body
+             * @default
+             */
+            body?: string;
+            /**
+             * Generation
+             * Format: uuid
+             */
+            generation: string;
+            /** Occurred */
+            occurred?: string | null;
+            /**
+             * Plan
+             * @default
+             */
+            plan?: string;
+            /** Record Id */
+            record_id?: string | null;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Revision */
+            revision: number;
+            /** Session Id */
+            session_id?: string | null;
+        };
+        /** PlayReceiptView */
+        PlayReceiptView: {
+            /** Action */
+            action: string;
+            /** Record Id */
+            record_id: string | null;
+            /** Request Id */
+            request_id: string;
+            /** Revision */
+            revision: number;
+            /** Session Id */
+            session_id: string;
+        };
+        /** PlayView */
+        PlayView: {
+            /** Actor */
+            actor: string;
+            /** Appearances */
+            appearances: components["schemas"]["Appearance"][];
+            /** Campaign Id */
+            campaign_id: string;
+            /** Citations */
+            citations?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Converted */
+            converted: boolean;
+            /** Focus */
+            focus: string | null;
+            /** Generation */
+            generation: string;
+            /** Managed */
+            managed: boolean;
+            /** Memories */
+            memories?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Missing Books */
+            missing_books?: components["schemas"]["Missing"][];
+            /** Objects */
+            objects: components["schemas"]["ObjectRef"][];
+            /** Party */
+            party?: components["schemas"]["Member"][];
+            /** Place */
+            place: string | null;
+            /** Receipts */
+            receipts: components["schemas"]["PlayReceiptView"][];
+            /** Records */
+            records: components["schemas"]["Note"][];
+            /** Revision */
+            revision: number;
+            /** Sessions */
+            sessions: components["schemas"]["SessionView"][];
+            /** Sources */
+            sources: components["schemas"]["HostSourceRef"][];
+            /** Writable */
+            writable: boolean;
         };
         /**
          * PlayerNoteOut
@@ -17047,6 +18835,73 @@ export interface components {
             /** Sidebar Stats */
             sidebar_stats?: string[] | null;
         };
+        /** PrepAction */
+        PrepAction: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "note" | "place" | "scene" | "focus" | "arrive" | "person" | "cast" | "attitude" | "remove" | "meet";
+            /** Actor */
+            actor: string;
+            /**
+             * Body
+             * @default
+             */
+            body?: string;
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed?: boolean;
+            /**
+             * Generation
+             * Format: uuid
+             */
+            generation: string;
+            /**
+             * Label
+             * @default
+             */
+            label?: string;
+            /** Note Id */
+            note_id?: string | null;
+            /** Person */
+            person?: string | null;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Revision */
+            revision: number;
+            /** Selections */
+            selections?: components["schemas"]["Selection"][];
+            /** Session Id */
+            session_id?: string | null;
+            source?: components["schemas"]["SourceKey"] | null;
+            /** Target */
+            target?: string | null;
+        };
+        /** PrepActor */
+        PrepActor: {
+            /** Id */
+            id: string;
+            /** Items */
+            items: string[];
+            /** Link */
+            link: {
+                [key: string]: unknown;
+            };
+            /** Name */
+            name: string;
+            /** Persona */
+            persona?: string | null;
+            /** Stats */
+            stats: {
+                [key: string]: number;
+            };
+        };
         /** PrepIndex */
         PrepIndex: {
             /**
@@ -17058,6 +18913,149 @@ export interface components {
             entities: components["schemas"]["EntityName"][];
             /** Warnings */
             warnings?: string[];
+        };
+        /** PrepMember */
+        PrepMember: {
+            actor: components["schemas"]["PrepActor"];
+            /** Updated */
+            updated: string | null;
+        };
+        /** PrepNote */
+        PrepNote: {
+            /** Body */
+            body: string;
+            /** Id */
+            id: string;
+            /** Target */
+            target: string | null;
+        };
+        /** PrepObject */
+        PrepObject: {
+            /** Attitude */
+            attitude: string;
+            /** Conflict */
+            conflict: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "place" | "scene" | "person";
+            /** Label */
+            label: string;
+            /** Original Attitude */
+            original_attitude: string | null;
+            /** Original Label */
+            original_label: string | null;
+            /** Override */
+            override: string | null;
+            /** Parent */
+            parent: string | null;
+            /** Revision */
+            revision: number;
+            source: components["schemas"]["SourceKey"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "local" | "linked" | "unavailable";
+        };
+        /** PrepReceipt */
+        PrepReceipt: {
+            /** Action */
+            action: string;
+            /** Added */
+            added: number;
+            /** Created */
+            created: number;
+            /** Ids */
+            ids: string[];
+            /** Request Id */
+            request_id: string;
+            /** Revision */
+            revision: number;
+        };
+        /** PrepTeam */
+        PrepTeam: {
+            /**
+             * Accept Risk
+             * @default false
+             */
+            accept_risk?: boolean;
+            /** Confirmation */
+            confirmation?: string | null;
+            /** Members */
+            members: components["schemas"]["PrepMember"][];
+            /** Version */
+            version: string;
+        };
+        /** PrepVerification */
+        PrepVerification: {
+            receipt: components["schemas"]["PrepReceipt"] | null;
+            /** Retryable */
+            retryable: boolean;
+        };
+        /** PreparationView */
+        PreparationView: {
+            /** Actor */
+            actor: string;
+            /** Appearances */
+            appearances: components["schemas"]["Appearance"][];
+            /** Campaign Id */
+            campaign_id: string;
+            /** Candidates */
+            candidates: components["schemas"]["Candidate"][];
+            /** Focus */
+            focus: string | null;
+            /** Generation */
+            generation: string;
+            /** Meetings */
+            meetings: components["schemas"]["Meeting"][];
+            /** Notes */
+            notes: components["schemas"]["PrepNote"][];
+            /** Objects */
+            objects: components["schemas"]["PrepObject"][];
+            /** Place */
+            place: string | null;
+            /** Receipts */
+            receipts: components["schemas"]["PrepReceipt"][];
+            /** Revision */
+            revision: number;
+            /** Sessions */
+            sessions: components["schemas"]["SessionView"][];
+            /** Writable */
+            writable: boolean;
+        };
+        /** Prepare */
+        Prepare: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "prepare" | "load" | "save" | "vision" | "blank";
+            /**
+             * Background
+             * @default false
+             */
+            background?: boolean;
+            /** Draft */
+            draft?: {
+                [key: string]: unknown;
+            } | null;
+            /** Module */
+            module: string;
+            plan?: components["schemas"]["Plan"] | null;
+            /**
+             * Source
+             * @default
+             */
+            source?: string;
+            /**
+             * Version
+             * @default
+             */
+            version?: string;
         };
         /** PreviewRequest */
         PreviewRequest: {
@@ -17178,7 +19176,7 @@ export interface components {
              */
             cached?: boolean;
             /** Exposures */
-            exposures?: components["schemas"]["Exposure"][];
+            exposures?: components["schemas"]["backend__routers__table__Exposure"][];
             /** Warnings */
             warnings?: string[];
         };
@@ -17261,6 +19259,19 @@ export interface components {
             /** Y */
             y: number;
         };
+        /** Recent */
+        Recent: {
+            /** Actor */
+            actor: string;
+            /** Creations */
+            creations: components["schemas"]["Created"][];
+            /** Deleted */
+            deleted: string[];
+            /** Generation */
+            generation: string;
+            /** Writable */
+            writable: boolean;
+        };
         /** Record */
         Record: {
             /** Evidence */
@@ -17282,6 +19293,13 @@ export interface components {
             time: string;
             /** Turn */
             turn: number;
+        };
+        /** Reference */
+        Reference: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
         };
         /**
          * ReferenceTally
@@ -17355,6 +19373,15 @@ export interface components {
             /** To */
             to: string;
         };
+        /** RequiredBook */
+        RequiredBook: {
+            /** Digest */
+            digest: string;
+            /** Page */
+            page: number;
+            /** Source Id */
+            source_id: string;
+        };
         /**
          * RescanRequest
          * @description Body for POST /rescan.
@@ -17372,6 +19399,19 @@ export interface components {
             metadata_mode?: "new" | "missing" | "replace";
             /** Scope */
             scope?: string | null;
+        };
+        /** Resolve */
+        Resolve: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "charged" | "not_sent";
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
         };
         /** ResolveResponse */
         ResolveResponse: {
@@ -17563,6 +19603,23 @@ export interface components {
              */
             text?: string;
         };
+        /** Revision */
+        Revision: {
+            /** Index */
+            index: number;
+            /** Text */
+            text: string;
+        };
+        /** Revoke */
+        Revoke: {
+            /** Branch */
+            branch: string;
+            /**
+             * Grant
+             * Format: uuid
+             */
+            grant: string;
+        };
         /** RevokeOtherSessionsResponse */
         RevokeOtherSessionsResponse: {
             /** Kept Current */
@@ -17578,6 +19635,109 @@ export interface components {
             ok: boolean;
             /** Revoked */
             revoked: number;
+        };
+        /** Roll */
+        Roll: {
+            /**
+             * Campaign
+             * @default
+             */
+            campaign?: string;
+            /** Name */
+            name: string;
+            /**
+             * Request
+             * Format: uuid
+             */
+            request: string;
+            /**
+             * Source
+             * @default
+             */
+            source?: string;
+            /** Text */
+            text: string;
+        };
+        /** Room */
+        Room: {
+            /**
+             * Clue
+             * @default
+             */
+            clue?: string;
+            /**
+             * Damage
+             * @default 0
+             */
+            damage?: number;
+            /**
+             * Dark
+             * @default false
+             */
+            dark?: boolean;
+            /**
+             * Entry
+             * @default
+             */
+            entry?: string;
+            /**
+             * Event
+             * @default
+             */
+            event?: string;
+            /**
+             * Floor
+             * @default 1
+             */
+            floor?: number;
+            /** Furniture */
+            furniture?: components["schemas"]["Furniture"][];
+            /** Id */
+            id: string;
+            /**
+             * Inferred
+             * @default false
+             */
+            inferred?: boolean;
+            /** Name */
+            name: string;
+            /** Points */
+            points: [
+                number,
+                number
+            ][];
+            /**
+             * Private
+             * @default false
+             */
+            private?: boolean;
+            /**
+             * Required
+             * @default false
+             */
+            required?: boolean;
+            /**
+             * Reward
+             * @default
+             */
+            reward?: string;
+            /**
+             * Skill
+             * @default
+             */
+            skill?: string;
+            /**
+             * Source
+             * @default
+             */
+            source?: string;
+            /** Texture */
+            texture?: string[];
+            /**
+             * Tile
+             * @default
+             */
+            tile?: string;
         };
         /** RosterCharacteristic */
         RosterCharacteristic: {
@@ -17977,6 +20137,25 @@ export interface components {
             license_url?: string | null;
             /** Name */
             name?: string | null;
+        };
+        /** Sale */
+        Sale: {
+            /** Buyer */
+            buyer: string;
+            /** Currency */
+            currency: string;
+            /** Price */
+            price: number;
+            /** Product */
+            product?: string | null;
+            /** Seller */
+            seller: string;
+            /** Sold */
+            sold: number;
+            /** Stock */
+            stock: number;
+            /** Vendor */
+            vendor?: string | null;
         };
         /** SaveExportRequest */
         SaveExportRequest: {
@@ -18638,6 +20817,22 @@ export interface components {
             /** Tags */
             tags: string[];
         };
+        /** Selection */
+        Selection: {
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed?: boolean;
+            /** Person */
+            person?: string | null;
+            /**
+             * Purpose
+             * @default
+             */
+            purpose?: string;
+            source?: components["schemas"]["SourceKey"] | null;
+        };
         /** Session */
         Session: {
             /**
@@ -18744,6 +20939,23 @@ export interface components {
             session_date: string;
             /** Title */
             title?: string | null;
+        };
+        /** SessionView */
+        SessionView: {
+            /** Ended */
+            ended: string | null;
+            /** Id */
+            id: string;
+            /** Number */
+            number: number;
+            /** Place */
+            place: string | null;
+            /** Plan */
+            plan: string;
+            /** Started */
+            started: string | null;
+            /** Summary */
+            summary: string;
         };
         /**
          * SetEntryIn
@@ -19501,12 +21713,211 @@ export interface components {
                 [key: string]: components["schemas"]["SourceCredentialInfo"];
             };
         };
+        /** SourceKey */
+        SourceKey: {
+            /** Digest */
+            digest: string;
+            /** Entry Id */
+            entry_id: string;
+            /** Module Id */
+            module_id: string;
+        };
         /** SourceRef */
         SourceRef: {
             /** Page */
             page?: number | null;
             /** Quote */
             quote?: string | null;
+        };
+        /** StageAsset */
+        StageAsset: {
+            /** Category */
+            category?: string | null;
+            /** Entryid */
+            entryId?: string | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Page */
+            page?: number | null;
+            /** Public */
+            public?: boolean | null;
+            /**
+             * Title
+             * @default
+             */
+            title?: string;
+        };
+        /** StageEntry */
+        StageEntry: {
+            /** Appearance */
+            appearance?: string | null;
+            /** Branches */
+            branches?: components["schemas"]["StageLink"][] | null;
+            /** Characterid */
+            characterId?: string | null;
+            /** Disclosure */
+            disclosure?: string | null;
+            /** Facts */
+            facts?: components["schemas"]["StageFact"][] | null;
+            /** Global */
+            global?: boolean | null;
+            /** Goal */
+            goal?: string | null;
+            /** Id */
+            id: string;
+            /** Identity */
+            identity?: string | null;
+            /** Kind */
+            kind: string;
+            /** Links */
+            links?: components["schemas"]["StageLink"][] | null;
+            /** Name */
+            name: string;
+            /** Numbers */
+            numbers?: string | null;
+            /** Order */
+            order?: number | null;
+            /** Page */
+            page?: number | null;
+            /** Pages */
+            pages?: number[] | null;
+            /** Secret */
+            secret?: boolean | null;
+            /** Statsource */
+            statSource?: string | null;
+            /** Storykey */
+            storyKey?: string | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Templatename */
+            templateName?: string | null;
+            /** Templateonly */
+            templateOnly?: boolean | null;
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
+            /** Usecard */
+            useCard?: boolean | null;
+            /** When */
+            when?: string | null;
+        };
+        /** StageFact */
+        StageFact: {
+            /**
+             * Label
+             * @default
+             */
+            label?: string;
+            /** Page */
+            page?: number | null;
+            /** Related */
+            related?: string[] | null;
+            /** Text */
+            text: string;
+        };
+        /** StageLink */
+        StageLink: {
+            /**
+             * Label
+             * @default
+             */
+            label?: string;
+            /** To */
+            to: string;
+        };
+        /** StageModule */
+        StageModule: {
+            /** Assets */
+            assets?: components["schemas"]["StageAsset"][];
+            /** Entries */
+            entries?: components["schemas"]["StageEntry"][];
+            /** Id */
+            id: string;
+            /** Resources */
+            resources?: components["schemas"]["StageAsset"][] | null;
+            /** Sceneplans */
+            scenePlans?: components["schemas"]["StagePlan"][] | null;
+            /**
+             * System
+             * @default
+             */
+            system?: string;
+            /** Templates */
+            templates?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Title
+             * @default 未命名模组
+             */
+            title?: string;
+        };
+        /** StagePanel */
+        StagePanel: {
+            /** Channels */
+            channels?: {
+                [key: string]: string;
+            } | null;
+            /** Html */
+            html?: string | null;
+            /** Kind */
+            kind: string;
+            /** Mode */
+            mode: string;
+            /** Text */
+            text: string;
+        };
+        /** StagePlan */
+        StagePlan: {
+            /** Entries */
+            entries: string[];
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Mapversion */
+            mapVersion?: string | null;
+            /** Media */
+            media: string[];
+            /** Name */
+            name: string;
+            panel?: components["schemas"]["StagePanel"] | null;
+            /** Units */
+            units?: components["schemas"]["StageUnit"][] | null;
+        };
+        /** StageUnit */
+        StageUnit: {
+            /** Entry */
+            entry?: string | null;
+            /** Hidden */
+            hidden?: boolean | null;
+            /** Side */
+            side: string;
+            /** Token */
+            token?: string | null;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** StageView */
+        StageView: {
+            /** Actor */
+            actor: string;
+            /** Campaign Id */
+            campaign_id: string;
+            /** Generation */
+            generation: string;
+            /** Modules */
+            modules: components["schemas"]["StageModule"][];
+            /** Revision */
+            revision: number;
+            /** Unavailable */
+            unavailable: string[];
         };
         /** StandingRow */
         StandingRow: {
@@ -20634,6 +23045,18 @@ export interface components {
             /** Sidebar Stats */
             sidebar_stats?: string[];
         };
+        /** Undo */
+        Undo: {
+            /** Proof */
+            proof?: string | null;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Revision */
+            revision: number;
+        };
         /**
          * UnitProgress
          * @description A unit's progress over a league: experience, honours earned, notes.
@@ -20671,6 +23094,18 @@ export interface components {
         UnlinkResult: {
             /** Unlinked */
             unlinked: string[];
+        };
+        /** Update */
+        Update: {
+            /** Branch */
+            branch: string;
+            /** Confirmation */
+            confirmation?: string | null;
+            /**
+             * Restore
+             * @default false
+             */
+            restore?: boolean;
         };
         /** UpdateAllResponse */
         UpdateAllResponse: {
@@ -20964,6 +23399,24 @@ export interface components {
             /** Rules */
             rules: components["schemas"]["VariantRule"][];
         };
+        /** Verification */
+        Verification: {
+            /** Art */
+            art: {
+                [key: string]: unknown;
+            };
+            /** Current Revision */
+            current_revision: number;
+            /** Request Id */
+            request_id: string;
+            /** Revision */
+            revision: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "absent" | "applied";
+        };
         /** VerifyIndexResponse */
         VerifyIndexResponse: {
             /** Trusted Index Urls */
@@ -20984,6 +23437,11 @@ export interface components {
              * @default false
              */
             deep?: boolean;
+            /**
+             * Layout
+             * @default false
+             */
+            layout?: boolean;
             /**
              * Pageimage
              * @default
@@ -21222,6 +23680,28 @@ export interface components {
              * @default false
              */
             freestanding?: boolean;
+        };
+        /** Waiver */
+        Waiver: {
+            /** Actor */
+            actor: string;
+            /**
+             * Confirm Blank
+             * @constant
+             */
+            confirm_blank: true;
+            /**
+             * Generation
+             * Format: uuid
+             */
+            generation: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Revision */
+            revision: number;
         };
         /**
          * WikiBacklinkOut
@@ -22078,6 +24558,15 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** Exposure */
+        backend__routers__table__Exposure: {
+            /** Disclosure */
+            disclosure: string;
+            /** Quote */
+            quote: string;
+            /** Ref */
+            ref: number;
+        };
         /**
          * FolderTagsOut
          * @description One folder path and its tags.
@@ -22122,6 +24611,15 @@ export interface components {
             league_id?: string | null;
             /** League Name */
             league_name?: string | null;
+        };
+        /** Exposure */
+        backend__services__campaigns__lifecycle__Exposure: {
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Visibility */
+            visibility: string;
         };
     };
     responses: never;
@@ -26272,6 +28770,373 @@ export interface operations {
             };
         };
     };
+    pending_uploads_api_campaigns_hosting_cleanup_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleanupStatus"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_upload_api_campaigns_hosting_cleanup__job_id__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleanupStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_personal_api_campaigns_hosting_create_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCampaign"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inspect_pdf_api_campaigns_hosting_imports__key__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_pdf_api_campaigns_hosting_imports__key__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_pdf_api_campaigns_hosting_imports__key__post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scan_pdf_api_campaigns_hosting_imports__key__scan_post: {
+        parameters: {
+            query: {
+                actor: string;
+                epoch: string;
+            };
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    status_api_campaigns_hosting_local_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    switch_api_campaigns_hosting_local_post: {
+        parameters: {
+            query: {
+                enabled: boolean;
+            };
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recent_api_campaigns_hosting_recent_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    source_api_campaigns_hosting_source_get: {
+        parameters: {
+            query: {
+                kind: "book" | "module";
+                key: string;
+                page?: number;
+            };
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Origin"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_invites_api_campaigns_invites_get: {
         parameters: {
             query?: never;
@@ -26431,7 +29296,11 @@ export interface operations {
                 grimoire_session?: string | null;
             };
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Approval"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {
@@ -27931,6 +30800,813 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuestShareTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    play_view_api_campaigns__campaign_id__hosting_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    play_action_api_campaigns__campaign_id__hosting_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlayAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayReceiptView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    allow_blank_api_campaigns__campaign_id__hosting_blank_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Waiver"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    panel_api_campaigns__campaign_id__hosting_connections_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grant_api_campaigns__campaign_id__hosting_connections_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Grant"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_campaigns__campaign_id__hosting_connections_decision_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Decision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    options_api_campaigns__campaign_id__hosting_connections_references_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reverse_cast_api_campaigns__campaign_id__hosting_connections_undo_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Undo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_api_campaigns__campaign_id__hosting_connections__key_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+                key_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    episodes_api_campaigns__campaign_id__hosting_episodes_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Episodes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    append_excerpt_api_campaigns__campaign_id__hosting_episodes_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Adopt"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    campaign_impact_api_campaigns__campaign_id__hosting_impact_get: {
+        parameters: {
+            query: {
+                mode: "convert" | "delete";
+            };
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignImpact"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_api_campaigns__campaign_id__hosting_markers_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["History"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_api_campaigns__campaign_id__hosting_markers_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Markers"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": number;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    module_index_api_campaigns__campaign_id__hosting_module_index_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleIndex"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    origins_api_campaigns__campaign_id__hosting_origins_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Origin"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attach_api_campaigns__campaign_id__hosting_origins_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Origin"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_preparation_api_campaigns__campaign_id__hosting_preparation_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreparationView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_preparation_api_campaigns__campaign_id__hosting_preparation_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepReceipt"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_preparation_api_campaigns__campaign_id__hosting_preparation_verify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepVerification"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_stage_api_campaigns__campaign_id__hosting_stage_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageView"];
                 };
             };
             /** @description Validation Error */
@@ -40066,6 +43742,278 @@ export interface operations {
             };
         };
     };
+    prepare_api_table_exploration_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Prepare"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    material_api_table_exploration_material_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Material"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    paint_api_table_exploration_paint_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Paint"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connections_api_table_host_get: {
+        parameters: {
+            query?: {
+                campaign?: string | null;
+            };
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    control_api_table_host_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Command"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pair_api_table_host_pair_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PairRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_api_table_host_revoke_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Revoke"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     library_api_table_library_get: {
         parameters: {
             query?: never;
@@ -40125,6 +44073,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_api_table_library_verify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Change"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Verification"];
                 };
             };
             /** @description Validation Error */
@@ -40710,6 +44696,357 @@ export interface operations {
             };
         };
     };
+    list_tasks_api_table_prep_tasks_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_api_table_prep_tasks_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Create"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tasks_api_table_prep_tasks_overview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    service_api_table_prep_tasks_provider_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inspect_api_table_prep_tasks__task_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                task_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    launch_api_table_prep_tasks__task_id__launch_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                task_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepTeam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_api_table_prep_tasks__task_id__update_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                task_id: string;
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Update"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    control_api_table_prep_tasks__task_id___action__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                task_id: string;
+                action: "pause" | "resume" | "cancel" | "revoke" | "pair" | "resolve";
+            };
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Pair"] | components["schemas"]["Resolve"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prop_artwork_api_table_prop_art_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     review_api_table_review_post: {
         parameters: {
             query?: never;
@@ -40725,6 +45062,118 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    library_api_table_roll_tables_get: {
+        parameters: {
+            query?: {
+                campaign?: string;
+            };
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    execute_api_table_roll_tables_draw_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Roll"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_api_table_roll_tables_save_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description An API key, for external integrations (instead of a session). */
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: {
+                grimoire_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Edit"];
             };
         };
         responses: {

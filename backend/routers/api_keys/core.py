@@ -50,7 +50,8 @@ def list_api_keys(
         if not api_keys.user_keys_allowed(load_user(db, current_user)):
             raise HTTPException(403, "API keys are not enabled for your account")
         q = q.filter_by(user_id=current_user.id)
-    rows = q.order_by(ApiKey.created_at.desc()).all()
+    rows = [r for r in q.order_by(ApiKey.created_at.desc()).all()
+            if not any(k.startswith("personal-host/") for k in (r.permissions or {}))]
     names = usernames(db, rows)
     apps = oauth_clients(db, rows)
     return [serialize(r, names.get(r.user_id), apps) for r in rows]
@@ -106,6 +107,8 @@ def update_api_key(
     db: Session = Depends(get_db),
 ):
     row = _own_or_404(db, key_id, current_user)
+    if any(k.startswith("personal-host/") for k in (row.permissions or {})):
+        raise HTTPException(409, "Revoke and issue a new campaign connection")
     if data.name is not None:
         name = data.name.strip()
         if not name:
@@ -130,6 +133,8 @@ def regenerate_api_key(
 ):
     """New secret, same name and permissions; the old secret stops working now."""
     row = _own_or_404(db, key_id, current_user)
+    if any(k.startswith("personal-host/") for k in (row.permissions or {})):
+        raise HTTPException(409, "Revoke and issue a new campaign connection")
     if row.client_id is not None:
         # An OAuth grant holds tokens, not a key: a new secret would only break
         # the app silently. Revoke it instead, and approve the app again.

@@ -1,0 +1,254 @@
+.battle-settings,
+.battle-options,
+.tactical {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.battle-options {
+  display: grid;
+  gap: 8px;
+  padding: 8px 2px;
+}
+.battle-tools,
+.battle-fields {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.battle-fields label {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 75px;
+  min-width: 0;
+}
+.battle-fields :is(select, input) {
+  width: 100%;
+  min-width: 0;
+}
+.battle-tools span {
+  flex: 1 1 112px;
+  overflow-wrap: anywhere;
+}
+.battle-tools :is(button, select, input),
+.battle-settings > button {
+  font: inherit;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--bg-card);
+  min-height: 34px;
+  padding: 5px 9px;
+  cursor: pointer;
+  max-width: 100%;
+}
+.battle-tools input {
+  width: 108px;
+  flex: 1 1 90px;
+}
+.battle-tools input[type='number'] {
+  flex: 0 1 75px;
+}
+.battle-tools :disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.battle-tools :is([aria-pressed='true'], button:enabled:hover),
+.orders button:last-child,
+.battle-settings > button[aria-expanded='true'] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.battle-tools.orders {
+  padding: 8px 2px;
+}
+.battle-settings button.terrain-pad {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: none;
+  cursor: crosshair;
+  overflow: hidden;
+}
+.terrain-pad > img {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+.terrain-pad > svg,
+.tactical .kit-board > svg,
+.tactical .kit-board button.battle-floor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tactical .kit-board button.battle-floor {
+  cursor: crosshair;
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.tactical .kit-board button.battle-floor:disabled {
+  cursor: default;
+}
+.land-blocked {
+  fill: #641e1ed4;
+}
+.land-cover {
+  fill: #509cb988;
+}
+.land-rough {
+  fill: #df8e268c;
+}
+.battle-scroll {
+  margin-inline: auto;
+  max-height: 58dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 8px;
+}
+.battle-scroll[data-follow='true'] .kit-board {
+  width: 160%;
+}
+.tactical .kit-board > img {
+  max-height: none;
+  object-fit: fill;
+  user-select: none;
+}
+.tactical .kit-marker[data-mine='true'] {
+  touch-action: none;
+  cursor: grab;
+}
+.tactical .kit-board button.kit-marker[aria-pressed='true'] {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  z-index: 2;
+}
+.tactical .kit-board button.kit-marker:active {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+.tactical .kit-board button.battle-floor:active,
+.battle-settings button.terrain-pad:active {
+  transform: none;
+}
+.tactical .kit-board button.kit-marker {
+  z-index: 1;
+  pointer-events: auto;
+  transition:
+    box-shadow 0.16s ease-out,
+    opacity 0.16s ease-out;
+  min-width: 0;
+  line-height: 1;
+  cursor: pointer;
+}
+.tactical .kit-marker b,
+.tactical .kit-marker strong {
+  position: absolute;
+  z-index: 3;
+  color: white;
+  background: #3b2525;
+  border-radius: 6px;
+  padding: 2px 5px;
+  pointer-events: none;
+}
+.tactical .kit-marker strong {
+  bottom: 100%;
+  color: #ffb6a9;
+  animation: battle-rise 1.2s ease-out forwards;
+}
+.tactical .kit-marker strong[data-heal='true'] {
+  color: #b5f2c5;
+}
+.tactical .kit-marker img {
+  pointer-events: none;
+}
+.battle-reach {
+  fill: #6ce5b633;
+  stroke: #d2ffe78a;
+  stroke-width: 0.025;
+}
+.battle-path,
+.battle-shot {
+  stroke: #fff5c5;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  filter: drop-shadow(0 1px 1px #19130c);
+}
+.battle-shot {
+  stroke: #ffb786;
+  stroke-width: 5;
+  stroke-dasharray: 10 3;
+  animation: battle-fire 0.65s ease-out forwards;
+}
+.battle-pin {
+  border: 3px solid white;
+  box-shadow: 0 0 0 2px #59422a;
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border-radius: 50%;
+}
+.battle-area,
+.battle-range {
+  fill: #ffb15355;
+  stroke: #ffe2ac;
+  stroke-width: 0.06;
+}
+.battle-range {
+  fill: none;
+  stroke-dasharray: 0.2 0.1;
+}
+@keyframes battle-fire {
+  to {
+    opacity: 0;
+    stroke-dashoffset: -55;
+  }
+}
+@keyframes battle-rise {
+  to {
+    transform: translateY(-25px);
+    opacity: 0;
+  }
+}
+.tactical[data-rate='2'] :is(.battle-shot, .kit-marker strong) {
+  animation-duration: 0.45s;
+}
+.tactical[data-rate='0'] :is(.battle-shot, .kit-marker strong) {
+  display: none;
+}
+@media (pointer: coarse) {
+  .battle-tools :is(button, select, input),
+  .battle-settings > button {
+    min-height: 42px;
+  }
+  .tactical .kit-marker:before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tactical *,
+  .battle-settings * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tactical .battle-shot {
+    display: none;
+  }
+}
+.battle-fields.piece-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

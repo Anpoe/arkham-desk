@@ -12,8 +12,9 @@ type Props = {
   data: Investigation
   commit: (data: Investigation, t?: Turn) => void
   jump: (i: number) => void
+  onProp?: (id:string)=>void
 }
-export default function PlayBoard({ entries, turns, busy, data, commit, jump }: Props) {
+export default function PlayBoard({ entries, turns, busy, data, commit, jump, onProp }: Props) {
   const [first, setFirst] = useState('')
   const [second, setSecond] = useState('')
   const [theory, setTheory] = useState('')
@@ -84,6 +85,8 @@ export default function PlayBoard({ entries, turns, busy, data, commit, jump }: 
           {options}
         </select>
       </div>
+      {onProp && [a,b].map((entry,i)=>entry?.propId && (i===0||entry!==a) &&
+        <button key={entry.id} onClick={()=>onProp(entry.propId!)}>查看来源 · {entry.name}</button>)}
       {a && b && a !== b && (
         <input
           className="fade-in"

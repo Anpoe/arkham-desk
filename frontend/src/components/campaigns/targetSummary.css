@@ -1,0 +1,70 @@
+.target-picker :is(input, select, button:not(:disabled)) {
+  max-width: 100%;
+  min-width: 0;
+}
+.target-picker :is(input, select) {
+  border-color: var(--text-dim) !important;
+}
+.target-picker :is(input, select, button, a):focus-visible {
+  outline: 2px solid var(--text) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+.target-picker label > :is(select, input:not([type='checkbox'])) {
+  display: block;
+  margin-top: 6px;
+}
+.target-picker .target-summary {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.target-picker [role='alert'] {
+  color: var(--text);
+}
+.target-picker a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.target-picker button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.grimoire-dialog-panel:has(.target-picker[aria-busy='true']) > header button {
+  visibility: hidden;
+}
+.grimoire-dialog-panel.is-closing .target-picker {
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .target-picker :is(input, select) {
+    border-color: ButtonText !important;
+  }
+  .target-picker :focus-visible {
+    outline-color: Highlight !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Release the opening keyframe before the shared opacity transition. */
+  .grimoire-dialog-panel:has(.target-picker),
+  .grimoire-dialog-scrim:has(.target-picker) {
+    animation-fill-mode: backwards;
+  }
+}
+
+.target-picker.module-link {
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  grid-template-columns: minmax(0, 1fr);
+}
+.module-link .hosting-actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+.module-link select {
+  width: 100%;
+}

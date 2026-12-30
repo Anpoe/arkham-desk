@@ -100,3 +100,39 @@ def test_crop_draft_preserves_original(client, admin_headers, tmp_path, monkeypa
     assert hashlib.sha256(data).hexdigest() == result["digest"]
     assert Image.open(BytesIO(data)).size == (12, 14)
     assert Image.open(BytesIO(client.get(base + identifier, headers=admin_headers).content)).size == (40, 30)
+
+
+def test_crop_refreshes_linked_banners_only(client, admin_headers, admin_id):
+    from backend.tests.conftest import make_audio, make_book, make_game_system, make_campaign
+    relative = f"gallery/{uuid4().hex}.png"
+    path = Path(LIBRARY_PATH) / relative
+    path.parent.mkdir(exist_ok=True)
+    Image.new("RGB", (80, 40), "blue").save(path)
+    row = make_map(relative_path=relative, filepath=str(path), filename=path.name)
+    url = f"/api/maps/{row.id}/edit"
+    banners = [f"/api/campaigns/{make_campaign(admin_id).id}/banner" for _ in range(3)]
+    for banner in banners:
+        assert client.post(banner + "/from-source", headers=admin_headers,
+                           json={"source_type": "map", "source_id": row.id}).is_success
+    assert client.post(banners[2], headers=admin_headers,
+                       files={"file": ("other.png", path.read_bytes(), "image/png")}).is_success
+    system = make_game_system()
+    targets = [(f"/api/audio/{make_audio().id}", "artwork"),
+               (f"/api/systems/{system.id}", "cover"),
+               (f"/api/books/{make_book(system.id).id}", "thumbnail")]
+    for base, _ in targets:
+        assert client.post(base + "/cover/from-source", headers=admin_headers,
+                           json={"source_type": "map", "source_id": row.id}).is_success
+    for width in (36, 21):
+        edit = client.get(url, headers=admin_headers).json()
+        result = client.post(url, headers=admin_headers,
+                             json=dict(x=0, y=0, width=width, height=20, turns=0, flip=False, **edit))
+        assert result.is_success, result.text
+        for base, endpoint in targets:
+            r = client.get(base + "/" + endpoint, headers=admin_headers)
+            assert r.is_success, base
+            assert Image.open(BytesIO(r.content)).size == (width, 20), base
+        for i, banner in enumerate(banners):
+            for size in ["small", "full"]:
+                r = client.get(banner, headers=admin_headers, params={"size": size})
+                assert Image.open(BytesIO(r.content)).size == ((width, 20) if i < 2 else (80, 40))

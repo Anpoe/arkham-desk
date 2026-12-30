@@ -5,7 +5,8 @@ import ProfileTables from './ProfileTables'
 import SourceRef from './SourceRef'
 import UnitProgress from './UnitProgress'
 import { chip, muted } from './armyStyles'
-import { unitTotal } from './armyText'
+import { useTranslation } from 'react-i18next'
+import { costLabel, unitTotal } from './armyText'
 
 interface ArmyUnitProps {
   unit: Schema<'RosterUnit'>
@@ -33,6 +34,7 @@ export default function ArmyUnit({
 }: ArmyUnitProps) {
   const [open, setOpen] = useState(false)
   const unitId = unit.id
+  const { t } = useTranslation()
   const points = unitTotal(unit, costName)
   const rules = unit.rules ?? []
   const children = unit.children ?? []
@@ -88,7 +90,7 @@ export default function ArmyUnit({
           ))}
         {points > 0 && (
           <span style={{ ...muted, whiteSpace: 'nowrap' }}>
-            {points} {costName}
+            {points} {costLabel(costName, t('armies.pointUnit'))}
           </span>
         )}
       </button>

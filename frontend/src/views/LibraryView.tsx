@@ -1,3 +1,4 @@
+import { ImportPdf } from '../components/campaigns/HostPdf'
 import './libraryShelf.css'
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
@@ -247,7 +248,7 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
       >
         {/* The page's own heading. Each section below carries an h2 and none of
             them reads as the page title, so this one is for screen readers. */}
-        <h1 className="sr-only">{t('nav.library')}</h1>
+        <h1 className="sr-only">{t(isArmory ? 'nav.armory' : 'nav.library')}</h1>
 
         <PinnedStrip
           label={t('pins.systemsLabel')}
@@ -394,10 +395,13 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
                     alignItems: 'center',
                     gap: 12,
                     flexWrap: 'wrap',
-                    flex: '0 1 420px',
+                    flex: '0 1 560px',
                     justifyContent: 'flex-end',
                   }}
                 >
+                  {!isArmory && user?.role === 'admin' && (
+                    <ImportPdf key={user.id} actor={user.id} />
+                  )}
                   <SearchInput
                     inputRef={searchRef}
                     shortcut="/"
@@ -507,22 +511,55 @@ export default function LibraryView({ gameType = 'ttrpg' }: LibraryViewProps) {
 
         {/* Empty state when the library has no browsable systems at all */}
         {isEmptyLibrary && (
-          <div style={{ marginBottom: 32 }}>
-            <h2 style={{ fontSize: 28, marginBottom: 8 }}>{t(`${copy}.title`)}</h2>
+          <div
+            style={{
+              margin: '24px 0 32px',
+              padding: '56px 24px',
+              borderRadius: 12,
+              background: 'var(--bg-panel)',
+              border: '1px solid var(--border)',
+              display: 'grid',
+              justifyItems: 'center',
+              textAlign: 'center',
+              gap: 12,
+            }}
+          >
+            <div
+              aria-hidden="true"
+              style={{
+                width: 52,
+                height: 52,
+                borderRadius: '50%',
+                display: 'grid',
+                placeItems: 'center',
+                background: 'color-mix(in srgb, var(--gold) 12%, transparent)',
+                border: '1px solid color-mix(in srgb, var(--gold) 28%, transparent)',
+                color: 'var(--gold)',
+              }}
+            >
+              <LuLibrary size={24} />
+            </div>
+            <h2 style={{ fontSize: 24, margin: 0 }}>{t(`${copy}.title`)}</h2>
             <p
               style={{
                 color: 'var(--text-dim)',
-                fontSize: 17,
-                fontFamily: 'Alegreya, serif',
-                fontStyle: 'italic',
+                fontSize: 15,
+                margin: 0,
+                maxWidth: 460,
+                lineHeight: 1.65,
               }}
             >
               {t(`${copy}.subtitle`, { count: 0 })}
             </p>
             {isArmory && (
-              <p style={{ color: 'var(--text-muted)', fontSize: 14, maxWidth: 640 }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: 14, maxWidth: 520, margin: 0 }}>
                 {t('armory.emptyHint')}
               </p>
+            )}
+            {!isArmory && user?.role === 'admin' && (
+              <div style={{ marginTop: 6 }}>
+                <ImportPdf key={user.id} actor={user.id} />
+              </div>
             )}
           </div>
         )}

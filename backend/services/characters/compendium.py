@@ -23,11 +23,13 @@ compendium, and ruleset content reaches only those who may read the ruleset
 (``rulesets.readable_filter``).
 """
 from dataclasses import dataclass, field
+from datetime import timedelta
 from typing import Any, Iterable, Optional, Sequence
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from ...clock import utcnow_naive
 from ...models import (
     CharacterSchema,
     ContentEntry,
@@ -156,6 +158,9 @@ def set_links(
     the form after removing the SRD does not fail on the SRD's old link - it is
     a soft reference, and reinstalling brings the compendium back.
     """
+    # Links are read in timestamp order. On a coarse clock, two defaults can
+    # tie and the alphabetical fallback would change the selected precedence.
+    linked_at = utcnow_naive()
     if pack_ids is not None:
         wanted = _clean_ids(pack_ids, "content packs")
         existing = set(linked_pack_ids(db, system.id))
@@ -169,8 +174,11 @@ def set_links(
         db.query(SystemContentPack).filter_by(game_system_id=system.id).delete(
             synchronize_session=False
         )
-        for pid in wanted:
-            db.add(SystemContentPack(game_system_id=system.id, pack_id=pid))
+        for index, pid in enumerate(wanted):
+            db.add(SystemContentPack(
+                game_system_id=system.id, pack_id=pid,
+                created_at=linked_at + timedelta(microseconds=index),
+            ))
 
     if sheet_ids is not None:
         wanted = _clean_ids(sheet_ids, "character sheets")
@@ -188,8 +196,11 @@ def set_links(
         db.query(SystemCharacterSheet).filter_by(game_system_id=system.id).delete(
             synchronize_session=False
         )
-        for sid in wanted:
-            db.add(SystemCharacterSheet(game_system_id=system.id, schema_id=sid))
+        for index, sid in enumerate(wanted):
+            db.add(SystemCharacterSheet(
+                game_system_id=system.id, schema_id=sid,
+                created_at=linked_at + timedelta(microseconds=index),
+            ))
     db.flush()
 
 
@@ -206,7 +217,9 @@ def _clean_ids(values: Sequence[str], what: str) -> list[str]:
 def systems_with_packs(db: Session) -> dict[str, list[str]]:
     """system id -> its linked pack ids, for every system that has any."""
     linked: dict[str, list[str]] = {}
-    for row in db.query(SystemContentPack).order_by(SystemContentPack.created_at).all():
+    for row in db.query(SystemContentPack).order_by(
+        SystemContentPack.created_at, SystemContentPack.game_system_id, SystemContentPack.pack_id
+    ).all():
         linked.setdefault(row.game_system_id, []).append(row.pack_id)
     return linked
 

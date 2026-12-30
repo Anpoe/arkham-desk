@@ -70,6 +70,7 @@ export default function ImageBookViewer({ book, bookId, backPath }: ImageBookVie
         <div style={{ width: 1, height: 20, background: 'var(--border)' }} />
         <BookSystemCrumb system={book.game_system} />
         <h1
+          title={book.title}
           style={{
             margin: 0,
             fontFamily: 'inherit',
@@ -77,7 +78,7 @@ export default function ImageBookViewer({ book, bookId, backPath }: ImageBookVie
             fontSize: 16,
             fontWeight: 500,
             color: 'var(--text)',
-            flex: 1,
+            flex: '1 1 132px',
             minWidth: 0,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -110,7 +111,7 @@ export default function ImageBookViewer({ book, bookId, backPath }: ImageBookVie
         >
           <LuHeart size={14} fill={isFavorite('book', bookId) ? 'var(--gold)' : 'none'} />
         </button>
-        <AddToCampaignButton resourceType="book" resourceId={bookId} />
+        <AddToCampaignButton resourceTitle={book.title} resourceType="book" resourceId={bookId} />
         <ShareLinkButton resourceType="book" resourceId={bookId} title={book.title} compact />
         <a
           href={mediaUrl(`/books/${bookId}/file`)}

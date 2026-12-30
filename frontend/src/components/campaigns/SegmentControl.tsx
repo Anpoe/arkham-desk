@@ -11,6 +11,7 @@ interface SegmentControlProps<K extends string> {
   onChange: (key: K) => void
   equalWidth?: boolean
   asTabs?: boolean
+  grid?: boolean
   label?: string
 }
 
@@ -34,6 +35,7 @@ export default function SegmentControl<K extends string>({
   onChange,
   equalWidth = true,
   asTabs = false,
+  grid = false,
   label,
 }: SegmentControlProps<K>) {
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -61,14 +63,21 @@ export default function SegmentControl<K extends string>({
       role={asTabs ? 'tablist' : label ? 'group' : undefined}
       aria-label={label}
       onKeyDown={asTabs ? onTabKey : undefined}
-      style={{
-        display: 'flex',
-        background: 'var(--bg-deep)',
-        borderRadius: 10,
-        padding: 4,
-        gap: 2,
-        ...(equalWidth ? null : { overflowX: 'auto' as const, scrollbarWidth: 'thin' as const }),
-      }}
+      className={grid ? 'segment-grid' : undefined}
+      style={
+        grid
+          ? undefined
+          : {
+              display: 'flex',
+              background: 'var(--bg-deep)',
+              borderRadius: 10,
+              padding: 4,
+              gap: 2,
+              ...(equalWidth
+                ? null
+                : { overflowX: 'auto' as const, scrollbarWidth: 'thin' as const }),
+            }
+      }
     >
       {options.map((o, i) => (
         <button
@@ -80,20 +89,24 @@ export default function SegmentControl<K extends string>({
           // As tabs, only the chosen one takes Tab; the arrows reach the rest.
           tabIndex={asTabs ? (value === o.key || (value == null && i === 0) ? 0 : -1) : undefined}
           onClick={() => onChange(o.key)}
-          style={{
-            flex: equalWidth ? 1 : '0 0 auto',
-            whiteSpace: 'nowrap',
-            padding: equalWidth ? '7px 4px' : '7px 12px',
-            borderRadius: 7,
-            cursor: 'pointer',
-            fontSize: 13,
-            fontWeight: 500,
-            border: 'none',
-            background: value === o.key ? 'var(--bg-card)' : 'transparent',
-            color: value === o.key ? 'var(--text)' : 'var(--text-muted)',
-            boxShadow: value === o.key ? '0 1px 3px var(--shadow)' : 'none',
-            transition: 'background-color 0.15s, color 0.15s, box-shadow 0.15s',
-          }}
+          style={
+            grid
+              ? undefined
+              : {
+                  flex: equalWidth ? 1 : '0 0 auto',
+                  whiteSpace: 'nowrap',
+                  padding: equalWidth ? '7px 4px' : '7px 12px',
+                  borderRadius: 7,
+                  cursor: 'pointer',
+                  fontSize: 13,
+                  fontWeight: 500,
+                  border: 'none',
+                  background: value === o.key ? 'var(--bg-card)' : 'transparent',
+                  color: value === o.key ? 'var(--text)' : 'var(--text-muted)',
+                  boxShadow: value === o.key ? '0 1px 3px var(--shadow)' : 'none',
+                  transition: 'background-color 0.15s, color 0.15s, box-shadow 0.15s',
+                }
+          }
         >
           {o.label}
         </button>

@@ -14,6 +14,8 @@ from sharing import Listener, Sharing, monitor_cloud
 
 
 async def echo(scope, receive, send):
+    if scope["path"] == "/play":
+        return await JSONResponse([scope.get("arkham.play"), bool(scope.get("arkham.local"))])(scope, receive, send)
     await JSONResponse([scope["scheme"], scope["client"][0]])(scope, receive, send)
 
 
@@ -26,6 +28,8 @@ class SharingTests(unittest.IsolatedAsyncioTestCase):
             transport=httpx.ASGITransport(app=listener, client=("192.168.2.4", 8000)),
             base_url=listener.url,
         ) as client:
+            self.assertEqual((await client.post("/play", headers={"Origin": listener.url})).json(), [True, False])
+            self.assertEqual((await client.post("/play")).json(), [False, False])
             response = await client.get("/", headers={"X-Forwarded-For": "192.168.2.8"})
             self.assertEqual(response.json(), ["http", "192.168.2.4"])
             self.assertEqual((await client.post("/api/auth/setup")).status_code, 403)
@@ -50,6 +54,7 @@ class SharingTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await client.get(listener.probe)).text, listener.probe)
             listener.ready = True
             self.assertEqual((await client.get("/")).json(), ["https", "203.0.113.1"])
+            self.assertEqual((await client.post("/play")).json(), [True, False])
             for headers in ({"Host": "another.trycloudflare.com"}, {"X-Forwarded-Proto": "http"},
                             {"Origin": "https://another.trycloudflare.com"}):
                 self.assertEqual((await client.get("/", headers=headers)).status_code, 403)

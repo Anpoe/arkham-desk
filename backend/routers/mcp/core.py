@@ -190,6 +190,12 @@ def mcp_post(
 ):
     from ...mcp_server.server import PRINCIPAL_STATE
 
+    if any(k.startswith("personal-host/") for k in principal.permissions) and (
+        any(k in request.headers for k in ("forwarded","x-forwarded-for","x-forwarded-host"))
+        or not request.client or request.client.host not in ("127.0.0.1", "::1")
+        or request.url.hostname not in ("127.0.0.1", "localhost", "::1")
+    ):
+        raise HTTPException(403, "Use a local connection")
     setattr(request.state, PRINCIPAL_STATE, principal)
     return _SdkResponse(getattr(request.app.state, _MANAGER_STATE))
 

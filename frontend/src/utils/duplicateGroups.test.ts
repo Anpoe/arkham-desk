@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 
 import {
+  duplicateReason,
   filterGroups,
   groupMerge,
   isExactGroup,
@@ -9,6 +10,17 @@ import {
   pickKeeper,
   type DuplicateGroup,
 } from './duplicateGroups'
+
+it('translates only fixed scanner descriptions and preserves an unfamiliar reason', () => {
+  const translate = ((key: string) => key) as Parameters<typeof duplicateReason>[1]
+  expect(duplicateReason('identical files', translate)).toBe('maintenance.dupes.match.exact')
+  expect(duplicateReason('similar title and contents', translate)).toBe(
+    'maintenance.dupes.scanReason.both'
+  )
+  expect(duplicateReason('similar title (manual review)', translate)).toBe(
+    'similar title (manual review)'
+  )
+})
 
 const member = (id: string, extra: Record<string, unknown> = {}) => ({
   id,

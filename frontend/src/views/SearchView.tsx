@@ -22,6 +22,7 @@ import {
 } from 'react-icons/lu'
 import api, { compendium as compendiumApi, type Schema } from '../api'
 import CompendiumSection from '../components/search/CompendiumSection'
+import LoadError from '../components/LoadError'
 import Spinner from '../components/Spinner'
 import BulkActionBar from '../components/BulkActionBar'
 import BulkToggleButton from '../components/BulkToggleButton'
@@ -52,7 +53,8 @@ export default function SearchView() {
   // Compendium entries (issue #835), asked for beside the library search. A
   // compendium that will not answer just adds nothing.
   const [compendiumResults, setCompendiumResults] = useState<CompendiumResult[]>([])
-  const searchId = useRef(0)
+  const searchId = useRef<symbol | null>(null)
+  const [failed, setFailed] = useState(false)
   const [searching, setSearching] = useState(false)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [systemFilter, setSystemFilter] = useState('')
@@ -87,8 +89,11 @@ export default function SearchView() {
   )
 
   const doSearch = useCallback((q: string) => {
-    const current = ++searchId.current
+    const current = Symbol()
+    searchId.current = current
+    setFailed(false)
     if (q.length < 2) {
+      setSearching(false)
       setResults(null)
       setCompendiumResults([])
       return
@@ -101,24 +106,39 @@ export default function SearchView() {
     api
       .get(`/search?q=${encodeURIComponent(q)}`)
       .then((r) => {
+        if (current !== searchId.current) return
         setResults(r)
         setSystemFilter('')
         setSearching(false)
       })
-      .catch(() => setSearching(false))
+      .catch(() => {
+        if (current !== searchId.current) return
+        setSearching(false)
+        setFailed(true)
+      })
   }, [])
 
   // Run the search immediately on mount if the URL already has a query (e.g. back navigation).
   useEffect(() => {
     const initial = searchParams.get('q')
     if (initial && initial.length >= 2) doSearch(initial)
+    return () => {
+      clearTimeout(timerRef.current)
+      searchId.current = null
+    }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const runQuery = (v: string) => {
+    // Invalidate immediately, including the debounce interval.
+    searchId.current = null
+    setFailed(false)
+    setSearching(v.length >= 2)
+    setResults(null)
+    setCompendiumResults([])
     setQuery(v)
     setSearchParams(v ? { q: v } : {}, { replace: true })
     clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => doSearch(v), 350)
+    if (v.length >= 2) timerRef.current = setTimeout(() => doSearch(v), 350)
   }
 
   const handleInput = (e: ChangeEvent<HTMLInputElement>) => runQuery(e.target.value)
@@ -334,6 +354,7 @@ export default function SearchView() {
             : ''}
       </div>
 
+      {failed && <LoadError onRetry={() => doSearch(query)} />}
       {results &&
         (() => {
           const maps = results.maps ?? []
@@ -512,7 +533,7 @@ export default function SearchView() {
           )
         })()}
 
-      {!results && !searching && (
+      {!failed && !results && !searching && (
         <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
           <LuSearch size={48} style={{ marginBottom: 16, opacity: 0.3 }} />
           <p style={{ fontFamily: 'Alegreya, serif', fontStyle: 'italic', fontSize: 16 }}>

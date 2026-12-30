@@ -8,6 +8,7 @@ from pydantic.json_schema import JsonDict
 from .._link_urls import require_http_url
 from .._names import Name, OptionalId
 from ...services.bulk_service import MAX_BULK_ITEMS
+from ...services.campaigns.lifecycle import Approval
 
 # Who a private resource is shared with: a campaign's own members.
 MAX_SHARED_USERS = 500
@@ -70,10 +71,13 @@ class CampaignConvert(BaseModel):
     """
 
     gm_title: Optional[str] = None
+    approval: Approval | None = None
 
 
 class CampaignArchive(BaseModel):
     archived: bool
+    open_session: str | None = None
+    play_revision: int | None = None
 
 
 class InvitePayload(BaseModel):

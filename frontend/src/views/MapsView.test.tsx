@@ -185,7 +185,7 @@ describe('MapsView', () => {
     )
     expect(await screen.findByText('portrait.png')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Gallery' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '上传图片' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Upload image' })).toBeInTheDocument()
     expect(document.querySelector('#gallery-group-toggle')).toBeInTheDocument()
     expect(document.querySelector('a[href="/gallery?image=art"]')).toBeInTheDocument()
     expect(document.querySelector('a[href="/maps/editor"]')).toBeNull()

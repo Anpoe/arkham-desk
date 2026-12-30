@@ -1,3 +1,5 @@
+import { Consent } from './PrepConsent'
+import { Proposals } from './PrepProposals'
 import { Disclosure, RecordMeta, RecordText } from './records'
 import { combine } from './combine'
 import { changedValues } from './finalize'
@@ -5,6 +7,7 @@ import { useState } from 'react'
 import { LuSparkles } from 'react-icons/lu'
 import Floating from '../../components/Floating'
 import { goldBtn } from '../../components/characters/characterStyles'
+import useConfirmation from '../../hooks/useConfirmation'
 import PrepDialog from './PrepDialog'
 import { bindSettings, reviewModule, type Entry, type Module, type Settings } from './store'
 
@@ -88,7 +91,8 @@ export default function ReviewDialog({
   const [proposals, propose] = useState<[string, string][]>([])
   const [skip, exclude] = useState<string[]>([])
   const flip = (a: string[], k: string) => (a.includes(k) ? a.filter((x) => x !== k) : [...a, k])
-  function accept() {
+  const { ask, dialog } = useConfirmation(m)
+  function accept(confirmed = false) {
     if (!preview) return
     const next = preview.entries.flatMap((e) => {
       const old = m.entries.find((x) => x.id === e.id)
@@ -106,7 +110,21 @@ export default function ReviewDialog({
           fail('请同时选中关联目标，或取消引用该目标的修改')
           return
         }
-    if (moves.size && !confirm('将合并选中条目并转移关联，重复条目将从模组移除。继续？')) return
+    if (moves.size && !confirmed) {
+      ask({
+        title: '合并选中条目',
+        message: '将转移关联并从模组移除重复条目。',
+        children: Array.from(moves, ([id, target]) => (
+          <div key={id}>
+            {m.entries.find((e) => e.id === id)?.name ?? id} →{' '}
+            {m.entries.find((e) => e.id === target)?.name ?? target}
+          </div>
+        )),
+        confirmLabel: '合并条目',
+        onConfirm: () => accept(true),
+      })
+      return
+    }
     try {
       const out = moves.size ? combine(m, next, moves) : { entries: next, assets: m.assets }
       apply(out.entries, out.assets)
@@ -114,6 +132,7 @@ export default function ReviewDialog({
       fail(String(err))
     }
   }
+  const [readingEdits,readEdits]=useState(false)
   const [instruction, write] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, fail] = useState('')
@@ -164,9 +183,12 @@ export default function ReviewDialog({
   }
   return (
     <PrepDialog title="AI 二次整理" width={640} close={close}>
+      {dialog}
       <div className="note-source review-dialog">
         {!preview ? (
           <>
+            {!initial && <Proposals onExpand={readEdits} m={m} locked={!!locked} close={close} />}
+            {!readingEdits && <>
             <fieldset className="review-form" disabled={busy}>
               <div className="review-field">
                 <div className="review-field-head">
@@ -207,6 +229,7 @@ export default function ReviewDialog({
                   placeholder="例如：补齐场景与事件关联、合并重复场景、核对怪物数据。留空则按「地点 > 场景 > 事件」全面复核。"
                 />
               </div>
+              {m.prepEdition && !locked && <Consent module={m.id} targets={selected.map(e=>e.id)} instruction={instruction.trim()} />}
               <div className="review-meta-card">
                 {!!source && (
                   <label className="review-source-toggle">
@@ -223,7 +246,8 @@ export default function ReviewDialog({
                   </label>
                 )}
                 <p className="review-hint">
-                  将向备团模型发送 {selected.length} 条笔记{include ? '和原文' : ''}及整理要求，可能产生费用。
+                  将向备团模型发送 {selected.length} 条笔记{include ? '和原文' : ''}
+                  及整理要求，可能产生费用。
                 </p>
               </div>
             </fieldset>
@@ -241,6 +265,7 @@ export default function ReviewDialog({
                 {busy ? '生成中…' : '生成预览'}
               </button>
             </div>
+            </>}
           </>
         ) : (
           <>
@@ -337,7 +362,7 @@ export default function ReviewDialog({
               <button onClick={() => show(undefined)}>修改要求</button>
               <button onClick={close}>取消</button>
               {(moves.size > 0 || preview.summary.some((x) => !skip.includes(x.item.id))) && (
-                <button style={goldBtn} onClick={accept}>
+                <button style={goldBtn} onClick={() => accept()}>
                   应用并自动保存
                 </button>
               )}

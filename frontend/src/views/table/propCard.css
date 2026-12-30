@@ -1,0 +1,230 @@
+.prop-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 14px;
+}
+.prop-tools,
+.prop-card form,
+.prop-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.prop-links {
+  margin-top: 8px;
+}
+.prop-card button,
+.prop-card input {
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-input);
+  padding: 8px 12px;
+  max-width: 100%;
+  accent-color: var(--gold);
+}
+.prop-card input {
+  flex: 1;
+  min-width: min(100%, 130px);
+  font-size: 16px;
+}
+.prop-card button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  cursor: pointer;
+  background: var(--bg-card);
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+@media (hover: hover) {
+  .prop-card button:not(:disabled):hover {
+    color: var(--gold);
+    border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
+    background: var(--bg-card-hover, var(--bg-card));
+  }
+}
+.prop-card button:not(:disabled):is(:focus-visible, [aria-pressed='true']) {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.prop-card button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.prop-card .prop-image,
+.prop-face {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 110px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  gap: 8px;
+  color: var(--text-muted);
+}
+.prop-face svg {
+  font-size: 56px;
+  color: var(--gold);
+}
+.prop-image img {
+  object-fit: contain;
+  width: 100%;
+  height: clamp(132px, 28dvh, 250px);
+  padding: 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-card) 82%, var(--bg-panel));
+  border: 1px solid var(--border);
+}
+.prop-image[aria-pressed='true'] img {
+  height: 55dvh;
+}
+.prop-text {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  user-select: text;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-card) 82%, var(--bg-panel));
+  border: 1px solid var(--border);
+}
+.prop-text[data-zoom='true'] {
+  font-size: 1.4em;
+}
+.prop-card iframe,
+.prop-card canvas {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-input);
+}
+.prop-card canvas {
+  max-width: 520px;
+  touch-action: none;
+}
+.prop-card iframe {
+  height: clamp(180px, 34dvh, 460px);
+}
+.prop-links button {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.prop-links img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+@media (pointer: coarse) {
+  .prop-card button {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prop-card :is(.prop-text, .prop-image, .prop-face) {
+    animation: prop-appear 0.16s ease-out;
+  }
+  @keyframes prop-appear {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prop-card button {
+    transition: none;
+  }
+}
+
+.prop-pinned {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  max-height: 15dvh;
+  overflow: auto;
+}
+.prop-pinned > .prop-links {
+  margin: 0;
+  flex: 1;
+}
+.prop-card .prop-actions button {
+  flex: 1 0 auto;
+}
+@media (max-width: 490px) {
+  .prop-actions:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.grimoire-dialog-scrim:has(.prop-card[data-mode='panel']) {
+  justify-content: flex-end !important;
+}
+.prop-card iframe.prop-short-page {height:clamp(96px,15dvh,136px)}
+.grimoire-dialog-panel:has(.prop-card[data-mode='panel']) {
+  height: auto;
+  max-width: 420px !important;
+}
+.grimoire-dialog-panel:has(.prop-card[data-mode='full']) {
+  height: 100dvh;
+  max-height: 100dvh !important;
+  max-width: 100vw !important;
+  width: 100vw !important;
+}
+.grimoire-dialog-scrim:has(.prop-card[data-mode='full']) {
+  padding: 0 !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prop-image img,
+  .prop-pinned .prop-links {
+    animation: prop-appear 0.18s ease-out;
+  }
+  .grimoire-dialog-panel:has(.prop-card[data-mode='panel']) {
+    animation: ptPanelSlideIn 0.2s var(--ease-out, ease-out);
+  }
+}
+
+.prop-effect {
+  position: relative;
+  isolation: isolate;
+  padding: 5px 12px;
+  background: var(--bg-panel);
+  color: var(--text);
+}
+.prop-effect canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.prop-effect span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.prop-effect svg,
+.prop-effect time {
+  color: var(--gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prop-effect {
+    animation: prop-appear 0.16s ease-out;
+  }
+}

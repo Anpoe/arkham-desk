@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuSearch, LuImageOff } from 'react-icons/lu'
-import { imageSources } from '../../api'
+import { imageSources, mediaUrl } from '../../api'
 import type { Schema } from '../../api'
 import ImageSourceFolder from './ImageSourceFolder'
 import ImageSourceVariants from './ImageSourceVariants'
@@ -68,6 +68,7 @@ export interface ImageSourceScope {
 
 export interface ImageSourceBrowserProps {
   campaignImages?: CampaignImage[] | null
+  campaignTabLabel?: string
   types?: string[]
   initialTab?: string
   scope?: ImageSourceScope | null
@@ -115,6 +116,7 @@ const PAGE = 60
  */
 export default function ImageSourceBrowser({
   campaignImages = null,
+  campaignTabLabel,
   types = TYPES,
   initialTab,
   scope = null,
@@ -126,7 +128,7 @@ export default function ImageSourceBrowser({
   const { t } = useTranslation()
   const hasCampaign = Array.isArray(campaignImages) && campaignImages.length > 0
   // Narrowing `types` must not leave the browser on a tab it no longer offers.
-  const allowed = TYPES.filter((type) => types.includes(type))
+  const allowed = ['gallery', ...TYPES].filter((type) => types.includes(type))
   const [tab, setTab] = useState<string>(() => {
     if (hasCampaign) return 'campaign_file'
     if (initialTab && allowed.includes(initialTab)) return initialTab
@@ -168,7 +170,15 @@ export default function ImageSourceBrowser({
         if (cancelled || mine !== reqId.current) return
         // Only items that can actually yield an image; anything else would
         // resolve to a 404 the moment it was chosen.
-        setRows((res || []).filter((r) => r.has_thumbnail))
+        setRows(
+          (res || []).flatMap((r): ImageSourceRow[] => {
+            if (r.has_thumbnail) return [r]
+            if (tab !== 'gallery') return []
+            return [
+              { ...r, thumb: mediaUrl('/maps/' + encodeURIComponent(r.resource_id) + '/file') },
+            ]
+          })
+        )
       })
       .catch((err) => {
         if (cancelled || mine !== reqId.current) return
@@ -271,7 +281,10 @@ export default function ImageSourceBrowser({
                   color: active ? 'var(--on-accent)' : 'var(--text-dim)',
                 }}
               >
-                {Icon && <Icon size={12} />} {t(`imagePicker.tab.${type}`)}
+                {Icon && <Icon size={12} />}{' '}
+                {type === 'campaign_file' && campaignTabLabel
+                  ? campaignTabLabel
+                  : t(`imagePicker.tab.${type}`)}
               </button>
             )
           })}

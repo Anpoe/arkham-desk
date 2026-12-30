@@ -107,6 +107,34 @@ def _png() -> bytes:
 
 
 class TestCampaignScoping:
+    def test_concurrent_add_preserves_primary(self, client, admin_headers, both_schemas, solo, party, admin_id):
+        from concurrent.futures import ThreadPoolExecutor
+
+        with SessionLocal() as db:
+            extra = Campaign(name="Sunday", owner_id=admin_id)
+            db.add(extra)
+            db.commit()
+            sunday = extra.id
+        card = client.post("/api/characters", headers=admin_headers,
+            json={"schema_ref": "p5-demo", "name": "Iris", "campaign_id": solo}).json()
+        path = "/api/characters/" + card["id"]
+
+        def put(**body):
+            return client.put(path, headers=admin_headers, json=body)
+
+        assert put(gm_can_edit=True).is_success
+        with ThreadPoolExecutor(2) as workers:
+            replies = list(workers.map(lambda x: put(join_campaign_id=x), [party, sunday]))
+        assert all(r.is_success for r in replies)
+        assert put(campaign_id=solo, campaign_ids=[solo, party]).status_code == 409
+        assert put(campaign_id=solo, campaign_ids=[solo], expected_campaign_ids=[solo]).status_code == 409
+        assert put(join_campaign_id=party, name="changed").status_code == 403
+        assert put(join_campaign_id=party).is_success
+        now = client.get(path, headers=admin_headers).json()
+        assert now["campaign_id"] == solo and now["gm_can_edit"]
+        assert sorted(now["campaign_ids"]) == sorted([solo, party, sunday])
+        assert now["data"] == card["data"] and now["name"] == card["name"]
+
     def test_multiple_tables(self, client, admin_headers, gm_headers, both_schemas, party, solo, gm_table):
         created = client.post("/api/characters", headers=admin_headers,
             json={"schema_ref": "p5-demo", "name": "Shared", "campaign_id": solo}).json()
@@ -122,9 +150,10 @@ class TestCampaignScoping:
         listed = client.get("/api/characters?campaign_id=" + party, headers=gm_headers).json()
         assert created["id"] in [c["id"] for c in listed["characters"]]
         assert client.put(path, headers=admin_headers, json={"campaign_ids":[solo,gm_table]}).status_code == 403
+        change["expected_campaign_ids"] = [solo, party]
         change["campaign_id"] = party
         assert client.put(path, headers=admin_headers, json=change).json()["campaign_ids"] == [party,solo]
-        client.put(path, headers=admin_headers, json={"campaign_ids":[solo]})
+        client.put(path, headers=admin_headers, json={"campaign_ids":[solo], "expected_campaign_ids":[party,solo]})
         assert client.get(path, headers=gm_headers).status_code == 404
 
 
@@ -218,7 +247,7 @@ class TestCampaignScoping:
         ).json()
         client.put(
             f"/api/characters/{created['id']}",
-            json={"campaign_id": ""},
+            json={"campaign_id": "", "expected_campaign_ids": [party]},
             headers=admin_headers,
         )
         assert client.get(

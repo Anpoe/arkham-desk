@@ -2,7 +2,7 @@ import { LuDices } from 'react-icons/lu'
 
 export function readRoll(text: string) {
   const check = text.match(
-    /^(.+?)\s*(?:·\s*)?(D100|D20)\s+(?:(奖励\d+|惩罚\d+|优势|劣势)\s*(?:·\s*)?([\d /]+)\s*→\s*)?(-?\d+(?:\s*[+−-]\s*\d+\s*=\s*-?\d+)?)\s*\/\s*(目标|AC|DC)?\s*(-?\d+(?:\.\d+)?)\s*·\s*(.+)$/
+    /^(.+?)\s*(?:·\s*)?(D100|D20)\s+(?:(奖励\d+|惩罚\d+|优势|劣势)\s*(?:·\s*)?([\d /]+)\s*→\s*)?(-?\d+(?:(?:\s*[+−-]\s*\d+)?\s*=\s*-?\d+)?)\s*\/\s*(目标|AC|DC)?\s*(-?\d+(?:\.\d+)?)\s*·\s*(.+)$/
   )
   if (check) {
     const [, title, die, edge, dice, score, goal, limit, outcome] = check

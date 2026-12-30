@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCrosshair, LuMaximize, LuZoomIn, LuZoomOut } from 'react-icons/lu'
 import { gridDimensions, round4 } from './geometry'
+import Workspace from './Workspace'
 import useViewport from './useViewport'
 import { gridOverlayStyle } from './gridOverlay'
 import Field from './Field'
@@ -139,7 +140,7 @@ export default function GridCalibrator({
           confirming the grid and then drawing on it do not shuffle the page
           out from under the user — and a tall narrow column suits these
           grouped controls better than a wrapping bar did. */}
-      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+      <Workspace label={t('maps.vtt.grid.title')} expanded>
         <div
           ref={containerRef}
           data-testid="calibrator-canvas"
@@ -264,7 +265,7 @@ export default function GridCalibrator({
           {/* The result and the way out, pinned to the bottom of the column:
               this is the step's conclusion, so it sits below the controls that
               lead to it however tall they grow. */}
-          <div style={{ marginTop: 'auto', paddingTop: 4 }}>
+          <div className="vtt-confirm" style={{ marginTop: 'auto', paddingTop: 4 }}>
             <div
               style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}
               data-testid="calibrator-dims"
@@ -286,7 +287,7 @@ export default function GridCalibrator({
             </button>
           </div>
         </div>
-      </div>
+      </Workspace>
     </div>
   )
 }

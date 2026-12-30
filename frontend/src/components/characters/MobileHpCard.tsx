@@ -11,6 +11,7 @@ interface MobileHpCardProps {
   editable: boolean
   onChange: (name: string, value: unknown) => void
   children: ReactNode
+  compact?: { less: string; more: string }
 }
 
 export default function MobileHpCard({
@@ -21,6 +22,7 @@ export default function MobileHpCard({
   editable,
   onChange,
   children,
+  compact,
 }: MobileHpCardProps) {
   const [editing, setEditing] = useState(false)
   const pct = effectiveMaxHp > 0 ? Math.min(100, Math.round((currentHp / effectiveMaxHp) * 100)) : 0
@@ -54,24 +56,26 @@ export default function MobileHpCard({
 
   return (
     <div className="hp-hero-card" data-status={status.key}>
-      <div className="hp-hero-top">
-        <div className="hp-vital-head">
-          <span className="hp-vital-badges">
-            <span className="hp-vital-pill">
-              <span className="hp-vital-dot" aria-hidden="true" />
-              {status.label}
-            </span>
-            {tempHp > 0 && <span className="hp-vital-shield">+{tempHp} 临时</span>}
-            {tempMaxDelta !== 0 && (
-              <span className="hp-hero-delta">
-                上限{tempMaxDelta > 0 ? `+${tempMaxDelta}` : tempMaxDelta}
+      <div className="hp-hero-top" hidden={!!compact && (!editable || !effectiveMaxHp)}>
+        {!compact && (
+          <div className="hp-vital-head">
+            <span className="hp-vital-badges">
+              <span className="hp-vital-pill">
+                <span className="hp-vital-dot" aria-hidden="true" />
+                {status.label}
               </span>
-            )}
-          </span>
-          <span className="hp-hero-actions">
-            <span className="hp-vital-num">{effectiveMaxHp > 0 ? `${pct}%` : '—'}</span>
-          </span>
-        </div>
+              {tempHp > 0 && <span className="hp-vital-shield">+{tempHp} 临时</span>}
+              {tempMaxDelta !== 0 && (
+                <span className="hp-hero-delta">
+                  上限{tempMaxDelta > 0 ? `+${tempMaxDelta}` : tempMaxDelta}
+                </span>
+              )}
+            </span>
+            <span className="hp-hero-actions">
+              <span className="hp-vital-num">{effectiveMaxHp > 0 ? `${pct}%` : '—'}</span>
+            </span>
+          </div>
+        )}
         <div className="hp-vital-track" aria-hidden="true">
           <div className="hp-vital-fill" style={{ width: `${pct}%` }} />
           {tempHp > 0 && tmpPct > 0 && (
@@ -84,26 +88,30 @@ export default function MobileHpCard({
         <button
           type="button"
           className="hp-hero-btn"
-          aria-label={tempHp > 0 ? '扣除临时生命值' : '减少当前生命值'}
+          aria-label={compact?.less ?? (tempHp > 0 ? '扣除临时生命值' : '减少当前生命值')}
           disabled={!editable || atMin}
           onClick={() => adjust(-1)}
         >
           <LuMinus size={17} />
         </button>
-        <button
-          type="button"
-          className="hp-hero-readout"
-          aria-label="编辑生命值明细"
-          aria-expanded={editing}
-          onClick={() => editable && setEditing((v) => !v)}
-        >
-          <strong>{currentHp}</strong>
-          <span>/ {effectiveMaxHp > 0 ? effectiveMaxHp : '—'}</span>
-        </button>
+        {compact ? (
+          children
+        ) : (
+          <button
+            type="button"
+            className="hp-hero-readout"
+            aria-label="编辑生命值明细"
+            aria-expanded={editing}
+            onClick={() => editable && setEditing((v) => !v)}
+          >
+            <strong>{currentHp}</strong>
+            <span>/ {effectiveMaxHp > 0 ? effectiveMaxHp : '—'}</span>
+          </button>
+        )}
         <button
           type="button"
           className="hp-hero-btn"
-          aria-label="增加当前生命值"
+          aria-label={compact?.more ?? '增加当前生命值'}
           disabled={!editable || atMax}
           onClick={() => adjust(1)}
         >
@@ -111,11 +119,13 @@ export default function MobileHpCard({
         </button>
       </div>
 
-      <div className="hp-hero-fold" data-open={editing} inert={!editing}>
-        <div>
-          <div className="hp-hero-fields">{children}</div>
+      {!compact && (
+        <div className="hp-hero-fold" data-open={editing} inert={!editing}>
+          <div>
+            <div className="hp-hero-fields">{children}</div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

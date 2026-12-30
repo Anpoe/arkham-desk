@@ -149,7 +149,14 @@ export default function SetupView({ onSetup }: Props) {
 
             {error && (
               <div
-                style={{ color: 'var(--red)', fontSize: 13, marginBottom: 16, textAlign: 'center' }}
+                role="alert"
+                style={{
+                  overflowWrap: 'anywhere',
+                  color: 'var(--danger)',
+                  fontSize: 13,
+                  marginBottom: 16,
+                  textAlign: 'center',
+                }}
               >
                 {error}
               </div>

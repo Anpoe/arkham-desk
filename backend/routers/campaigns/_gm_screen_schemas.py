@@ -25,6 +25,7 @@ class GmPanelUpdate(BaseModel):
     """A partial update: only what is given changes. ``state`` replaces the
     panel's state whole, cleaned against its config."""
 
+    expected: Optional[str] = None
     title: Optional[str] = Field(default=None, max_length=500)
     x: Optional[int] = None
     y: Optional[int] = None
@@ -49,6 +50,7 @@ class GmLayoutUpdate(BaseModel):
 
 
 class GmResetRequest(BaseModel):
+    expected: Optional[dict[str, str]] = None
     scope: Literal["scene", "session", "rest"]
 
 
@@ -79,6 +81,8 @@ class GmApplyPresetRequest(BaseModel):
 
 
 class GmPanelOut(BaseModel):
+    version: Optional[str] = None
+    reset_scopes: Optional[list[str]] = None
     id: str
     kind: str
     title: str

@@ -9,6 +9,8 @@ export type Attachment = Resource & {
   category?: string
   entryId?: string
   public?: boolean
+  manualTitle?: boolean
+  unlinked?: boolean
   recognized?: string
   suggested?: string
   original?: string
@@ -16,6 +18,7 @@ export type Attachment = Resource & {
   originTitle?: string
 }
 export type DocumentPart = {
+  selectedPages?: number[]
   pdfRef?: import('./PdfBinding').PdfRef
   id: string
   title: string
@@ -107,9 +110,22 @@ export async function archiveMedia(
   let items = m.assets ?? []
   const jobs: { label: string; origin: string; fetch: () => Promise<unknown> }[] = []
   for (const r of books) {
-    const end = r.last ?? r.pages ?? 1
-    for (let first = r.first ?? 1; first <= end; first += 100) {
-      const last = Math.min(end, first + 99)
+    const doc = m.documents?.find((d) => d.id === r.id)
+    const pages =
+      sourcePages(doc) ??
+      sourcePages({
+        id: r.id,
+        title: r.title,
+        text: '',
+        first: r.first,
+        last: r.last ?? r.pages ?? 1,
+      }) ??
+      []
+    for (let i = 0; i < pages.length; i++) {
+      const first = pages[i]
+      while (i + 1 < pages.length && pages[i + 1] === pages[i] + 1 && pages[i + 1] - first < 100)
+        i++
+      const last = pages[i]
       jobs.push({
         label: r.title,
         origin: r.id,
@@ -147,4 +163,44 @@ export async function archiveMedia(
     }
   }
   return warnings
+}
+
+export function sourcePages(doc?: DocumentPart) {
+  if (!doc) return undefined
+  if (doc.selectedPages) return [...new Set(doc.selectedPages)].sort((a, b) => a - b)
+  if (doc.last != null) {
+    const start = doc.first ?? 1
+    const count = doc.last - start + 1
+    return count > 0 && count <= 100000 ? Array.from({ length: count }, (_, i) => start + i) : []
+  }
+  const marked = [...doc.text.matchAll(/【第(\d+)页】/g)].map((x) => Number(x[1]))
+  return marked.length
+    ? [...new Set(marked)].sort((a, b) => a - b)
+    : doc.first
+      ? [doc.first]
+      : undefined
+}
+
+// A source document may outlive its picker entry (older imports and MCP modules).
+export function linkedResources(m: Module): Attachment[] {
+  const refs = m.resources ?? []
+  const ids = new Set(refs.filter((r) => r.kind === 'book').map((r) => r.id))
+  const missing: Attachment[] = []
+  for (const doc of m.documents ?? []) {
+    if (doc.local || !doc.id || (!doc.first && !doc.selectedPages?.length) || ids.has(doc.id))
+      continue
+    ids.add(doc.id)
+    const pages = doc.selectedPages?.length ? sourcePages(doc) : undefined
+    const first = doc.first ?? pages?.[0] ?? 1
+    const last = doc.last ?? pages?.at(-1) ?? first
+    missing.push({
+      id: doc.id,
+      kind: 'book',
+      title: doc.title,
+      first,
+      last,
+      thumb: '/api/books/' + encodeURIComponent(doc.id) + '/thumbnail',
+    })
+  }
+  return missing.length ? [...missing, ...refs] : refs
 }

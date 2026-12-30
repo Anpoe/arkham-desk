@@ -1,0 +1,154 @@
+.hosting-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.hosting-play {
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+.hosting-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hosting-actions:empty {
+  display: none;
+}
+.hosting-fields button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+}
+.hosting-fields textarea {
+  display: block;
+  margin-top: 6px;
+  resize: vertical;
+}
+.hosting-fields button[aria-pressed='true'] {
+  background-color: color-mix(in srgb, var(--text) 9%, var(--bg-card));
+  color: var(--gold);
+}
+.hosting-fields button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.hosting-fields [role='alert'] {
+  color: var(--danger);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hosting-session {
+    animation: grimoirePanelIn 0.2s var(--ease-out) backwards;
+  }
+  .hosting-fields button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+.hosting-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.hosting-check input {
+  margin: 0;
+  accent-color: var(--gold);
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.hosting-fields button {
+  white-space: normal;
+  max-width: 100%;
+}
+.hosting-fields label,
+.hosting-fields textarea,
+.hosting-fields input {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .campaign-actions-menu {
+    transform-origin: top right;
+    animation: grimoirePanelIn 0.18s var(--ease-out) backwards;
+    transition:
+      opacity 0.15s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .campaign-actions-menu.is-closing {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+    pointer-events: none;
+  }
+}
+
+.hosting-fields :is(textarea, input:not([type='checkbox'])) {
+  border-color: var(--p-border-control, var(--border-control)) !important;
+}
+.hosting-fields :is(textarea, input):focus-visible,
+.hosting-session:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--field-focus-offset, 2px);
+}
+@media (forced-colors: active) {
+  .hosting-fields button {
+    border: 1px solid ButtonText !important;
+  }
+  .hosting-fields button[aria-pressed='true'] {
+    outline-color: Highlight;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hosting-session {
+    transition:
+      opacity 0.15s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .hosting-session.is-closing,
+  .grimoire-dialog-panel.is-closing:has(> div > .hosting-fields) {
+    animation: none;
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+.campaign-actions-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text);
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.campaign-actions-menu [role="menuitem"] svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.campaign-actions-menu [role="menuitem"]:disabled {
+  opacity: .5;
+  cursor: default;
+}
+.campaign-actions-menu [role="menuitem"]:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--bg-card);
+}
+@media (pointer: coarse) {
+  .campaign-actions-menu [role="menuitem"] { min-height: 44px; }
+}

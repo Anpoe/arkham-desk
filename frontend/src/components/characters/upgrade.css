@@ -71,7 +71,7 @@
   overflow: hidden;
 }
 .upgrade-added header,
-.upgrade-added summary {
+.upgrade-added > details > summary {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -87,46 +87,45 @@
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
-.upgrade-added details {
+.upgrade-added > details {
   border-top: 1px solid var(--border);
 }
-.upgrade-added summary {
+.upgrade-added > details > summary {
   cursor: pointer;
   list-style: none;
 }
-.upgrade-added summary::-webkit-details-marker {
+.upgrade-added > details > summary::-webkit-details-marker {
   display: none;
 }
-.upgrade-added summary span {
+.upgrade-added > details > summary span {
   margin-left: auto;
   font-size: 12px;
   color: var(--text-muted);
   white-space: nowrap;
 }
-.upgrade-added svg {
+.upgrade-added > header svg,
+.upgrade-added > details > summary svg {
   flex: none;
   width: 16px;
   height: 16px;
 }
-.upgrade-added summary svg:first-child {
+.upgrade-added > details > summary svg:first-child {
   color: var(--gold);
 }
-.upgrade-added summary svg:last-child {
+.upgrade-added > details > summary svg:last-child {
   color: var(--text-muted);
 }
-.upgrade-added details[open] summary svg:last-child {
+.upgrade-added > details[open] > summary svg:last-child {
   transform: rotate(180deg);
 }
-.upgrade-added summary:hover,
-.upgrade-added details[open] summary {
+.upgrade-added > details > summary:hover,
+.upgrade-added > details[open] > summary {
   color: var(--gold);
   background: color-mix(in srgb, var(--gold) 5%, transparent);
 }
-.upgrade-added details div {
-  white-space: pre-line;
-  line-height: 1.7;
-  padding: 10px 16px 14px;
-  background: var(--bg-deep);
+.upgrade-detail {
+  min-width: 0;
+  padding: 0 10px;
 }
 .upgrade-pick-count {
   font-size: 13px;
@@ -134,7 +133,7 @@
   font-variant-numeric: tabular-nums;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .upgrade-added summary svg {
+  .upgrade-added > details > summary svg {
     transition: transform 0.16s var(--ease-out);
   }
 }
@@ -182,7 +181,7 @@
     transition: all 0.16s var(--ease-out);
   }
   .upgrade-editor,
-  .upgrade-added details[open] div {
+  .upgrade-added > details[open] > .upgrade-detail {
     animation: upgrade-in 0.18s var(--ease-out);
   }
   @keyframes upgrade-in {
@@ -276,7 +275,7 @@
   border-color: var(--gold);
   background: color-mix(in srgb, var(--gold) 10%, transparent);
 }
-.upgrade-option button {
+.upgrade-option > button {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -290,22 +289,22 @@
   text-align: left;
   cursor: pointer;
 }
-.upgrade-option button svg {
+.upgrade-option > button svg {
   flex: none;
   color: var(--gold);
 }
-.upgrade-option button:is(:hover, [aria-pressed='true']) {
+.upgrade-option > button:is(:hover, [aria-pressed='true']) {
   color: var(--gold);
 }
-.upgrade-option details {
+.upgrade-option > details {
   display: contents;
 }
-.upgrade-option summary {
+.upgrade-option > details > summary {
   grid-column: 2;
   grid-row: 1;
   white-space: nowrap;
 }
-.upgrade-option details div {
+.upgrade-option > details > .upgrade-detail {
   grid-column: 1/-1;
 }
 .upgrade-option > button {
@@ -313,19 +312,14 @@
   grid-row: 1;
   min-width: 0;
 }
-.upgrade-option summary,
-.upgrade-rule summary {
+.upgrade-option > details > summary,
+.upgrade-rule > summary {
   cursor: pointer;
   color: var(--text-muted);
   padding: 10px;
   font-size: 13px;
 }
-.upgrade-option details div,
-.upgrade-rule div {
-  padding: 0 10px 12px;
-  white-space: pre-line;
-  line-height: 1.65;
-}
+
 @media (max-width: 768px) {
   .character-name-line > input {
     font-size: 18px !important;
@@ -341,8 +335,8 @@
       background-color 0.16s var(--ease-out),
       border-color 0.16s var(--ease-out);
   }
-  .upgrade-option details[open] div,
-  .upgrade-rule[open] div {
+  .upgrade-option > details[open] > .upgrade-detail,
+  .upgrade-rule[open] > .upgrade-detail {
     animation: upgrade-in 0.16s var(--ease-out);
   }
 }
@@ -507,6 +501,6 @@
   }
 }
 
-.upgrade-option details::details-content {
+.upgrade-option > details::details-content {
   grid-column: 1/-1;
 }

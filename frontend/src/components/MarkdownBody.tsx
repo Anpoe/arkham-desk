@@ -3,6 +3,7 @@ import { EditingContext, Task } from './MarkdownTask'
 import ReactMarkdown, { type Components, type UrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { rehypeExtras } from './markdownExtras'
+import { rehypePictureRows } from './campaigns/wikiPictureRows'
 import { rehypeInlineSecrets } from './campaigns/wikiSecrets'
 
 export default function MarkdownBody({
@@ -31,7 +32,9 @@ export default function MarkdownBody({
       <ReactMarkdown
         components={{ ...components, input: Task }}
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={wiki ? [rehypeInlineSecrets, rehypeExtras] : [rehypeExtras]}
+        rehypePlugins={
+          wiki ? [rehypeInlineSecrets, rehypeExtras, rehypePictureRows] : [rehypeExtras]
+        }
         urlTransform={urlTransform}
       >
         {children}

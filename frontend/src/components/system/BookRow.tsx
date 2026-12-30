@@ -145,7 +145,7 @@ export default function BookRow({
         border: 'none',
         cursor: 'pointer',
         display: 'flex',
-        padding: '6px',
+        padding: '8px',
         color: 'var(--text-muted)',
       }}
     >

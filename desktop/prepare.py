@@ -82,12 +82,12 @@ ignore_backend = shutil.ignore_patterns(
 
 def backend_sources(target):
     shutil.copytree(ROOT / "backend", target / "backend", ignore=ignore_backend)
-    for name in ("prepTools.json", "prepToolsDnd.json"):
+    for name in ("prepTools.json", "prepToolsDnd.json", "prepInstructions.json", "rollCatalog.json"):
         path = Path("frontend/src/views/table") / name
         (target / path.parent).mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / path, target / path)
     for path in (ROOT / "alembic.ini", ROOT / "VERSION", ROOT / "LICENSE", HERE / "serve.py",
-                 HERE / "manager.py", HERE / "sharing.py"):
+                 HERE / "manager.py", HERE / "sharing.py", HERE / "host_launch.py"):
         shutil.copy2(path, target)
 
 

@@ -115,6 +115,7 @@ it('creates a campaign from one source and keeps the book out of the prep queue'
     </MemoryRouter>
   )
   fireEvent.click(screen.getByRole('button', { name: '模组原文' }))
+  expect(screen.queryByRole('button', { name: '备团工具' })).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: '长模组分章' }))
   expect(await screen.findByLabelText('第2章起始行')).toHaveValue(3)
   fireEvent.click(screen.getByRole('button', { name: '创建章节' }))
@@ -297,7 +298,7 @@ it('keeps edited local sources and skips occupied filenames on repeat import', a
     localName: '城堡 (3).txt',
     documents: [{ text: '初稿' }, { local: true, title: '城堡 (2).txt', text: '已编辑' }],
   })
-  fireEvent.click(screen.getByText('城堡 (2).txt'))
+  fireEvent.change(screen.getByLabelText('原文来源'), {target:{value:modules[0].documents.at(-1)!.id}})
   expect(screen.getByLabelText('模组原文')).toHaveValue('已编辑')
 })
 
@@ -335,11 +336,8 @@ it('resumes the saved segment after a remount without duplicating or overwriting
     .mockResolvedValue({ exposures: [], additions: [], changes: [] })
   try {
     const view = mount()
-    expect(screen.getByText('AI 解析').closest('button')).toBeDisabled()
-    expect(
-      within(screen.getByLabelText('AI 备团规则')).getByRole('option', { name: 'D&D 5e' })
-    ).toBeEnabled()
-    fireEvent.change(screen.getByLabelText('AI 备团规则'), { target: { value: 'coc' } })
+    expect(screen.getByText('AI 解析').closest('button')).toBeEnabled()
+    expect(screen.queryByLabelText('AI 备团规则')).toBeNull()
     fireEvent.click(screen.getByText('AI 解析'))
     await screen.findByText(/模型服务限流/)
     view.unmount()
@@ -386,11 +384,8 @@ it('limits automatic retries and persists the smaller pending segment', async ()
         </Routes>
       </MemoryRouter>
     )
-    expect(screen.getByText('AI 解析').closest('button')).toBeDisabled()
-    expect(
-      within(screen.getByLabelText('AI 备团规则')).getByRole('option', { name: 'D&D 5e' })
-    ).toBeEnabled()
-    fireEvent.change(screen.getByLabelText('AI 备团规则'), { target: { value: 'coc' } })
+    expect(screen.getByText('AI 解析').closest('button')).toBeEnabled()
+    expect(screen.queryByLabelText('AI 备团规则')).toBeNull()
     fireEvent.click(screen.getByText('AI 解析'))
     await screen.findByText(/可从断点继续/, {}, { timeout: 4000 })
     expect(apiCall).toHaveBeenCalledTimes(2)
@@ -416,7 +411,7 @@ it('returns directly to a blank prep home and reopens the saved module', () => {
   )
   fireEvent.click(screen.getByRole('button', { name: '返回备团' }))
   expect(screen.getByText('最近备团')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '开始跑团' })).toHaveAttribute('href', '/play?module=a')
+  expect(screen.getByRole('link', { name: 'AI 带团' })).toHaveAttribute('href', '/play?module=a')
   expect(screen.queryByLabelText('模组名')).toBeNull()
   expect(screen.queryByLabelText('选择模组')).toBeNull()
   expect(screen.getByLabelText('AI 跑团设置')).toBeInTheDocument()
@@ -453,7 +448,6 @@ it.each([
           </Routes>
         </MemoryRouter>
       )
-      fireEvent.change(screen.getByLabelText('AI 备团规则'), { target: { value: 'coc' } })
       fireEvent.click(screen.getByText('AI 解析'))
       await screen.findByText(/已解析 1 条/)
       expect(modules[0].title).toBe(expected)
@@ -507,7 +501,6 @@ it('resolves typed links before polishing without automatic supplemental calls',
         </Routes>
       </MemoryRouter>
     )
-    fireEvent.change(screen.getByLabelText('AI 备团规则'), { target: { value: 'coc' } })
     fireEvent.click(screen.getByText('AI 解析'))
     await screen.findByText(/已解析 2 条/)
     expect(call.mock.calls.map((c) => c[0])).toEqual([
@@ -518,6 +511,34 @@ it('resolves typed links before polishing without automatic supplemental calls',
     const rows = saveModule.mock.calls.at(-1)?.[0].entries
     expect(saveModule.mock.calls.at(-1)?.[0].prepOriginal[0].links[0].to).toBe('地点：城堡图书馆')
     expect(rows[0].links).toEqual([{ to: rows[1].id, label: '前往' }])
+  } finally {
+    vi.restoreAllMocks()
+  }
+})
+
+it('does not silently replace a checkpoint from the retired interactive engine', () => {
+  const modules = [{
+    id: 'a', title: '城堡', system: 'coc', source: '【第1页】城堡', entries: [],
+    prep: { source: 'previous', engine: { saved: [{ summary: '原断点' }] }, preview: [] },
+  }]
+  const saveModule = vi.fn()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  const post = vi.spyOn(api, 'post')
+  try {
+    render(
+      <MemoryRouter initialEntries={['/prep?module=a&step=paste']}>
+        <Routes>
+          <Route element={<Outlet context={{ modules, saveModule, settings: {} }} />}>
+            <Route path="/prep" element={<Prep />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByText('AI 解析'))
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('重新解析会替换该断点'))
+    expect(post).not.toHaveBeenCalled()
+    expect(saveModule).not.toHaveBeenCalled()
+    expect(modules[0].prep.engine.saved).toEqual([{ summary: '原断点' }])
   } finally {
     vi.restoreAllMocks()
   }

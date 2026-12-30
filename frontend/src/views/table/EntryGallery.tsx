@@ -1,3 +1,4 @@
+import {Clip} from "./SceneResources"
 import {
   LuLock,
   LuUserRound,
@@ -89,6 +90,7 @@ export default function EntryGallery({
             <span className="folio-detail">
               <strong>
                 {e.name || '未命名'}
+                <Clip id={e.id}/>
                 {e.secret && <LuLock aria-label="主持人可见" />}
               </strong>
               <span className="record-meta">

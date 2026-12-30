@@ -23,11 +23,21 @@ it('retains books and page ranges across media tabs', async () => {
   fireEvent.change(first, { target: { value: '21' } })
   expect(screen.getByRole('button', { name: /确认选择/ })).toBeDisabled()
   fireEvent.change(first, { target: { value: '5' } })
-  fireEvent.click(screen.getByRole('button', { name: '地图' }))
+  expect(screen.getByRole('button', { name: 'Books' })).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(screen.getByRole('button', { name: 'Maps' }))
   fireEvent.click(await screen.findByRole('button', { name: '村庄' }))
   fireEvent.click(screen.getByRole('button', { name: /确认选择/ }))
   expect(confirm).toHaveBeenCalledWith([
     expect.objectContaining({ kind: 'book', first: 5, last: 20 }),
     expect.objectContaining({ kind: 'map', title: '村庄' }),
   ])
+})
+
+it('fetches the full page count without expanding restored excerpts', async () => {
+  const confirm = vi.fn()
+  const book = { id: 'abc', kind: 'book' as const, title: '剧本', first: 5, last: 9 }
+  render(<ResourcePicker value={[book]} onConfirm={confirm} onClose={vi.fn()} />)
+  await screen.findByText(/页 \/ 20/)
+  fireEvent.click(screen.getByRole('button', { name: /确认选择/ }))
+  expect(confirm).toHaveBeenCalledWith([{ ...book, pages: 20 }])
 })

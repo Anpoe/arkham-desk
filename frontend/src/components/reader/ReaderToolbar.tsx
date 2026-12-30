@@ -73,6 +73,8 @@ export interface ReaderToolbarProps {
   isMobilePhone: boolean
   showShortcuts: boolean
   onToggleShortcuts: () => void
+  onFullBook?: () => void
+  originalPage?: number
   onBack: () => void
   isFavorite: boolean
   onToggleFavorite: () => void
@@ -113,6 +115,8 @@ export default function ReaderToolbar({
   isMobilePhone,
   showShortcuts,
   onToggleShortcuts,
+  onFullBook,
+  originalPage,
   onBack,
   isFavorite,
   onToggleFavorite,
@@ -149,6 +153,8 @@ export default function ReaderToolbar({
   // on a desktop, so it is built once here and placed by whichever row wants it.
   const moreMenu = (
     <ReaderMoreMenu
+      excerpt={!!onFullBook}
+      page={originalPage ?? currentPage}
       book={book}
       bookId={bookId}
       mode={mode}
@@ -214,7 +220,7 @@ export default function ReaderToolbar({
 
           <div style={{ width: 1, height: 20, background: 'var(--border)', flexShrink: 0 }} />
 
-          <BookSystemCrumb system={book.game_system} />
+          {(!onFullBook || !isMobilePhone) && <BookSystemCrumb system={book.game_system} />}
 
           {/* minWidth: 0 is what lets the ellipsis actually happen — without
               it the span holds its full text width and shoves the controls on
@@ -237,6 +243,23 @@ export default function ReaderToolbar({
           >
             {book.title}
           </h1>
+          {onFullBook && (
+            <button
+              type="button"
+              onClick={onFullBook}
+              title={'在完整资料库打开原书第 ' + originalPage + ' 页'}
+              style={{
+                flexShrink: 0,
+                background: 'none',
+                border: 0,
+                color: 'var(--gold)',
+                cursor: 'pointer',
+                minHeight: 36,
+              }}
+            >
+              {isMobilePhone ? '' : '原书第 ' + originalPage + ' 页 · '}查看全书
+            </button>
+          )}
 
           {/* On a phone the kebab rides with the title rather than taking room
               on the controls row below. */}

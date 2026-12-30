@@ -20,6 +20,7 @@ import FolderCheckbox from '../FolderCheckbox'
 import LoadMoreSentinel from '../LoadMoreSentinel'
 import RescanButton from '../RescanButton'
 import PinButton from '../pins/PinButton'
+import LoadError from '../LoadError'
 import Spinner from '../Spinner'
 import { toTitleCase } from '../../utils'
 import { useAudioPlayer } from '../../context/AudioPlayerContext'
@@ -36,6 +37,7 @@ export interface MediaSubfolder {
   count: number
   items: MediaItem[]
   loading?: boolean
+  retry?: () => void
   hasMore: boolean
 }
 
@@ -639,6 +641,7 @@ export default function MediaFolderGroup({
                 {!isSubCollapsed && (
                   <>
                     <VirtualGrid
+                      masonry={config.type === 'map'}
                       items={subItems}
                       minColumn={minColumn ?? parseInt(config.gridMin[cardSize], 10)}
                       gap={list ? 8 : config.gridGap}
@@ -655,13 +658,14 @@ export default function MediaFolderGroup({
                         />
                       )}
                     />
+                    {sub.retry && <LoadError compact onRetry={sub.retry} />}
                     {sub.loading && (
                       <div style={{ display: 'flex', justifyContent: 'center', padding: 12 }}>
                         <Spinner size={18} />
                       </div>
                     )}
                     <LoadMoreSentinel
-                      active={sub.hasMore && !sub.loading}
+                      active={sub.hasMore && !sub.loading && !sub.retry}
                       count={subItems.length}
                       onVisible={() => onLoadFolder(sub.path)}
                     />

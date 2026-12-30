@@ -20,18 +20,78 @@ const s: Session = {
   id: 's',
   title: '故事',
 }
-it('keeps notes local and hides secret information from the player', () => {
-  const saveSession = vi.fn()
+it.each(['/play?module=m&session=s', '/play?session=s'])(
+  'opens the correct session and keeps notes and secrets private at %s',
+  (url) => {
+    const saveSession = vi.fn()
+    render(
+      <MemoryRouter initialEntries={[url]}>
+        <Routes>
+          <Route
+            element={
+              <Outlet
+                context={{
+                  modules: [
+                    { id: 'other', entries: [], title: '另一模组' },
+                    { id: 'm', entries: state.known, title: '故事' },
+                  ],
+                  sessions: [s],
+                  saveSession,
+                }}
+              />
+            }
+          >
+            <Route path="/play" element={<Play />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByText('查询'))
+    expect(screen.queryByText('未公开秘密')).toBeNull()
+    fireEvent.click(screen.getByText('关闭'))
+    fireEvent.change(screen.getByLabelText('交互方式'), { target: { value: '笔记' } })
+    fireEvent.change(screen.getByLabelText('输入'), { target: { value: '怀疑管家' } })
+    fireEvent.click(screen.getByText('发送'))
+    expect(saveSession.mock.calls[0][0].turns[1]).toMatchObject({
+      text: '怀疑管家',
+      note: true,
+      privateTo: 'player',
+    })
+  }
+)
+it.each([
+  '/play?handoff=1&session=gone',
+  '/play?session=s&module=other',
+  '/play?session=s&module=gone',
+  '/play?module=gone&new=1',
+])('does not fall back to a different adventure for a stale link at %s', (url) => {
+  const modules = ['m', 'other'].map((id) => ({ id, title: id, system: 'coc', entries: [] }))
   render(
-    <MemoryRouter initialEntries={['/play?module=m&session=s']}>
+    <MemoryRouter initialEntries={[url]}>
+      <Routes>
+        <Route element={<Outlet context={{ modules, sessions: [s] }} />}>
+          <Route path="/play" element={<Play />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  )
+  expect(screen.getByRole('alert')).toHaveTextContent('未找到')
+  expect(screen.queryByLabelText('输入')).toBeNull()
+  expect(screen.queryByLabelText('模组')).toBeNull()
+  fireEvent.click(screen.getByRole('link', { name: '返回 AI 带团' }))
+  expect(screen.getByLabelText('模组')).toHaveValue('m')
+})
+
+it('does not silently switch a Codex launch to another model outside desktop', () => {
+  render(
+    <MemoryRouter initialEntries={['/play#resume=%E6%95%85%E4%BA%8B']}>
       <Routes>
         <Route
           element={
             <Outlet
               context={{
-                modules: [{ id: 'm', entries: state.known, title: '故事' }],
+                modules: [{ id: 'm', title: '故事', system: 'coc', entries: [] }],
                 sessions: [s],
-                saveSession,
               }}
             />
           }
@@ -41,18 +101,10 @@ it('keeps notes local and hides secret information from the player', () => {
       </Routes>
     </MemoryRouter>
   )
-  fireEvent.click(screen.getByText('查询'))
-  expect(screen.queryByText('未公开秘密')).toBeNull()
-  fireEvent.click(screen.getByText('关闭'))
-  fireEvent.change(screen.getByLabelText('交互方式'), { target: { value: '笔记' } })
-  fireEvent.change(screen.getByLabelText('输入'), { target: { value: '怀疑管家' } })
-  fireEvent.click(screen.getByText('发送'))
-  expect(saveSession.mock.calls[0][0].turns[1]).toMatchObject({
-    text: '怀疑管家',
-    note: true,
-    privateTo: 'player',
-  })
+  expect(screen.getByRole('alert')).toHaveTextContent('仅支持本机桌面版')
+  expect(screen.queryByLabelText('输入')).toBeNull()
 })
+
 it('forks independently, tracks changes and rejects invalid dice', () => {
   const branch = fork(s, 0, state)
   expect(branch.id).not.toBe(s.id)
@@ -69,6 +121,18 @@ import Game from './PlayGame'
 import * as store from './store'
 import { waitFor } from '@testing-library/react'
 const m: store.Module = { id: 'm', title: '模组', system: 'coc', entries: [] }
+it('offers recovery for a missing opening without starting a narrator', () => {
+  const savedRevision = vi.fn()
+  render(
+    <MemoryRouter>
+      <Game s={s} m={m} save={vi.fn()} start={vi.fn()} savedRevision={savedRevision} fromCodex />
+    </MemoryRouter>
+  )
+  expect(screen.getByText('补充模组')).toHaveAttribute('href', '/prep?module=m')
+  expect(screen.getByText('另选存档')).toHaveAttribute('href', '/play')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(savedRevision).not.toHaveBeenCalled()
+})
 it('retries in a branch from the state before the replaced turn', async () => {
   const start = vi.fn()
   const act = vi

@@ -15,6 +15,20 @@ function renderMd(props: ComponentProps<typeof WikiMarkdown>) {
 }
 
 describe('WikiMarkdown', () => {
+  it('groups adjacent pictures across line and paragraph breaks in source order', () => {
+    const { container } = renderMd({
+      body: 'Caption\n[[image:a]]\n[[gallery:b]]\nEnd\n\n![c](/c)\n\n[[image:d]]\n\nText\n\n[[image:e]]',
+      campaignId: 'camp1',
+    })
+    const rows = container.querySelectorAll('.wiki-picture-row')
+    expect(rows).toHaveLength(2)
+    expect(rows[0].querySelectorAll('.embedded-art')).toHaveLength(2)
+    expect(rows[1].querySelector('img')?.alt).toBe('c')
+    expect(rows[1].querySelectorAll('img')).toHaveLength(2)
+    expect(container.querySelectorAll('img')).toHaveLength(5)
+    expect(screen.getByText('Text')).toBeTruthy()
+  })
+
   it('renders plain markdown', () => {
     renderMd({ body: '# Hello\n\nSome **bold** text.' })
     expect(screen.getByRole('heading', { name: 'Hello' })).toBeTruthy()

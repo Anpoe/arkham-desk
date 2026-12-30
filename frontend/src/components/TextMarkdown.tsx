@@ -47,6 +47,14 @@ function components(render?: (text: string, key: string) => ReactNode): Componen
   }
 }
 const COMPONENTS = components()
+// Inside a titled GM panel, keep the reference headings below the panel heading.
+const panelComponents: Components = {
+  ...COMPONENTS,
+  h1: ({ children }) => <h3>{children}</h3>,
+  h2: ({ children }) => <h3>{children}</h3>,
+  h3: ({ children }) => <h4>{children}</h4>,
+  h4: ({ children }) => <h4>{children}</h4>,
+}
 
 /**
  * Markdown drawn as text only: lists, emphasis and tables, never raw HTML.
@@ -54,10 +62,12 @@ const COMPONENTS = components()
  */
 export default function TextMarkdown({
   text,
+  panelHeadings = false,
   className,
   render,
   change,
 }: {
+  panelHeadings?: boolean
   change?: (s: string) => void
   text: string
   className?: string
@@ -68,7 +78,10 @@ export default function TextMarkdown({
       className={['sheet-markdown', className].filter(Boolean).join(' ')}
       style={{ fontSize: 13, lineHeight: 1.45 }}
     >
-      <MarkdownBody change={change} components={render ? components(render) : COMPONENTS}>
+      <MarkdownBody
+        change={change}
+        components={render ? components(render) : panelHeadings ? panelComponents : COMPONENTS}
+      >
         {text}
       </MarkdownBody>
     </div>

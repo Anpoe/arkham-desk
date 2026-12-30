@@ -87,7 +87,7 @@ describe('CharacterDetailView', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Campaign' }))
     await userEvent.click(await screen.findByRole('button', { name: 'My Notes' }))
     await waitFor(() =>
-      expect(mockUpdate).toHaveBeenCalledWith('c1', { campaign_id: 'camp1', campaign_ids: ['camp1'] })
+      expect(mockUpdate).toHaveBeenCalledWith('c1', { campaign_id: 'camp1', campaign_ids: ['camp1'], expected_campaign_ids: [] })
     )
     await userEvent.selectOptions(screen.getByLabelText('Status'), 'dead')
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith('c1', { status: 'dead' }))

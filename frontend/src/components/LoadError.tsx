@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 
 export interface LoadErrorProps {
   /** The request failed with a 404: say the item is gone rather than broken. */
+  compact?: boolean
+  menu?: boolean
   notFound?: boolean
   /** Shown in place of the generic message, when the caller has a better one. */
   message?: string
@@ -13,13 +15,14 @@ export interface LoadErrorProps {
  * In place of a page or panel whose data could not be fetched, so a failed
  * request reads as a failure rather than a spinner that never ends.
  */
-export default function LoadError({ notFound, message, onRetry }: LoadErrorProps) {
+export default function LoadError({ notFound, message, onRetry, compact, menu }: LoadErrorProps) {
   const { t } = useTranslation()
   return (
     <div
       role="alert"
       style={{
-        padding: 40,
+        padding: compact ? 12 : 40,
+        overflowWrap: 'anywhere',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -34,6 +37,7 @@ export default function LoadError({ notFound, message, onRetry }: LoadErrorProps
       {onRetry && !notFound && (
         <button
           type="button"
+          role={menu ? 'menuitem' : undefined}
           onClick={onRetry}
           style={{
             padding: '6px 12px',

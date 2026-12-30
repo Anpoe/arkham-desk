@@ -1,13 +1,14 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuDownload, LuExternalLink, LuLock, LuFile, LuLink2Off } from 'react-icons/lu'
+import LoadError from '../components/LoadError'
 import Spinner from '../components/Spinner'
 import { formatSize } from '../utils'
 import { formatWhen } from '../components/share/shareLinkUtils'
 import type { Schema } from '../api'
 
 type ShareMeta = Schema<'ShareMetaResponse'>
-type PageStatus = 'loading' | 'ready' | 'locked' | 'missing' | 'throttled'
+type PageStatus = 'loading' | 'ready' | 'locked' | 'missing' | 'throttled' | 'failed'
 
 /** A failed request, carrying the HTTP status it failed with. */
 interface HttpError extends Error {
@@ -70,7 +71,11 @@ export default function ShareView({ token }: ShareViewProps) {
         setMeta(data)
         setStatus(data.unlocked ? 'ready' : 'locked')
       })
-      .catch((err: HttpError) => setStatus(err.status === 429 ? 'throttled' : 'missing'))
+      .catch((err: HttpError) =>
+        setStatus(
+          err.status === 429 ? 'throttled' : !err.status || err.status >= 500 ? 'failed' : 'missing'
+        )
+      )
 
   useEffect(() => {
     if (token === null) return
@@ -110,6 +115,16 @@ export default function ShareView({ token }: ShareViewProps) {
       <div style={{ textAlign: 'center', padding: 24 }}>
         <Spinner size={28} />
       </div>
+    )
+  } else if (status === 'failed') {
+    body = (
+      <LoadError
+        compact
+        onRetry={() => {
+          setStatus('loading')
+          void load()
+        }}
+      />
     )
   } else if (status === 'missing' || status === 'throttled') {
     body = (

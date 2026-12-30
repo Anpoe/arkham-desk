@@ -264,6 +264,22 @@ describe('AppShell', () => {
   describe('full-height routes', () => {
     const main = () => document.querySelector('main')
 
+    it.each(['/library', '/armory', '/maps', '/gallery', '/tokens', '/audio', '/models'])(
+      'reserves the scrollbar space while %s enters',
+      (path) => {
+        renderAt(path)
+        expect(main()).toHaveStyle({ scrollbarGutter: 'stable' })
+      }
+    )
+
+    it.each(['/maps/m1', '/library/book/1', '/campaigns'])(
+      'keeps the existing viewport width on %s',
+      (path) => {
+        renderAt(path)
+        expect(main()).not.toHaveStyle({ scrollbarGutter: 'stable' })
+      }
+    )
+
     it('makes the tags page full-height', async () => {
       renderAt('/tags')
       await waitFor(() => expect(screen.getByText('tags')).toBeInTheDocument())

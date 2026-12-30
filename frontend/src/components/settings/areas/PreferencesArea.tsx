@@ -14,7 +14,6 @@ export default function PreferencesArea() {
       <CollapsibleSection
         id="look"
         title={t('settings.groups.look')}
-        description={t('userSettings.groups.appearanceDesc')}
         storageKey="grimoire:settings:account:appearance"
       >
         <div className="settings-stack">

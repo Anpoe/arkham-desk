@@ -40,7 +40,7 @@ beforeEach(() => {
 })
 
 describe('GridCalibrator', () => {
-  it('puts its controls in a panel beside the canvas, not below it', () => {
+  it('keeps desktop controls beside the canvas and exposes a narrow panel toggle', () => {
     // The drawing phase keeps its panel on the right, so this step does too:
     // confirming the grid and then drawing on it should not shuffle the page
     // out from under the user.
@@ -49,9 +49,14 @@ describe('GridCalibrator', () => {
     const panel = screen.getByTestId('calibrator-dims').closest('div[style*="width: 290px"]')
 
     expect(panel).not.toBeNull()
-    // Same parent, laid out as a row: side by side rather than stacked.
-    expect(panel!.parentElement).toBe(canvas.parentElement)
-    expect(canvas.parentElement).toHaveStyle({ display: 'flex' })
+    const region = panel!.parentElement!
+    expect(region.parentElement).toBe(canvas.parentElement)
+    expect(canvas.parentElement).toHaveClass('vtt-split')
+    const toggle = screen.getByRole('button', { name: 'maps.vtt.grid.title' })
+    expect(toggle).toHaveAttribute('aria-controls', region.id)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
     // The panel matches the drawing phase's sidebar, so the two read as one
     // panel changing contents rather than two panels in different places.
     // Asserted on the inline style text: jsdom does not resolve a `border-left`

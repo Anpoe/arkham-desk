@@ -11,10 +11,12 @@ right HTTP status so the UI can distinguish "already exists" from "read-only
 mount" without parsing prose.
 """
 import os
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
+from fastapi import BackgroundTasks, Body, Depends, Request, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from ... import library_links
@@ -70,6 +72,33 @@ _STATUS = {
 
 def _http(e: fs.LibraryFSError) -> HTTPException:
     return HTTPException(status_code=_STATUS.get(e.code, 400), detail=e.message)
+
+
+def reveal_file(
+    request: Request,
+    path: str = Body(embed=True),
+    _: CurrentUser = Depends(require_admin),
+):
+    """Select a library file in the local desktop's file manager."""
+    if not request.scope.get("arkham.local"):
+        raise HTTPException(403, "Local desktop only")
+    try:
+        target = fs.safe_join(path, must_exist=True)
+        if not target.is_file():
+            raise HTTPException(404, "File not found")
+        if sys.platform == "win32":
+            command = [str(Path(os.environ["SystemRoot"]) / "explorer.exe"), "/select,", str(target)]
+        elif sys.platform == "darwin":
+            command = ["/usr/bin/open", "-R", str(target)]
+        else:
+            command = ["xdg-open", str(target.parent)]
+        subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
+    except fs.LibraryFSError as exc:
+        raise _http(exc) from exc
+    except OSError as exc:
+        raise HTTPException(500, "Cannot open file manager") from exc
+    return {"status": "ok"}
 
 
 def browse(
@@ -480,7 +509,11 @@ def campaign_map_copies(
     upload limits allow (issue #578).
     """
     try:
+        from ...models import Campaign
+
         plan = fs.campaign_map_copies(db, path)
+        owned = {cid for (cid,) in db.query(Campaign.id).filter_by(owner_id=_.id)}
+        plan = [item for item in plan if item.campaign_id in owned]
     except fs.LibraryFSError as e:
         raise _http(e) from e
     return {

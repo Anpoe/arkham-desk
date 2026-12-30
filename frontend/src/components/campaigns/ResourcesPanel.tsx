@@ -22,6 +22,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useUISettings } from '../../context/UISettingsContext'
 import { useAudioPlayer } from '../../context/AudioPlayerContext'
 import Spinner from '../Spinner'
+import LoadError from '../LoadError'
 import CategoryManager from './CategoryManager'
 import { CampaignIcon } from './campaignIcons'
 import { resolveIconColor } from './iconColors'
@@ -109,11 +110,19 @@ export default function ResourcesPanel({ campaign, isOwner, onRefresh }: Resourc
       return next
     })
 
+  const [readFailed, fail] = useState(false)
+  const readId = useRef(0)
   const load = () => {
+    const id = ++readId.current
+    fail(false)
     campaigns
       .listResources(campaign.id)
-      .then(setResources)
-      .catch(() => setResources([]))
+      .then((rows) => {
+        if (readId.current === id) setResources(rows)
+      })
+      .catch(() => {
+        if (readId.current === id) fail(true)
+      })
   }
 
   // Keyboard reordering, the alternative to dragging a row: what to say once it
@@ -141,6 +150,7 @@ export default function ResourcesPanel({ campaign, isOwner, onRefresh }: Resourc
   // Reload when the campaign changes. `load`/`loadCategories` are rebuilt every
   // render, so depending on them would refetch in a loop.
   useEffect(() => {
+    setResources(null)
     load()
     loadCategories()
   }, [campaign.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -267,6 +277,7 @@ export default function ResourcesPanel({ campaign, isOwner, onRefresh }: Resourc
     load()
   }
 
+  if (readFailed) return <LoadError compact onRetry={load} />
   if (!resources)
     return (
       <div style={{ display: 'flex', justifyContent: 'center', padding: 40 }}>
@@ -390,7 +401,7 @@ export default function ResourcesPanel({ campaign, isOwner, onRefresh }: Resourc
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))',
             gap: 20,
             alignItems: 'start',
           }}
@@ -494,7 +505,7 @@ export default function ResourcesPanel({ campaign, isOwner, onRefresh }: Resourc
                     {t('resources.emptyCategory')}
                   </div>
                 ) : (
-                  <ul role="list" className="card-list">
+                  <ul role="list" className="card-list campaign-resource-list">
                     {g.items.map((r, i) => (
                       <li
                         key={r.id}

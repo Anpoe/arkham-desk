@@ -1,3 +1,4 @@
+import { createBlank } from './HostCreations'
 import MarkdownTools from '../MarkdownTools'
 import { useId, useState, useEffect, useRef, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,6 +22,7 @@ interface SystemRow {
 }
 
 export interface CampaignEditorProps {
+  hostActor?: string
   campaign?: Campaign | null
   isGmOrAdmin?: boolean
   onClose: () => void
@@ -33,6 +35,7 @@ export interface CampaignEditorProps {
 
 export default function CampaignEditor({
   campaign,
+  hostActor,
   isGmOrAdmin,
   onClose,
   onSaved,
@@ -45,7 +48,19 @@ export default function CampaignEditor({
   // back to whatever opened it.
   const dialogRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
-  useDialogFocus(dialogRef, { onClose: onClose })
+  const [closing, setClosing] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  const close = () => {
+    if (closing) return
+    if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+      onClose()
+      return
+    }
+    setClosing(true)
+    timer.current = window.setTimeout(onClose, 160)
+  }
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  useDialogFocus(dialogRef, { onClose: close })
   const { isFavorite } = useFavorites()
   const isEdit = !!campaign
 
@@ -66,6 +81,16 @@ export default function CampaignEditor({
   const [systems, setSystems] = useState<SystemRow[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Changing steps unmounts the focused button. Disabling it during a
+  // submission can also send focus to the document instead of the dialog.
+  useEffect(() => {
+    const panel = dialogRef.current
+    if (panel && !panel.contains(document.activeElement)) {
+      const target = panel.querySelector<HTMLElement>('[role="alert"]') ?? panel
+      target.focus()
+    }
+  }, [error, step, saving])
 
   // Container children (e.g. "Dungeons & Dragons 5e" under the "Dungeons &
   // Dragons" parent-system container) are the systems a campaign is actually
@@ -90,7 +115,7 @@ export default function CampaignEditor({
     return { system_id: form.system_id || null, system_name: '' }
   }
 
-  const create = async () => {
+  const create = async (intent: 'host' | 'create' = 'create') => {
     setSaving(true)
     setError(null)
     try {
@@ -107,7 +132,12 @@ export default function CampaignEditor({
           visibility: r.visibility,
         })),
       }
-      const result = await campaigns.create(payload)
+      const result =
+        hostActor && !payload.is_gm_campaign && !payload.resources.length
+          ? await createBlank(hostActor, payload, intent).catch(() => {
+              throw Error(t('hosting.check'))
+            })
+          : await campaigns.create(payload)
       // Upload the optional banner now that the campaign exists.
       if (bannerFile) {
         try {
@@ -335,6 +365,7 @@ export default function CampaignEditor({
 
   return (
     <div
+      className={'grimoire-dialog-scrim' + (closing ? ' is-closing' : '')}
       style={{
         position: 'fixed',
         inset: 0,
@@ -347,8 +378,10 @@ export default function CampaignEditor({
       }}
     >
       <div
+        className={'grimoire-dialog-panel' + (closing ? ' is-closing' : '')}
         ref={dialogRef}
         role="dialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-labelledby={titleId}
         style={{
@@ -365,7 +398,7 @@ export default function CampaignEditor({
       >
         <button
           type="button"
-          onClick={onClose}
+          onClick={close}
           aria-label={t('common.close')}
           style={{
             position: 'absolute',
@@ -440,7 +473,7 @@ export default function CampaignEditor({
                 </button>
               )}
               <div style={{ display: 'flex', gap: 10, marginLeft: 'auto' }}>
-                <button type="button" onClick={onClose} style={cancelBtn}>
+                <button type="button" onClick={close} style={cancelBtn}>
                   {t('campaignEditor.cancel')}
                 </button>
                 <button type="button" onClick={submitDetails} disabled={saving} style={submitBtn}>
@@ -458,7 +491,7 @@ export default function CampaignEditor({
               </div>
             )}
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-              <button type="button" onClick={onClose} style={cancelBtn}>
+              <button type="button" onClick={close} style={cancelBtn}>
                 {t('campaignEditor.cancel')}
               </button>
               <button type="submit" style={submitBtn}>
@@ -476,7 +509,11 @@ export default function CampaignEditor({
               pinSystem={systems.find((s) => s.id === form.system_id)?.name || ''}
             />
             {error && (
-              <div role="alert" style={{ color: 'var(--danger)', fontSize: 13, margin: '12px 0' }}>
+              <div
+                tabIndex={-1}
+                role="alert"
+                style={{ color: 'var(--danger)', fontSize: 13, margin: '12px 0' }}
+              >
                 {error}
               </div>
             )}
@@ -485,6 +522,7 @@ export default function CampaignEditor({
                 display: 'flex',
                 gap: 10,
                 justifyContent: 'space-between',
+                flexWrap: 'wrap',
                 marginTop: 20,
               }}
             >
@@ -498,6 +536,18 @@ export default function CampaignEditor({
               >
                 <LuChevronLeft size={14} /> {t('campaignEditor.back')}
               </button>
+              {hostActor && !form.is_gm_campaign && !selectedResources.length && (
+                <button
+                  type="button"
+                  style={cancelBtn}
+                  disabled={saving}
+                  onClick={() => {
+                    if (confirm(t('hosting.first'))) void create('host')
+                  }}
+                >
+                  {t('hosting.host')}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void create()}

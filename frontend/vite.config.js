@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { createRequire } from 'module'
-import { cpSync } from 'fs'
+import { copyFileSync, mkdirSync, readdirSync, statSync } from 'fs'
 import { dirname, join } from 'path'
 import { COVERAGE_EXCLUDE, COVERAGE_INCLUDE } from './scripts/coverage-files.mjs'
 
@@ -19,7 +19,15 @@ function pdfjsWasm() {
   return {
     name: 'pdfjs-wasm-copy',
     buildStart() {
-      cpSync(pdfjsWasmDir, join(import.meta.dirname, 'static', 'pdfjs-wasm'), { recursive: true })
+      // Avoid the native recursive cpSync crash on Windows with non-ASCII workspace paths.
+      const destination = join(import.meta.dirname, 'static', 'pdfjs-wasm')
+      mkdirSync(destination, { recursive: true })
+      for (const file of readdirSync(pdfjsWasmDir, { recursive: true })) {
+        const source = join(pdfjsWasmDir, file)
+        const target = join(destination, file)
+        if (statSync(source).isDirectory()) mkdirSync(target, { recursive: true })
+        else copyFileSync(source, target)
+      }
     },
   }
 }

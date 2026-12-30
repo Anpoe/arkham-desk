@@ -63,6 +63,22 @@ beforeEach(() => {
 })
 
 describe('useGmScreen', () => {
+  it('serializes personal panel changes and stops the queue after a conflict', async () => {
+    const board = (version: string, value: number) => panel('a', { version, state: { value } })
+    api.get
+      .mockResolvedValueOnce({ panels: [board('v1', 27)] })
+      .mockResolvedValueOnce({ panels: [board('remote', 26)] })
+    const { result } = await loaded()
+    api.updatePanel.mockResolvedValueOnce(board('v2', 24)).mockRejectedValueOnce(new Error('409'))
+    await act(async () => {
+      const send = (value: number) => result.current.savePanel('a', { state: { value } })
+      expect(await Promise.all([send(24), send(23), send(22)])).toEqual([true, false, false])
+    })
+    expect(api.updatePanel.mock.calls.map((call) => call[2].expected)).toEqual(['v1', 'v2'])
+    expect(result.current.panels![0]).toEqual(board('remote', 26))
+    expect(result.current.error).toBeTruthy()
+  })
+
   it('loads the board and the party', async () => {
     const { result } = await loaded()
     expect(result.current.panels!.map((p) => p.id)).toEqual(['a', 'b'])

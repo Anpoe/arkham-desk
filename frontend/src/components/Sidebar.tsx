@@ -239,129 +239,130 @@ export default function Sidebar({
         )}
       </div>
 
-      {/* Navigation */}
-      <nav
-        className="sidebar-scroll"
-        aria-label={t('a11y.mainNavigation')}
-        style={{
-          padding: '10px 8px',
-          flex: 1,
-          minHeight: 0,
-          overflowY: 'auto',
-          overscrollBehavior: 'contain',
-        }}
-      >
-        {renderGroups(order)}
-      </nav>
+      <div className="sidebar-content">
+        {/* Navigation */}
+        <nav
+          className="sidebar-scroll"
+          aria-label={t('a11y.mainNavigation')}
+          style={{
+            padding: '10px 8px',
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            overscrollBehavior: 'contain',
+          }}
+        >
+          {renderGroups(order)}
+        </nav>
 
-      {/* Collapse toggle — bottom of the nav section, above the stats footer.
+        {/* Collapse toggle — bottom of the nav section, above the stats footer.
           No top border: it reads as part of the nav, not a separate section. */}
-      <button
-        onClick={onToggleCollapse}
-        title={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
-        aria-label={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
-        aria-expanded={!collapsed}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: collapsed ? 'center' : 'flex-end',
-          gap: 6,
-          background: 'none',
-          border: 'none',
-          color: 'var(--text-muted)',
-          cursor: 'pointer',
-          padding: collapsed ? '8px 0' : '8px 16px',
-          fontSize: 12,
-        }}
-      >
-        {collapsed ? <LuPanelLeftOpen size={16} /> : <LuPanelLeftClose size={16} />}
-      </button>
+        <button
+          onClick={onToggleCollapse}
+          title={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
+          aria-label={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
+          aria-expanded={!collapsed}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: collapsed ? 'center' : 'flex-end',
+            gap: 6,
+            background: 'none',
+            border: 'none',
+            color: 'var(--text-muted)',
+            cursor: 'pointer',
+            padding: collapsed ? '8px 0' : '8px 16px',
+            fontSize: 12,
+          }}
+        >
+          {collapsed ? <LuPanelLeftOpen size={16} /> : <LuPanelLeftClose size={16} />}
+        </button>
 
-      {!collapsed && stats && <SidebarStats stats={stats} layout={statsLayout} />}
+        {!collapsed && stats && <SidebarStats stats={stats} layout={statsLayout} />}
 
-      {!collapsed && about && (
-        <div style={{ borderTop: '1px solid var(--border)' }}>
-          <button
-            onClick={() => setShowAbout(true)}
-            // No aria-label: the visible "Version v1.2.3" is the name a voice
-            // control user will say, and the title still describes the action.
-            title={t('about.openAbout')}
-            style={{
-              width: '100%',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '10px 20px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              color: 'var(--text-muted)',
-              fontSize: 12,
-            }}
-          >
-            <span style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              {t('stats.version')}
-            </span>
-            {/* A flex row ignores this space; the button's spoken name needs it. */}{' '}
-            <span
+        {!collapsed && about && (
+          <div style={{ borderTop: '1px solid var(--border)' }}>
+            <button
+              onClick={() => setShowAbout(true)}
+              // No aria-label: the visible "Version v1.2.3" is the name a voice
+              // control user will say, and the title still describes the action.
+              title={t('about.openAbout')}
               style={{
-                color: 'var(--text-dim)',
-                fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
-                fontVariantNumeric: 'lining-nums tabular-nums',
-              }}
-            >
-              v{about.version}
-            </span>
-          </button>
-
-          {showUpdateBanner && (
-            <div
-              style={{
-                padding: '8px 12px 8px 16px',
-                background: 'color-mix(in srgb, var(--gold) 8%, transparent)',
-                borderTop: '1px solid var(--border)',
+                width: '100%',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '10px 20px',
                 display: 'flex',
-                alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 8,
+                alignItems: 'center',
+                color: 'var(--text-muted)',
+                fontSize: 12,
               }}
             >
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div
-                  style={{
-                    fontSize: 11,
-                    color: 'var(--gold)',
-                    fontWeight: 600,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.06em',
-                    marginBottom: 1,
-                  }}
-                >
-                  {t('about.updateAvailable')}
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>v{latestVersion}</div>
-              </div>
-              <button
-                onClick={dismissUpdate}
-                title={t('a11y.dismissUpdate')}
-                aria-label={t('a11y.dismissUpdate')}
+              <span style={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                {t('stats.version')}
+              </span>
+              {/* A flex row ignores this space; the button's spoken name needs it. */}{' '}
+              <span
                 style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'var(--text-muted)',
-                  display: 'flex',
-                  padding: 2,
-                  flexShrink: 0,
+                  color: 'var(--text-dim)',
+                  fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
+                  fontVariantNumeric: 'lining-nums tabular-nums',
                 }}
               >
-                <LuX size={13} />
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+                v{about.version}
+              </span>
+            </button>
 
+            {showUpdateBanner && (
+              <div
+                style={{
+                  padding: '8px 12px 8px 16px',
+                  background: 'color-mix(in srgb, var(--gold) 8%, transparent)',
+                  borderTop: '1px solid var(--border)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      color: 'var(--gold)',
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.06em',
+                      marginBottom: 1,
+                    }}
+                  >
+                    {t('about.updateAvailable')}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>v{latestVersion}</div>
+                </div>
+                <button
+                  onClick={dismissUpdate}
+                  title={t('a11y.dismissUpdate')}
+                  aria-label={t('a11y.dismissUpdate')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: 'var(--text-muted)',
+                    display: 'flex',
+                    padding: 2,
+                    flexShrink: 0,
+                  }}
+                >
+                  <LuX size={13} />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       {/* User + logout */}
       {user && (
         <div

@@ -61,7 +61,8 @@ export default function RescanButton({ scope = null, compact = true, label }: Re
           // Match the sibling Download button's content height (18px line box)
           // so an icon-only compact button isn't shorter than a text button.
           lineHeight: compact ? '18px' : undefined,
-          minHeight: compact ? 18 : undefined,
+          minHeight: compact ? 32 : undefined,
+          minWidth: compact ? 32 : undefined,
           flexShrink: 0,
           color: running ? 'var(--gold)' : 'var(--text-muted)',
           border: '1px solid var(--border)',

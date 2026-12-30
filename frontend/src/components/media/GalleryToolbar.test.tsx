@@ -31,9 +31,9 @@ describe('GalleryToolbar', () => {
     expect(g.setGrouped).toHaveBeenLastCalledWith(false)
     expect(g.chooseViewMode).toHaveBeenCalledWith('list')
   })
-  it('disables zoom in list mode and restores cards on gallery selection', () => {
+  it('hides zoom in list mode and restores cards on gallery selection', () => {
     const g = setup(false, true)
-    expect(screen.getByRole('slider')).toBeDisabled()
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Gallery' }))
     expect(g.chooseViewMode).toHaveBeenCalledWith('card')
   })

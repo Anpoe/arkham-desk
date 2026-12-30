@@ -21,6 +21,7 @@ from contextlib import closing
 import psutil
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # Bundled Python runs with -I.
 ROOT = Path.cwd()
 HOME = Path(sys.argv[1])
 EXE = Path(sys.argv[2])
@@ -37,7 +38,7 @@ FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 COMMANDS = queue.Queue()
 LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 SHARES = ("lan", "cloud")
-PREFERENCES = dict(browser=False, tray=True, lanEnabled=False)
+PREFERENCES = dict(browser=False, tray=True, lanEnabled=False, auto=False)
 
 
 def open_path(path):
@@ -51,7 +52,7 @@ def open_path(path):
 
 def startup(enable=None):
     if TEST:
-        return False
+        return bool(enable)
     if WIN:
         import winreg
 
@@ -82,7 +83,9 @@ def startup(enable=None):
         )
     elif enable is False:
         AGENT.unlink(missing_ok=True)
-    return AGENT.exists()
+    if not AGENT.exists():
+        return False
+    return plistlib.loads(AGENT.read_bytes()).get("ProgramArguments") == [str(EXE), "--background"]
 
 
 def backup():
@@ -187,12 +190,23 @@ class Manager:
                         prefs[key] = saved[key]
             except (ValueError, AttributeError):
                 traceback.print_exc()
+        # Older profiles kept autostart only in the OS registration.
+        migrate = not isinstance(saved, dict) or not isinstance(saved.get("auto"), bool)
+        warning = ""
+        try:
+            registered = startup()
+            if migrate:
+                prefs["auto"] = registered
+            elif prefs["auto"] != registered:
+                startup(prefs["auto"])
+        except (OSError, ValueError, plistlib.InvalidFileException):
+            traceback.print_exc()
+            warning = "无法读取或恢复开机启动设置，请检查系统启动项。"
         self.state = dict(
             **prefs,
             smoke=TEST,
             legacy=False,
-            auto=startup(),
-            buildError="",
+            buildError=warning,
             phase="stopped",
             url=URL,
             version=VERSION,
@@ -207,9 +221,14 @@ class Manager:
         self.proc = None
         self.started = self.check = self.failed = self.retries = 0
         self.pending_open = False
+        self.last_play = None
         self.restore_lan = False
-        if isinstance(saved, dict) and "mode" in saved:
-            self.save()
+        if not warning and (migrate or "mode" in saved):
+            try:
+                self.save()
+            except OSError:
+                traceback.print_exc()
+                self.state["buildError"] = "无法保存面板设置，请检查资料目录权限。"
 
     def publish(self):
         print(json.dumps(self.state), flush=True)
@@ -303,7 +322,7 @@ class Manager:
                     self.stop()
                     if self.retries < 2:
                         self.retries += 1
-                        self.start()
+                        self.start(self.pending_open)
                     else:
                         self.state.update(phase="error", error="健康检查失败，请查看运行日志。")
                 return
@@ -317,8 +336,12 @@ class Manager:
                 self.restore_lan = False
                 self.share("lan")
             if self.pending_open:
+                target = self.pending_open
                 self.pending_open = False
-                open_path(URL)
+                if isinstance(target, str):
+                    self.open_play(target)
+                else:
+                    open_path(URL)
         self.state["uptime"] = int(elapsed)
         try:
             proc = psutil.Process(self.proc.pid)
@@ -371,6 +394,13 @@ class Manager:
                 )
 
         threading.Thread(target=work).start()
+
+    def open_play(self, target):
+        now = time.monotonic()
+        if self.last_play and self.last_play[0] == target and now - self.last_play[1] < 3:
+            return
+        open_path(URL + target)
+        self.last_play = target, now
 
     def action(self, action):
         s = self.state
@@ -429,7 +459,19 @@ class Manager:
                 s[k] = v
             return
         s.update(error="", notice="")
-        if action in ("start", "restart", "stop", "open"):
+        if action.startswith("play:"):
+            from host_launch import play_path
+
+            target = play_path(action)
+            if not self.proc:
+                self.last_play = None
+                self.retries = 0
+                self.start(target)
+            elif s["phase"] == "running":
+                self.open_play(target)
+            else:
+                self.pending_open = target
+        elif action in ("start", "restart", "stop", "open"):
             self.retries = 0
             if action == "open" and self.proc:
                 if s["phase"] == "running":
@@ -453,7 +495,13 @@ class Manager:
             s[action] = not s[action]
             self.save()
         elif action == "auto":
-            s["auto"] = startup(not s["auto"])
+            previous = s["auto"]
+            s["auto"] = startup(not previous)
+            try:
+                self.save()
+            except OSError:
+                s["auto"] = startup(previous)
+                raise
         elif action in ("folder", "logs", "backups"):
             path = {"folder": HOME, "logs": LOG, "backups": HOME / "backups"}[action]
             if action == "logs":
@@ -490,7 +538,6 @@ class Manager:
         threading.Thread(target=read_commands, daemon=True).start()
         shutdown = threading.Event()
         if WORKSPACE and not TEST:
-            sys.path.insert(0, str(HERE))
             from live import watch
 
             threading.Thread(target=watch, args=(COMMANDS, shutdown), daemon=True).start()

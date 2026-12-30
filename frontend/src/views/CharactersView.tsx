@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LuUsers, LuPlus, LuFileUp, LuSettings, LuArrowDownUp } from 'react-icons/lu'
 import { characters as charactersApi, type BodyOf, type Schema } from '../api'
+import LoadError from '../components/LoadError'
 import Spinner from '../components/Spinner'
 import usePageTitle from '../hooks/usePageTitle'
 import SheetManager from '../components/characters/SheetManager'
@@ -79,15 +80,30 @@ export default function CharactersView() {
     saveCharacterSort(next)
   }
 
+  const request = useRef(0)
+  const [readError, setReadError] = useState('')
   const load = useCallback(async () => {
+    const id = ++request.current
+    setReadError('')
+    setLoading(true)
     try {
       const [list, schemaList] = await Promise.all([
         charactersApi.list(),
-        charactersApi.listSchemas(),
+        charactersApi.listSchemas().catch((e: unknown) => {
+          const status = (e as { status?: number })?.status
+          if (status === 401 || status === 403) throw e
+          return null
+        }),
       ])
+      if (id !== request.current) return
       // Kept in the server's most-recently-edited order; sortCharacters
       // works from it and falls back on it for ties.
       setCharacters(list.characters || [])
+      if (!schemaList) {
+        setSchemas([])
+        setReadError(t('characters.manageSheets') + ' · ' + t('common.loadFailed'))
+        return
+      }
       setSchemas(schemaList.schemas || [])
       // Acted on once: a later reload must not open the dialog again.
       const wanted = newParam.current
@@ -99,15 +115,26 @@ export default function CharactersView() {
       if (wanted) setSearchParams({}, { replace: true })
       setError('')
     } catch (e) {
-      setError((e as Error).message || t('characters.loadFailed'))
+      if (id !== request.current) return
+      if ([401, 403].includes((e as { status: number }).status)) {
+        setCharacters([])
+        setSchemas([])
+        setUpdates([])
+      }
+      setReadError((e as Error).message || t('characters.loadFailed'))
+      return
     } finally {
-      setLoading(false)
+      if (id === request.current) setLoading(false)
     }
     // A hint, fetched after the list so a slow catalogue never holds it up.
     charactersApi
       .sheetUpdates()
-      .then((result) => setUpdates(result.updates || []))
-      .catch(() => setUpdates([]))
+      .then((result) => {
+        if (request.current === id) setUpdates(result.updates || [])
+      })
+      .catch(() => {
+        if (request.current === id) setUpdates([])
+      })
   }, [t, setSearchParams])
 
   useEffect(() => {
@@ -133,6 +160,7 @@ export default function CharactersView() {
   }
 
   const canCreate = schemas.length > 0
+  const missingSchema = !canCreate && !readError && !loading
   usePageTitle(t('characters.title'))
 
   return (
@@ -175,14 +203,14 @@ export default function CharactersView() {
             type="button"
             onClick={() => canCreate && setCreating(true)}
             aria-disabled={!canCreate || undefined}
-            aria-describedby={canCreate ? undefined : 'new-character-unavailable'}
-            title={canCreate ? undefined : t('characters.needSchemaFirst')}
+            aria-describedby={!missingSchema ? undefined : 'new-character-unavailable'}
+            title={!missingSchema ? undefined : t('characters.needSchemaFirst')}
             style={canCreate ? goldBtn : disabledBtn}
           >
             <LuPlus size={14} aria-hidden="true" />
             {t('characters.newCharacter')}
           </button>
-          {canCreate ? null : (
+          {!missingSchema ? null : (
             <span id="new-character-unavailable" className="sr-only">
               {t('characters.needSchemaFirst')}
             </span>
@@ -206,46 +234,49 @@ export default function CharactersView() {
         </div>
       ) : null}
 
-      {loading ? (
+      {readError && <LoadError message={readError} onRetry={() => void load()} />}
+      {loading && characters.length === 0 ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
           <Spinner size={28} />
         </div>
       ) : characters.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 16px', color: 'var(--text-muted)' }}>
-          <LuUsers size={40} aria-hidden="true" style={{ marginBottom: 16, opacity: 0.4 }} />
-          <h2
-            style={{
-              fontSize: 18,
-              fontWeight: 500,
-              margin: '0 0 8px',
-              color: 'var(--text-dim)',
-              fontFamily: 'inherit',
-              letterSpacing: 'normal',
-            }}
-          >
-            {t('characters.emptyTitle')}
-          </h2>
-          <div style={{ fontSize: 14, marginBottom: 20 }}>
-            {canCreate ? t('characters.emptyNoCharacters') : t('characters.emptyBrowseFirst')}
+        readError ? null : (
+          <div style={{ textAlign: 'center', padding: '60px 16px', color: 'var(--text-muted)' }}>
+            <LuUsers size={40} aria-hidden="true" style={{ marginBottom: 16, opacity: 0.4 }} />
+            <h2
+              style={{
+                fontSize: 18,
+                fontWeight: 500,
+                margin: '0 0 8px',
+                color: 'var(--text-dim)',
+                fontFamily: 'inherit',
+                letterSpacing: 'normal',
+              }}
+            >
+              {t('characters.emptyTitle')}
+            </h2>
+            <div style={{ fontSize: 14, marginBottom: 20 }}>
+              {canCreate ? t('characters.emptyNoCharacters') : t('characters.emptyBrowseFirst')}
+            </div>
+            <button
+              type="button"
+              onClick={() => (canCreate ? setCreating(true) : setManaging(true))}
+              style={goldBtn}
+            >
+              {canCreate ? (
+                <>
+                  <LuPlus size={14} aria-hidden="true" />
+                  {t('characters.newCharacter')}
+                </>
+              ) : (
+                <>
+                  <LuSettings size={14} aria-hidden="true" />
+                  {t('characters.manageSheets')}
+                </>
+              )}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => (canCreate ? setCreating(true) : setManaging(true))}
-            style={goldBtn}
-          >
-            {canCreate ? (
-              <>
-                <LuPlus size={14} aria-hidden="true" />
-                {t('characters.newCharacter')}
-              </>
-            ) : (
-              <>
-                <LuSettings size={14} aria-hidden="true" />
-                {t('characters.manageSheets')}
-              </>
-            )}
-          </button>
-        </div>
+        )
       ) : (
         <>
           <SheetUpdatesNotice updates={updates} onUpdated={load} onError={setError} />

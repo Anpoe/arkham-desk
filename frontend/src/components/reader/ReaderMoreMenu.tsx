@@ -27,9 +27,10 @@ import type { IconType } from 'react-icons'
 import type { LibraryChange } from '../../hooks/useFileActions'
 import { useUISettings } from '../../context/UISettingsContext'
 import useFileActions from '../../hooks/useFileActions'
+import useExitPresence from '../../hooks/useExitPresence'
 import useAnchoredMenu from '../../hooks/useAnchoredMenu'
 import useMenuKeyboard from '../../hooks/useMenuKeyboard'
-import AddToCampaignModal from '../AddToCampaignModal'
+import { SourcePicker } from '../campaigns/HostSourcePicker'
 import ShareLinkDialog from '../share/ShareLinkDialog'
 import useCanShare from '../share/useCanShare'
 import ReaderVariantItems from './ReaderVariantItems'
@@ -45,6 +46,7 @@ export interface ReaderMoreMenuProps {
   /** Left out until the book has loaded. */
   book?: Schema<'BookDetail'> | null
   bookId: string
+  page?: number
   mode: ReaderMode
   /** The modes on offer here; when omitted, all three - or none on a phone. */
   modes?: readonly ReaderMode[]
@@ -58,6 +60,7 @@ export interface ReaderMoreMenuProps {
   onToggleFavorite: () => void
   onShowDetails: () => void
   /** Left out for formats that cannot be exported. */
+  excerpt?: boolean
   onExport?: () => void
   onToggleShortcuts: () => void
   onFileChanged: (change: LibraryChange) => void
@@ -93,6 +96,7 @@ export const MODE_ITEMS: { key: ReaderMode; Icon: IconType }[] = [
 export default function ReaderMoreMenu({
   book,
   bookId,
+  page,
   mode,
   modes,
   onModeChange,
@@ -104,6 +108,7 @@ export default function ReaderMoreMenu({
   isFavorite,
   onToggleFavorite,
   onShowDetails,
+  excerpt,
   onExport,
   onToggleShortcuts,
   onFileChanged,
@@ -117,6 +122,7 @@ export default function ReaderMoreMenu({
       ? []
       : MODE_ITEMS
   const [open, setOpen] = useState(false)
+  const mounted = useExitPresence(open)
   const [addToCampaign, setAddToCampaign] = useState(false)
   const [sharing, setSharing] = useState(false)
   const canShare = useCanShare()
@@ -130,7 +136,7 @@ export default function ReaderMoreMenu({
     triggerRef,
     panelRef: menuRef,
     style: menuStyle,
-  } = useAnchoredMenu(open, { width: MENU_WIDTH })
+  } = useAnchoredMenu(mounted, { width: MENU_WIDTH })
   // Portaled to <body>, so without this the items are out of Tab's reach.
   useMenuKeyboard(open, menuRef, triggerRef, () => setOpen(false))
 
@@ -173,6 +179,7 @@ export default function ReaderMoreMenu({
 
   const run: RunAction = (fn) => (e) => {
     e.stopPropagation()
+    triggerRef.current?.focus({ preventScroll: true })
     setOpen(false)
     fn()
   }
@@ -203,11 +210,13 @@ export default function ReaderMoreMenu({
         <LuEllipsisVertical size={15} aria-hidden="true" />
       </button>
 
-      {open &&
+      {mounted &&
         createPortal(
           <div
             ref={menuRef}
             role="menu"
+            className="grimoire-popover"
+            inert={!open}
             onClick={(e) => e.stopPropagation()}
             style={{
               ...menuStyle,
@@ -224,7 +233,14 @@ export default function ReaderMoreMenu({
             }}
           >
             {!hide_campaigns && (
-              <button role="menuitem" onClick={run(() => setAddToCampaign(true))} style={itemStyle}>
+              <button
+                role="menuitem"
+                onClick={run(() => {
+                  triggerRef.current?.focus()
+                  setAddToCampaign(true)
+                })}
+                style={itemStyle}
+              >
                 <LuScroll size={15} aria-hidden="true" />
                 {t('resources.addToCampaign')}
               </button>
@@ -240,7 +256,7 @@ export default function ReaderMoreMenu({
               />
             )}
 
-            {canShare && (
+            {canShare && !excerpt && (
               <button role="menuitem" onClick={run(() => setSharing(true))} style={itemStyle}>
                 <LuShare2 size={15} aria-hidden="true" />
                 {t('share.button')}
@@ -336,16 +352,18 @@ export default function ReaderMoreMenu({
               </>
             )}
 
-            <a
-              role="menuitem"
-              href={mediaUrl(`/books/${bookId}/file`)}
-              download
-              onClick={() => setOpen(false)}
-              style={{ ...itemStyle, textDecoration: 'none' }}
-            >
-              <LuDownload size={15} aria-hidden="true" />
-              {t('reader.downloadFile')}
-            </a>
+            {!excerpt && (
+              <a
+                role="menuitem"
+                href={mediaUrl(`/books/${bookId}/file`)}
+                download
+                onClick={() => setOpen(false)}
+                style={{ ...itemStyle, textDecoration: 'none' }}
+              >
+                <LuDownload size={15} aria-hidden="true" />
+                {t('reader.downloadFile')}
+              </a>
+            )}
 
             {onExport && (
               <button role="menuitem" onClick={run(onExport)} style={itemStyle}>
@@ -411,10 +429,11 @@ export default function ReaderMoreMenu({
 
       {/* Rendered outside the menu so it survives the menu closing on click. */}
       {addToCampaign && (
-        <AddToCampaignModal
-          items={[{ resource_type: 'book', resource_id: bookId }]}
+        <SourcePicker
+          resourceTitle={book?.title}
+          id={bookId}
+          page={page}
           onClose={() => setAddToCampaign(false)}
-          onAdded={() => setAddToCampaign(false)}
         />
       )}
     </>

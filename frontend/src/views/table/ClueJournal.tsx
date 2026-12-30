@@ -22,6 +22,7 @@ export default function ClueJournal({
   pin,
   board,
   search,
+  onProp,
   busy,
 }: {
   entries: Entry[]
@@ -30,6 +31,7 @@ export default function ClueJournal({
   pin: (pins: string[]) => void
   board: () => void
   search: (name: string) => void
+  onProp?: (id:string)=>void
   busy: boolean
 }) {
   const [expanded, set] = useState('')
@@ -105,7 +107,7 @@ export default function ClueJournal({
                         </div>
                         <div className="journal-fold" aria-hidden={!show} inert={!show}>
                           <div>
-                            {show && <ClueResult entry={e} state={state} />}
+                            {show && <ClueResult entry={e} state={state} onProp={onProp} />}
                             <button onClick={() => search(e.name)}>
                               <LuSearch />
                               定位原文

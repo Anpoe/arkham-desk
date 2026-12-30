@@ -77,11 +77,14 @@ describe('AddToCampaignButton', () => {
     expect(await screen.findByText('resources.noCampaigns')).toBeInTheDocument()
   })
 
-  it('falls back to an empty list when the fetch fails', async () => {
-    campaignsMock.list.mockRejectedValue(new Error('offline'))
+  it('offers a retry instead of an empty list when the fetch fails', async () => {
+    campaignsMock.list.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(owned)
     renderButton()
     await userEvent.click(screen.getByTitle('resources.addToCampaign'))
-    expect(await screen.findByText('resources.noCampaigns')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('common.loadFailed')
+    expect(screen.queryByText('resources.noCampaigns')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByText('common.tryAgain'))
+    expect(await screen.findByText('Curse of Strahd')).toBeInTheDocument()
   })
 
   it('marks campaigns that already contain the resource as added', async () => {
@@ -144,7 +147,6 @@ describe('AddToCampaignButton', () => {
   })
 
   it('alerts on any other add failure', async () => {
-    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {})
     campaignsMock.list.mockResolvedValue([owned[0]])
     const err: Error & { status?: number } = new Error('server exploded')
     err.status = 500
@@ -153,9 +155,8 @@ describe('AddToCampaignButton', () => {
     await userEvent.click(screen.getByTitle('resources.addToCampaign'))
     await userEvent.click(await screen.findByText('Curse of Strahd'))
 
-    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('server exploded'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('server exploded')
     expect(screen.queryByText('resources.added')).not.toBeInTheDocument()
-    alertSpy.mockRestore()
   })
 
   it('closes the menu when the backdrop is clicked', async () => {

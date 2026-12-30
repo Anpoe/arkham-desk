@@ -381,7 +381,7 @@
   color: var(--danger);
 }
 
-/* Arriving by link: the section is outlined in gold, which then fades. */
+/* Arriving by link: the section brightens, which then fades. */
 .settings-flash {
   animation: settingsFlash 2.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -394,11 +394,11 @@
 @keyframes settingsFlash {
   0%,
   35% {
-    outline: 2px solid var(--gold);
-    background-color: color-mix(in srgb, var(--gold) 8%, transparent);
+    outline: var(--focus-outline);
+    background-color: color-mix(in srgb, var(--text) 5%, transparent);
   }
   100% {
-    outline: 2px solid transparent;
+    outline: 1px solid transparent;
     background-color: transparent;
   }
 }
@@ -406,7 +406,7 @@
 @media (prefers-reduced-motion: reduce) {
   .settings-flash {
     animation: none;
-    outline: 2px solid var(--gold);
+    outline: var(--focus-outline);
   }
 }
 
@@ -518,6 +518,6 @@
 /* The rich text editor's text area turns its own outline off (it would sit
    flush against the toolbar), so the ring goes round the whole editor. */
 .rich-text-editor:focus-within {
-  outline: 2px solid var(--gold);
+  outline: var(--focus-outline);
   outline-offset: 2px;
 }

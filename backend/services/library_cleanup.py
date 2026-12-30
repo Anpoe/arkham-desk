@@ -129,6 +129,18 @@ def _remove_missing(db: Session, spec: CollectionSpec) -> int:
     batch: list[Any] = []
 
     def flush() -> None:
+        from .library_fs.protection import protect
+        from .library_fs.constants import LibraryFSError
+
+        safe = []
+        for item in batch:
+            try:
+                protect(db, spec.model, [item.id])
+            except LibraryFSError:
+                logger.warning("Keeping a referenced or unverifiable missing item")
+                continue
+            safe.append(item)
+        batch[:] = safe
         purge_many_references(db, spec.model, [row.id for row in batch])
         for row in batch:
             db.delete(row)

@@ -8,6 +8,11 @@ export function errorMessage(err: unknown, fallback = ''): string {
   return err instanceof Error && err.message ? err.message : fallback
 }
 
+/** Localize only the conventional display unit. Keep raw roster keys for sums. */
+export function costLabel(cost: string | null | undefined, points: string) {
+  return !cost || cost === 'pts' ? points : cost
+}
+
 /** A unit's points in `costName`, its upgrades and models included. */
 export function unitTotal(unit: RosterUnit, costName: string): number {
   const own = (unit.costs ?? [])

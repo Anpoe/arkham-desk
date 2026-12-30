@@ -13,7 +13,7 @@ import {
   primaryBtn,
   sectionTitle,
 } from '../armies/armyStyles'
-import { errorMessage } from '../armies/armyText'
+import { costLabel, errorMessage } from '../armies/armyText'
 
 type League = Schema<'LeagueDetail'>
 
@@ -113,7 +113,7 @@ export default function LeagueMembers({ league, userId, onChange }: LeagueMember
                       {t('leagues.armyOption', {
                         name: a.name,
                         points: a.points ?? 0,
-                        cost: a.cost_name || 'pts',
+                        cost: costLabel(a.cost_name, t('armies.pointUnit')),
                       })}
                     </option>
                   ))}
@@ -123,7 +123,7 @@ export default function LeagueMembers({ league, userId, onChange }: LeagueMember
                   {t('leagues.armyOption', {
                     name: m.army.name,
                     points: m.army.points ?? 0,
-                    cost: m.army.cost_name || 'pts',
+                    cost: costLabel(m.army.cost_name, t('armies.pointUnit')),
                   })}
                 </Link>
               ) : (

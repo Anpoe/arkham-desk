@@ -7,7 +7,27 @@
  * settled in one step: the reviewer sees every copy at once, picks the keeper,
  * and unticks any member that turned out not to belong.
  */
+import type { TFunction } from 'i18next'
 import type { Schema } from '../api'
+
+// Translate the scanner's fixed descriptions only. Never derive merge eligibility
+// from a label, or replace a more specific description from a newer server.
+export function duplicateReason(text: string | undefined, t: TFunction) {
+  switch (text) {
+    case 'identical files':
+      return t('maintenance.dupes.match.exact')
+    case 'gridded / gridless pair':
+      return t('maintenance.dupes.scanReason.grid')
+    case 'similar title and contents':
+      return t('maintenance.dupes.scanReason.both')
+    case 'similar contents':
+      return t('maintenance.dupes.scanReason.contents')
+    case 'similar title':
+      return t('maintenance.dupes.scanReason.title')
+    default:
+      return text
+  }
+}
 
 export type DuplicateGroup = Schema<'DuplicateGroupOut'>
 export type GroupMember = Schema<'GroupMember'>

@@ -28,6 +28,7 @@ export interface VttSidebarProps {
   dims: { width: number; height: number }
   cellPx: number
   tool: Tool
+  compact?: boolean
   preview: PreviewState
   onPreviewChange: (next: Partial<PreviewState>) => void
   selection: Selection | null
@@ -66,6 +67,7 @@ type SectionKey = 'selection' | 'help' | 'layers' | 'grid' | 'preview' | 'enviro
  * the sidebar cares which of its sections are folded away.
  */
 export default function VttSidebar({
+  compact = false,
   doc,
   counts,
   dims,
@@ -85,8 +87,8 @@ export default function VttSidebar({
   // authoring needs: the selection and the gestures for the current tool.
   // Counts and grid are reference, consulted rarely and re-openable in a click.
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({
-    selection: true,
-    help: true,
+    selection: !compact,
+    help: !compact,
     layers: false,
     grid: false,
     preview: false,
@@ -101,6 +103,9 @@ export default function VttSidebar({
     if (selection) setOpen((o) => (o.selection ? o : { ...o, selection: true }))
   }, [selection])
 
+  useEffect(() => {
+    if (compact && preview?.enabled) setOpen((o) => ({ ...o, preview: true }))
+  }, [compact, preview?.enabled])
   const layers: { key: FeatureKey; label: string; count: number }[] = [
     { key: 'line_of_sight', label: t('maps.vtt.layers.walls'), count: counts.line_of_sight },
     {

@@ -26,6 +26,7 @@ export const icons = {
   armory: LuSwords,
   maps: LuMap,
   gallery: LuImages,
+  tables: LuDices,
   tokens: LuUser,
   audio: LuMusic,
   models: LuBox,
@@ -73,6 +74,7 @@ export function sidebarOrder(saved: string[] = []) {
   saved = [...saved]
   for (const [parent, ...children] of [
     ['maps', 'gallery'],
+    ['gallery', 'tables'],
     ['campaigns', 'characters'],
   ]) {
     if (saved.includes(parent))

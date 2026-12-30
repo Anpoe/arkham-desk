@@ -18,6 +18,7 @@ import os
 from fastapi import Depends, File, HTTPException, Request, UploadFile
 from sqlalchemy.orm import Session
 
+from ...services.image_links import bind_image
 from ...auth import CurrentUser, get_current_user, require_gm_or_admin
 from ...config import LIBRARY_PATH, SYSTEM_COVER_DIR, get_db, logger
 from ...file_cache import cached_file_response
@@ -93,7 +94,7 @@ def serve_system_cover(
     ext = os.path.splitext(path)[1].lower()
     media = _MEDIA_TYPES.get(ext, "application/octet-stream")
     return cached_file_response(
-        request, path, media_type=media, headers=inert_svg_headers(media, path)
+        request, path, media_type=media, headers={**inert_svg_headers(media, path), "Cache-Control": "private, no-cache"}
     )
 
 
@@ -138,6 +139,7 @@ def upload_system_cover(
     _validate_image(data)
 
     filename = _store_system_cover(system, data, _IMAGE_TYPES[file.content_type])
+    bind_image(db, "system", system.id)
     db.commit()
     return {"cover_image": filename}
 
@@ -177,6 +179,7 @@ def set_system_cover_from_source(
     data = load_source_image(db, current_user, body.source_type, body.source_id)
     validate_image(data, source_formats(body.source_type))
     filename = _store_system_cover(system, data, source_ext(data))
+    bind_image(db, "system", system.id, body, data)
     db.commit()
     return {"cover_image": filename}
 
@@ -190,5 +193,6 @@ def delete_system_cover(
     system = get_visible_system(db, system_id, current_user)
     _remove_existing(system.id)
     system.cover_image = ""
+    bind_image(db, "system", system.id)
     db.commit()
     return {"status": "ok"}

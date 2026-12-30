@@ -59,6 +59,9 @@ def serve(home: Path, port: int, public_port=None):
                 else:
                     await PlainTextResponse("Forbidden", status_code=403)(scope, receive, send)
                 return
+            # Shared listeners call app directly and never acquire this capability.
+            scope["arkham.host_mcp"] = b"origin" not in headers
+            scope["arkham.local"] = headers.get(b"origin") == origin.encode()
         await app(scope, receive, send)
 
     class DesktopServer(uvicorn.Server):

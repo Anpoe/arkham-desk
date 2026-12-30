@@ -20,6 +20,31 @@ function Harness({ readOnly = false }: { readOnly?: boolean }) {
 }
 
 describe('character adventure journal', () => {
+  it('starts on Cancel and removes the reviewed adventure only once', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const value = { adventures: [{ id: 'a', number: 1, title: '', entries: [] }] }
+    render(
+      <MemoryRouter>
+        <CharacterAdventureLog value={value} readOnly={false} onChange={onChange} />
+      </MemoryRouter>
+    )
+    await user.click(screen.getByText('Adventure 1'))
+    const trigger = screen.getByRole('button', { name: 'More actions for Adventure 1' })
+    const remove = async () => {
+      await user.click(trigger)
+      await user.click(screen.getByRole('button', { name: 'Delete Adventure 1' }))
+    }
+    await remove()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(trigger).toHaveFocus()
+    expect(onChange).not.toHaveBeenCalled()
+    await remove()
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange.mock.calls[0][0].adventures).toEqual([])
+  })
   it('links just one adventure to a campaign chosen from the menu', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()

@@ -30,7 +30,6 @@ export default function EmbedImage({
           width: 'fit-content',
           overflow: 'hidden',
           maxWidth: '100%',
-          margin: '8px 0',
           padding: 0,
           border: 'none',
           background: 'none',

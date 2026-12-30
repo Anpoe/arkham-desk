@@ -9,6 +9,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react
 import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LuSettings, LuLogOut, LuEllipsis, LuX, LuChartColumn } from 'react-icons/lu'
+import useExitPresence from '../hooks/useExitPresence'
 import MoreItem, { moreItemStyle } from './MoreItem'
 import StatsModal from './StatsModal'
 import NavGroupHeader from './NavGroupHeader'
@@ -32,6 +33,7 @@ export default function MobileSidebar({
 }: MobileSidebarProps) {
   const { t } = useTranslation()
   const [moreOpen, setMoreOpen] = useState(false)
+  const showDrawer = useExitPresence(moreOpen)
   const [statsOpen, setStatsOpen] = useState(false)
   const moreButtonRef = useRef<HTMLButtonElement>(null)
   const location = useLocation()
@@ -150,10 +152,11 @@ export default function MobileSidebar({
       </nav>
       {/* More drawer. After the bar in the DOM (it is fixed, so this does not
           move it): swiping on from the More button reaches its items next. */}
-      {moreOpen && (
+      {showDrawer && (
         <>
           <div
             className="mobile-more-scrim"
+            inert={!moreOpen}
             onClick={() => setMoreOpen(false)}
             aria-hidden="true"
             style={{ position: 'fixed', inset: 0, zIndex: 110 }}
@@ -161,6 +164,7 @@ export default function MobileSidebar({
           <nav
             id="mobile-more-menu"
             className="mobile-more-drawer"
+            inert={!moreOpen}
             aria-label={t('a11y.moreNavigation')}
             style={{
               position: 'fixed',
@@ -271,6 +275,10 @@ const mobileNavStyle = (active: boolean): CSSProperties => ({
   textDecoration: 'none',
   color: active ? 'var(--gold)' : 'var(--text-muted)',
   fontSize: 13,
-  padding: '4px 12px',
+  padding: '4px 3px',
+  minWidth: 44,
+  textAlign: 'center',
+  overflowWrap: 'anywhere',
+  textWrap: 'balance',
   cursor: 'pointer',
 })

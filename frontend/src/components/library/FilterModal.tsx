@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from 'react'
+import useDialogFocus from '../../hooks/useDialogFocus'
+import { useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuX, LuSearch } from 'react-icons/lu'
 import MultiSelectDropdown from '../metadata/MultiSelectDropdown'
@@ -105,6 +106,8 @@ export default function FilterModal({
   onClose,
 }: FilterModalProps) {
   const { t } = useTranslation()
+  const panelRef = useRef<HTMLDivElement>(null)
+  useDialogFocus(panelRef, { onClose })
   const [saveName, setSaveName] = useState('')
   const [saveAsDefault, setSaveAsDefault] = useState(false)
 
@@ -177,7 +180,7 @@ export default function FilterModal({
       style={overlay}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div style={panel}>
+      <div ref={panelRef} style={panel}>
         <div style={header}>
           <span style={{ fontSize: 15, fontWeight: 600 }}>{t('sortFilter.filters')}</span>
           <button onClick={onClose} style={closeBtn} aria-label={t('common.close')}>

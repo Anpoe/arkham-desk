@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuTag, LuLibrary, LuPencil, LuGrid2X2Plus, LuCombine } from 'react-icons/lu'
+import { LuTag, LuScroll, LuPencil, LuGrid2X2Plus, LuCombine } from 'react-icons/lu'
 
 /**
  * Sticky bottom action bar shown while a library view is in bulk-select mode.
@@ -143,8 +143,8 @@ export default function BulkActionBar({
               disabled={disabled}
               style={{ ...toolBtn, opacity: disabled ? 0.5 : 1 }}
             >
-              <LuLibrary size={13} />
-              {t('bulk.addToCampaign')}
+              <LuScroll size={13} />
+              {t('resources.addToCampaign')}
             </button>
           )}
           {onAddToSoundboard && (

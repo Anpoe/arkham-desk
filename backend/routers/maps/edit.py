@@ -15,6 +15,8 @@ from sqlalchemy.orm import Session
 
 from ...auth import CurrentUser, require_admin
 from ...config import THUMB_DIR, env, get_db
+from ...services.content_cache import invalidate_map_renders
+from ...services.image_links import refresh_covers
 from ...indexer import generate_thumbnail, slugify
 from ...services import library_fs as fs
 from ...services.library_fs.paths import assert_not_linked, assert_writable
@@ -133,13 +135,16 @@ def save_image(identifier: str, edit: RasterEdit, user: CurrentUser = Depends(re
                     row.file_size = path.stat().st_size
                     row.file_mtime = path.stat().st_mtime
                     row.content_hash = digest
-                    db.commit()
+                    before = hashlib.sha256(backup.read_bytes()).hexdigest()
+                    with refresh_covers(db, identifier, before, path.read_bytes()) as changed:
+                        db.commit()
                 except Exception:
                     db.rollback()
                     shutil.copy2(backup, target)
                     target.replace(path)
                     generate_thumbnail(str(path), str(thumb), size=(400, 400))
                     raise
-                return {"id": identifier, "digest": digest}
+                invalidate_map_renders(str(path))
+                return {"id": identifier, "digest": digest, "covers": changed}
     except (ValueError, OSError, Image.DecompressionBombError):
         raise HTTPException(422, "图片处理失败，请检查文件格式、大小和写入权限。") from None

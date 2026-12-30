@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigationType } from 'react-router-dom'
 import { APP_TITLE } from '../hooks/usePageTitle'
 
 /**
@@ -19,7 +19,24 @@ import { APP_TITLE } from '../hooks/usePageTitle'
  *   itself yet.
  */
 export default function RouteAnnouncer({ mainRef }: { mainRef: RefObject<HTMLElement | null> }) {
-  const { pathname } = useLocation()
+  const { pathname, key } = useLocation()
+  const navigation = useNavigationType()
+  const origins = useRef(new Map<string, string>())
+  useEffect(() => {
+    const main = mainRef.current
+    if (!main) return
+    const remember = (event: MouseEvent) => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const link = event.target instanceof Element && event.target.closest('a[href]')
+      if (!(link instanceof HTMLAnchorElement) || link.target || link.origin !== location.origin)
+        return
+      const entries = origins.current
+      entries.set(key, link.href)
+      if (entries.size > 50) entries.delete(entries.keys().next().value!)
+    }
+    main.addEventListener('click', remember, true)
+    return () => main.removeEventListener('click', remember, true)
+  }, [key, mainRef])
   const [message, setMessage] = useState('')
   const first = useRef(true)
   // Set by a navigation, consumed by the next title change it causes.
@@ -49,6 +66,39 @@ export default function RouteAnnouncer({ mainRef }: { mainRef: RefObject<HTMLEle
     if (document.title !== APP_TITLE && document.title !== shown.current) announce(document.title)
     else pending.current = true
   }, [pathname, mainRef])
+
+  useEffect(() => {
+    const href = navigation === 'POP' && origins.current.get(key)
+    const main = mainRef.current
+    if (!href || !main) return
+    origins.current.delete(key)
+    // Allow a delayed list to populate, without moving the restored scroll
+    // position or taking focus back after another interaction.
+    const observer = new MutationObserver(restore)
+    function restore() {
+      const active = document.activeElement
+      if (active !== main && active !== document.body) return observer.disconnect()
+      const link = Array.from(main!.querySelectorAll<HTMLAnchorElement>('a[href]')).find(
+        (a) => a.href === href && a.getClientRects().length
+      )
+      if (link) {
+        observer.disconnect()
+        link.focus({ preventScroll: true })
+      }
+    }
+    observer.observe(main, { childList: true, subtree: true })
+    restore()
+    const stop = () => observer.disconnect()
+    const timer = window.setTimeout(stop, 2000)
+    window.addEventListener('pointerdown', stop, true)
+    window.addEventListener('keydown', stop, true)
+    return () => {
+      stop()
+      clearTimeout(timer)
+      window.removeEventListener('pointerdown', stop, true)
+      window.removeEventListener('keydown', stop, true)
+    }
+  }, [navigation, key, mainRef])
 
   useEffect(() => {
     const titleEl = document.querySelector('title')

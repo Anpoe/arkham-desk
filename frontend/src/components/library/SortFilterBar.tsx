@@ -1,4 +1,5 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import useExitPresence from '../../hooks/useExitPresence'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   LuArrowUp,
@@ -107,6 +108,20 @@ export default function SortFilterBar({
 }: SortFilterBarProps) {
   const { t } = useTranslation()
   const [showSaved, setShowSaved] = useState(false)
+  const showPresets = useExitPresence(showSaved)
+  const savedTrigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!showSaved) return
+    const outside = (event: Event) => {
+      if (!savedTrigger.current?.parentElement?.contains(event.target as Node)) setShowSaved(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+    }
+  }, [showSaved])
   const [showFilters, setShowFilters] = useState(false)
   // On narrow screens the row collapses to icon-only buttons so everything
   // still fits on a single line instead of wrapping into a tall block.
@@ -296,9 +311,19 @@ export default function SortFilterBar({
         </div>
 
         {/* Saved filters menu. */}
-        <div style={{ position: 'relative', flexShrink: 0 }}>
+        <div
+          onKeyDown={(event) => {
+            if (showSaved && event.key === 'Escape') {
+              event.stopPropagation()
+              setShowSaved(false)
+              savedTrigger.current?.focus()
+            }
+          }}
+          style={{ position: 'relative', flexShrink: 0 }}
+        >
           <button
             type="button"
+            ref={savedTrigger}
             onClick={() => setShowSaved((v) => !v)}
             aria-label={t('sortFilter.savedFilters')}
             aria-expanded={showSaved}
@@ -313,9 +338,10 @@ export default function SortFilterBar({
             <LuBookmark size={13} aria-hidden="true" />
             {!isMobile && t('sortFilter.savedFilters')}
           </button>
-          {showSaved && (
+          {showPresets && (
             <div
               className="grimoire-popover"
+              inert={!showSaved}
               style={{
                 position: 'absolute',
                 right: 0,
@@ -343,6 +369,7 @@ export default function SortFilterBar({
                       onClick={() => {
                         onChange(f.state as SortFilterState)
                         setShowSaved(false)
+                        savedTrigger.current?.focus()
                       }}
                       style={{
                         flex: 1,

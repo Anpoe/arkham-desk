@@ -30,17 +30,18 @@ export default function GalleryToolbar({
   return (
     <div className="resource-controls">
       {leading && <div className="media-leading">{leading}</div>}
-      <input
-        type="range"
-        min={90}
-        max={320}
-        step={10}
-        aria-label={label}
-        title={label}
-        value={size}
-        disabled={view === 'list'}
-        onChange={(e) => resize(Number(e.target.value))}
-      />
+      {view !== 'list' && (
+        <input
+          type="range"
+          min={90}
+          max={320}
+          step={10}
+          aria-label={label}
+          title={label}
+          value={size}
+          onChange={(e) => resize(Number(e.target.value))}
+        />
+      )}
       <div className="resource-modes">
         {(
           [

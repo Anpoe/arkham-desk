@@ -61,6 +61,14 @@ export default function ReaderView() {
   const [searchParams, setSearchParams] = useSearchParams()
   // Capture the referring path on mount so the back button always exits the reader in one click,
   // regardless of how many jump-navigation history entries were pushed (ToC, bookmarks, search).
+  const sourceReturn = useRef(location.state?.sourceReturn === true)
+  // Paging, spreads and gestures use the excerpt index. Translate only at book boundaries.
+  const [selectedPages] = useState<number[] | undefined>(() => location.state?.selectedPages)
+  const originalPage = useCallback(
+    (index: number) => (selectedPages ? (selectedPages[index - 1] ?? selectedPages[0]) : index),
+    [selectedPages]
+  )
+  const excerptIndex = (page: number) => (selectedPages ? selectedPages.indexOf(page) + 1 : page)
   const backPathRef = useRef(location.state?.from ?? null)
 
   // Exiting the reader is a *return* to the referring view, not a fresh visit, so
@@ -81,7 +89,10 @@ export default function ReaderView() {
 
   const _prefs = getBookPrefs(bookId)
   const _userPrefs = getUserPrefs()
-  const initialPage: number = parseInt(searchParams.get('page') ?? '') || _prefs.page || 1
+  const initialPage: number = Math.max(
+    1,
+    parseInt(searchParams.get('page') ?? '') || (selectedPages ? 1 : _prefs.page) || 1
+  )
   const isMobilePhone = useIsMobile(640)
   const _globalMode = isReaderMode(_userPrefs.readerMode) ? _userPrefs.readerMode : null
   const viewParam = searchParams.get('view')
@@ -90,7 +101,9 @@ export default function ReaderView() {
     : (_globalMode ?? (isReaderMode(_prefs.mode) ? _prefs.mode : 'page'))
   // A phone is too narrow for a two-page spread.
   const initialMode: ReaderMode =
-    isMobilePhone && preferredMode === 'spread' ? 'page' : preferredMode
+    (isMobilePhone && preferredMode === 'spread') || (selectedPages && preferredMode === 'pdf')
+      ? 'page'
+      : preferredMode
   // Where the browser can't show a PDF itself (phones, tablets), PDF mode is
   // the in-app pdf.js viewer instead of a frame (issue #890).
   const [embedsPdf] = useState(browserEmbedsPdf)
@@ -163,7 +176,15 @@ export default function ReaderView() {
     ;(api.get(`/books/${bookId}`) as Promise<Book>)
       .then((b) => {
         if (cancelled) return
-        const pageCount = b.page_count ?? 0
+        if (
+          selectedPages &&
+          (!selectedPages.length ||
+            selectedPages.some((p) => !Number.isInteger(p) || p < 1 || p > (b.page_count ?? 0)))
+        ) {
+          setLoadError('模组选页超出原书范围，请返回核对来源。')
+          return
+        }
+        const pageCount = selectedPages?.length ?? b.page_count ?? 0
         setBook(b)
         setTotalPages(pageCount)
         // The saved page can be past the end when the file was replaced by a
@@ -172,7 +193,7 @@ export default function ReaderView() {
           setCurrentPage((p) => Math.min(p, pageCount))
           setPageInput((v) => (parseInt(v) > pageCount ? String(pageCount) : v))
         }
-        saveRecentBook(b)
+        if (!selectedPages) saveRecentBook(b)
       })
       .catch((e: unknown) => {
         if (cancelled) return
@@ -185,7 +206,7 @@ export default function ReaderView() {
     return () => {
       cancelled = true
     }
-  }, [bookId, t])
+  }, [bookId, t, selectedPages])
 
   const goToPage = useCallback(
     (p: number, currentMode?: ReaderMode, axis: Axis = 'x') => {
@@ -254,8 +275,8 @@ export default function ReaderView() {
 
   useEffect(() => {
     setSelectionPopup(null)
-    saveBookPrefs(bookId, { page: currentPage })
-  }, [currentPage, bookId])
+    if (!selectedPages) saveBookPrefs(bookId, { page: currentPage })
+  }, [currentPage, bookId, selectedPages])
 
   // Export (issue #207). The pages on screen are what "This page" / "This
   // spread" mean and what the cut-out stage draws on. Comic archives page in
@@ -269,7 +290,7 @@ export default function ReaderView() {
     visiblePages: exportPages,
     active: panel === 'export',
   })
-  const canExport = !!book && !isComicBook(book)
+  const canExport = !selectedPages && !!book && !isComicBook(book)
   const openExport = () => {
     // The PDF viewers have no page to draw on or count from.
     if (mode === 'pdf') {
@@ -300,7 +321,7 @@ export default function ReaderView() {
     pages.forEach((p) => {
       if (pageTextCacheRef.current[p] !== undefined) return
       api
-        .get(`/books/${bookId}/page/${p}/text`)
+        .get(`/books/${bookId}/page/${originalPage(p)}/text`)
         .then((data) => {
           pageTextCacheRef.current[p] = (data as Schema<'PageTextResponse'>).text || ''
           pruneCache(pageTextCacheRef, TEXT_CACHE_MAX)
@@ -311,7 +332,7 @@ export default function ReaderView() {
           pruneCache(pageTextCacheRef, TEXT_CACHE_MAX)
         })
     })
-  }, [currentPage, mode, spreadOffset, book, bookId, totalPages])
+  }, [currentPage, mode, spreadOffset, book, bookId, totalPages, originalPage])
 
   useEffect(() => {
     if (!book || book.mime_type !== 'application/pdf' || mode === 'pdf') return
@@ -326,7 +347,7 @@ export default function ReaderView() {
       if (wordsCacheRef.current[p] !== undefined) return
       wordsCacheRef.current[p] = null
       api
-        .get(`/books/${bookId}/page/${p}/words`)
+        .get(`/books/${bookId}/page/${originalPage(p)}/words`)
         .then((data) => {
           wordsCacheRef.current[p] = data as Schema<'PageWordsResponse'>
           pruneCache(wordsCacheRef, TEXT_CACHE_MAX)
@@ -337,7 +358,7 @@ export default function ReaderView() {
           pruneCache(wordsCacheRef, TEXT_CACHE_MAX)
         })
     })
-  }, [currentPage, mode, spreadOffset, book, bookId, totalPages])
+  }, [currentPage, mode, spreadOffset, book, bookId, totalPages, originalPage])
 
   useEffect(() => {
     const onMouseUp = (e: MouseEvent) => {
@@ -372,7 +393,7 @@ export default function ReaderView() {
     void runBookmarkSave(async () => {
       await api.post('/bookmarks', {
         book_id: bookId,
-        page_number: pendingBookmark.page,
+        page_number: originalPage(pendingBookmark.page),
         label: pendingLabel.trim(),
         notes: pendingNotes.trim(),
         selected_text: pendingBookmark.selectedText || null,
@@ -390,8 +411,8 @@ export default function ReaderView() {
   // busts the browser's (year-long, immutable) cache of the previous renders.
   const contentToken = book?.content_token
   const pageUrl = useCallback(
-    (p: number, width: number) => bookPageUrl(bookId, p, width, contentToken),
-    [bookId, contentToken]
+    (p: number, width: number) => bookPageUrl(bookId, originalPage(p), width, contentToken),
+    [bookId, contentToken, originalPage]
   )
 
   useEffect(() => {
@@ -408,14 +429,14 @@ export default function ReaderView() {
       const key = `${p}:${w}`
       if (!preloadCacheRef.current[key]) {
         const img = new Image()
-        img.src = bookPageUrl(bookId, p, w, contentToken)
+        img.src = bookPageUrl(bookId, originalPage(p), w, contentToken)
         preloadCacheRef.current[key] = img
       }
     }
     // Drop the oldest decoded bitmaps so a long flip-through doesn't pin every
     // page it passed in memory (each is ~12MB decoded, WebP size notwithstanding).
     pruneCache(preloadCacheRef, PRELOAD_CACHE_MAX)
-  }, [currentPage, mode, book, bookId, totalPages, contentToken])
+  }, [currentPage, mode, book, bookId, totalPages, contentToken, originalPage])
 
   useEffect(() => {
     if (!isMountedSyncRef.current) {
@@ -427,7 +448,10 @@ export default function ReaderView() {
     if (mode !== 'page') params.view = mode
     const push = pushNextRef.current
     pushNextRef.current = false
-    setSearchParams(params, { replace: !push })
+    setSearchParams(
+      params,
+      sourceReturn.current ? { replace: true, state: location.state } : { replace: !push }
+    )
   }, [currentPage, mode]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -440,7 +464,8 @@ export default function ReaderView() {
 
   // The in-app viewer reads only PDFs, so where the browser can't show a file
   // itself, anything else in PDF mode falls back to page view.
-  const pdfModeAvailable = embedsPdf || !book || book.mime_type === 'application/pdf'
+  const pdfModeAvailable =
+    !selectedPages && (embedsPdf || !book || book.mime_type === 'application/pdf')
   const pdfInApp = mode === 'pdf' && !embedsPdf && pdfModeAvailable
   // Until the effect below moves such a book on to page view, it renders as one.
   const pdfInFrame = mode === 'pdf' && embedsPdf
@@ -462,6 +487,12 @@ export default function ReaderView() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
+      if (
+        e.defaultPrevented ||
+        e.isComposing ||
+        el?.closest?.('[role="dialog"], [role="menu"], select')
+      )
+        return
       if (el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.isContentEditable) return
       // A modified key belongs to the browser or a screen reader: Cmd/Ctrl+F
       // is find (and used to favorite the book too), Alt+Left is back.
@@ -551,7 +582,7 @@ export default function ReaderView() {
       <ZoomTiles
         rounded={!joined}
         bookId={bookId}
-        page={p}
+        page={originalPage(p)}
         contentToken={contentToken}
         aspect={wd.height / wd.width}
         zoom={zoom}
@@ -701,17 +732,17 @@ export default function ReaderView() {
           if (key === mode || !confirmLeavePdf()) return
           pdfDirtyRef.current = false
           setMode(key)
-          saveBookPrefs(bookId, { mode: key })
+          if (!selectedPages) saveBookPrefs(bookId, { mode: key })
         }}
         spreadOffset={spreadOffset}
         onSpreadOffsetChange={(next) => {
           setSpreadOffset(next)
-          saveBookPrefs(bookId, { spreadOffset: next })
+          if (!selectedPages) saveBookPrefs(bookId, { spreadOffset: next })
         }}
         joinSpread={joinSpread}
         onJoinSpreadChange={(next) => {
           setJoinSpread(next)
-          saveBookPrefs(bookId, { joinSpread: next })
+          if (!selectedPages) saveBookPrefs(bookId, { joinSpread: next })
         }}
         currentPage={currentPage}
         totalPages={totalPages}
@@ -726,6 +757,20 @@ export default function ReaderView() {
         isMobilePhone={isMobilePhone}
         showShortcuts={showShortcuts}
         onToggleShortcuts={() => setShowShortcuts((v) => !v)}
+        originalPage={selectedPages ? originalPage(currentPage) : undefined}
+        onFullBook={
+          selectedPages
+            ? () =>
+                void navigate(
+                  '/library/book/' +
+                    encodeURIComponent(bookId) +
+                    '?page=' +
+                    originalPage(currentPage) +
+                    '&view=page',
+                  { state: { sourceReturn: true } }
+                )
+            : undefined
+        }
         onBack={goBack}
         isFavorite={isFavorite('book', bookId)}
         onToggleFavorite={() => void runFavorite(() => toggleFavorite('book', bookId))}
@@ -878,22 +923,24 @@ export default function ReaderView() {
 
         {panel === 'toc' && (
           <TocSidebar
+            selectedPages={selectedPages}
             bookId={bookId}
-            currentPage={currentPage}
+            currentPage={originalPage(currentPage)}
             onGoToPage={(page: number) => {
               pushNextRef.current = true
-              goToPage(page)
+              goToPage(excerptIndex(page))
             }}
             onClose={() => setPanel(null)}
           />
         )}
         {panel === 'search' && (
           <SearchSidebar
+            selectedPages={selectedPages}
             bookId={bookId}
             onGoToPage={(page: number, q?: string) => {
               setActiveSearchQuery(q || null)
               pushNextRef.current = true
-              goToPage(page)
+              goToPage(excerptIndex(page))
             }}
             onClose={() => {
               setActiveSearchQuery(null)
@@ -903,13 +950,14 @@ export default function ReaderView() {
         )}
         {panel === 'bookmarks' && (
           <BookmarkSidebar
+            selectedPages={selectedPages}
             bookId={bookId}
-            currentPage={currentPage}
+            currentPage={originalPage(currentPage)}
             refreshKey={bookmarkRefreshKey}
             onGoToPage={(page: number, text?: string | null) => {
               setActiveHighlight(text || null)
               pushNextRef.current = true
-              goToPage(page)
+              goToPage(excerptIndex(page))
             }}
             onClose={() => setPanel(null)}
           />

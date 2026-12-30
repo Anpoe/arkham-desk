@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { LuArrowRight, LuCombine } from 'react-icons/lu'
 
 import { formatSize } from '../../utils'
-import { isExactGroup, pickKeeper, type DuplicateGroup } from '../../utils/duplicateGroups'
+import {
+  duplicateReason,
+  isExactGroup,
+  pickKeeper,
+  type DuplicateGroup,
+} from '../../utils/duplicateGroups'
 
 interface Props {
   group: DuplicateGroup
@@ -53,7 +58,7 @@ export default function DuplicateGroupRow({ group, onReview, onMerge }: Props) {
           }}
         >
           <span style={badge}>
-            {exact ? t('maintenance.dupes.match.exact') : group.reason_text}
+            {exact ? t('maintenance.dupes.match.exact') : duplicateReason(group.reason_text, t)}
           </span>
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
             {t(`maintenance.dupes.collection.${group.resource_type}`, {

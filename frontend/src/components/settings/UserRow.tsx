@@ -87,15 +87,25 @@ export default function UserRow({
         </td>
 
         {/* The row's header cell: a screen reader names each cell by its user. */}
-        <th scope="row" style={{ ...cellStyle, textAlign: 'left', fontWeight: 'normal' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        <th
+          scope="row"
+          style={{
+            ...cellStyle,
+            minWidth: 152,
+            maxWidth: 240,
+            textAlign: 'left',
+            fontWeight: 'normal',
+          }}
+        >
+          <div
+            style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: 'wrap' }}
+          >
             <span
               style={{
                 fontSize: 14,
                 fontWeight: 500,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
+                overflowWrap: 'anywhere',
+                whiteSpace: 'normal',
               }}
             >
               {user.username}
@@ -117,9 +127,8 @@ export default function UserRow({
                 fontSize: 12,
                 color: 'var(--text-dim)',
                 marginTop: 2,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
+                overflowWrap: 'anywhere',
+                whiteSpace: 'normal',
               }}
             >
               {user.email}

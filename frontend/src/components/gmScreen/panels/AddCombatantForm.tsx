@@ -1,3 +1,4 @@
+import { sheetStats } from '../combatData'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPlus, LuUsers } from 'react-icons/lu'
@@ -56,7 +57,7 @@ export default function AddCombatantForm({ config, entries, onAdd }: AddCombatan
             inputMode="numeric"
             onChange={(event) => /^-?\d*$/.test(event.target.value) && setScore(event.target.value)}
             aria-label={t('gmScreen.initiative.score')}
-            placeholder={t('gmScreen.initiative.score')}
+            placeholder={t('desk.init')}
             style={{ ...fieldInput, width: 70, padding: '5px 8px' }}
           />
         ) : (
@@ -87,6 +88,7 @@ export default function AddCombatantForm({ config, entries, onAdd }: AddCombatan
           onClick={() =>
             onAdd(
               missing.map((character) => ({
+                ...sheetStats(character.values),
                 name: character.name,
                 side: config.sides[0].key,
                 character_id: character.id,

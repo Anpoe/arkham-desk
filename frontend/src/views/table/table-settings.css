@@ -97,8 +97,8 @@
 }
 .ts-options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: 12px 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 0 32px;
 }
 .ts-inputs {
   display: grid;
@@ -109,13 +109,20 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px 14px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 0;
+  padding: 13px 6px;
   gap: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
+  transition: background-color 140ms ease-out;
+}
+@media (hover: hover) {
+  .ts-options label:hover {
+    background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+  }
 }
 .ts-list p {
   border-bottom: 1px solid var(--border);
@@ -159,7 +166,10 @@
   .ts-nav {
     display: flex;
     overflow: auto;
-  overscroll-behavior: contain;
+    overscroll-behavior: contain;
+    -webkit-mask-image: linear-gradient(to right, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 86%, transparent 100%);
+    padding-inline-end: 20px;
   }
   .ts-nav button.settings-nav-link {
     flex: none;
@@ -185,13 +195,10 @@
   .ts-page .ts-nav {
     display: flex;
     overflow-x: auto;
-  overscroll-behavior: contain;
-    scrollbar-width: none;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     gap: 6px;
     padding-bottom: 2px;
-  }
-  .ts-page .ts-nav::-webkit-scrollbar {
-    display: none;
   }
   .ts-page .ts-nav button.settings-nav-link {
     flex: none;

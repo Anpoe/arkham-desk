@@ -53,7 +53,7 @@
   height: 44px;
 }
 .prep .archive-head input:is(:hover, :focus) {
-  border-bottom-color: var(--gold);
+  border-bottom-color: var(--focus-line);
   border-radius: 0;
 }
 .prep .archive-head select {
@@ -114,7 +114,7 @@
   color: var(--gold) !important;
 }
 .archive-secret:focus-within {
-  outline: 2px solid var(--gold);
+  outline: var(--focus-outline);
   outline-offset: 2px;
 }
 .archive-secret::after {
@@ -165,7 +165,7 @@
   transition: color 0.18s ease;
 }
 .prep .archive-editor :is(.archive-nav, .stat-group) > button:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: var(--focus-outline);
   outline-offset: -3px;
   border-radius: 6px;
 }
@@ -253,7 +253,7 @@
   border-color: var(--line);
 }
 .prep .archive-page textarea:focus {
-  border-color: var(--gold);
+  border-color: var(--focus-line);
 }
 .archive-sections > .folio-custom-section,
 .archive-sections > .stat-group,
@@ -500,7 +500,7 @@
   font-size: 18px;
 }
 .archive-page :is(.score-strip, .vital-strip) label:focus-within {
-  outline: 1px solid var(--gold);
+  outline: var(--focus-outline);
 }
 .archive-page .stat-group {
   border: 0;

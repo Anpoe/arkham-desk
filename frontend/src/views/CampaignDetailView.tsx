@@ -1,3 +1,10 @@
+import HostImpact from '../components/campaigns/HostImpact'
+import {
+  PartyActionContext,
+  type PartyAction,
+  type PartyControls,
+} from '../components/campaigns/crew'
+import HostPlay from '../components/campaigns/HostPlay'
 import { useState, useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import type { TFunction } from 'i18next'
@@ -22,6 +29,7 @@ import { useUISettings } from '../context/UISettingsContext'
 import BetaBadge from '../components/BetaBadge'
 import Spinner from '../components/Spinner'
 import CampaignEditor from '../components/campaigns/CampaignEditor'
+import { StageMenuContext, type StageMenu } from '../components/campaigns/StageMenuItem'
 import CampaignActionsMenu from '../components/campaigns/CampaignActionsMenu'
 import WikiMarkdown from '../components/campaigns/WikiMarkdown'
 import AvailabilityChart from '../components/campaigns/AvailabilityChart'
@@ -168,6 +176,8 @@ export default function CampaignDetailView() {
   const [systems, setSystems] = useState<{ id: string; name: string }[]>([])
   const [schedule, setSchedule] = useState<ScheduleState | null>(null)
   const [showEditor, setShowEditor] = useState(false)
+  const [managed, setManaged] = useState(false)
+  const [impact, setImpact] = useState<'convert' | 'delete' | null>(null)
   const [showInvite, setShowInvite] = useState(false)
   const [showGuests, setShowGuests] = useState(false)
   // Anchors for the invite/guest popovers.
@@ -179,30 +189,58 @@ export default function CampaignDetailView() {
   const { run: runAction, error: actionError } = useAsyncAction()
   usePageTitle(campaign?.name ?? null)
 
+  const request = useRef(0)
+  const partyControls = useRef<PartyControls | null>(null)
+  const [partyAction, setPartyAction] = useState<PartyAction | null>(null)
+  const [stageMenu, setStageMenu] = useState<StageMenu | null>(null)
+  const openPlay = useRef<{ open_session: string; play_revision: number } | undefined>(undefined)
   const load = () => {
+    const ticket = ++request.current
     campaigns
       .get(campaignId)
-      .then(setCampaign)
-      .catch((e: Error) => setError(e.message))
+      .then((value) => {
+        if (ticket === request.current) setCampaign(value)
+      })
+      .catch((e: Error) => {
+        if (ticket === request.current) setError(e.message)
+      })
   }
 
   const [availability, setAvailability] = useState<Availability | null>(null)
 
   const loadSchedule = () => {
+    const ticket = request.current
     campaigns
       .getSchedule(campaignId)
-      .then(setSchedule)
-      .catch(() => setSchedule(null))
+      .then((s) => {
+        if (request.current === ticket) setSchedule(s)
+      })
+      .catch(() => {
+        if (request.current === ticket) setSchedule(null)
+      })
   }
 
   const loadAvailability = () => {
+    const ticket = request.current
     campaigns
       .getAvailability(campaignId)
-      .then(setAvailability)
-      .catch(() => setAvailability(null))
+      .then((a) => {
+        if (request.current === ticket) setAvailability(a)
+      })
+      .catch(() => {
+        if (request.current === ticket) setAvailability(null)
+      })
   }
 
   useEffect(() => {
+    openPlay.current = undefined
+    setManaged(false)
+    setImpact(null)
+    setError(null)
+    setCampaign(null)
+    setSchedule(null)
+    setAvailability(null)
+    setShowEditor(false)
     load()
     loadSchedule()
     loadAvailability()
@@ -214,7 +252,7 @@ export default function CampaignDetailView() {
       .catch(() => {})
     // Reload when the campaign changes. The loaders are rebuilt every render,
     // so depending on them would refetch in a loop.
-  }, [campaignId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [campaignId, user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { setAvailability: handleSetAvailability, cancelDate: handleCancelDate } =
     useAvailabilityActions(campaignId, user?.id, loadAvailability)
@@ -235,7 +273,7 @@ export default function CampaignDetailView() {
     )
   }
 
-  if (!campaign) {
+  if (!campaign || campaign.id !== campaignId) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
         <Spinner size={28} />
@@ -245,6 +283,7 @@ export default function CampaignDetailView() {
 
   const isOwner = campaign.owner_id === user?.id || user?.role === 'admin'
   const isGmCampaign = campaign.is_gm_campaign
+  const personal = !isGmCampaign && campaign.owner_id === user?.id && user?.role === 'admin'
 
   // The campaign is locked (read-only for everyone) when it's archived or when
   // the owner's campaign access is disabled. The current user also loses
@@ -299,6 +338,10 @@ export default function CampaignDetailView() {
       : undefined
 
   const deleteCampaign = () => {
+    if (managed) {
+      setImpact('delete')
+      return
+    }
     if (!confirm(t('campaignDetail.deleteConfirm', { name: campaign.name }))) return
     void runAction(async () => {
       await campaigns.delete(campaign.id)
@@ -307,14 +350,27 @@ export default function CampaignDetailView() {
   }
 
   const toggleArchived = () => {
-    if (!isArchived && !confirm(t('campaignDetail.archiveConfirm', { name: campaign.name }))) return
+    const open = openPlay.current
+    if (
+      !isArchived &&
+      !confirm(
+        t('campaignDetail.archiveConfirm', { name: campaign.name }) +
+          (open ? '\n' + t('hosting.archive') : '')
+      )
+    )
+      return
     void runAction(async () => {
-      await campaigns.setArchived(campaign.id, !isArchived)
+      if (open && !isArchived) await campaigns.setArchived(campaign.id, true, open)
+      else await campaigns.setArchived(campaign.id, !isArchived)
       load()
     })
   }
 
   const convertToGroup = () => {
+    if (managed) {
+      setImpact('convert')
+      return
+    }
     if (!confirm(t('campaignDetail.convertConfirm', { name: campaign.name }))) return
     void runAction(async () => {
       await campaigns.convertToGroup(campaign.id)
@@ -354,22 +410,28 @@ export default function CampaignDetailView() {
     })
   }
 
+  const campaignBack = (
+    <Link
+      className="campaign-list-link"
+      to="/campaigns"
+      style={{
+        color: 'var(--text-muted)',
+        fontSize: 13,
+        alignItems: 'center',
+        gap: 4,
+        marginBottom: 12,
+      }}
+    >
+      <LuChevronLeft size={14} /> {t('campaignDetail.backToCampaigns')}
+    </Link>
+  )
   return (
-    <div className="fade-in" style={{ padding: 24 }}>
+    <div
+      className={personal ? 'fade-in stage-page' : 'fade-in'}
+      style={personal ? undefined : { padding: 24 }}
+    >
       {/* Back link - a link, since it goes somewhere. */}
-      <Link
-        to="/campaigns"
-        style={{
-          color: 'var(--text-muted)',
-          fontSize: 13,
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 4,
-          marginBottom: 12,
-        }}
-      >
-        <LuChevronLeft size={14} /> {t('campaignDetail.backToCampaigns')}
-      </Link>
+      {(!personal || !isMobile) && campaignBack}
 
       {actionError && (
         <p role="alert" style={{ color: 'var(--danger)', fontSize: 14, margin: '0 0 12px' }}>
@@ -398,17 +460,27 @@ export default function CampaignDetailView() {
       {/* Banner + header — banner on the left, title/details/actions fill the space
           to its right; wraps to stacked on narrow screens. */}
       <div
+        className={personal ? 'stage-header' : undefined}
         style={{
           display: 'flex',
           flexWrap: 'wrap',
-          gap: 20,
+          gap: 12,
           alignItems: 'flex-start',
-          marginBottom: 24,
+          marginBottom: 16,
         }}
       >
-        <div style={{ flex: '1 1 360px', minWidth: isMobile ? 0 : 280, maxWidth: 800 }}>
-          <BannerHero campaign={campaign} isOwner={canManage} onChanged={load} />
-        </div>
+        {campaign.has_banner && !personal && (
+          <div
+            style={{
+              flex: campaign.has_banner ? '1 1 360px' : '0 1 auto',
+              minWidth: 0,
+              maxWidth: campaign.has_banner ? 800 : '100%',
+              order: campaign.has_banner ? 0 : 1,
+            }}
+          >
+            <BannerHero campaign={campaign} isOwner={canManage} onChanged={load} />
+          </div>
+        )}
 
         <div
           style={{
@@ -424,9 +496,13 @@ export default function CampaignDetailView() {
           }}
         >
           <div style={{ minWidth: 0, width: isMobile ? '100%' : undefined }}>
-            <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>{campaign.name}</h1>
+            <h1
+              style={{ overflowWrap: 'anywhere', fontSize: 24, fontWeight: 700, marginBottom: 4 }}
+            >
+              {campaign.name}
+            </h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              {!isGmCampaign && (
+              {!isGmCampaign && !personal && (
                 <span
                   style={{
                     fontSize: 12,
@@ -454,7 +530,7 @@ export default function CampaignDetailView() {
                 </span>
               )}
             </div>
-            {campaign.description && (
+            {campaign.description && !personal && (
               <div
                 style={{
                   fontSize: 16,
@@ -473,19 +549,16 @@ export default function CampaignDetailView() {
                 display: 'flex',
                 flexWrap: 'wrap',
                 gap: '8px 24px',
-                marginTop: 16,
+                marginTop: isGmCampaign || campaign.system_id || campaign.system_name ? 10 : 0,
                 fontSize: 15,
                 color: 'var(--text-muted)',
               }}
             >
-              <span>
-                {t('campaignDetail.overview.type')}:{' '}
-                <span style={{ color: 'var(--text-dim)' }}>
-                  {campaign.is_gm_campaign
-                    ? t('campaignDetail.overview.gmCampaignType')
-                    : t('campaignDetail.overview.personalCampaignType')}
+              {isGmCampaign && (
+                <span>
+                  {t('campaignDetail.overview.type')}: {t('campaignDetail.overview.gmCampaignType')}
                 </span>
-              </span>
+              )}
               {campaign.system_id ? (
                 <span>
                   {t('campaignDetail.overview.system')}:{' '}
@@ -517,26 +590,49 @@ export default function CampaignDetailView() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap' }}>
+          <div
+            className="host-header-tools"
+            style={{
+              display: 'flex',
+              gap: 8,
+              flexShrink: 1,
+              flexWrap: 'wrap',
+              alignItems: 'center',
+            }}
+          >
+            {personal && isMobile && campaignBack}
             {/* A real link, so middle click opens the notes in a new tab (#313). */}
             <Link
               to={`/campaigns/${campaignId}/notes`}
+              title={personal ? t('campaignDetail.openNotes') : undefined}
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
                 padding: '7px 14px',
-                background: 'var(--gold)',
+                background: 'var(--bg-deep)',
+                border: '1px solid var(--border-control)',
+                minHeight: 44,
                 borderRadius: 8,
-                color: 'var(--on-accent)',
+                color: 'var(--text)',
                 cursor: 'pointer',
                 fontSize: 13,
                 fontWeight: 600,
                 textDecoration: 'none',
               }}
             >
-              <LuNotebook size={15} /> {t('campaignDetail.openNotes')}
+              <LuNotebook size={15} /> <span>{t('campaignDetail.openNotes')}</span>
             </Link>
+            {(!campaign.has_banner || personal) && canManage && (
+              <div className="host-banner-tool">
+                <BannerHero
+                  compact={personal}
+                  campaign={campaign}
+                  isOwner={canManage}
+                  onChanged={load}
+                />
+              </div>
+            )}
             {/* The GM's own board of trackers (issue #764) - theirs alone. */}
             {isGmCampaign && campaign.owner_id === user?.id && (
               <Link
@@ -566,8 +662,18 @@ export default function CampaignDetailView() {
                 group one. Delete stays inside the edit modal — the extra click
                 is the safety. */}
             <CampaignActionsMenu
+              stageMenu={personal ? setStageMenu : undefined}
               onEdit={canManage ? () => setShowEditor(true) : undefined}
-              onConvert={canManage && !isGmCampaign ? convertToGroup : undefined}
+              onConvert={
+                canManage && !isGmCampaign && user?.id === campaign.owner_id
+                  ? convertToGroup
+                  : undefined
+              }
+              onRemoveArchived={
+                managed && isArchived && canArchive && user?.id === campaign.owner_id
+                  ? deleteCampaign
+                  : undefined
+              }
               onArchive={canArchive ? toggleArchived : undefined}
               isArchived={isArchived}
             />
@@ -595,11 +701,40 @@ export default function CampaignDetailView() {
         </div>
       </div>
 
+      {user?.id === campaign.owner_id && campaign.id === campaignId && (
+        <PartyActionContext.Provider value={setPartyAction}>
+          <StageMenuContext.Provider value={personal ? stageMenu : undefined}>
+            <HostPlay
+              name={campaign.name}
+              description={campaign.description?.trim()}
+              personal={personal}
+              cover={
+                personal && campaign.has_banner
+                  ? {
+                      src: campaigns.bannerUrl(campaign.id, campaign.updated_at),
+                      focus: campaign.banner_focus_y ?? 50,
+                    }
+                  : undefined
+              }
+              openPlay={openPlay}
+              partyControls={partyControls}
+              key={user.id + ':' + campaign.id + ':' + String(isGmCampaign)}
+              managed={setManaged}
+              onConverted={load}
+              group={!!isGmCampaign}
+              actor={user.id}
+              cid={campaign.id}
+              locked={!!campaign.locked || isArchived || !!selfDisabled}
+            />
+          </StageMenuContext.Provider>
+        </PartyActionContext.Provider>
+      )}
       {/* Players + Schedule: two equal-height columns that scroll internally. */}
+      {/* Keep an empty roster compact. Populated panels scroll independently. */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
           gap: 20,
           alignItems: 'start',
           marginBottom: 20,
@@ -613,7 +748,7 @@ export default function CampaignDetailView() {
               campaign.members?.filter((m: Member) => !m.is_owner && !m.is_guest) ?? []
             const guestMembers = campaign.members?.filter((m: Member) => m.is_guest) ?? []
             return (
-              <div style={SCROLL_CARD}>
+              <div style={playerMembers.length || guestMembers.length ? SCROLL_CARD : CARD}>
                 <div
                   style={{
                     display: 'flex',
@@ -804,21 +939,42 @@ export default function CampaignDetailView() {
         )}
       </div>
 
-      {/* Characters — every sheet played in the campaign, under its player. */}
-      <CampaignCharacters
-        campaignId={campaign.id}
-        ownerId={campaign.owner_id}
-        viewerId={user?.id}
-        canAdd={canAddCharacter}
-        ownerToken={ownerToken}
-        style={{ ...CARD, marginBottom: 20 }}
-      />
+      <div
+        className={personal ? 'stage-utilities' : undefined}
+        style={personal ? undefined : { display: 'contents' }}
+      >
+        {/* Characters — every sheet played in the campaign, under its player. */}
+        <CampaignCharacters
+          campaignId={campaign.id}
+          ownerId={campaign.owner_id}
+          viewerId={user?.id}
+          canAdd={canAddCharacter}
+          partyAction={partyAction}
+          partyControls={personal ? partyControls : undefined}
+          ownerToken={ownerToken}
+          style={{ ...CARD, marginBottom: 20 }}
+        />
 
-      {/* Resources — full width below the two-column row. ResourcesPanel renders
+        {/* Resources — full width below the two-column row. ResourcesPanel renders
           its own single title + action buttons. */}
-      <div style={CARD}>
-        <ResourcesPanel campaign={campaign} isOwner={canManage} onRefresh={load} />
+        <div style={CARD}>
+          <ResourcesPanel campaign={campaign} isOwner={canManage} onRefresh={load} />
+        </div>
       </div>
+      {impact && user?.id === campaign.owner_id && (
+        <HostImpact
+          mode={impact}
+          actor={user.id}
+          cid={campaign.id}
+          onCancel={() => setImpact(null)}
+          onDone={() => {
+            setImpact(null)
+            setShowEditor(false)
+            if (impact === 'delete') void navigate('/campaigns')
+            else load()
+          }}
+        />
+      )}
 
       {showEditor && (
         <CampaignEditor
@@ -829,7 +985,7 @@ export default function CampaignDetailView() {
             setCampaign((prev) => (prev ? { ...prev, ...updated } : prev))
             setShowEditor(false)
           }}
-          onDelete={deleteCampaign}
+          onDelete={user?.id === campaign.owner_id ? deleteCampaign : undefined}
           deleteError={actionError}
           onScheduleChanged={() => {
             loadSchedule()

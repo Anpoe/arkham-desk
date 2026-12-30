@@ -23,7 +23,12 @@ import MergeSummary, { type MergeResult } from '../components/duplicates/MergeSu
 import ReviewColumn from '../components/duplicates/ReviewColumn'
 import ShortcutHelp from '../components/duplicates/ShortcutHelp'
 import useReviewQueue from '../hooks/useReviewQueue'
-import { pickKeeper, type DuplicateGroup, type MatchStrength } from '../utils/duplicateGroups'
+import {
+  duplicateReason,
+  pickKeeper,
+  type DuplicateGroup,
+  type MatchStrength,
+} from '../utils/duplicateGroups'
 
 type CompareResult = Schema<'CompareResult'>
 type CompareItem = Schema<'CompareItem'>
@@ -500,7 +505,9 @@ export default function DuplicateCompareView() {
         {t('maintenance.dupes.review.title', { count: memberIds.length })}
       </h2>
       <p style={{ fontSize: 14, color: 'var(--text-dim)', marginBottom: 16, lineHeight: 1.6 }}>
-        {queue.group?.reason_text && <span style={reasonBadge}>{queue.group.reason_text}</span>}
+        {queue.group?.reason_text && (
+          <span style={reasonBadge}>{duplicateReason(queue.group.reason_text, t)}</span>
+        )}
         {t('maintenance.dupes.review.description')}
       </p>
 

@@ -22,11 +22,10 @@ export default function AccountArea({ user, onLogout }: AccountAreaProps) {
       <CollapsibleSection
         id="profile"
         title={t('settings.groups.profile')}
-        description={t('userSettings.groups.profileDesc')}
         storageKey="grimoire:settings:account:profile"
       >
         <div className="settings-stack">
-          <SettingsSection id="display-name" title={t('userSettings.displayName.title')}>
+          <SettingsSection id="display-name">
             <DisplayNameSection />
           </SettingsSection>
           <SettingsSection id="email" title={t('userSettings.email.title')}>

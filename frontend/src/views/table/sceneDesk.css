@@ -338,6 +338,7 @@
 }
 
 .prep .scene-section-head {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1020,9 +1021,21 @@
   background: var(--bg-card-hover);
 }
 
+.prep .scene-order-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.prep .scene-order-field input {
+  flex: 1;
+  min-width: 0;
+}
+
 .prep .scene-event-form-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) 76px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) 108px minmax(0, 1fr);
   gap: 8px;
 }
 

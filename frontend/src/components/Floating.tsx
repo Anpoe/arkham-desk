@@ -12,6 +12,7 @@ export default function Floating({
   retry,
   retryLabel = '分段重试',
   polite,
+  suppressed,
   onDismiss,
 }: {
   text: string
@@ -20,6 +21,8 @@ export default function Floating({
   cancel?: () => void
   error?: boolean
   polite?: boolean
+  /** Keep the original dismissal timer while a higher-priority notice is visible. */
+  suppressed?: boolean
   retry?: () => void
   retryLabel?: string
   onDismiss?: () => void
@@ -69,14 +72,17 @@ export default function Floating({
     }
   }, [text, busy, error])
 
-  if (!text || hidden || !host) return null
+  if (!text || hidden || suppressed || !host) return null
   return createPortal(
     <div
       className={'table-float fade-in' + (closing ? ' is-closing' : '')}
       role={error && !polite ? 'alert' : 'status'}
     >
       {busy && <span className="table-spin" aria-hidden="true" />}
-      <span>{text}{detail}</span>
+      <span>
+        {text}
+        {detail}
+      </span>
       {retry && <button onClick={retry}>{retryLabel}</button>}
       {cancel ? (
         <button onClick={cancel}>取消</button>

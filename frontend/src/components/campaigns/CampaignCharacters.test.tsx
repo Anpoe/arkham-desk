@@ -50,6 +50,25 @@ beforeEach(() => {
 })
 
 describe('CampaignCharacters', () => {
+  it('adds a campaign-only member by name without creating a character sheet', async () => {
+    const user = userEvent.setup()
+    const register = vi.fn().mockResolvedValue(true)
+    renderCard({ partyControls: { current: { register, refresh: vi.fn() } } })
+    await user.click(await screen.findByRole('button', { name: /add character/i }))
+    await user.click(screen.getByRole('button', { name: 'No sheet' }))
+    await user.type(screen.getByLabelText('Character name or alias'), 'Scout{Enter}')
+    expect(register).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Scout',
+        schema_ref: 'guest',
+        hp: null,
+        ac: null,
+      })
+    )
+    expect(mockUpdate).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('asks only for this campaign’s characters', async () => {
     renderCard()
     await screen.findByText('Innkeeper')
@@ -162,8 +181,37 @@ describe('CampaignCharacters', () => {
     expect(within(picker).getByText('Demo Sheet · Other Game')).toBeInTheDocument()
 
     await user.click(within(picker).getByRole('button', { name: /Wanderer/ }))
-    expect(mockUpdate).toHaveBeenCalledWith('wand', { campaign_id: 'camp' })
+    expect(mockUpdate).toHaveBeenCalledTimes(1)
+    expect(mockUpdate).toHaveBeenCalledWith('wand', {
+      join_campaign_id: 'camp',
+    })
     expect(await screen.findByRole('link', { name: /Wanderer/ })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Bring one of your characters' })).toBeNull()
+  })
+
+  it.each([
+    {
+      scenario: 'makes the first table primary for an unattached character',
+      prior: { campaign_id: null, campaign_ids: [] },
+      expected: { join_campaign_id: 'camp' },
+    },
+    {
+      scenario: 'retains both the primary and existing additional tables when joining another',
+      prior: { campaign_id: 'home', campaign_ids: ['home', 'away'] },
+      expected: { join_campaign_id: 'camp' },
+    },
+  ])('$scenario', async ({ prior, expected }) => {
+    const user = userEvent.setup()
+    const traveler = row({ id: 'traveler', name: 'Traveler', owned: true, ...prior })
+    mockList.mockImplementation((params?: Row) =>
+      Promise.resolve({ characters: params?.campaign_id === 'camp' ? ROSTER : [traveler] })
+    )
+    mockUpdate.mockResolvedValue({})
+    renderCard()
+    await user.click(await screen.findByRole('button', { name: /add character/i }))
+    const picker = await screen.findByRole('list', { name: 'Bring one of your characters' })
+    await user.click(within(picker).getByRole('button', { name: /Traveler/ }))
+    expect(mockUpdate.mock.calls).toStrictEqual([['traveler', expected]])
     expect(screen.queryByRole('list', { name: 'Bring one of your characters' })).toBeNull()
   })
 })

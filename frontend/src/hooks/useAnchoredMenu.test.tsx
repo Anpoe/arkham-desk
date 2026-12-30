@@ -120,6 +120,15 @@ describe('useAnchoredMenu', () => {
     expect(panel()).toHaveStyle({ top: '8px', overflowY: 'auto', maxHeight: '784px' })
   })
 
+  it('positions a long scrollable list by the height visible above the trigger', () => {
+    mockGeometry({
+      trigger: { top: 700, left: 500, width: 20, height: 20 },
+      panel: { width: 220, height: 1400 },
+    })
+    render(<Harness maxHeight={320} />)
+    expect(panel()).toHaveStyle({ top: '376px', maxHeight: '320px', overflowY: 'auto' })
+  })
+
   it('right-aligns to the trigger by default', () => {
     mockGeometry({
       trigger: { top: 100, left: 500, width: 20, height: 20 },

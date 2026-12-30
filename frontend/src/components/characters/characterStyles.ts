@@ -141,8 +141,9 @@ export const scrim: CSSProperties = {
 export const modalPanel: CSSProperties = {
   background: 'var(--bg-panel)',
   border: '1px solid var(--border)',
-  borderRadius: 16,
-  boxShadow: '0 20px 56px var(--shadow)',
+  borderRadius: 14,
+  overflow: 'hidden',
+  boxShadow: '0 24px 64px var(--shadow)',
   width: '100%',
   maxWidth: 860,
   maxHeight: '88dvh',

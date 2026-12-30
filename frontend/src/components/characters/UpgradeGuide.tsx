@@ -1,3 +1,4 @@
+import UpgradeDetails from './UpgradeDetails'
 import GrantFollowups from './GrantFollowups'
 import { useState, useRef, useEffect, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -123,6 +124,8 @@ export default function UpgradeGuide({ saved, storageKey, busy, blocked, ...prop
     }
   }, [record, storageKey])
   if (!record || !doc || record.to !== Number(saved.level)) return null
+  const schema = props.schemaId || doc.id || ''
+  const types = doc.content_types
   const { from, to, before, done } = record
   const klass = entry(data.klass, entries),
     sub = entry(data.subclass, entries)
@@ -261,21 +264,24 @@ export default function UpgradeGuide({ saved, storageKey, busy, blocked, ...prop
                   {[...grouped.flatMap((g) => g.items), ...extra].map((x) => {
                     const spell = spellIds.has(String(x._id))
                     return (
-                      <details key={String(x._id)}>
-                        <summary>
-                          {spell ? <LuSparkles /> : <LuBookOpen />}
-                          <strong>{String(x.name)}</strong>
-                          <span>
-                            {spell
-                              ? t('upgrade.spell')
-                              : x.level
-                                ? t('characters.featureLevel', { level: x.level })
-                                : ''}
-                          </span>
-                          <LuChevronDown />
-                        </summary>
-                        <div>{String(x.description || '')}</div>
-                      </details>
+                      <UpgradeDetails
+                        key={String(x._id)}
+                        schema={schema}
+                        types={types}
+                        kind={spell ? 'spell' : 'feature'}
+                        entries={[x]}
+                      >
+                        {spell ? <LuSparkles /> : <LuBookOpen />}
+                        <strong>{String(x.name)}</strong>
+                        <span>
+                          {spell
+                            ? t('upgrade.spell')
+                            : x.level
+                              ? t('characters.featureLevel', { level: x.level })
+                              : ''}
+                        </span>
+                        <LuChevronDown />
+                      </UpgradeDetails>
                     )
                   })}
                 </section>
@@ -350,7 +356,8 @@ export default function UpgradeGuide({ saved, storageKey, busy, blocked, ...prop
                           <FeatureChoicePicker
                             group={step.group}
                             data={data}
-                            schema={props.schemaId || doc.id || ''}
+                            schema={schema}
+                            types={types}
                             entries={entries}
                             readOnly={checked}
                             onChange={props.onChange}
@@ -359,10 +366,16 @@ export default function UpgradeGuide({ saved, storageKey, busy, blocked, ...prop
                         {step.id === 'options' &&
                           !step.family &&
                           rulesFor(step).map((x, i) => (
-                            <details key={i} className="upgrade-rule">
-                              <summary>{String(x.name)}</summary>
-                              <div>{String(x.description || '')}</div>
-                            </details>
+                            <UpgradeDetails
+                              key={i}
+                              className="upgrade-rule"
+                              schema={schema}
+                              types={types}
+                              kind="feature"
+                              entries={[x]}
+                            >
+                              {String(x.name)}
+                            </UpgradeDetails>
                           ))}
                         {step.fields.some((name) => doc.fields?.[name]) && (
                           <CharacterSheet
@@ -384,7 +397,8 @@ export default function UpgradeGuide({ saved, storageKey, busy, blocked, ...prop
                             confirmed={checked}
                             family={step.family}
                             amount={step.amount || 1}
-                            schema={props.schemaId || doc.id || ''}
+                            schema={schema}
+                            types={types}
                             data={data}
                             prior={record.prior || []}
                             onChange={props.onChange}

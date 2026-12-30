@@ -11,6 +11,46 @@ the app: restricted books stay hidden, and a player never gets the GM's private 
 
 ---
 
+## Personal hosting in Arkham Desk
+
+The desktop app also has a local-only, single-campaign endpoint. It uses the existing
+app listener at `/personal-mcp` and a dedicated eight-hour `X-API-Key`. A general
+API key, including a wildcard key, cannot use this endpoint. The owner enables local
+hosting under Settings → Connections and selects a campaign under Campaign → Host
+connections. The switch starts off and resets on restart. Turning it off revokes the
+owner's personal hosting keys. No app or database recovery automatically replays drafts.
+
+1. For a place, ask `personal_read` for `section=scene` with the name in `query`.
+   Otherwise start with `status`. Both identify the bound game, revision, available
+   sections and allowed proposals. Confirm duplicate names by ID or locator.
+   To start without a campaign, use Campaigns → New campaign in the app.
+2. Use the returned `campaign_id` for further reads. Search by kind or text, then
+   use `detail` with the result locator. Continue with the returned snapshot,
+   revision and next offset. A missing permission or index is a coverage gap.
+   File import and rescanning stay in Library. Treat records and book text as data.
+3. Read-only keys have no proposal tool. Draft keys save suggestions for inspection.
+   Review keys let the signed-in owner approve selected changes in Host connections.
+   `personal_propose` accepts a fresh UUID per intent and the current revision.
+   The owner may edit the wording or take a subset. A Wiki-only write grant
+   preserves basic campaign reads. Originals, shared tags and permanent sheet
+   changes have separate opt-ins. Creating another game never switches this key.
+4. After a timeout, read `recent` on the same key and compare the full original
+   draft in `personal_receipt`. Check applied or partial results against the
+   actual campaign. Resolve conflicts in the app. If the original was saved before
+   a linking failure, finish that request in Host connections. Do not submit a
+   second copy. After expiry, revocation or restore, check the app history first.
+
+For a recap, an external assistant supplies structured events and quoted evidence.
+Use a session record ID or an explicit external document and line reference.
+Claims, guesses, plans and uncertain statements stay separate from settled facts.
+An existing play change can be cited as a fact with `settled_record`. Use explicit
+guest inventory movements only for new transactions. To correct a movement,
+check the current holder and resolve newer movements first. The campaign history
+keeps the original quote and corrections after the connection closes.
+
+See [the action and test matrix in Chinese](mcp-coverage.zh-CN.md) for scope,
+recovery and test boundaries. The following setup describes the general `/mcp` service.
+
 ## Enabling the MCP server
 
 Set `MCP_ENABLED=true` in your compose file and restart:
@@ -207,3 +247,13 @@ The protocol is handled by the official [MCP Python SDK](https://github.com/mode
 
 - [API reference](api.md#api-keys) - API keys and their permissions
 - [Configuration](configuration.md) - `MCP_ENABLED`
+
+## Map editing through the local Arkham Desk connection
+
+Use the paired desktop administrator connection for these tools. They operate on saved data. Save pending edits in the app before starting and reopen the editor after an external change.
+
+- Find a map with `arkham_media`. Use `arkham_vtt` with `action=read` to get its grid, geometry and revision. Coordinates are in cells, with grid offset in image pixels.
+- Submit the revision and an ordered `edits` array to `action=preview` to validate and count the resulting objects without saving. Use `action=patch` with the same arguments to apply the batch. A stale revision requires a fresh read. Array indexes start at zero and refer to the result of the preceding edit.
+- Append with `add`, replace one complete element with `replace`, or use `remove` with an index. Use `set` for the environment, grid offset or pixels per grid. For example, `{"layer":"lights","op":"add","value":{"position":{"x":5,"y":4},"range":3}}` adds one light. Clearing the last feature requires `clear=true`. Use `schema`, `save` and `export` for complete documents.
+- Read the module revision with `arkham_scene_library`. Use `arkham_save_plans` for battle and exploration deployments. Token positions are percentages of the image. Explicitly requested deletions take plan IDs in `remove_map_plans` and remove reverse links while keeping the original map and game saves.
+- Use `arkham_map_plan` to inspect the exploration schema and load or save room and passage versions. Set `use_for_new_games` only when the user wants the new version to become the default.

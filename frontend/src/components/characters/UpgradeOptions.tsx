@@ -1,3 +1,4 @@
+import UpgradeDetails from './UpgradeDetails'
 import GrantFollowups from './GrantFollowups'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +9,7 @@ import { ghostBtn } from './characterStyles'
 type Row = { _ref?: string; _customOf?: string }
 type Item = Schema<'CatalogEntry'>
 type Props = {
+  types?: Record<string, unknown>
   schema: string
   confirmed: boolean
   amount: number
@@ -34,6 +36,7 @@ async function options(schema: string, family: string, feat: boolean) {
 
 export default function UpgradeOptions({
   schema,
+  types,
   family,
   confirmed,
   amount,
@@ -96,7 +99,7 @@ export default function UpgradeOptions({
               const id = item.entry_id
               const checked = selected(id)
               const locked = checked && prior.includes(id)
-              const description = String(item.data?.description || '').split(/\n出处/)[0]
+              const description = item.data?.description
               return (
                 <div className="upgrade-option" key={id}>
                   <button
@@ -123,12 +126,16 @@ export default function UpgradeOptions({
                     {checked ? <LuCheck /> : <LuPlus />}
                     {item.name}
                   </button>
-                  {description && (
-                    <details>
-                      <summary>{t('upgrade.details')}</summary>
-                      <div>{description}</div>
-                    </details>
-                  )}
+                  {description ? (
+                    <UpgradeDetails
+                      schema={schema}
+                      types={types}
+                      kind={feat ? 'feat' : 'rule'}
+                      entries={[{ ...item.data, name: item.name }]}
+                    >
+                      {t('upgrade.details')}
+                    </UpgradeDetails>
+                  ) : null}
                 </div>
               )
             })}

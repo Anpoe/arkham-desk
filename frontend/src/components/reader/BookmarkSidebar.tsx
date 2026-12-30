@@ -10,6 +10,7 @@ import type { Schema } from '../../api'
 type Bookmark = Schema<'BookmarkOut'>
 
 interface Props {
+  selectedPages?: number[]
   bookId: string
   currentPage: number
   /** Jumps to a bookmark, passing its selected text so the page can highlight it. */
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function BookmarkSidebar({
+  selectedPages,
   bookId,
   currentPage,
   onGoToPage,
@@ -40,14 +42,16 @@ export default function BookmarkSidebar({
     api
       .get(`/bookmarks?book_id=${bookId}`)
       .then((r) => {
-        setBookmarks(r)
+        setBookmarks(
+          selectedPages ? (r as Bookmark[]).filter((b) => selectedPages.includes(b.page_number)) : r
+        )
         setLoading(false)
       })
       .catch(() => {
         setBookmarks([])
         setLoading(false)
       })
-  }, [bookId, refreshKey])
+  }, [bookId, refreshKey, selectedPages])
 
   const handleDelete = (id: string) => {
     void run(async () => {

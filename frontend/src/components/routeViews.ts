@@ -6,6 +6,7 @@ import lazyWithPreload from '../utils/lazyWithPreload'
 export const BookReader = lazyWithPreload(() => import('./BookReader'))
 export const LibraryView = lazyWithPreload(() => import('../views/LibraryView'))
 export const SystemDetailView = lazyWithPreload(() => import('../views/SystemDetailView'))
+export const RollTablesView = lazyWithPreload(() => import('../views/RollTablesView'))
 export const GalleryView = lazyWithPreload(() => import('../views/GalleryView'))
 export const MapsView = lazyWithPreload(() => import('../views/MapsView'))
 export const MapDetailView = lazyWithPreload(() => import('./maps/MapDetailView'))
@@ -46,6 +47,7 @@ const LANDING_VIEWS: Record<string, { preload: () => Promise<unknown> }> = {
   armory: LibraryView,
   maps: MapsView,
   gallery: GalleryView,
+  tables: RollTablesView,
   tokens: TokensView,
   audio: AudioView,
   models: ModelsView,

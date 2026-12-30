@@ -11,6 +11,7 @@ from typing import Optional
 from fastapi import Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
+from ...services.image_links import bind_image
 from ...auth import CurrentUser, require_gm_or_admin
 from ...config import get_db
 from ...metadata import export as sidecar_export
@@ -34,12 +35,13 @@ def _cover_response(book: Book) -> dict:
     }
 
 
-def _apply(db: Session, book: Book, data: bytes, formats: Optional[tuple[str, ...]]) -> dict:
+def _apply(db: Session, book: Book, data: bytes, formats: Optional[tuple[str, ...]], body=None) -> dict:
     """Store ``data`` as the book's cover, commit, and refresh an exported cover."""
     try:
         book_covers.store_cover(book, data, formats)
     except book_covers.CoverImageError as exc:
         raise HTTPException(400, str(exc)) from None
+    bind_image(db, "book", book.id, body, data)
     db.commit()
     # A `.cover.jpg` sidecar the book already has is rewritten to match. After the
     # commit, as for a metadata edit, and it never fails the request.
@@ -80,7 +82,7 @@ def set_book_cover_from_source(
 
     book = get_visible_book(db, book_id, current_user)
     data = load_source_image(db, current_user, body.source_type, body.source_id)
-    return _apply(db, book, data, source_formats(body.source_type))
+    return _apply(db, book, data, source_formats(body.source_type), body)
 
 
 def delete_book_cover(
@@ -91,6 +93,7 @@ def delete_book_cover(
     """Remove the custom cover; the generated thumbnail is shown again."""
     book = get_visible_book(db, book_id, current_user)
     book_covers.clear_cover(book)
+    bind_image(db, "book", book.id)
     db.commit()
     sidecar_export.refresh_existing_safe(db, book)
     return _cover_response(book)

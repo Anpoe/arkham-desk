@@ -1,3 +1,4 @@
+import UpgradeDetails from './UpgradeDetails'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCheck, LuPlus } from 'react-icons/lu'
@@ -9,6 +10,7 @@ type Props = {
   group: FeatureChoice
   data: Values
   entries: Values
+  types?: Record<string, unknown>
   schema: string
   readOnly?: boolean
   onChange?: (key: string, value: unknown) => void
@@ -19,6 +21,7 @@ export default function FeatureChoicePicker({
   data,
   entries,
   schema,
+  types,
   readOnly,
   onChange,
 }: Props) {
@@ -53,12 +56,15 @@ export default function FeatureChoicePicker({
   return (
     <>
       {parent?.description && !group.owner && !group.key.endsWith(':mastery') ? (
-        <details className="upgrade-rule">
-          <summary>
-            {group.title} · {t('upgrade.details')}
-          </summary>
-          <div>{String(parent.description)}</div>
-        </details>
+        <UpgradeDetails
+          className="upgrade-rule"
+          schema={schema}
+          types={types}
+          kind="feature"
+          entries={[parent]}
+        >
+          {group.title} · {t('upgrade.details')}
+        </UpgradeDetails>
       ) : null}
       {error && <div role="alert">{error}</div>}
       {multiple && (
@@ -96,12 +102,9 @@ export default function FeatureChoicePicker({
                   : name.replace(/^滑膛枪 · /, '火铳 · ')}
               </button>
               {descriptions.length > 0 && (
-                <details>
-                  <summary>{t('upgrade.details')}</summary>
-                  {descriptions.map((x, i) => (
-                    <div key={i}>{String(x.description)}</div>
-                  ))}
-                </details>
+                <UpgradeDetails schema={schema} types={types} kind="feature" entries={descriptions}>
+                  {t('upgrade.details')}
+                </UpgradeDetails>
               )}
             </div>
           )

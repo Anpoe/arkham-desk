@@ -715,7 +715,11 @@ def init_db(target: str) -> Tuple[Engine, sessionmaker[Session]]:
     # on the DB lets the first process migrate while the others wait, then find
     # the DB already at head.
     with _migration_lock(db_path):
+        from ..services import pairing
+        fresh=pairing.empty(db_path)
         _apply_migrations(engine)
+        if fresh:
+            pairing.initialize(engine,db_path)
         _post_migration_setup(engine)
         _compact_if_pending(engine)
 

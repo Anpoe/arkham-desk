@@ -346,6 +346,9 @@ def rehome_references(db: Session, model: Any, from_id: str, to_id: str) -> dict
     if not item_type or from_id == to_id:
         return report
 
+    from .protection import protect
+
+    protect(db,model,[from_id])
     if model is Book:
         report["bookmarks"] = _bookmarks(db, from_id, to_id)
         report["access_grants"] = _access_grants(db, from_id, to_id)

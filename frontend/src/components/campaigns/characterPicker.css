@@ -1,0 +1,108 @@
+.character-picker-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.character-picker-modes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px 2px;
+  min-height: 42px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  cursor: pointer;
+}
+.character-picker-modes svg,
+.character-guests svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.character-picker-modes button[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.character-picker-modes button:hover {
+  color: var(--gold-bright);
+}
+.character-picker button:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: -2px;
+}
+.character-picker .crew-add {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.character-picker .crew-add label {
+  display: grid;
+  min-width: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.character-picker .crew-add input {
+  min-height: 40px;
+  margin-top: 5px;
+}
+.character-picker .crew-add details {
+  grid-row: 2;
+}
+.character-picker .crew-add details > label {
+  margin-top: 8px;
+}
+.character-picker .crew-add button {
+  width: 100%;
+}
+.character-picker .crew-add button:disabled {
+  opacity: 0.55;
+  cursor: default !important;
+}
+.character-picker [role='alert'] {
+  color: var(--danger);
+  font-size: 13px;
+}
+.character-picker ul {
+  overscroll-behavior: contain;
+}
+.character-picker li + li {
+  border-top: 1px solid var(--border);
+}
+.character-guests {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+section + .character-guests {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.character-guests span + span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.character-guests svg {
+  color: var(--text-dim);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .character-picker-modes button {
+    transition:
+      color 0.15s ease-out,
+      border-color 0.15s ease-out;
+  }
+}

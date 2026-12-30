@@ -2,8 +2,12 @@ import { LuClock, LuSearch, LuUsers, LuPaperclip } from 'react-icons/lu'
 import type { Entry, State } from '../store'
 import { RecordText } from './RecordText'
 
-export function ClueResult({ entry, state }: { entry: Entry; state: State }) {
-  const rows = state.discoveries?.[entry.name]?.filter((d) => d.kind === entry.kind) ?? []
+export function ClueResult({ entry, state, onProp }: { entry: Entry; state: State; onProp?:(id:string)=>void }) {
+  const prop = entry.propId && state.props?.find(p=>p.id===entry.propId)
+  const records = state.discoveries?.[entry.name]
+  const rows = Array.isArray(records)
+    ? records.filter((d) => d.kind === entry.kind && (!d.entryId || d.entryId === entry.id))
+    : []
   return (
     <section className="pt-card record-result">
       <div className="record-trigger">
@@ -12,6 +16,7 @@ export function ClueResult({ entry, state }: { entry: Entry; state: State }) {
         {!!entry.page && <span className="record-page">第 {entry.page} 页</span>}
       </div>
       <RecordText text={entry.text} />
+      {prop && onProp && <button className="pt-entity" onClick={()=>onProp(prop.id)}><LuPaperclip />{prop.name} · {prop.description}</button>}
       {!!rows.length && (
         <ul className="record-track">
           {rows.map((d, i) => {

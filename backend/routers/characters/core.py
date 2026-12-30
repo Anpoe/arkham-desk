@@ -488,6 +488,14 @@ def create_character(
     db: Session = Depends(get_db),
 ):
     """Create a character against an installed schema."""
+    row, schema = stage_character(data, current_user, db)
+    db.commit()
+    db.refresh(row)
+    return _serialize_character(row, schema, detail=True, db=db, viewer_id=current_user.id)
+
+
+def stage_character(data: CharacterCreate, current_user: CurrentUser, db: Session):
+    """Stage a sheet without committing so a party can be created atomically."""
     schema = _schema_for(db, current_user.id, data.schema_ref)
     if not schema:
         raise HTTPException(status_code=400, detail="That schema is not installed")
@@ -508,9 +516,7 @@ def create_character(
         campaign_id=campaign_id,
     )
     db.add(row)
-    db.commit()
-    db.refresh(row)
-    return _serialize_character(row, schema, detail=True, db=db, viewer_id=current_user.id)
+    return row, schema
 
 
 def _starting_data(document: dict, initial: dict, name: str) -> dict:
@@ -553,8 +559,33 @@ def update_character(
     framing - but where the character is played, its status and who may edit
     it stay the player's.
     """
+    if data.join_campaign_id or data.campaign_id is not None or data.campaign_ids is not None:
+        from ...services.campaigns.hosting import lock_writes
+
+        lock_writes(db)
+        db.query(Character).filter_by(id=character_id).with_for_update().first()
     row = helpers.editable_character_or_404(db, character_id, current_user.id)
     owner = row.user_id == current_user.id
+    if data.join_campaign_id:
+        from ...models import Campaign
+
+        if not owner or data.model_fields_set != {"join_campaign_id"}:
+            raise HTTPException(403, "Only the owner can add one campaign")
+        cid = data.join_campaign_id
+        helpers.assert_in_campaign(db, current_user.id, cid)
+        campaign = db.get(Campaign, cid)
+        if not campaign or campaign.is_archived:
+            raise HTTPException(409, "Campaign unavailable")
+        if cid not in row.campaign_ids:
+            if row.campaign_id:
+                row.extra_campaigns.append(ExtraCampaign(campaign_id=cid))
+            else:
+                row.campaign_id = cid
+                row.gm_can_edit = False
+            db.commit()
+            db.refresh(row)
+        schema = _schema_for(db, row.user_id, row.schema_ref)
+        return _serialize_character(row, schema, detail=True, db=db, viewer_id=current_user.id)
     if not owner and (
         data.campaign_ids is not None or data.campaign_id is not None or data.status is not None or data.gm_can_edit is not None
     ):
@@ -583,6 +614,13 @@ def update_character(
             if not cid:
                 raise HTTPException(400, "指定的战役无效或无权访问")
             helpers.assert_in_campaign(db, current_user.id, cid)
+        # A replacement is safe only against the exact membership the editor saw.
+        prior = data.expected_campaign_ids
+        if prior is not None:
+            if (next(iter(prior), None) != row.campaign_id or set(prior) != set(row.campaign_ids)):
+                raise HTTPException(409, "Campaign membership changed. Reload the character.")
+        elif set(row.campaign_ids) - set(ids) or (row.campaign_id and campaign_id != row.campaign_id):
+            raise HTTPException(409, "Reload the character before changing campaign membership")
         existing = {link.campaign_id: link for link in row.extra_campaigns}
         row.extra_campaigns = [
             existing.get(cid) or ExtraCampaign(campaign_id=cid) for cid in ids if cid != campaign_id

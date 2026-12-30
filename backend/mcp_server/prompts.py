@@ -68,11 +68,14 @@ def _user_text(text: str) -> dict[str, Any]:
 def _find_campaign(ctx: ToolContext, wanted: str) -> Optional[dict[str, Any]]:
     """The one campaign ``wanted`` names - by id, name, or any part of the name."""
     rows = campaign_rows(ctx)
-    needle = wanted.strip().lower()
+    needle = wanted.strip().casefold()
+    if not needle:
+        return None
     for c in rows:
-        if c["id"] == wanted.strip() or c["name"].lower() == needle:
+        if c["id"] == wanted.strip():
             return c
-    partial = [c for c in rows if needle in c["name"].lower()]
+    exact = [c for c in rows if c["name"].strip().casefold() == needle]
+    partial = exact or [c for c in rows if needle in c["name"].casefold()]
     return partial[0] if len(partial) == 1 else None
 
 

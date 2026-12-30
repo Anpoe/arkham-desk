@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuPlus, LuSwords } from 'react-icons/lu'
+import { Crew, label, type PartyAction, type PartyControls } from './crew'
+import CharacterChoice from './CharacterChoice'
+import useExitPresence from '../../hooks/useExitPresence'
+import './characterPicker.css'
+import { LuBackpack, LuPlus, LuSwords, LuUserRound, LuContact } from 'react-icons/lu'
 import { characters as charactersApi } from '../../api'
 import Spinner from '../Spinner'
 import AnchoredPopover from './AnchoredPopover'
@@ -18,6 +22,8 @@ interface Props {
   viewerId?: string | null
   /** Whether the viewer may bring one of their own characters to the table. */
   canAdd: boolean
+  partyAction?: PartyAction | null
+  partyControls?: RefObject<PartyControls | null>
   /** The card's frame, so the page lays it out like its other cards. */
   style?: CSSProperties
   /**
@@ -49,6 +55,8 @@ export default function CampaignCharacters({
   ownerId,
   viewerId,
   canAdd,
+  partyAction,
+  partyControls,
   style,
   ownerToken,
 }: Props) {
@@ -56,6 +64,9 @@ export default function CampaignCharacters({
   const [characters, setCharacters] = useState<CampaignCharacter[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+  const [sheetless, setSheetless] = useState(false)
+  const mounted = useExitPresence(adding)
+  const guests = partyAction?.members.filter((m) => m.schema_ref === 'guest') ?? []
   const addBtnRef = useRef<HTMLButtonElement>(null)
 
   const load = useCallback(() => {
@@ -74,14 +85,15 @@ export default function CampaignCharacters({
 
   const closePicker = useCallback(() => setAdding(false), [])
 
-  if (characters === null && !error) {
+  if (characters === null && !error && !guests.length) {
     return canAdd ? (
       <div style={{ ...style, display: 'flex', justifyContent: 'center' }}>
         <Spinner size={20} />
       </div>
     ) : null
   }
-  if (!error && characters?.length === 0 && !canAdd && !ownerToken?.hasToken) return null
+  if (!error && characters?.length === 0 && !canAdd && !guests.length && !ownerToken?.hasToken)
+    return null
 
   const groups = groupByOwner(characters || [], { gmId: ownerId, viewerId })
 
@@ -92,15 +104,31 @@ export default function CampaignCharacters({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: 14,
+          flexWrap: 'wrap',
+          gap: 10,
+          marginBottom: 18,
         }}
       >
-        <h2
-          style={{ fontSize: 15, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}
-        >
-          <LuSwords size={15} aria-hidden="true" /> {t('campaignCharacters.title')}
-        </h2>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 18 }}>
+          <h2
+            style={{ fontSize: 15, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}
+          >
+            <LuSwords size={15} aria-hidden="true" /> {t('campaignCharacters.title')}
+          </h2>
+          {partyAction?.open && partyAction.members.length > 0 && (
+            <button
+              type="button"
+              className="character-party-action"
+              aria-haspopup="dialog"
+              onClick={partyAction.open}
+            >
+              <LuBackpack size={15} aria-hidden="true" />
+              {t('desk.bag')}
+              <span>{partyAction.members.length}</span>
+            </button>
+          )}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           {ownerToken && (ownerToken.hasToken || ownerToken.canEdit) ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
@@ -121,7 +149,10 @@ export default function CampaignCharacters({
             <button
               ref={addBtnRef}
               type="button"
-              onClick={() => setAdding((open) => !open)}
+              onClick={() => {
+                if (!adding) setSheetless(false)
+                setAdding((open) => !open)
+              }}
               aria-haspopup="dialog"
               aria-expanded={adding}
               style={{
@@ -129,6 +160,7 @@ export default function CampaignCharacters({
                 alignItems: 'center',
                 gap: 5,
                 padding: '5px 10px',
+                minHeight: 38,
                 background: 'var(--bg-deep)',
                 border: '1px solid var(--border)',
                 borderRadius: 6,
@@ -143,19 +175,51 @@ export default function CampaignCharacters({
         </div>
       </div>
 
-      {adding ? (
+      {mounted ? (
         <AnchoredPopover
           anchorRef={addBtnRef}
+          className="character-picker grimoire-popover"
+          closing={!adding}
           onClose={closePicker}
           label={t('campaignCharacters.add')}
         >
-          <AttachCharacterPicker
-            campaignId={campaignId}
-            onAttached={() => {
-              setAdding(false)
-              load()
-            }}
-          />
+          {partyControls && (
+            <div
+              className="character-picker-modes"
+              role="group"
+              aria-label={t('campaignCharacters.add')}
+            >
+              <button type="button" aria-pressed={!sheetless} onClick={() => setSheetless(false)}>
+                <LuContact />
+                {t('desk.withSheet')}
+              </button>
+              <button type="button" aria-pressed={sheetless} onClick={() => setSheetless(true)}>
+                <LuUserRound />
+                {t('desk.noSheet')}
+              </button>
+            </div>
+          )}
+          {partyControls && sheetless ? (
+            <Crew.Provider
+              value={{
+                members: [],
+                register: (member) =>
+                  partyControls.current?.register(member) ?? Promise.resolve(false),
+              }}
+            >
+              <CharacterChoice title="" onlyAdd value="" onChange={closePicker} />
+            </Crew.Provider>
+          ) : (
+            <AttachCharacterPicker
+              compact={!!partyControls}
+              campaignId={campaignId}
+              onAttached={() => {
+                setAdding(false)
+                load()
+                partyControls?.current?.refresh()
+              }}
+            />
+          )}
         </AnchoredPopover>
       ) : null}
 
@@ -163,7 +227,9 @@ export default function CampaignCharacters({
         <div role="alert" style={{ fontSize: 13, color: 'var(--danger)' }}>
           {error}
         </div>
-      ) : groups.length === 0 ? (
+      ) : characters === null ? (
+        <Spinner size={20} />
+      ) : groups.length === 0 && !guests.length ? (
         <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
           {t('campaignCharacters.empty')}
         </div>
@@ -175,6 +241,17 @@ export default function CampaignCharacters({
             isViewer={!!viewerId && group.userId === viewerId}
           />
         ))
+      )}
+      {guests.length > 0 && (
+        <div className="character-guests">
+          <span>{t('desk.sheetless')}</span>
+          {guests.map((member) => (
+            <span key={member.id}>
+              <LuUserRound size={14} />
+              {label(member, guests)}
+            </span>
+          ))}
+        </div>
       )}
     </div>
   )

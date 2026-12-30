@@ -230,7 +230,7 @@ class TestMovingCampaigns:
     ):
         _allow(client, player_headers, pc["id"])
         elsewhere = _campaign(admin_id, player_id)
-        moved = _put(client, player_headers, pc["id"], campaign_id=elsewhere).json()
+        moved = _put(client, player_headers, pc["id"], campaign_id=elsewhere, expected_campaign_ids=[pc["campaign_id"]]).json()
         assert moved["gm_can_edit"] is False
         assert _put(client, gm_headers, pc["id"], data={"hp": 1}).status_code == 404
 
@@ -244,7 +244,7 @@ class TestMovingCampaigns:
     ):
         elsewhere = _campaign(admin_id, player_id)
         moved = _put(
-            client, player_headers, pc["id"], campaign_id=elsewhere, gm_can_edit=True
+            client, player_headers, pc["id"], campaign_id=elsewhere, expected_campaign_ids=[pc["campaign_id"]], gm_can_edit=True
         ).json()
         assert moved["gm_can_edit"] is True
         assert _put(client, admin_headers, pc["id"], data={"hp": 2}).status_code == 200

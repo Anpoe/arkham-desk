@@ -247,6 +247,10 @@ export default function UsersTab() {
           background: 'var(--bg-card)',
           border: '1px solid var(--border)',
           borderRadius: 8,
+          minWidth: 0,
+          maxWidth: '100%',
+          // Contain the absolute screen-reader labels in the scrollable region too.
+          position: 'relative',
           // Scroll the wide table within its card on narrow screens instead of
           // clipping columns or pushing the whole page sideways.
           overflowX: 'auto',

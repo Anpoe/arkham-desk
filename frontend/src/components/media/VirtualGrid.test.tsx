@@ -5,6 +5,7 @@ import { columnsFor, type VirtualGridHandle } from './VirtualGridRows'
 import type { ReactElement } from 'react'
 
 interface VirtualizerOpts {
+  lanes?: number
   count: number
   getScrollElement: () => Element | null
   initialOffset?: number | (() => number)
@@ -40,7 +41,12 @@ vi.mock('@tanstack/react-virtual', () => ({
       getVirtualItems: () =>
         virtualRows
           .filter((i) => i < opts.count)
-          .map((index) => ({ index, key: index, start: index * 240 })),
+          .map((index) => ({
+            index,
+            key: index,
+            start: index * 240,
+            lane: index % (opts.lanes ?? 1),
+          })),
       measure: () => {},
       measureElement: () => {},
       range: { startIndex: virtualRows[0] ?? 0, endIndex: virtualRows.at(-1) ?? 0 },
@@ -133,6 +139,23 @@ describe('VirtualGrid', () => {
     expect(rows).toHaveLength(2)
     for (const row of rows) {
       expect(row.style.gridTemplateColumns).toBe('repeat(1, minmax(0px, 1fr))')
+    }
+  })
+
+  it('measures each masonry card separately and preserves its collection index', () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(360)
+    try {
+      virtualRows = [0, 1, 2]
+      const { container } = render(
+        <VirtualGrid masonry items={items(4)} renderItem={renderItem} minColumn={200} />
+      )
+      const cards = [...container.querySelectorAll<HTMLElement>('[data-index]')]
+      expect(cards).toHaveLength(3)
+      expect(cards[0].style.left).not.toBe(cards[1].style.left)
+      expect(cards[2].style.left).toBe(cards[0].style.left)
+      expect(screen.getAllByRole('listitem')[2]).toHaveAttribute('aria-posinset', '3')
+    } finally {
+      width.mockRestore()
     }
   })
 

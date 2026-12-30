@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { LuFlipHorizontal, LuRotateCw, LuUndo2 } from 'react-icons/lu'
+import { imageSaved } from '../../api/imageVersions'
 import api, { mediaUrl } from '../../api'
 import useDialogFocus from '../../hooks/useDialogFocus'
 import './imageEditor.css'
@@ -127,6 +128,7 @@ export default function ImageEditor({ id, onSave, onClose }: Props) {
         id: string
         digest: string
       }
+      if (!draft) imageSaved(result)
       onSave(result)
       exit(true)
     } catch (e) {

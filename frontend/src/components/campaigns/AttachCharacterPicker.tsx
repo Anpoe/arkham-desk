@@ -11,14 +11,15 @@ import type { CampaignCharacter } from './campaignCharacterGroups'
  * to the table.
  *
  * Only their own: a character is placed by the player who owns it, which is
- * also what the server allows. A character already in another campaign is
- * moved, so the list says where each one is now.
+ * also what the server allows. Joining preserves the current primary campaign.
  */
 export default function AttachCharacterPicker({
   campaignId,
+  compact,
   onAttached,
 }: {
   campaignId: string
+  compact?: boolean
   onAttached: () => void
 }) {
   const { t } = useTranslation()
@@ -50,15 +51,7 @@ export default function AttachCharacterPicker({
     setBusy(true)
     setError(null)
     try {
-      await charactersApi.update(
-        character.id,
-        character.campaign_id
-          ? {
-              campaign_id: character.campaign_id,
-              campaign_ids: [...(character.campaign_ids ?? [character.campaign_id]), campaignId],
-            }
-          : { campaign_id: campaignId }
-      )
+      await charactersApi.update(character.id, { join_campaign_id: campaignId })
       onAttached()
     } catch (e) {
       setError((e as Error).message)
@@ -67,10 +60,12 @@ export default function AttachCharacterPicker({
   }
 
   return (
-    <div style={{ padding: 12 }}>
-      <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
-        {t('campaignCharacters.addTitle')}
-      </div>
+    <div style={{ padding: compact ? 0 : 12 }}>
+      {!compact && (
+        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+          {t('campaignCharacters.addTitle')}
+        </div>
+      )}
       {error ? (
         <div role="alert" style={{ fontSize: 12, color: 'var(--danger)', marginBottom: 8 }}>
           {error}
@@ -101,7 +96,8 @@ export default function AttachCharacterPicker({
           {(options || []).map((character) => {
             const name = character.name || t('characters.untitled')
             const where = [
-              character.campaign_name,
+              character.campaign_name ||
+                (!character.campaign_id ? t('campaignCharacters.firstJoin') : null),
               isActive(character) ? null : statusLabel(t, character.status),
             ]
               .filter(Boolean)
@@ -117,6 +113,8 @@ export default function AttachCharacterPicker({
                     width: '100%',
                     textAlign: 'left',
                     padding: '6px 8px',
+                    minHeight: 44,
+                    overflowWrap: 'anywhere',
                     background: 'none',
                     border: 'none',
                     borderRadius: 6,

@@ -56,13 +56,28 @@ with tempfile.TemporaryDirectory() as folder:
 
     try:
         wait("running")
+        # The smoke manager suppresses actual browser windows, including after a cold start.
+        wait("running", "play:resume:e99bbee6b8af")
+        wait("stopped", "stop")
+        wait("running", "play:new:e99bbee6b8af")
         for action in ("lan", "cloud"):
             state = wait("running", action, expected_error="请先在本机打开 ARKHAM 并创建管理员账号。")
             assert state[action]["phase"] == "off"
         wait("running", "folder")
         assert json.loads(config.read_text("utf8")) == {
-            "browser": True, "tray": False, "lanEnabled": False
+            "browser": True, "tray": False, "lanEnabled": False, "auto": False
         }
+        for enabled in (True, False):
+            expected = dict(auto=enabled, browser=not enabled, tray=enabled)
+            for key, value in expected.items():
+                wait("running", key, lambda s: s[key] is value)
+            assert json.loads(config.read_text("utf8")) == dict(expected, lanEnabled=False)
+            p.stdin.close()
+            assert p.wait(40) == 0
+            p = launch()
+            state = wait("running")
+            assert all(state[k] is v for k, v in expected.items())
+            assert state["cloud"]["phase"] == "off"
         import psutil
 
         owned = psutil.Process(p.pid).children()

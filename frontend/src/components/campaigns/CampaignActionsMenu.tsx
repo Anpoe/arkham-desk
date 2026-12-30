@@ -1,8 +1,11 @@
-import { useState, useEffect, type CSSProperties, type MouseEvent } from 'react'
+import type { StageMenu } from './StageMenuItem'
+import { useCallback, useState, useEffect, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { LuEllipsisVertical, LuSettings, LuUsers, LuArchive } from 'react-icons/lu'
+import { LuEllipsisVertical, LuSettings, LuUsers, LuArchive, LuTrash2 } from 'react-icons/lu'
+import useExitPresence from '../../hooks/useExitPresence'
 import useAnchoredMenu from '../../hooks/useAnchoredMenu'
+import './hostPlay.css'
 import useMenuKeyboard from '../../hooks/useMenuKeyboard'
 
 const MENU_WIDTH = 240
@@ -20,14 +23,16 @@ const MENU_WIDTH = 240
  *  - **Leave campaign** stays visible too. It applies to members rather than
  *    owners, so it never appears alongside these items anyway, and burying an
  *    exit behind a menu makes it harder to find than it should be.
- *  - **Delete** stays in the edit modal. Reaching it through Edit costs one more
- *    click and states the intent, which is the point for a destructive action.
+ *  - Delete stays in Edit except for archived campaigns with a separate
+ *    impact preview. Archived campaigns cannot be edited.
  *
  * Each item is optional: pass only the handlers the current user is entitled to
  * and the menu renders just those. It returns null when nothing is available,
  * so the caller doesn't need to guard it.
  */
 export interface CampaignActionsMenuProps {
+  stageMenu?: (menu: StageMenu | null) => void
+  onRemoveArchived?: (() => void) | null
   onEdit?: (() => void) | null
   onConvert?: (() => void) | null
   onArchive?: (() => void) | null
@@ -35,20 +40,27 @@ export interface CampaignActionsMenuProps {
 }
 
 export default function CampaignActionsMenu({
+  stageMenu,
   onEdit,
+  onRemoveArchived,
   onConvert,
   onArchive,
   isArchived,
 }: CampaignActionsMenuProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const mounted = useExitPresence(open)
   const {
     triggerRef,
     panelRef: menuRef,
     style: menuStyle,
-  } = useAnchoredMenu(open, { width: MENU_WIDTH })
+    place,
+  } = useAnchoredMenu(mounted, { width: MENU_WIDTH })
   // Portaled to <body>, so without this the items are out of Tab's reach.
-  useMenuKeyboard(open, menuRef, triggerRef, () => setOpen(false))
+  // The initial measurement pass is hidden and cannot accept focus.
+  useMenuKeyboard(open && menuStyle.visibility === 'visible', menuRef, triggerRef, () =>
+    setOpen(false)
+  )
 
   useEffect(() => {
     if (!open) return
@@ -66,27 +78,39 @@ export default function CampaignActionsMenu({
     }
   }, [open, triggerRef, menuRef])
 
+  const attachActions = useCallback(
+    (panel: HTMLDivElement | null) => {
+      stageMenu?.(
+        panel
+          ? {
+              panel,
+              close: () => {
+                triggerRef.current?.focus()
+                setOpen(false)
+              },
+            }
+          : null
+      )
+    },
+    [stageMenu, triggerRef]
+  )
+
+  useEffect(() => {
+    const panel = menuRef.current
+    if (!open || !panel || !stageMenu || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(place)
+    observer.observe(panel)
+    return () => observer.disconnect()
+  }, [open, menuRef, stageMenu, place])
+
   // Nothing this user can do — render no trigger at all rather than an empty menu.
-  if (!onEdit && !onConvert && !onArchive) return null
+  if (!stageMenu && !onEdit && !onConvert && !onArchive && !onRemoveArchived) return null
 
   const run = (fn: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation()
+    triggerRef.current?.focus()
     setOpen(false)
     fn()
-  }
-
-  const itemStyle: CSSProperties = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    width: '100%',
-    padding: '9px 12px',
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-    fontSize: 13,
-    color: 'var(--text)',
-    textAlign: 'left',
   }
 
   return (
@@ -116,11 +140,14 @@ export default function CampaignActionsMenu({
         <LuEllipsisVertical size={16} aria-hidden="true" />
       </button>
 
-      {open &&
+      {mounted &&
         createPortal(
           <div
             ref={menuRef}
+            aria-hidden={!open}
             role="menu"
+            className="grimoire-popover campaign-actions-menu"
+            inert={!open}
             onClick={(e) => e.stopPropagation()}
             style={{
               ...menuStyle,
@@ -137,24 +164,36 @@ export default function CampaignActionsMenu({
             }}
           >
             {onEdit && (
-              <button role="menuitem" onClick={run(onEdit)} style={itemStyle}>
+              <button role="menuitem" onClick={run(onEdit)}>
                 <LuSettings size={15} aria-hidden="true" />
                 {t('campaignDetail.edit')}
               </button>
+            )}
+            {stageMenu && (
+              <div role="none" className="campaign-stage-actions" ref={attachActions} />
             )}
             {onConvert && (
               <button
                 role="menuitem"
                 onClick={run(onConvert)}
                 title={t('campaignDetail.convertHint')}
-                style={itemStyle}
               >
                 <LuUsers size={15} aria-hidden="true" />
                 {t('campaignDetail.convertToGroup')}
               </button>
             )}
+            {onRemoveArchived && isArchived && (
+              <button
+                role="menuitem"
+                onClick={run(onRemoveArchived)}
+                style={{ color: 'var(--danger)' }}
+              >
+                <LuTrash2 size={15} />
+                {t('hosting.remove')}
+              </button>
+            )}
             {onArchive && (
-              <button role="menuitem" onClick={run(onArchive)} style={itemStyle}>
+              <button role="menuitem" onClick={run(onArchive)}>
                 <LuArchive size={15} aria-hidden="true" />
                 {isArchived ? t('campaignDetail.unarchive') : t('campaignDetail.archive')}
               </button>

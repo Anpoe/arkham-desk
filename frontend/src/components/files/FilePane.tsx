@@ -406,6 +406,16 @@ const FilePane = forwardRef<FilePaneHandle, FilePaneProps>(function FilePane(
       const from = cursorIndex >= 0 ? cursorIndex : -1
       const take = () => e.preventDefault()
 
+      if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+        if (!entry || entry.unreadable_name) return
+        take()
+        const box = (
+          document.getElementById(rowDomId(side, entry.path)) ?? e.currentTarget
+        ).getBoundingClientRect()
+        onOpenContext({ entry, side, x: box.left + 28, y: box.bottom })
+        return
+      }
+      if (el?.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return
       switch (e.key) {
         case 'ArrowDown': {
           take()
@@ -501,6 +511,8 @@ const FilePane = forwardRef<FilePaneHandle, FilePaneProps>(function FilePane(
     },
     [
       rows,
+      side,
+      onOpenContext,
       cursorIndex,
       pane,
       moveTo,
@@ -705,7 +717,7 @@ const FilePane = forwardRef<FilePaneHandle, FilePaneProps>(function FilePane(
           // Which pane has the keys is otherwise invisible, and with two panes
           // open that is the difference between renaming the right file and the
           // wrong one. Drawn inside the edge so it does not shift the layout.
-          outline: focused ? '2px solid var(--gold)' : 'none',
+          outline: focused ? 'var(--focus-outline)' : 'none',
           outlineOffset: -2,
           // When the pane fills a sized parent, the list takes whatever is left
           // and scrolls inside it — independently of the other pane and of the

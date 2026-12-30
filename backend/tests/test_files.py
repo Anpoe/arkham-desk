@@ -4209,3 +4209,25 @@ class TestRenamedThumbnailsKeyedByFilename:
         db.close()
 
         assert still_has is True, "a rename must not drop a thumbnail that is on disk"
+
+def test_reveal_requires_local_desktop_and_library_file(library_tree, monkeypatch):
+    from unittest.mock import Mock
+    from fastapi import HTTPException, Request
+    from backend.routers.files import core
+
+    launch = Mock()
+    monkeypatch.setattr(core.subprocess, "Popen", launch)
+    relative = f"books/System-{library_tree}/core/test file.pdf"
+    target = Path(_write(relative))
+    request = Request({"type": "http"})
+    with pytest.raises(HTTPException) as blocked:
+        core.reveal_file(request, relative)
+    assert blocked.value.status_code == 403
+    request.scope["arkham.local"] = True
+    for invalid in ("../outside", relative + ".missing", str(target.parent)):
+        with pytest.raises(HTTPException):
+            core.reveal_file(request, invalid)
+    launch.assert_not_called()
+    core.reveal_file(request, relative)
+    launch.assert_called_once()
+    assert launch.call_args.args[0][-1] in (str(target), str(target.parent))

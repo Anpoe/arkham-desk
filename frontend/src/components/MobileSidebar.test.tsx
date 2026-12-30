@@ -38,6 +38,7 @@ describe('MobileSidebar', () => {
     expect(links()).toEqual([
       ...first,
       '/gallery',
+      '/tables',
       '/tokens',
       '/search',
       '/tags',

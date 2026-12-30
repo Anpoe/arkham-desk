@@ -1,5 +1,6 @@
 import { campaigns } from '../../api'
 import { useJournalSort, moveItem } from './useJournalSort'
+import useConfirmation from '../../hooks/useConfirmation'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBackpack, LuBookOpen, LuChevronRight, LuPlus } from 'react-icons/lu'
@@ -92,9 +93,14 @@ export default function CharacterAdventureLog({
         adventure.id === id ? update(adventure) : adventure
       ),
     })
-  const remove = (name: string, action: () => void) => {
-    if (window.confirm(t('adventureLog.confirmRemove', { name }))) action()
-  }
+  const { ask, dialog } = useConfirmation(value, !readOnly)
+  const remove = (name: string, action: () => void) =>
+    ask({
+      title: t('adventureLog.title'),
+      message: t('adventureLog.confirmRemove', { name }),
+      confirmLabel: t('common.delete'),
+      onConfirm: action,
+    })
   const adventureForm = adventureDraft && !readOnly && (
     <form
       className="adventure-form adventure-number-form"
@@ -193,6 +199,7 @@ export default function CharacterAdventureLog({
   )
   return (
     <section className="adventure-log" aria-label={t('adventureLog.title')}>
+      {dialog}
       <div className={wealth ? 'adventure-layout adventure-layout-inventory' : 'adventure-layout'}>
         <section className="adventure-notes" aria-label={t('adventureLog.notes')}>
           <div className="adventure-section-bar">

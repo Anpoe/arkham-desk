@@ -17,6 +17,7 @@ export interface PagedList<T> {
   total: number | null
   loading: boolean
   error: unknown
+  failedEarlier?: boolean
   /** Where `items` begins in the whole list: 0, unless it was opened part-way. */
   start?: number
 }
@@ -43,6 +44,8 @@ export interface PagedLists<T> {
   ensure: (key: string) => void
   /** Load the next page, if there is one and none is loading. */
   loadMore: (key: string) => void
+  /** Retry only the failed page, preserving already loaded rows. */
+  retry: (key: string) => void
   /** Reopen the list at `offset`: drop what is loaded and load from there. */
   jumpTo: (key: string, offset: number) => void
   /** Load the page before `start`, when the list was opened part-way. */
@@ -201,7 +204,10 @@ export default function usePagedLists<T>(
         })
         .catch((error) => {
           if (gen !== generation.current || epoch !== (epochs.current[key] || 0)) return
-          setLists((prev) => ({ ...prev, [key]: { ...prev[key], loading: false, error } }))
+          setLists((prev) => ({
+            ...prev,
+            [key]: { ...prev[key], loading: false, error, failedEarlier: true },
+          }))
         })
     },
     [pageSize]
@@ -221,6 +227,16 @@ export default function usePagedLists<T>(
       load(key)
     },
     [load]
+  )
+
+  const retry = useCallback(
+    (key: string) => {
+      const list = current.current[key]
+      if (!list?.error || list.loading) return
+      if (list.failedEarlier) loadEarlier(key)
+      else load(key)
+    },
+    [loadEarlier, load]
   )
 
   const mapItems = useCallback((fn: (item: T) => T) => {
@@ -267,7 +283,7 @@ export default function usePagedLists<T>(
   )
 
   return useMemo(
-    () => ({ lists, get, ensure, loadMore, mapItems, removeItems, jumpTo, loadEarlier }),
-    [lists, get, ensure, loadMore, mapItems, removeItems, jumpTo, loadEarlier]
+    () => ({ lists, get, ensure, loadMore, retry, mapItems, removeItems, jumpTo, loadEarlier }),
+    [lists, get, ensure, loadMore, retry, mapItems, removeItems, jumpTo, loadEarlier]
   )
 }

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { LuEllipsisVertical, LuHeart, LuScroll, LuShare2 } from 'react-icons/lu'
 import { useUISettings } from '../../context/UISettingsContext'
 import { useFavorites } from '../../context/FavoritesContext'
+import useExitPresence from '../../hooks/useExitPresence'
 import useAnchoredMenu from '../../hooks/useAnchoredMenu'
 import useAsyncAction from '../../hooks/useAsyncAction'
 import useMenuKeyboard from '../../hooks/useMenuKeyboard'
@@ -58,9 +59,10 @@ export default function DetailMoreMenu({
   const favorites = useFavorites()
   const canShare = useCanShare()
   const [open, setOpen] = useState(false)
+  const mounted = useExitPresence(open)
   const [dialog, setDialog] = useState<string | null>(null)
   const { run: runFavorite, error: favoriteError, setError: setFavoriteError } = useAsyncAction()
-  const { triggerRef, panelRef, style: menuStyle } = useAnchoredMenu(open, { width: MENU_WIDTH })
+  const { triggerRef, panelRef, style: menuStyle } = useAnchoredMenu(mounted, { width: MENU_WIDTH })
   // Portaled to <body>, so without this the items are out of Tab's reach.
   useMenuKeyboard(open, panelRef, triggerRef, () => setOpen(false))
 
@@ -137,11 +139,13 @@ export default function DetailMoreMenu({
         <LuEllipsisVertical size={15} aria-hidden="true" />
       </button>
 
-      {open &&
+      {mounted &&
         createPortal(
           <div
             ref={panelRef}
             role="menu"
+            className="grimoire-popover"
+            inert={!open}
             style={{
               ...menuStyle,
               zIndex: 2000,
@@ -206,6 +210,7 @@ export default function DetailMoreMenu({
 
       {dialog === 'campaign' && (
         <AddToCampaignModal
+          resourceTitle={title}
           items={[{ resource_type: resourceType, resource_id: resourceId }]}
           onClose={close}
           onAdded={close}

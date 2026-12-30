@@ -357,11 +357,19 @@ def _pools_state(raw: dict, config: dict) -> dict:
 
 def _combatant(raw: dict, sides: list[str]) -> dict:
     score = raw.get("score")
+    hp = raw.get("hp")
     character_id = raw.get("character_id")
     return {
         "id": _item_id(raw.get("id")),
         "name": _text(raw.get("name"), MAX_NAME),
         "score": None if score in (None, "") else _int(score, 0, -MAX_COUNT, MAX_COUNT),
+        **({"temp_hp": _int(raw["temp_hp"], 0, 0, MAX_COUNT)} if "temp_hp" in raw else {}),
+        **({"hp": _int(hp, 0, 0, MAX_COUNT)} if hp not in (None, "") else {}),
+        **{k: _int(raw[k], 0, -100 if k == "modifier" else 0, MAX_COUNT)
+           for k in ("max_hp", "ac", "modifier") if raw.get(k) not in (None, "")},
+        **{k: _text(raw[k], limit) for k, limit in
+           (("origin", 400), ("speed", 80), ("reference", 100), ("conditions", 350))
+           if isinstance(raw.get(k), str) and raw[k].strip()},
         "side": _choice(raw.get("side"), tuple(sides), sides[0]),
         "acted": _bool(raw.get("acted")),
         "note": _text(raw.get("note"), MAX_NOTE),
@@ -379,6 +387,8 @@ def _initiative_state(raw: dict, config: dict) -> dict:
         [_combatant(row, sides) for row in _rows(raw.get("entries"), MAX_COMBATANTS)]
     )
     return {
+        **({"paused": True} if raw.get("paused") is True else {}),
+        **({"finished": True} if raw.get("finished") is True else {}),
         "round": _int(raw.get("round"), 1, 1, MAX_COUNT),
         # Ordered mode: whose turn it is, by position in `entries`.
         "turn": _int(raw.get("turn"), 0, 0, max(0, len(entries) - 1)),

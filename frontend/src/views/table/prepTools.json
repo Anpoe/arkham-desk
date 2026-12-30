@@ -467,5 +467,19 @@
         "rows": 2
       }
     ]
+  },
+  "随机表": {
+    "focus": "play",
+    "purpose": "漫游怪物表、旅途/天气遭遇表、传闻表、小战利品表等；完整保留骰子表达式、掷骰范围与对应条目",
+    "fields": [
+      "name",
+      "text",
+      "page",
+      "pages",
+      "quote",
+      "links",
+      "tags"
+    ],
+    "gated": false
   }
 }

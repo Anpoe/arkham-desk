@@ -68,7 +68,7 @@ export async function classify(m: Module, a: Attachment, category: string) {
   return { ...a, ...item, title: a.title, category, original: a.original || keyOf(a) }
 }
 export function associate(m: Module, a: Attachment) {
-  if (a.entryId) return a
+  if (a.entryId || a.unlinked) return a
   const matches = m.entries.filter((e) => e.name === a.suggested)
   const candidates = m.entries.filter(
     (e) =>
@@ -111,7 +111,7 @@ export async function identify(m: Module, a: Attachment, mode: string, pdf?: Fil
   const item = await classify(m, a, result.category)
   return associate(m, {
     ...item,
-    title: result.title || a.title,
+    title: a.manualTitle ? a.title : result.title || a.title,
     suggested: result.entry,
     recognized: mode,
   })

@@ -51,7 +51,20 @@ export default function useMenuKeyboard(
     const menu = menuRef.current
     if (!open || !menu) return undefined
     const items = () => [...menu.querySelectorAll<HTMLElement>(ITEM_SELECTOR)]
-    items()[0]?.focus()
+    // Anchored panels start hidden for one measurement pass. Retry only
+    // when that prevented focus and the user hasn't moved on.
+    const opener = document.activeElement
+    const first = items()[0] ?? menu
+    first.focus()
+    const observer =
+      document.activeElement !== first && menu.style.visibility === 'hidden'
+        ? new MutationObserver(() => {
+            if (menu.style.visibility === 'hidden') return
+            observer?.disconnect()
+            if (menu.isConnected && document.activeElement === opener) (items()[0] ?? menu).focus()
+          })
+        : null
+    observer?.observe(menu, { attributes: true, attributeFilter: ['style'] })
 
     const onKeyDown = (e: KeyboardEvent) => {
       const fieldControl = e.key === 'Tab' ? nextFieldControl(menu, e) : undefined
@@ -93,6 +106,9 @@ export default function useMenuKeyboard(
       next?.focus()
     }
     menu.addEventListener('keydown', onKeyDown)
-    return () => menu.removeEventListener('keydown', onKeyDown)
+    return () => {
+      observer?.disconnect()
+      menu.removeEventListener('keydown', onKeyDown)
+    }
   }, [open, menuRef, triggerRef])
 }

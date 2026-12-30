@@ -39,11 +39,15 @@ export default function useGmScreen(campaignId: string) {
   const [panels, setPanels] = useState<Panel[] | null>(null)
   const [party, setParty] = useState<PartyOverview>({ characters: [], fields: [] })
   const [error, setError] = useState('')
+  const conflicted = useRef<string | null>(null)
   const saves = useRef(new Map<string, number>())
   // One burst of saves per panel: the panel as the server last confirmed it,
   // which fields the burst touched, and whether any of its saves failed.
   const edits = useRef(
-    new Map<string, { pending: number; failed: boolean; base?: Panel; keys: Set<string> }>()
+    new Map<
+      string,
+      { pending: number; failed: boolean; tail?: Promise<void>; base?: Panel; keys: Set<string> }
+    >()
   )
   // The same for the layout, which is saved as a whole board of cells.
   const layout = useRef<{ pending: number; failed: boolean; base: Map<string, Cell> } | null>(null)
@@ -95,9 +99,27 @@ export default function useGmScreen(campaignId: string) {
       const ticket = (saves.current.get(id) ?? 0) + 1
       saves.current.set(id, ticket)
       let ok = true
+      // Chain writes to the last acknowledged version, never to another window's values.
+      const previous = burst.tail
+      let release: (() => void) | undefined
+      if (burst.base?.version)
+        burst.tail = new Promise<void>((done) => {
+          release = done
+        })
       try {
-        const saved = await gmScreen.updatePanel(campaignId, id, patch)
+        if (previous) await previous
+        if (previous && burst.failed) return false
+        const expected = burst.base?.version
+        const saved = await gmScreen.updatePanel(
+          campaignId,
+          id,
+          expected ? { ...patch, expected } : patch
+        )
         burst.base = saved
+        if (conflicted.current === id) {
+          conflicted.current = null
+          setError((message) => (message === t('desk.panelChanged') ? '' : message))
+        }
         if (saves.current.get(id) === ticket) {
           setPanels((current) => (current ?? []).map((panel) => (panel.id === id ? saved : panel)))
         }
@@ -105,7 +127,27 @@ export default function useGmScreen(campaignId: string) {
         ok = false
         burst.failed = true
         fail(e)
+        if (burst.base?.version) {
+          try {
+            const fresh = await gmScreen.get(campaignId)
+            const actual = fresh.panels.find((p) => p.id === id)
+            if (actual) {
+              burst.base = actual
+              for (const k of ['title', 'state', 'config', 'version', 'updated_at', 'reset_scopes'])
+                burst.keys.add(k)
+            }
+            if (actual) {
+              conflicted.current = id
+              setError(t('desk.panelChanged'))
+            } else {
+              setPanels((rows) => rows?.filter((row) => row.id !== id) ?? null)
+            }
+          } catch {
+            /* Keep the last confirmed value and original error. */
+          }
+        }
       } finally {
+        release?.()
         burst.pending -= 1
         if (burst.pending === 0) {
           edits.current.delete(id)
@@ -124,7 +166,7 @@ export default function useGmScreen(campaignId: string) {
       }
       return ok
     },
-    [campaignId, fail]
+    [campaignId, fail, t]
   )
 
   const moveCells = useCallback(
@@ -179,6 +221,7 @@ export default function useGmScreen(campaignId: string) {
     async (kind: PanelKind, title: string) => {
       try {
         const panel = await gmScreen.addPanel(campaignId, { kind, title })
+        panelsRef.current = [...panelsRef.current, panel]
         setPanels((current) => [...(current ?? []), panel])
         return panel
       } catch (e) {
@@ -205,14 +248,40 @@ export default function useGmScreen(campaignId: string) {
   const reset = useCallback(
     async (scope: Exclude<ResetScope, ''>): Promise<boolean> => {
       try {
-        replace(await gmScreen.reset(campaignId, scope))
+        const board = panelsRef.current
+        if (edits.current.size) {
+          setError(t('hosting.running'))
+          return false
+        }
+        const versions = Object.fromEntries(board.map((p) => [p.id, p.version ?? '']))
+        replace(
+          board.some((p) => p.version)
+            ? await gmScreen.reset(campaignId, scope, versions)
+            : await gmScreen.reset(campaignId, scope)
+        )
+        if (conflicted.current === 'reset') {
+          conflicted.current = null
+          setError((message) => (message === t('desk.panelChanged') ? '' : message))
+        }
         return true
       } catch (e) {
         fail(e)
+        if ((e as { status?: number }).status === 409) {
+          try {
+            const fresh = await gmScreen.get(campaignId)
+            if (!edits.current.size) {
+              replace(fresh)
+              conflicted.current = 'reset'
+              setError(t('desk.panelChanged'))
+            }
+          } catch {
+            /* keep the original error */
+          }
+        }
         return false
       }
     },
-    [campaignId, fail, replace]
+    [campaignId, fail, replace, t]
   )
 
   /** Change one value on a party member's sheet, where the GM may. */

@@ -1,3 +1,4 @@
+import { currentImage } from './imageVersions'
 import type {
   ApiPath,
   HttpMethod,
@@ -100,6 +101,13 @@ async function authedFetch(url: string, build: () => RequestInit): Promise<Respo
   return fetch(url, build())
 }
 
+// Streaming responses keep the same authentication and token renewal as JSON requests.
+export function tableEvents(branch: string, signal: AbortSignal) {
+  return authedFetch('/api/table/host/events', () => ({
+    method: 'POST', headers: authHeaders(true), body: JSON.stringify({ branch }), signal,
+  }))
+}
+
 // Pull a human-readable message out of an error body. FastAPI's `detail` is a
 // string for the HTTPExceptions we raise ourselves, but a *list* of
 // `{loc, msg, type}` objects for a 422 from schema validation — and stringifying
@@ -121,6 +129,34 @@ function errorDetail(body: unknown): string | null {
     .map((e: { msg?: unknown } | null) => String(e?.msg || '').replace(/^Value error,\s*/, ''))
     .filter(Boolean)
   return messages.length ? [...new Set(messages)].join('; ') : null
+}
+
+export async function readTurnStream(res: Response, preview: (text: string) => void, board?: (data: unknown) => void): Promise<unknown> {
+  const reader = res.body?.getReader()
+  const decoder = new TextDecoder()
+  const interrupted = () => apiError('主持传输中断，已保留原行动。请检查连接后继续主持。', { status: 502 })
+  if (!reader) throw interrupted()
+  let pending = ''
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) throw interrupted()
+      pending += decoder.decode(value, { stream: true })
+      let end: number
+      while ((end = pending.indexOf('\n')) !== -1) {
+        const line = pending.slice(0, end)
+        pending = pending.slice(end + 1)
+        if (!line.trim()) continue
+        const frame = JSON.parse(line)
+        if (frame.status) throw apiError(frame.detail, { status: frame.status, body: frame })
+        if (frame.reply) return frame.reply
+        if ('deployment' in frame) board?.(frame.deployment)
+        if (typeof frame.preview === 'string') preview(frame.preview)
+      }
+    }
+  } finally {
+    reader.releaseLock()
+  }
 }
 
 async function handleResponse(res: Response): Promise<unknown> {
@@ -269,7 +305,7 @@ export const mediaUrl = (path: string, params: Record<string, Id | undefined> = 
   const qs = new URLSearchParams(
     Object.entries(params).map(([k, v]): [string, string] => [k, String(v)])
   ).toString()
-  return `/api${path}${qs ? `?${qs}` : ''}`
+  return currentImage(`/api${path}${qs ? `?${qs}` : ''}`)
 }
 
 // A GET path's URL for mediaUrl, checked against the schema.
@@ -337,14 +373,15 @@ const api = {
   post: <U extends string>(
     url: U,
     data?: unknown,
-    options?: { signal?: AbortSignal }
+    options?: { signal?: AbortSignal; onPreview?: (text: string) => void; onBoard?: (data:unknown) => void }
   ): Promise<UrlResult<U, 'post'>> =>
     authedFetch(`/api${url}`, () => ({
       method: 'POST',
-      headers: authHeaders(!!data),
+      headers: { ...authHeaders(!!data), ...(options?.onPreview ? { Accept: 'application/x-ndjson' } : {}) },
       body: data ? JSON.stringify(data) : undefined,
       signal: options?.signal,
-    })).then(handleResponse) as Promise<UrlResult<U, 'post'>>,
+    })).then(res => res.ok && options?.onPreview && res.headers.get('content-type')?.startsWith('application/x-ndjson')
+      ? readTurnStream(res, options.onPreview, options.onBoard) : handleResponse(res)) as Promise<UrlResult<U, 'post'>>,
 
   patch: <U extends string>(url: U, data?: unknown): Promise<UrlResult<U, 'patch'>> =>
     authedFetch(`/api${url}`, () => ({

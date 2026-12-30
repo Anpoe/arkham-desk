@@ -75,7 +75,8 @@ export default function ConfirmModal({
         style={{
           background: 'var(--bg-panel)',
           border: '1px solid var(--border)',
-          borderRadius: 10,
+          borderRadius: 14,
+          boxShadow: '0 24px 64px var(--shadow)',
           padding: 24,
           width: 440,
           maxWidth: '100%',

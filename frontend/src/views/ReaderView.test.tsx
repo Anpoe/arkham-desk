@@ -156,6 +156,26 @@ describe('ReaderView — jump navigation history behaviour', () => {
     vi.stubGlobal('cancelAnimationFrame', () => {})
   })
 
+  it('turns only through selected pages and opens the full book at the original page', async () => {
+    const user = userEvent.setup()
+    mockSearchParams.value = new URLSearchParams('page=1&view=page')
+    const { container } = renderReader('book-1', {
+      locationState: { sourceReturn: true, selectedPages: [8, 11, 81] },
+    })
+    const image = () => container.querySelector('img[data-page-image]')
+    await waitFor(() => expect(image()?.getAttribute('src')).toContain('/page/8?'))
+    await user.keyboard('{ArrowRight}')
+    await waitFor(() => expect(image()?.getAttribute('src')).toContain('/page/11?'))
+    await user.keyboard('{ArrowRight}{ArrowRight}')
+    await waitFor(() => expect(image()?.getAttribute('src')).toContain('/page/81?'))
+    expect(mockGet.mock.calls.some(([url]) => url.endsWith('/page/9/text'))).toBe(false)
+    await user.click(screen.getByRole('button', { name: /查看全书/ }))
+    expect(mockNavigate).toHaveBeenCalledWith('/library/book/book-1?page=81&view=page', {
+      state: { sourceReturn: true },
+    })
+    mockSearchParams.value = new URLSearchParams()
+  })
+
   it('renders the book title after loading', async () => {
     renderReader()
     await waitFor(() => expect(screen.getByText('Test Book')).toBeInTheDocument())

@@ -459,12 +459,17 @@ describe('useMediaGallery (shared state)', () => {
     expect(FLAT).toBeTruthy()
   })
 
-  it('survives a failing groups request', async () => {
+  it('distinguishes a failed directory from an empty directory and retries', async () => {
     mockGet.mockImplementation((url: string) =>
       url.startsWith('/maps/groups') ? Promise.reject(new Error('boom')) : Promise.resolve({})
     )
     const { result } = renderGallery()
+    await waitFor(() => expect(result.current.readFailed).toBe(true))
+    expect(result.current.noFolders).toBe(false)
+    mockGet.mockResolvedValue({ groups: [], total: 0 })
+    act(() => result.current.retryList())
     await waitFor(() => expect(result.current.data).not.toBeNull())
+    expect(result.current.readFailed).toBe(false)
     expect(result.current.noFolders).toBe(true)
   })
 })

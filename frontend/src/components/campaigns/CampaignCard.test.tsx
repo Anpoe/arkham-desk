@@ -62,6 +62,11 @@ describe('CampaignCard', () => {
     expect(img).toHaveAttribute('loading', 'lazy')
   })
 
+  it('keeps the description off personal campaign cards', () => {
+    renderCard({ campaign: campaign({ description: 'Gothic horror' }), userId: 'u1' })
+    expect(screen.queryByTestId('wiki')).not.toBeInTheDocument()
+  })
+
   it('renders the description via WikiMarkdown and the badge label', () => {
     renderCard({
       campaign: campaign({ description: 'Gothic horror' }),

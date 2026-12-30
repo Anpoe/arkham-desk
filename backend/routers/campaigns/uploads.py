@@ -14,6 +14,7 @@ from typing import Optional
 from fastapi import Depends, File, Form, HTTPException, Query, Request, UploadFile
 from sqlalchemy.orm import Session
 
+from ...services.image_links import bind_image
 from ...auth import CurrentUser, get_current_user
 from ...config import CAMPAIGN_UPLOAD_DIR, logger, get_db
 from ...file_cache import cached_file_response
@@ -248,9 +249,7 @@ def _store_banner(c: Campaign, data: bytes, ext: str) -> str:
     """Write banner bytes plus their downscaled copy, and point the campaign at them.
 
     Shared by the device upload and the "choose an image ARKHAM already has"
-    path (issue #286) so both end up with byte-identical storage — the copy-on-
-    select decision means `banner_path` and the GET handler never learn where
-    the image came from.
+    path. ImageLink separately tracks which banners follow library edits.
     """
     _remove_existing(_BANNER_DIR, c.id)
     filename = f"{c.id}{ext}"
@@ -286,6 +285,7 @@ def upload_banner(
     _check_banner_size(data)
 
     filename = _store_banner(c, data, ext)
+    bind_image(db, "campaign", c.id)
     db.commit()
     return {"banner_path": filename}
 
@@ -329,6 +329,7 @@ def set_banner_from_source(
     if normalised is None:
         raise HTTPException(400, "Source image could not be processed")
     filename = _store_banner(c, normalised, ".webp")
+    bind_image(db, "campaign", c.id, body, data)
     db.commit()
     return {"banner_path": filename}
 
@@ -378,7 +379,7 @@ def get_banner(
         if os.path.isfile(thumb_path):
             path = thumb_path
 
-    return cached_file_response(request, path)
+    return cached_file_response(request, path, headers={"Cache-Control": "private, no-cache"})
 
 
 def delete_banner(
@@ -393,6 +394,7 @@ def delete_banner(
     if os.path.isfile(thumb_path):
         os.remove(thumb_path)
     c.banner_path = None
+    bind_image(db, "campaign", c.id)
     # A stale focal point must not carry over onto whatever banner comes next.
     c.banner_focus_y = 50
     db.commit()
@@ -844,6 +846,18 @@ def get_campaign_file(
         raise HTTPException(403, "Not a member of this campaign")
     cf = db.query(CampaignFile).filter_by(id=file_id, campaign_id=campaign_id).first()
     if not cf:
+        raise HTTPException(404, "File not found")
+    from ...models.hosting import HostOrigin
+    from ...models import CampaignResource
+
+    detached = db.get(HostOrigin, (c.id, "file", file_id))
+    if (
+        detached
+        and not detached.active
+        and not db.query(CampaignResource)
+        .filter_by(campaign_id=c.id, resource_type="file", resource_id=file_id)
+        .first()
+    ):
         raise HTTPException(404, "File not found")
     if not can_read_campaign_file(db, c, current_user.id, file_id):
         raise HTTPException(403, "Not authorised")

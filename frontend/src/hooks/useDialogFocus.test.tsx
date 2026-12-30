@@ -46,6 +46,18 @@ function Host({ onClose, ...props }: DialogProps) {
 }
 
 describe('useDialogFocus', () => {
+  it('leaves Escape to an open native dialog inside the panel', async () => {
+    const close = vi.fn()
+    render(<Dialog onClose={close} />)
+    const inner = document.createElement('dialog')
+    inner.open = true
+    inner.tabIndex = -1
+    screen.getByRole('dialog').append(inner)
+    inner.focus()
+    await userEvent.keyboard('{Escape}')
+    expect(close).not.toHaveBeenCalled()
+  })
+
   it('moves focus to the first control on open', () => {
     render(<Dialog />)
     expect(screen.getByText('First')).toHaveFocus()

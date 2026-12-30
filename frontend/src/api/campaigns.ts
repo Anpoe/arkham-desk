@@ -81,8 +81,15 @@ export const campaigns = {
       path: campaign(id),
       body: gmTitle ? { gm_title: gmTitle } : {},
     }),
-  setArchived: (id: Id, archived: boolean) =>
-    client.put('/campaigns/{campaign_id}/archive', { path: campaign(id), body: { archived } }),
+  setArchived: (
+    id: Id,
+    archived: boolean,
+    open?: { open_session: string; play_revision: number }
+  ) =>
+    client.put('/campaigns/{campaign_id}/archive', {
+      path: campaign(id),
+      body: { archived, ...open },
+    }),
 
   // Members
   invite: (id: Id, userId: string) =>

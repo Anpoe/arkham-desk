@@ -42,13 +42,10 @@ export default function LanguageSection() {
           gap: 10,
         }}
       >
-        {t('userSettings.language.title')}
+        <label htmlFor="language-select">{t('userSettings.language.title')}</label>
         {saved && <LuCircleCheck size={16} style={{ color: 'var(--green)' }} />}
       </h3>
       <SavedAnnouncement saved={saved} />
-      <p style={{ fontSize: 14, color: 'var(--text-dim)', marginBottom: 24, lineHeight: 1.6 }}>
-        {t('userSettings.language.description')}
-      </p>
       <select
         id="language-select"
         aria-label={t('userSettings.language.title')}
@@ -60,9 +57,9 @@ export default function LanguageSection() {
           borderRadius: 6,
           color: 'var(--text)',
           fontSize: 14,
-          padding: '7px 12px',
+          padding: '9px 12px',
           cursor: 'pointer',
-          minWidth: 180,
+          width: 'min(100%, 20rem)',
         }}
       >
         {AVAILABLE_LANGUAGES.map(({ value, label }) => (

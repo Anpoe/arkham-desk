@@ -44,6 +44,7 @@ from ...services.campaigns.user_data import (
     release_guest_membership,
 )
 from ...services.campaigns.upload_files import campaign_upload_paths, remove_after_commit
+from ...services.campaigns import hosting, lifecycle, deferred
 from ._writable import ARCHIVED, writable_while
 from ._schemas import (
     CampaignArchive,
@@ -163,6 +164,13 @@ def create_campaign(
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    campaign = stage_campaign(data, current_user, db)
+    db.commit()
+    db.refresh(campaign)
+    return serialize_campaign(campaign, [], db, current_user)
+
+
+def stage_campaign(data: CampaignCreate, current_user: CurrentUser, db: Session) -> Campaign:
     if current_user.role == "guest":
         raise HTTPException(403, "Guests cannot create campaigns")
     if data.is_gm_campaign and not is_gm_or_admin(current_user):
@@ -224,10 +232,7 @@ def create_campaign(
             if visibility == "private" and r.shared_user_ids:
                 for uid in require_known_users(db, r.shared_user_ids):
                     db.add(CampaignResourceShare(resource_id=res.id, user_id=uid))
-    db.commit()
-    db.refresh(campaign)
-
-    return serialize_campaign(campaign, [], db, current_user)
+    return campaign
 
 
 def get_campaign(
@@ -235,6 +240,10 @@ def get_campaign(
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    return campaign_detail(campaign_id, current_user, db, record_visit=True)
+
+
+def campaign_detail(campaign_id, current_user, db, *, record_visit=False):
     c = get_campaign_or_404(db, campaign_id)
     if not can_view(c, current_user, db):
         raise HTTPException(403, "Not a member of this campaign")
@@ -242,10 +251,11 @@ def get_campaign(
     # Record that this campaign was opened, for "recently accessed" sorting.
     # Use a targeted UPDATE so the ORM onupdate doesn't also bump updated_at
     # (which would needlessly bust the banner image cache on every open).
-    db.query(Campaign).filter_by(id=c.id).update(
-        {"last_accessed_at": utcnow_naive()}
-    )
-    db.commit()
+    if record_visit:
+        db.query(Campaign).filter_by(id=c.id).update(
+            {"last_accessed_at": utcnow_naive()}
+        )
+        db.commit()
 
     members = members_for(c, current_user, db)
     is_owner = c.owner_id == current_user.id
@@ -335,8 +345,10 @@ def convert_campaign_to_group(
     One-way: there is no group -> personal route, because demoting would strand
     those rows with nowhere to live.
     """
+    hosting.lock_writes(db)
     c = get_campaign_or_404(db, campaign_id)
     assert_can_manage(c, current_user, db)
+    lifecycle.validate(db, current_user, c, "convert", data.approval)
     if not is_gm_or_admin(current_user):
         raise HTTPException(403, "Only GMs and admins can run group campaigns")
     if c.is_gm_campaign:
@@ -366,6 +378,7 @@ def set_campaign_archived(
     make unarchiving impossible. The same owner and access checks are applied
     here instead.
     """
+    hosting.lock_writes(db)
     c = get_campaign_or_404(db, campaign_id)
     if c.owner_id != current_user.id:
         raise HTTPException(403, "Not authorised to manage this campaign")
@@ -374,6 +387,15 @@ def set_campaign_archived(
             403, "Campaign is locked: the GM's campaign access has been disabled"
         )
 
+    if data.archived:
+        hosting.check_archive(db, c, data.open_session, data.play_revision)
+    state = db.get(hosting.HostState, c.id)
+    if state:
+        hosting.account(db, current_user, True)
+        if state.owner != current_user.id:
+            raise HTTPException(409, "Review private campaign ownership")
+        if data.archived != c.is_archived:
+            state.revision += 1
     c.is_archived = data.archived
     c.archived_at = utcnow_naive() if data.archived else None
     db.commit()
@@ -387,7 +409,9 @@ def delete_campaign(
     campaign_id: str,
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
+    approval: lifecycle.Approval | None = None,
 ):
+    hosting.lock_writes(db)
     c = get_campaign_or_404(db, campaign_id)
     # Deleting an archived campaign is allowed — archiving is a tidying step, not
     # a lock against removal — so this skips the archived check in assert_can_manage.
@@ -397,6 +421,14 @@ def delete_campaign(
         raise HTTPException(
             403, "Campaign is locked: the GM's campaign access has been disabled"
         )
+    checked = lifecycle.validate(db, current_user, c, "delete", approval)
+    jobs = []
+    if checked is not None:
+        jobs = deferred.schedule(db, c, checked)
+        checked = []
+        lifecycle.forget(db, c.id)
+    else:
+        checked = lifecycle.protect_legacy_cleanup(db, campaign_upload_paths(db, [c.id]), [c.id])
     # A guest invited only here goes with the campaign, along with its sessions,
     # exactly as when a single guest is removed; one merged into other campaigns
     # keeps those.
@@ -405,7 +437,7 @@ def delete_campaign(
         for m in db.query(CampaignMember).filter_by(campaign_id=c.id, is_guest=True).all()
     ]
     # Its banner, files and members' uploads go with it, once the delete commits.
-    remove_after_commit(db, campaign_upload_paths(db, [c.id]))
+    remove_after_commit(db, checked)
     detach_campaign_characters(db, [c.id])
     detach_child_campaigns(db, [c.id])
     db.delete(c)
@@ -413,6 +445,13 @@ def delete_campaign(
     for uid, code in guests:
         release_guest_membership(db, uid, code)
     db.commit()
+    for job in jobs:
+        try:
+            deferred.attempt(db, current_user.id, job)
+        except Exception:
+            # The durable job is already committed. No cleanup failure can
+            # turn the completed campaign operation into a second deletion.
+            db.rollback()
 
 
 def admin_list_user_campaigns(

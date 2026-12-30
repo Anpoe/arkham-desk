@@ -11,6 +11,7 @@ import {
   LuX,
   LuMusic,
 } from 'react-icons/lu'
+import './player.css'
 import { mediaUrl } from '../../api'
 import { formatDuration } from '../../utils'
 import { useAudioPlayer } from '../../context/AudioPlayerContext'
@@ -185,10 +186,7 @@ export default function GlobalAudioPlayer({
           zIndex: 95,
           background: 'var(--bg-panel)',
           borderTop: '1px solid var(--border)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 14,
-          padding: '0 16px',
+          containerType: 'inline-size',
           boxShadow: '0 -2px 12px var(--shadow)',
         }}
       >
@@ -205,151 +203,160 @@ export default function GlobalAudioPlayer({
           data-testid="global-audio-element"
         />
 
-        {/* Artwork + title */}
-        <div
-          style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '0 1 220px' }}
-        >
+        <div className="audio-controls">
+          {/* Artwork + title */}
+          <div className="audio-track-info">
+            <div
+              className="audio-artwork"
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 6,
+                flexShrink: 0,
+                overflow: 'hidden',
+                background: 'var(--bg-deep)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {currentTrack.artwork ? (
+                <img
+                  src={mediaUrl(`/audio/${currentTrack.id}/artwork`)}
+                  alt=""
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              ) : (
+                <LuMusic size={20} color="var(--text-muted)" style={{ opacity: 0.5 }} />
+              )}
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: 13,
+                  fontWeight: 500,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+                title={currentTrack.title}
+              >
+                {currentTrack.title || t('audio.player.untitled')}
+              </div>
+              <div
+                style={{
+                  fontSize: 11,
+                  color: 'var(--text-muted)',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {chapterIndex >= 0
+                  ? chapterLabel(t, chapters, chapterIndex)
+                  : currentTrack.artist || t('audio.player.title')}
+              </div>
+            </div>
+          </div>
+
+          {/* Transport controls */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
+            <button onClick={prev} aria-label={t('audio.player.previous')} style={iconBtn()}>
+              <LuSkipBack size={18} />
+            </button>
+            <button
+              onClick={togglePlay}
+              aria-label={isPlaying ? t('audio.pause') : t('audio.play')}
+              style={{
+                ...iconBtn(),
+                background: 'var(--gold)',
+                color: 'var(--bg-deep)',
+                borderRadius: '50%',
+                width: 36,
+                height: 36,
+              }}
+            >
+              {isPlaying ? <LuPause size={18} /> : <LuPlay size={18} style={{ marginLeft: 2 }} />}
+            </button>
+            <button onClick={next} aria-label={t('audio.player.next')} style={iconBtn()}>
+              <LuSkipForward size={18} />
+            </button>
+            <button
+              onClick={toggleRepeat}
+              // The label says on or off, so no aria-pressed as well: a reader
+              // would announce "on, pressed" or "off, not pressed".
+              aria-label={repeatOne ? t('audio.player.repeatOn') : t('audio.player.repeatOff')}
+              style={iconBtn(repeatOne)}
+            >
+              <LuRepeat1 size={17} />
+            </button>
+          </div>
+
+          {/* Seek bar */}
           <div
+            className="audio-position"
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: 6,
-              flexShrink: 0,
-              overflow: 'hidden',
-              background: 'var(--bg-deep)',
+              flex: 1,
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
+              gap: 8,
+              minWidth: 0,
+              color: 'var(--text-muted)',
+              fontSize: 11,
             }}
           >
-            {currentTrack.artwork ? (
-              <img
-                src={mediaUrl(`/audio/${currentTrack.id}/artwork`)}
-                alt=""
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
-            ) : (
-              <LuMusic size={20} color="var(--text-muted)" style={{ opacity: 0.5 }} />
+            <span aria-hidden="true" style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
+              {formatDuration(currentTime)}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={duration || 0}
+              step="any"
+              value={Math.min(currentTime, duration || 0)}
+              onChange={(e) => seek(parseFloat(e.target.value))}
+              aria-label={t('audio.player.seek')}
+              aria-valuetext={timeText}
+              style={{
+                flex: 1,
+                accentColor: 'var(--gold)',
+                cursor: 'pointer',
+                minWidth: 40,
+                height: 28,
+                margin: 0,
+              }}
+            />
+            <span aria-hidden="true" style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
+              {formatDuration(duration)}
+            </span>
+          </div>
+
+          {/* Queue + close */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
+            {hasChapters && (
+              <button
+                onClick={onToggleChapters}
+                aria-label={t('audio.player.toggleChapters')}
+                aria-expanded={showChapters}
+                aria-controls={showChapters ? 'audio-chapters-panel' : undefined}
+                style={iconBtn(showChapters)}
+              >
+                <LuListOrdered size={18} />
+              </button>
             )}
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div
-              style={{
-                fontSize: 13,
-                fontWeight: 500,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-              title={currentTrack.title}
-            >
-              {currentTrack.title || t('audio.player.untitled')}
-            </div>
-            <div
-              style={{
-                fontSize: 11,
-                color: 'var(--text-muted)',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {chapterIndex >= 0
-                ? chapterLabel(t, chapters, chapterIndex)
-                : currentTrack.artist || t('audio.player.title')}
-            </div>
-          </div>
-        </div>
-
-        {/* Transport controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
-          <button onClick={prev} aria-label={t('audio.player.previous')} style={iconBtn()}>
-            <LuSkipBack size={18} />
-          </button>
-          <button
-            onClick={togglePlay}
-            aria-label={isPlaying ? t('audio.pause') : t('audio.play')}
-            style={{
-              ...iconBtn(),
-              background: 'var(--gold)',
-              color: 'var(--bg-deep)',
-              borderRadius: '50%',
-              width: 36,
-              height: 36,
-            }}
-          >
-            {isPlaying ? <LuPause size={18} /> : <LuPlay size={18} style={{ marginLeft: 2 }} />}
-          </button>
-          <button onClick={next} aria-label={t('audio.player.next')} style={iconBtn()}>
-            <LuSkipForward size={18} />
-          </button>
-          <button
-            onClick={toggleRepeat}
-            // The label says on or off, so no aria-pressed as well: a reader
-            // would announce "on, pressed" or "off, not pressed".
-            aria-label={repeatOne ? t('audio.player.repeatOn') : t('audio.player.repeatOff')}
-            style={iconBtn(repeatOne)}
-          >
-            <LuRepeat1 size={17} />
-          </button>
-        </div>
-
-        {/* Seek bar */}
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            minWidth: 0,
-            color: 'var(--text-muted)',
-            fontSize: 11,
-          }}
-        >
-          <span aria-hidden="true" style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
-            {formatDuration(currentTime)}
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={duration || 0}
-            step="any"
-            value={Math.min(currentTime, duration || 0)}
-            onChange={(e) => seek(parseFloat(e.target.value))}
-            aria-label={t('audio.player.seek')}
-            aria-valuetext={timeText}
-            style={{ flex: 1, accentColor: 'var(--gold)', cursor: 'pointer', minWidth: 40 }}
-          />
-          <span aria-hidden="true" style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
-            {formatDuration(duration)}
-          </span>
-        </div>
-
-        {/* Queue + close */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
-          {hasChapters && (
             <button
-              onClick={onToggleChapters}
-              aria-label={t('audio.player.toggleChapters')}
-              aria-expanded={showChapters}
-              aria-controls={showChapters ? 'audio-chapters-panel' : undefined}
-              style={iconBtn(showChapters)}
+              onClick={onToggleQueue}
+              aria-label={t('audio.player.toggleQueue')}
+              aria-expanded={expanded}
+              aria-controls={expanded ? 'audio-queue-panel' : undefined}
+              style={iconBtn(expanded)}
             >
-              <LuListOrdered size={18} />
+              <LuListMusic size={18} />
             </button>
-          )}
-          <button
-            onClick={onToggleQueue}
-            aria-label={t('audio.player.toggleQueue')}
-            aria-expanded={expanded}
-            aria-controls={expanded ? 'audio-queue-panel' : undefined}
-            style={iconBtn(expanded)}
-          >
-            <LuListMusic size={18} />
-          </button>
-          <button onClick={clear} aria-label={t('audio.player.close')} style={iconBtn()}>
-            <LuX size={18} />
-          </button>
+            <button onClick={clear} aria-label={t('audio.player.close')} style={iconBtn()}>
+              <LuX size={18} />
+            </button>
+          </div>
         </div>
       </section>
 

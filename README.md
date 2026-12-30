@@ -233,6 +233,8 @@ Windows 管理面板依赖 WebView2，缺少时可联网使用安装版。当前
 
 ## 开发与发布
 
+产品方向、分期目标和验收场景见 [ARKHAM 开发路线图](docs/arkham-roadmap.zh-CN.md)。
+
 桌面端使用 Tauri 2，前端使用 React 和 TypeScript，后端使用 Python 和 FastAPI。构建依赖、运行时准备、测试及打包命令见 [desktop/README.md](desktop/README.md)。
 
 普通分支推送不发布版本。推送与应用版本一致的 `vX.Y.Z` 标签后，[Release 工作流](.github/workflows/release.yml) 调用[桌面构建工作流](.github/workflows/desktop.yml)，生成 Windows x64、Mac Apple Silicon 和 Mac Intel 包。全部产物上传并通过 SHA-256 核验后才公开正式版。

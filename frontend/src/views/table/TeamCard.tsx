@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import TeamLocation from './TeamLocation'
 import type { IconType } from 'react-icons'
 import {
   LuBackpack,
@@ -8,6 +9,7 @@ import {
   LuDroplet,
   LuFootprints,
   LuHeart,
+  LuHourglass,
   LuPencil,
   LuSearch,
   LuShield,
@@ -34,14 +36,30 @@ const vitals = new Map<string, { icon: IconType; color: string; scale?: number }
 ])
 
 type Props = {
+  displayName?: string
+  location?: string
   actor: Actor
+  loot?: string[]
   card?: Card
   busy: boolean
   onEdit: () => void
   onSearch: (item: string) => void
+  tracked?: import('./tableProps').TableProp[]
+  onProp?: (id: string) => void
 }
 
-export default function TeamCard({ actor, card, busy, onEdit, onSearch }: Props) {
+export default function TeamCard({
+  displayName,
+  location,
+  actor,
+  loot,
+  card,
+  busy,
+  onEdit,
+  onSearch,
+  tracked = [],
+  onProp,
+}: Props) {
   const { name, stats, items } = actor
   const entries = Object.entries(stats)
   const main = entries.filter(([key]) => !actor.link || vitals.has(key))
@@ -51,7 +69,7 @@ export default function TeamCard({ actor, card, busy, onEdit, onSearch }: Props)
   const portrait = card?.portrait_path && characters.portraitUrl(card.id, card.portrait_version)
   const [failedPortrait, setFailedPortrait] = useState<string>()
   return (
-    <section className="pt-card team-card" aria-label={name}>
+    <section className="pt-card team-card" aria-label={displayName || name}>
       <button className="team-name" disabled={busy} onClick={onEdit} title="更换角色卡">
         <span className="team-portrait">
           {portrait && portrait !== failedPortrait ? (
@@ -65,10 +83,16 @@ export default function TeamCard({ actor, card, busy, onEdit, onSearch }: Props)
             <LuUserRound size={19} />
           )}
         </span>
-        <strong>{name}</strong>
+        <strong>{displayName || name}</strong>
         <LuPencil size={14} />
         <span className="sr-only">更换角色卡</span>
       </button>
+      {location && <TeamLocation key={location} place={location} />}
+      {(actor.away || actor.paused || actor.task) && (
+        <div className="team-activity">
+          {[actor.away || (actor.paused && '暂停'), actor.task].filter(Boolean).join(' · ')}
+        </div>
+      )}
       {!!main.length && (
         <dl className="team-vitals">
           {main.map(([key, value]) => {
@@ -99,6 +123,35 @@ export default function TeamCard({ actor, card, busy, onEdit, onSearch }: Props)
           })}
         </dl>
       )}
+      {actor.hostInjury && <p role="status">{actor.hostInjury}</p>}
+      {!!actor.hostEffects?.length && (
+        <TeamSection icon={LuHourglass} label="持续状态" count={actor.hostEffects.length}>
+          {actor.hostEffects.map((e) => (
+            <p key={e.name}>
+              {e.name} · {e.actions < 0 ? '持续' : `剩余 ${e.actions} 次行动`}
+              {e.delta ? ` · 每次 ${e.stat} ${e.delta > 0 ? '+' : ''}${e.delta}` : ''}
+            </p>
+          ))}
+        </TeamSection>
+      )}
+      {!!loot?.length && (
+        <TeamSection icon={LuBackpack} label="公共战利品" count={loot.length}>
+          <p>{loot.join('、')}</p>
+        </TeamSection>
+      )}
+      {actor.hostConditions && Object.keys(actor.hostConditions).length > 0 && (
+        <TeamSection
+          icon={LuHourglass}
+          label="战斗状态"
+          count={Object.keys(actor.hostConditions).length}
+        >
+          {Object.entries(actor.hostConditions).map(([condition, rounds]) => (
+            <p key={condition}>
+              {condition} · 剩余 {rounds} 轮
+            </p>
+          ))}
+        </TeamSection>
+      )}
       {actor.link && (
         <TeamSection icon={LuChartColumn} label="属性与技能" count={details.length}>
           <TeamStatGroup label="属性" entries={abilities} />
@@ -106,14 +159,24 @@ export default function TeamCard({ actor, card, busy, onEdit, onSearch }: Props)
           {!details.length && <p>暂无属性与技能</p>}
         </TeamSection>
       )}
-      <TeamSection icon={LuBackpack} label="背包" count={items.length}>
-        {items.length ? (
+      <TeamSection icon={LuBackpack} label="背包" count={items.length + tracked.length}>
+        {items.length + tracked.length ? (
           <ul className="team-items">
             {items.map((item, i) => (
               <li key={i}>
                 <button onClick={() => onSearch(item)} title={`查询「${item}」`}>
                   <span>{item}</span>
                   <LuSearch size={14} />
+                </button>
+              </li>
+            ))}
+            {tracked.map((p) => (
+              <li key={p.id}>
+                <button onClick={() => onProp?.(p.id)} title={p.name + ' · ' + p.description}>
+                  <span>
+                    {p.name} · {p.description}
+                  </span>
+                  <LuBackpack size={14} />
                 </button>
               </li>
             ))}
