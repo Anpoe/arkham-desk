@@ -593,7 +593,7 @@
 }
 
 /* The dialog's measured box is always the central reading area. */
-.grimoire-dialog-panel:has(> .entry-companion) {
+.grimoire-dialog-panel:has(> .entry-companion:not([hidden])) {
   position: relative;
   width: calc(100vw - clamp(382px, 44vw, 860px)) !important;
 }

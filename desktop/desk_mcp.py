@@ -18,7 +18,7 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 sys.path.append(str(BASE.parent / "backend" / "services"))
 import desk_protocol
-from host_mcp import forward
+from host_mcp import PairingExpired, forward
 
 PORT = 19481
 
@@ -40,8 +40,16 @@ class Connection:
         self.lock = asyncio.Lock()
 
     async def rpc(self, method, params):
-        reply = await asyncio.to_thread(forward, PORT, self.token,
-                                        dict(jsonrpc="2.0", id=1, method=method, params=params))
+        token = self.token
+        try:
+            reply = await asyncio.to_thread(forward, PORT, token,
+                                            dict(jsonrpc="2.0", id=1, method=method, params=params))
+        except PairingExpired:
+            # A late response from an old request must not invalidate a new pairing.
+            if method == "tools/call" and self.started and token == self.token:
+                self.started = self.auto_host = False
+                self.token = secrets.token_urlsafe(32)
+            raise
         if "result" not in reply:
             raise ValueError
         return reply["result"]
@@ -96,6 +104,9 @@ def server(connection):
             if params.name in ("arkham_start_game", "arkham_resume_game") and not result.is_error:
                 connection.auto_host = json.loads(result.content[0].text).get("auto_host") is True
             return result
+        except PairingExpired:
+            return types.CallToolResult(isError=True, content=[types.TextContent(
+                type="text", text="ARKHAM 连接已失效，本次操作未执行。若仍获授权，请重新查询工作台或备团库以建立新连接，再核对记录。")])
         except (ValueError, OSError, http.client.HTTPException):
             return types.CallToolResult(isError=True, content=[types.TextContent(
                 type="text", text="请检查参数、本机 ARKHAM 版本、管理员登录和连接状态。连接中断时先核对存档。")])

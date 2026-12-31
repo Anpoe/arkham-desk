@@ -22,7 +22,6 @@ import { exampleId, exampleModule, exampleSession } from './exampleAdventure'
 import TableConfirmDialog, { type ConfirmOptions } from './TableConfirmDialog'
 import TableArt from './TableArt'
 import Setup from './PlaySetup'
-import AutoPrep from './AutoPrep'
 import Game from './PlayGame'
 import DeskLaunch, { type DeskGrant } from './DeskLaunch'
 import './play.css'
@@ -264,7 +263,6 @@ export default function Play() {
                   {creating ? <LuHistory size={15} /> : <LuPlus size={15} />}
                   {creating ? '返回列表' : '新存档'}
                 </button>
-                {local && !m.prepared && <AutoPrep key={m.id} m={m} />}
               </div>
             ) : (
               <div className="lb-row">

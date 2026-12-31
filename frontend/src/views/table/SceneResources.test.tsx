@@ -171,6 +171,26 @@ it('recovers a failed map without reopening or moving pieces', () => {
   }
 })
 
+it('uses the full dialog width for three related entries with the media rail hidden', () => {
+  const cards = [...m.entries, { ...m.entries[1], id: '3', name: '守卫' }]
+  render(
+    <MemoryRouter>
+      <EntryDialog
+        m={{ ...m, entries: cards }}
+        cards={cards}
+        close={vi.fn()}
+        remove={vi.fn()}
+        inspect={vi.fn()}
+      />
+    </MemoryRouter>
+  )
+  const dialog = screen.getByRole('dialog')
+  const reader = dialog.firstElementChild as HTMLElement
+  expect(dialog.querySelector('aside')?.hidden).toBe(true)
+  expect(reader.querySelectorAll('.record-sheet')).toHaveLength(3)
+  expect(reader.style.maxWidth).toBe(dialog.style.maxWidth)
+})
+
 it.each([false, true])(
   'shows media next to desktop cards or tucked inside mobile cards (mobile=%s)',
   (mobile) => {

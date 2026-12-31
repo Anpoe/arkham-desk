@@ -1,5 +1,9 @@
 import SavedActions from './SavedActions'
 import { StartFrom } from '../../components/campaigns/HostStartFrom'
+import { SourcePicker } from '../../components/campaigns/HostSourcePicker'
+import { useAuth } from '../../context/AuthContext'
+import { useUISettings } from '../../context/UISettingsContext'
+import { useTranslation } from 'react-i18next'
 import PrepMeter from './PrepMeter'
 import {sourcePages, linkedResources} from './moduleResources'
 import { finalize, collectTemplates, organizeScenes } from './finalize'
@@ -77,6 +81,7 @@ import {
   LuFeather,
   LuPaperclip,
   LuClipboardPaste,
+  LuScroll,
 } from 'react-icons/lu'
 import { useTable, bindSettings, parseModule, type Module, type Entry } from './store'
 import { readLocal } from './prepImport'
@@ -329,7 +334,8 @@ export default function Prep() {
     if (!book) return
     lastPrep={key:location.key,path,draft,mode,kind,selected,q,shelf,local:local.current,source:{documentId:book.id}}
     const selectedPages=sourcePages(book)
-    void navigate('/library/book/'+encodeURIComponent(book.id)+'?page=1&view=page',{
+    const startPage=selectedPages?.[0]??book.first??1
+    void navigate('/library/book/'+encodeURIComponent(book.id)+'?page='+startPage+'&view=page',{
       state:{sourceReturn:true,selectedPages}
     })
   }
@@ -1142,6 +1148,11 @@ export default function Prep() {
     )
   }
   const [more, setMore] = useState(false)
+  const [campaignOpen, setCampaignOpen] = useState(false)
+  const { hide_campaigns } = useUISettings()
+  const authUser = useAuth()?.user
+  const { t } = useTranslation()
+  const canLinkCampaign = !hide_campaigns && authUser?.role === 'admin'
   const [confirmOpts, setConfirmOpts] = useState<ConfirmOptions | null>(null)
   const { triggerRef, panelRef, style } = useAnchoredMenu<HTMLButtonElement, HTMLDivElement>(more, {
     width: 224,
@@ -1527,10 +1538,6 @@ export default function Prep() {
                   <LuPaperclip />
                   模组资源
                 </button>
-                <button disabled={!!progress} onClick={() => setSourceOpen(true)}>
-                  <LuBookOpen />
-                  模组原文
-                </button>
                 {!!booksForPreview.length && (
                   <button
                     className="open-excerpt"
@@ -1539,44 +1546,6 @@ export default function Prep() {
                   >
                     <LuFileText />
                     PDF 预览
-                  </button>
-                )}
-                {!!m.entries.length && m.system === 'dnd' && (
-                  <button
-                    disabled={!!progress}
-                    title="从本地 D&D 5e 图鉴匹配并补全怪物、宝藏与物品、规则数据"
-                    onClick={() =>
-                      void (async () => {
-                        const hasCandidate = m.entries.some(
-                          (e) =>
-                            ((e.kind === '人物' && !!e.templateName) ||
-                              ['怪物', '宝藏与物品', '规则'].includes(e.kind)) &&
-                            (!e.text.includes('【图鉴参考') || /^待补数据块/.test(e.text))
-                        )
-                        if (!hasCandidate) {
-                          notify('没有待补全的怪物、宝藏与物品或规则条目')
-                          return
-                        }
-                        fail('')
-                        status('匹配本地 D&D 图鉴数据…')
-                        try {
-                          const { next, count } = await enrichDndEntries(m.entries)
-                          edit({ entries: next })
-                          notify(
-                            count
-                              ? `已关联并补全 ${count} 条图鉴数据`
-                              : '本地图鉴未命中可补全的新条目'
-                          )
-                        } catch (err) {
-                          fail(err instanceof Error ? err.message : '匹配本地图鉴失败')
-                        } finally {
-                          status('')
-                        }
-                      })()
-                    }
-                  >
-                    <LuBookMarked />
-                    关联图鉴数据
                   </button>
                 )}
                 {undo?.before.id === m.id && undo?.after === m.entries && (
@@ -1606,7 +1575,6 @@ export default function Prep() {
               </div>
             </>
           )}
-          {saved && !fresh && <StartFrom id={saved.id} />}
           {saved && !fresh && (
             <Link style={goldBtn} to={'/play?module=' + m.id}>
               <LuDices />
@@ -1638,15 +1606,71 @@ export default function Prep() {
             createPortal(
               <div className="prep module-actions" ref={panelRef} style={style}>
                 {manage}
-                {saved && !m.prepared && window.location.hostname === '127.0.0.1' && (
-                  <Link
+                {!fresh && (
+                  <button
                     style={ghostBtn}
-                    to={'/play?module=' + encodeURIComponent(m.id)}
-                    state={{ autoPrep: m.id }}
+                    disabled={!!progress}
+                    onClick={() => {
+                      setMore(false)
+                      setSourceOpen(true)
+                    }}
                   >
-                    <LuSparkles />
-                    自主备团
-                  </Link>
+                    <LuBookOpen />
+                    模组原文
+                  </button>
+                )}
+                {!fresh && !!m.entries.length && m.system === 'dnd' && (
+                  <button
+                    style={ghostBtn}
+                    disabled={!!progress}
+                    title="从本地 D&D 5e 图鉴匹配并补全怪物、宝藏与物品、规则数据"
+                    onClick={() => {
+                      setMore(false)
+                      void (async () => {
+                        const hasCandidate = m.entries.some(
+                          (e) =>
+                            ((e.kind === '人物' && !!e.templateName) ||
+                              ['怪物', '宝藏与物品', '规则'].includes(e.kind)) &&
+                            (!e.text.includes('【图鉴参考') || /^待补数据块/.test(e.text))
+                        )
+                        if (!hasCandidate) {
+                          notify('没有待补全的怪物、宝藏与物品或规则条目')
+                          return
+                        }
+                        fail('')
+                        status('匹配本地 D&D 图鉴数据…')
+                        try {
+                          const { next, count } = await enrichDndEntries(m.entries)
+                          edit({ entries: next })
+                          notify(
+                            count
+                              ? `已关联并补全 ${count} 条图鉴数据`
+                              : '本地图鉴未命中可补全的新条目'
+                          )
+                        } catch (err) {
+                          fail(err instanceof Error ? err.message : '匹配本地图鉴失败')
+                        } finally {
+                          status('')
+                        }
+                      })()
+                    }}
+                  >
+                    <LuBookMarked />
+                    关联图鉴数据
+                  </button>
+                )}
+                {saved && !fresh && canLinkCampaign && (
+                  <button
+                    style={ghostBtn}
+                    type="button"
+                    onClick={() => {
+                      setMore(false)
+                      setCampaignOpen(true)
+                    }}
+                  >
+                    <LuScroll />
+                    {t('hosting.pickOpen')}
+                  </button>
                 )}
                 {saved && (
                   <>
@@ -1671,6 +1695,16 @@ export default function Prep() {
                   </button>
                 )}
               </div>,
+              document.body
+            )}
+          {campaignOpen &&
+            saved &&
+            createPortal(
+              <SourcePicker
+                id={saved.id}
+                kind="module"
+                onClose={() => setCampaignOpen(false)}
+              />,
               document.body
             )}
         </header>

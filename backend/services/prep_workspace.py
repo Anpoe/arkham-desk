@@ -23,9 +23,12 @@ class Locate(tasks.Strict):
 class ImportBook(tasks.Strict):
     book_id: Name
     first: int = Field(default=1, ge=1)
-    last: int = Field(ge=1)
+    last: int | None = Field(default=None, ge=1)
+    pages: list[int] | None = Field(default=None, min_length=1, max_length=500, description="不连续页码列表（如正文 12-18 页加书末附录 240-242 页）；提供时优先于 first/last。")
+    allow_empty: bool = Field(default=False, description="确认空白页仅为纯地图/插画且无需补字时设 true，仍会把这些页码保留在 PDF 预览的 selectedPages 中。")
     system: Literal["coc", "dnd"]
     revision: int = Field(ge=0)
+    title: Name | None = Field(default=None, description="拆出短篇或章节时的独立模组标题，省略则用原书名。")
 
 
 class ImportSource(tasks.Strict):
@@ -33,6 +36,10 @@ class ImportSource(tasks.Strict):
     system: Literal["coc", "dnd"]
     source: str = Field(min_length=1, max_length=2000000)
     revision: int = Field(ge=0)
+    book_id: Name | None = Field(default=None, description="来自资料库原书（含扫描版看图识字）时填书籍 ID，以便模组直接启用 PDF 预览并跳转到全书。")
+    first: int | None = Field(default=None, ge=1, description="连续页时的起始页码。")
+    last: int | None = Field(default=None, ge=1, description="连续页时的结束页码。")
+    pages: list[int] | None = Field(default=None, min_length=1, max_length=500, description="用到的全部页码（支持不连续页，如正文加书末附录）；省略时自动从【第X页】提取。")
 
 
 class Target(tasks.Strict):
@@ -595,30 +602,65 @@ def decide(user, module, key, action):
 def dispatch(user, action, body, key=None):
     from ..routers import table_data, prep_worker
 
-    book_id = None
+    book_id = getattr(body, "book_id", None)
+    doc_title = None
+    doc_first = getattr(body, "first", None)
+    doc_last = getattr(body, "last", None)
+    doc_pages = getattr(body, "pages", None)
     if action == "import_book":
         from ..config import SessionLocal
         from ..routers.books.pages import get_page_text
         from ..mcp_server.tools.library import load_book
         from ..mcp_server.tools import ToolContext
 
-        if not 0 <= body.last - body.first < 500:
-            raise HTTPException(422, "请选择连续的 1 至 500 页。")
+        if body.pages:
+            chosen = sorted({int(p) for p in body.pages})
+            if not chosen or chosen[0] < 1 or len(chosen) > 500:
+                raise HTTPException(422, "pages 需为 1 至 500 个有效页码。")
+        else:
+            if body.last is None or not 0 <= body.last - body.first < 500:
+                raise HTTPException(422, "请选择连续的 1 至 500 页，或用 pages 传不连续页码。")
+            chosen = list(range(body.first, body.last + 1))
         book_id = body.book_id
         with SessionLocal() as session:
             info = load_book(ToolContext(user, {}, session), book_id)
-            if info.get("page_count") and body.last > info["page_count"]:
+            if info.get("page_count") and chosen[-1] > info["page_count"]:
                 raise HTTPException(422, "页码超出所选书籍。")
             pages = []
-            for i in range(body.first, body.last + 1):
+            empty_pages = []
+            for i in chosen:
                 content = get_page_text(book_id=book_id, page_num=i, current_user=user, db=session)[
                     "text"
                 ].strip()
                 if not content:
-                    raise HTTPException(409, f"第 {i} 页没有文字，请补齐图片或扫描件的原文。")
+                    empty_pages.append(i)
+                    continue
                 pages.append(f"【第{i}页】\n{content}")
+        if empty_pages and not body.allow_empty:
+            shown = "、".join(map(str, empty_pages[:50]))
+            more = f" 等共 {len(empty_pages)} 页" if len(empty_pages) > 50 else ""
+            raise HTTPException(
+                409,
+                f"以下页码没有文字（可能是扫描页、图片或纯地图页）：第 {shown} 页{more}。"
+                "请只对这些缺字页看原页图识字，再连同有文字的页用 import_source 提交并保留全部页码到 pages；"
+                "若确认全是纯地图/插画无需文字，可传 allow_empty=true（仍保留在 PDF 预览中）。",
+            )
+        if not pages:
+            raise HTTPException(409, "所选页码均没有可提取的文字，请先看图识字或完成 OCR 后用 import_source 提交。")
+        doc_title = info["title"]
+        doc_pages = chosen
+        contiguous = chosen == list(range(chosen[0], chosen[-1] + 1))
+        doc_first = chosen[0] if contiguous else None
+        doc_last = chosen[-1] if contiguous else None
         body = ImportSource(
-            title=info["title"], system=body.system, revision=body.revision, source="\n".join(pages)
+            title=body.title or info["title"],
+            system=body.system,
+            revision=body.revision,
+            source="\n".join(pages),
+            book_id=book_id,
+            first=doc_first,
+            last=doc_last,
+            pages=doc_pages,
         )
         action = "import_source"
     if action == "templates":
@@ -627,7 +669,11 @@ def dispatch(user, action, body, key=None):
         tasks.begin(db)
         rev = table_data.revision(db, user.id)
         if action == "locate":
-            return locate(db, user, body)
+            from . import prep_direct
+
+            info = locate(db, user, body)
+            info["app_model_configured"] = prep_direct.app_model_configured()
+            return info
         if action == "proposals":
             return [
                 public_change(p)
@@ -643,12 +689,39 @@ def dispatch(user, action, body, key=None):
             if db.execute(
                 "SELECT 1 FROM library WHERE owner=? AND kind='modules' AND id=?", (user.id, mid)
             ).fetchone():
-                return locate(db, user, Locate(module=mid))
+                from . import prep_direct
+
+                info = locate(db, user, Locate(module=mid))
+                info["app_model_configured"] = prep_direct.app_model_configured()
+                return info
             if locate(db, user, Locate(module=body.title))["state"] != "missing":
                 raise HTTPException(409, "已有同名模组，请核对版本。")
-            result = dict(title=body.title, system=body.system, source=body.source, entries=[])
+            result = dict(title=body.title, system=body.system, entries=[])
             if book_id:
+                import re
+
                 result["bookId"] = book_id
+                selected = sorted({int(p) for p in doc_pages}) if doc_pages else sorted(
+                    {int(n) for n in re.findall(r"(?m)^【第(\d+)页】", body.source)}
+                )
+                doc_entry = dict(
+                    id=book_id,
+                    bookId=book_id,
+                    title=doc_title or body.title,
+                    text=body.source,
+                )
+                if selected:
+                    doc_entry["selectedPages"] = selected
+                    if selected == list(range(selected[0], selected[-1] + 1)):
+                        doc_entry["first"] = selected[0]
+                        doc_entry["last"] = selected[-1]
+                elif doc_first is not None:
+                    doc_entry["first"] = doc_first
+                    if doc_last is not None:
+                        doc_entry["last"] = doc_last
+                result["documents"] = [doc_entry]
+            else:
+                result["source"] = body.source
         else:
             task = tasks.load(db, user.id, key)
             if not task.get("definition") or task["state"] != "completed":
@@ -768,4 +841,9 @@ def dispatch(user, action, body, key=None):
     item = table_data.Change(kind="modules", id=mid, revision=body.revision, value=result)
     result = item.value
     response = table_data.persist(item, user, attach)
-    return dict(module=mid, revision=response["revision"])
+    out = dict(module=mid, revision=response["revision"])
+    if action == "import_source":
+        from . import prep_direct
+
+        out["app_model_configured"] = prep_direct.app_model_configured()
+    return out

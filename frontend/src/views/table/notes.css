@@ -111,7 +111,7 @@
   scroll-snap-type: x proximity;
 }
 .prep .note-trail section {
-  flex: 1 0 min(100%, 400px);
+  flex: 1 0 min(100%, 380px);
   scroll-snap-align: start;
   max-height: 48vh;
   overflow: auto;

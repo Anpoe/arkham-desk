@@ -49,11 +49,12 @@ async def preparation(user, cmd, *, desk=None):
     def with_step(result):
         return dict(result, workflow=prep_flow.status(result, desktop=True))
 
-    from . import prep_workspace
+    from . import prep_direct, prep_workspace
     from . import prep_visual as visual
     action = cmd.action
     models = dict(create=prep.tasks.Create, resolve=prep.tasks.Resolve, launch=prep.prep_launch.PrepTeam,
-                  update=prep.prep_progress.Update)
+                  update=prep.prep_progress.Update,
+                  parse=prep_direct.ParseStart, parse_status=prep_direct.ParseStatus, parse_submit=prep_direct.ParseSubmit)
     models.update({k.removeprefix("arkham_prep_"): v[0] for k,v in prep.TOOLS.items()})
     models.update(prep_workspace.MODELS)
     from . import prep_maps
@@ -88,6 +89,15 @@ async def preparation(user, cmd, *, desk=None):
     if action == "list":
         return [with_step(task) for task in await asyncio.to_thread(prep.list_tasks, user)]
     body = models[action].model_validate(cmd.arguments) if action in models else None
+    if action == "parse":
+        result = await asyncio.to_thread(prep_direct.start, user, body, launch_worker=False)
+        if body.mode == "app" and result.get("state") == "active":
+            prep_direct.spawn(user, result["task_id"])
+        return result
+    if action == "parse_status":
+        return await asyncio.to_thread(prep_direct.status, user, body)
+    if action == "parse_submit":
+        return await asyncio.to_thread(prep_direct.submit, user, body)
     if action=="visual_sources":
         return await asyncio.to_thread(visual.granted,user,body)
     if action=="visual_preflight":

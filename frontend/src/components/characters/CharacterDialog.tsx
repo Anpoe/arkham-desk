@@ -140,7 +140,7 @@ export default function CharacterDialog({
           content
         ) : (
           <>
-            <div style={{ ...modalPanel, minWidth: 0 }}>{content}</div>
+            <div style={{ ...modalPanel, maxWidth, minWidth: 0 }}>{content}</div>
             {companion}
           </>
         )}
