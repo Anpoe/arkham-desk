@@ -26,7 +26,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .. import config
-from . import prep_core, prep_tasks as tasks
+from . import prep_core, prep_tasks as tasks, prep_fidelity as fidelity
 
 log = logging.getLogger("grimoire.prep_direct")
 
@@ -562,7 +562,7 @@ def collect_templates(entries: list[dict[str, Any]], warnings: list[str]) -> tup
     return templates, rows
 
 
-def _enrich_dnd(entries: list[dict[str, Any]], templates: dict[str, Any]) -> list[dict[str, Any]]:
+def _enrich_dnd(entries: list[dict[str, Any]], templates: dict[str, Any], edition="未指定") -> list[dict[str, Any]]:
     from ..routers import table
 
     targets = []
@@ -577,21 +577,35 @@ def _enrich_dnd(entries: list[dict[str, Any]], templates: dict[str, Any]) -> lis
         text = e.get("text") or ""
         if "【图鉴参考" in text and not text.startswith("待补数据块"):
             continue
-        lookup_name = e.get("templateName") if e.get("kind") == "人物" else e.get("name")
+        if e.get("kind") in ("人物","怪物") and (edition not in ("2014","2024") or
+                (e.get("numbers") and not e.get("templateName")) or e.get("templateName") in templates):
+            continue
+        lookup_name = e.get("templateName") or e.get("name")
         lookup_kind = "怪物" if e.get("kind") == "人物" else e.get("kind")
         if lookup_name:
             targets.append(table.DndLookupItem(id=e["id"], kind=lookup_kind, name=lookup_name))
     if not targets:
         return entries
     with config.SessionLocal() as db:
-        found = table.dnd_lookup(table.DndLookupRequest(items=targets), db=db)["matches"]
+        found = table.lookup_edition(table.DndLookupRequest(items=targets), db,edition)["matches"]
     out = []
     for e in entries:
         hit = found.get(e["id"])
-        if not hit:
+        if not hit or (e.get("kind") in ("人物","怪物") and
+                (edition not in ("2014","2024") or edition not in hit["source"] or
+                 ({"2014","2024"}-{edition}).intersection(re.findall(r"20(?:14|24)",hit["source"])) or
+                 (e.get("kind")=="怪物" and e.get("numbers") and not e.get("templateName")))):
             out.append(e)
             continue
         row = deepcopy(e)
+        if e.get("kind") in ("人物","怪物"):
+            if e.get("templateName"):
+                templates.setdefault(e["templateName"],hit["text"])
+            else:
+                row["numbers"]=hit["text"]
+            row["statSource"]="图鉴 · "+hit["source"]+" · "+hit["name"]
+            out.append(row)
+            continue
         cleaned = re.sub(r"^待补数据块[。：:\s]*", "", row.get("text") or "").strip()
         ref_block = f"【图鉴参考 · {hit['source'] or '本地图鉴'}】\n{hit['text']}"
         row["text"] = f"{cleaned}\n\n{ref_block}".strip() if cleaned else ref_block
@@ -808,6 +822,7 @@ def _build_step_packet(task: dict[str, Any]) -> dict[str, Any] | None:
         label = "第 6 步 · 自动整理场景骨架"
     else:
         return None
+    instructions += "\n仅依原文修复，不润色、创作、缩写或改动原作矛盾。规则按原文区分。披露为[直接]前提→内容或[成功]检定→内容。怪物数据块必须逐行保留各字段、完整骰式和每项能力原有条件、动作、限制及持续时间，按【特性】【动作】【反应】等分节；同页不同怪物分开，变体仅记录明确差异。"
     if not task.get("pending_id"):
         task["pending_id"] = str(uuid4())
     return {
@@ -833,7 +848,7 @@ def _proof_notes_for_part(task: dict[str, Any], part: dict[str, Any], _index: in
     notes = []
     for e in combined:
         in_book = e.get("bookId") == part.get("bookId")
-        name_hit = e.get("name") in part["text"] or any(
+        name_hit = e.get("name") in part["text"] or bool(set(e.get("pages") or []) & pages) or e.get("page") in pages or any(
             ent.get("kind") == e.get("kind")
             and ent.get("name") == e.get("name")
             and any(a and a in part["text"] for a in ent.get("aliases") or [])
@@ -891,7 +906,10 @@ def _apply_step_result(task: dict[str, Any], stage: str, raw_result: Any) -> Non
                 item.kind = "待核对"
             table.validate_sources(item, pages, task["warnings"])
             table.validate_facts(item, pages, task["warnings"])
+            unverified = (item.text, item.numbers)
             table.verify_stat_source(item, pages, task["warnings"])
+            if unverified != (item.text, item.numbers):
+                task.setdefault("quarantine",[]).append(dict(name=item.name,page=item.page,text=unverified[0],numbers=unverified[1]))
             if item.disclosure:
                 item.disclosure = re.sub(r"【(直接|成功|困难成功|极难成功|大成功)】", r"[\1]", item.disclosure)
                 item.disclosure = item.disclosure.replace("[普通成功]", "[成功]")
@@ -1066,12 +1084,13 @@ def _enter_skeleton(task: dict[str, Any]) -> None:
 
 
 def _finish_and_save(db, user, task: dict[str, Any]) -> None:
+    from ..routers import table_data
     if not task["entries"]:
         raise HTTPException(422, "未提取到条目，请检查原文。")
     entries = task["entries"]
     if task["system"] == "dnd":
         try:
-            entries = _enrich_dnd(entries, task.get("templates") or {})
+            entries = _enrich_dnd(entries, task.setdefault("templates",{}),task.get("edition"))
         except Exception as exc:  # noqa: BLE001
             log.warning("DND lookup skipped during direct parse: %s", type(exc).__name__)
     report = list(
@@ -1082,11 +1101,21 @@ def _finish_and_save(db, user, task: dict[str, Any]) -> None:
     module = _read_module(db, user.id, task["module_id"])
     if module.get("entries"):
         raise HTTPException(409, "目标模组已有条目，为避免覆盖已停止写入。")
+    if _collect_parts(module)!=task["parts"]:
+        raise HTTPException(409,"解析期间原文发生变化，已停止写入。")
     module["entries"] = entries
     if task.get("templates"):
         module["templates"] = task["templates"]
     module["prepReport"] = report
     module["prepOriginal"] = task.get("raw_snapshot") or []
+    for asset in module.get("assets") or []:
+        if asset.get("originalCrop") and not asset.get("entryId"):
+            matches=[e["id"] for e in entries if e["name"]==asset.get("suggested")]
+            if len(matches)==1:
+                asset.update(entryId=matches[0],unlinked=False)
+    fidelity.freeze(module,report)
+    module["fidelity"]["quarantine"]=task.get("quarantine",[])
+    task["acceptance"]=module["fidelity"]["state"]
     module.pop("prep", None)
     if not (module.get("title") or "").strip() and task.get("suggested_title"):
         module["title"] = task["suggested_title"]
@@ -1095,7 +1124,8 @@ def _finish_and_save(db, user, task: dict[str, Any]) -> None:
         (json.dumps(module, ensure_ascii=False), user.id, module["id"]),
     )
     task["entries"] = entries
-    task["report"] = report
+    db.execute("INSERT OR REPLACE INTO revisions VALUES (?,?)",(user.id,table_data.revision(db,user.id)+1))
+    task["report"] = module["prepReport"]
     task["state"] = "completed"
     task["stage"] = "completed"
     task["finished_at"] = time.time()
@@ -1114,6 +1144,8 @@ def status_view(task: dict[str, Any]) -> dict[str, Any]:
         "report": task.get("report") if task["state"] == "completed" else None,
         "error": task.get("error"),
     }
+    if task["state"]=="completed":
+        out.update(acceptance=task.get("acceptance"),next_action="review_check")
     if task["mode"] == "mcp" and task["state"] == "active":
         out["next_step"] = _build_step_packet(task)
     return out
@@ -1236,6 +1268,10 @@ def start(user, body: ParseStart, *, launch_worker: bool = True) -> dict[str, An
                 409,
                 "已有条目的模组禁止覆盖运行完整 AI 解析。请先新建或重命名导出一个新模组（如用 import_book / import_source）再解析。",
             )
+        if module.get("fidelity"):
+            missing=list(fidelity.pending(module,False))
+            if missing:
+                raise HTTPException(409, "请先 review_pages：" + "、".join(missing[:6]))
         parts = _collect_parts(module)
         if not parts:
             raise HTTPException(422, "模组暂无原文，请先导入原文后再解析。")
@@ -1254,6 +1290,7 @@ def start(user, body: ParseStart, *, launch_worker: bool = True) -> dict[str, An
             "state": "active",
             "stage": "index" if batches else "extract",
             "parts": parts,
+            "edition":module.get("fidelity",{}).get("edition","未指定"),
             "batches": batches,
             "indexed": 0,
             "index": [],

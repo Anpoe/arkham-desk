@@ -16,8 +16,52 @@ export function abilityMod(score: string): string {
   return mod >= 0 ? `+${mod}` : String(mod)
 }
 
+// Only adapt the compact legacy header. Leave secondary AC/HP in actions untouched.
+export function normalizeMonsterHeader(text: string) {
+  const head =
+    /^(AC|护甲等级)[：: \t]*(\d+[^，,。\n]*)[，,]\s*(?:HP|生命值)[：: \t]*(\d+[^，,。\n]*)[，,]\s*速度[：: \t]*([^。\n]+)。/im
+  const match = head.exec(text)
+  if (!match) return text
+  const lines = ['护甲等级：' + match[2], '生命值：' + match[3], '速度：' + match[4]]
+  let rest = text.slice(match.index + match[0].length)
+  const scores: string[] = []
+  let tail = rest
+  for (const name of ABILITIES) {
+    const pair = tail.match(
+      /^[ \t、，,]*(力量|敏捷|体质|智力|感知|魅力)[：: \t]*(\d+)(?:[ \t]*[（(]([+-]?\d+)[）)])?/
+    )
+    if (!pair || pair[1] !== name) break
+    scores.push(name + pair[2] + '（' + (pair[3] ?? abilityMod(pair[2])) + '）')
+    tail = tail.slice(pair[0].length)
+  }
+  if (scores.length === ABILITIES.length && /^([。]|$|\n)/.test(tail)) {
+    lines.push(scores.join(' '))
+    rest = tail.replace(/^。/, '')
+  }
+  const skills = rest.match(
+    /^((?:[\u4e00-\u9fff]{2,6}[+-]\d+[，,])*[\u4e00-\u9fff]{2,6}[+-]\d+)[。，,]/
+  )
+  if (skills) {
+    lines.push('技能：' + skills[1])
+    rest = rest.slice(skills[0].length)
+  }
+  const senses = rest.match(/^((?:盲视|黑暗视觉|震颤感知|真实视觉|被动察觉)[^。\n]*)。/)
+  if (senses) {
+    lines.push('感官：' + senses[1])
+    rest = rest.slice(senses[0].length)
+  }
+  const cr = rest.match(/^CR\s*(\d[^。\n]*)。/i)
+  if (cr) {
+    lines.push('挑战等级：' + cr[1])
+    rest = rest.slice(cr[0].length)
+  }
+  return text.slice(0, match.index) + [...lines, rest].join('\n')
+}
+
 export function parseMonster(text: string) {
-  const normalized = text.replace(/(^|\r?\n)【第\s*\d+\s*页】\s*/g, '$1').trim()
+  const normalized = normalizeMonsterHeader(text)
+    .replace(/(^|\r?\n)【第\s*\d+\s*页】\s*/g, '$1')
+    .trim()
   const parts = normalized ? normalized.split(/\r?\n(?=【[^】\n]{1,80}】)/) : []
   const coreLines: string[] = []
   const sections = new Map<string, string>()

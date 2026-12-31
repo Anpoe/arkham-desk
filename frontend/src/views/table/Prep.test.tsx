@@ -114,6 +114,7 @@ it('creates a campaign from one source and keeps the book out of the prep queue'
       </Routes>
     </MemoryRouter>
   )
+  fireEvent.click(screen.getByRole('button', { name: '更多操作' }))
   fireEvent.click(screen.getByRole('button', { name: '模组原文' }))
   expect(screen.queryByRole('button', { name: '备团工具' })).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: '长模组分章' }))

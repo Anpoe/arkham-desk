@@ -1,3 +1,4 @@
+import { downloadReport, FidelityReport } from './FidelityReport'
 import { useRef, useState } from 'react'
 import { LuClipboardCheck } from 'react-icons/lu'
 import PrepDialog from './PrepDialog'
@@ -52,26 +53,19 @@ export function PrepReport({ m, inspect }: { m: Module; inspect?: (e: Entry) => 
                   </div>
                 ))}
               </div>
+              <FidelityReport m={m} />
               {!!m.prepOriginal?.length && (
                 <button
                   type="button"
                   title="下载本次最终整理前的条目、数值和原始关联，含主持人秘密"
-                  onClick={() => {
-                    const link = document.createElement('a')
-                    link.href = URL.createObjectURL(
-                      new Blob([JSON.stringify(m.prepOriginal, null, 2)], {
-                        type: 'application/json',
-                      })
-                    )
-                    link.download = (m.title || '模组') + '-整理前原稿.json'
-                    link.click()
-                    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-                  }}
+                  onClick={() => downloadReport((m.title || '模组') + '-整理前原稿', m.prepOriginal)}
                 >
                   下载整理前原稿（含主持人秘密）
                 </button>
               )}
-              <strong>上次解析待核对 · {warnings.length}</strong>
+              <strong>
+                {m.fidelity ? '当前待核对' : '上次解析待核对'} · {warnings.length}
+              </strong>
               {[...groups].map(([title, items]) => (
                 <div key={title}>
                   <div className="record-heading">
@@ -80,7 +74,7 @@ export function PrepReport({ m, inspect }: { m: Module; inspect?: (e: Entry) => 
                   {items.map((line, i) => {
                     const parts = line
                       .split(' · ')
-                      .slice(1)
+                      .slice(m.fidelity ? 0 : 1)
                       .map((s) => s.split(' → ')[0])
                     const targets = inspect
                       ? rows.filter((e) => e.name && parts.includes(e.name))

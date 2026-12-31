@@ -201,7 +201,7 @@ def change(item: Change, user: CurrentUser = Depends(require_admin)):
     return persist(item, user)
 
 
-def persist(item, user, mark=None):
+def persist(item, user, mark=None, *, reviewed=False):
     if item.kind == "settings" and item.id != "preferences":
         raise HTTPException(422, "无效的跑团设置标识。")
     if (
@@ -328,6 +328,9 @@ def persist(item, user, mark=None):
                 if keeper_store.exists(db):
                     db.execute("UPDATE keeper_pending SET answer=NULL,state=NULL WHERE owner=? AND module=?",
                                (user.id, item.id))
+                if not reviewed and not mark:
+                    from ..services.prep_fidelity import preserve
+                    preserve(db,user,document)
                 updates = commit_art(db, user.id, document)
             body = json.dumps(document, ensure_ascii=False)
             if pins:

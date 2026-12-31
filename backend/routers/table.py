@@ -1099,7 +1099,7 @@ def extraction_prompt(system, focus="all"):
     tools = tools_for(system)
     if focus == "all":
         if system == "dnd":
-            return PREP_GUIDE_DND + EXTRACTION.replace(
+            return PREP_GUIDE_DND + "\n原作备团禁止脑补战术或剧情，怪物数据块必须逐行保留护甲等级、生命值、速度、六维、豁免、技能、抗性、感官、语言、挑战等级和原有完整【特性】【动作】【附赠动作】【反应】【传奇动作】【施法】，不可压成摘要；保留所有公式、条件和限制。\n" + EXTRACTION.replace(
                 "奖励惩罚骰、SAN", "优势劣势、豁免、被动门槛、DC"
             ) + BASELINE_OUTPUT
         return PREP_GUIDE + EXTRACTION + BASELINE_OUTPUT
@@ -2365,6 +2365,10 @@ def _lookup_candidates(name: str) -> list[str]:
 
 @router.post("/dnd-lookup")
 def dnd_lookup(r: DndLookupRequest, db=Depends(get_db)):
+    return lookup_edition(r, db)
+
+
+def lookup_edition(r, db, edition=None):
     from sqlalchemy import text as sql_text
 
     matches: dict[str, dict] = {}
@@ -2394,6 +2398,8 @@ def dnd_lookup(r: DndLookupRequest, db=Depends(get_db)):
                         continue
                     formatted, tags, source = _format_dnd_entry(ct, data, pack_name)
                     if not formatted:
+                        continue
+                    if edition and item.kind=="怪物" and set(re.findall(r"20(?:14|24)",source or ""))!={edition}:
                         continue
                     score = len(formatted) + (200 if "2014" in source or "玩家手册" in source or "怪物" in source else 0)
                     if best is None or score > best[0]:

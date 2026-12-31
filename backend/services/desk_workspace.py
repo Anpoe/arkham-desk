@@ -49,7 +49,7 @@ async def preparation(user, cmd, *, desk=None):
     def with_step(result):
         return dict(result, workflow=prep_flow.status(result, desktop=True))
 
-    from . import prep_direct, prep_workspace
+    from . import prep_direct, prep_workspace, prep_fidelity
     from . import prep_visual as visual
     action = cmd.action
     models = dict(create=prep.tasks.Create, resolve=prep.tasks.Resolve, launch=prep.prep_launch.PrepTeam,
@@ -57,6 +57,7 @@ async def preparation(user, cmd, *, desk=None):
                   parse=prep_direct.ParseStart, parse_status=prep_direct.ParseStatus, parse_submit=prep_direct.ParseSubmit)
     models.update({k.removeprefix("arkham_prep_"): v[0] for k,v in prep.TOOLS.items()})
     models.update(prep_workspace.MODELS)
+    models.update(prep_fidelity.MODELS)
     from . import prep_maps
     models.update(prep_maps.MODELS)
     models.update(visual_sources=prep_workspace.Target,visual_preflight=visual.Source,visual_patch=visual.Work)
@@ -89,6 +90,12 @@ async def preparation(user, cmd, *, desk=None):
     if action == "list":
         return [with_step(task) for task in await asyncio.to_thread(prep.list_tasks, user)]
     body = models[action].model_validate(cmd.arguments) if action in models else None
+    if action in prep_fidelity.MODELS:
+        if action=="review_assets" and (desk is None or not desk.prep_images or body.visual_id not in desk.preflight_ids):
+            raise HTTPException(403, "请在本次授权连接中先执行 visual_preflight。")
+        return await asyncio.to_thread(prep_fidelity.dispatch,user,body)
+    if action=="import_source" and body.book_id:
+        raise HTTPException(422,"原书必须用 import_book 加 review_pages，禁止以改写文本代替原书。")
     if action == "parse":
         result = await asyncio.to_thread(prep_direct.start, user, body, launch_worker=False)
         if body.mode == "app" and result.get("state") == "active":

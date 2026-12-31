@@ -297,6 +297,21 @@ def expire_drafts(owner):
 
 @router.get("/media/draft/{asset}")
 def preview(asset: str, user: CurrentUser = Depends(require_admin)):
+    if re.fullmatch(r"draft-original-[0-9a-f]{64}",asset):
+        from contextlib import closing
+        from fastapi.responses import Response
+        from . import table_data
+        from ..services import prep_visual
+
+        with closing(table_data.connect()) as conn:
+            prep_visual.schema(conn)
+            row=conn.execute("""SELECT data FROM prep_pixels WHERE owner=? AND id=?
+                AND EXISTS(SELECT 1 FROM library l,json_each(l.body,'$.assets') a
+                WHERE l.owner=? AND l.kind='modules' AND json_extract(a.value,'$.id')=?)""",
+                (user.id,asset[15:],user.id,asset)).fetchone()
+            if not row or hashlib.sha256(row[0]).hexdigest()!=asset[15:]:
+                raise HTTPException(404,"找不到私有素材。")
+            return Response(row[0],media_type="image/png",headers={"Cache-Control":"private, no-store"})
     path = _draft_path(user.id, asset)
     if not path.is_file():
         raise HTTPException(404, "草稿图片已过期，请重新提取。")
@@ -306,6 +321,8 @@ def preview(asset: str, user: CurrentUser = Depends(require_admin)):
 @router.post("/media/discard")
 def discard(assets: list[str], user: CurrentUser = Depends(require_admin)):
     for asset in assets:
+        if asset.startswith("draft-original-"):
+            continue
         _draft_path(user.id, asset).unlink(missing_ok=True)
     return {"ok": True}
 
@@ -416,7 +433,7 @@ def commit_art(store, owner, document):
     from ..config import SessionLocal
     raw_assets = document.get("assets") or []
     assets = [a for a in raw_assets if isinstance(a, dict) and isinstance(a.get("id"), str)]
-    staged = [a for a in assets if a["id"].startswith("draft-")]
+    staged = [a for a in assets if a["id"].startswith("draft-") and not a["id"].startswith("draft-original-")]
     if not staged:
         return {}
     folder = _folder(str(document.get("title") or "未命名模组"), str(document.get("id") or "module"))

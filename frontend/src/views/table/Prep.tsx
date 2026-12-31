@@ -599,11 +599,22 @@ export default function Prep() {
       }
       matches = res.matches ?? {}
     }
-    const count = Object.keys(matches).length
+    let count = 0
     const next = entries.map((e) => {
       const hit = matches[e.id]
       let text = e.text
       let tags = e.tags
+      if (hit && ['怪物', '人物'].includes(e.kind)) {
+        const edition = m.fidelity?.edition ?? m.title.match(/2014|2024/)?.[0]
+        if (
+          !edition ||
+          edition === '未指定' ||
+          !hit.source.includes(edition) ||
+          hit.source.includes(edition === '2014' ? '2024' : '2014')
+        )
+          return e
+      }
+      if (hit) count++
       if (hit && ['怪物', '人物'].includes(e.kind))
         return {
           ...e,
@@ -662,6 +673,17 @@ export default function Prep() {
     prefix = ''
   ) {
     const status = (label: string) => setProgress(prefix + label)
+    if (
+      !imagesOnly &&
+      m.fidelity?.total &&
+      !m.fidelity.draft &&
+      m.fidelity.state === '资料整理中'
+    ) {
+      const reason = '请先在原作核验中完成页码、引用和素材检查。'
+      if (batchSignal) throw Error(reason)
+      fail(reason)
+      return
+    }
     const original = imagesOnly ? [] : sources(m)
     const reviews = proofTasks(original)
     const source =
@@ -982,6 +1004,21 @@ export default function Prep() {
         title: m.title.trim() ? m.title : job.suggestedTitle || m.title,
         entries: all,
         templates,
+        ...(!imagesOnly && !m.fidelity?.draft
+          ? {
+              fidelity: {
+                ...m.fidelity,
+                total: m.fidelity?.total ?? 0,
+                raw: m.fidelity?.raw ?? {},
+                pages: m.fidelity?.pages ?? {},
+                ranges: m.fidelity?.ranges ?? [],
+                history: [],
+                draft: structuredClone(all),
+                parserWarnings: prepReport,
+                state: '存在待核对项',
+              },
+            }
+          : {}),
         prepReport,
         prepOriginal: imagesOnly ? m.prepOriginal : raw,
         prep: imagesOnly ? m.prep : undefined,
@@ -2125,6 +2162,7 @@ export default function Prep() {
                   <textarea
                     key={doc?.id ?? 'local'}
                     aria-label="模组原文"
+                    readOnly={!!m.fidelity?.total}
                     maxLength={1000000}
                     rows={15}
                     value={doc?.text ?? m.source ?? ''}

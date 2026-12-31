@@ -196,6 +196,10 @@ def locate(db, user, query):
                     "inspect",
                 ),
             )
+    if m.get("fidelity"):
+        return dict(**result,state="editable" if target["entries"] else "review",
+                    workflow=prep_flow.step("edit","核对页码、素材与修复清单。","arkham_preparation",
+                    dict(action="review_check",arguments=dict(module=target["module"]))))
     if target["entries"]:
         return dict(
             **result,
@@ -298,6 +302,8 @@ def public_change(row):
 
 def proposal(db, user, body, revision):
     m = tasks.read_module(db, user.id, dict(module=body.module))
+    if m.get("fidelity") and body.mode=="edit":
+        raise HTTPException(403, "原作备团请通过 review_fix 提交有原文依据的局部修复。")
     key = str(body.request_id)
     digest = tasks.digest(tasks.encode(body.model_dump(mode="json", by_alias=True)))
     for old in changes(db, user, body.module):
@@ -603,6 +609,7 @@ def dispatch(user, action, body, key=None):
     from ..routers import table_data, prep_worker
 
     book_id = getattr(body, "book_id", None)
+    raw_pages = {}
     doc_title = None
     doc_first = getattr(body, "first", None)
     doc_last = getattr(body, "last", None)
@@ -632,6 +639,7 @@ def dispatch(user, action, body, key=None):
                 content = get_page_text(book_id=book_id, page_num=i, current_user=user, db=session)[
                     "text"
                 ].strip()
+                raw_pages[str(i)] = content
                 if not content:
                     empty_pages.append(i)
                     continue
@@ -642,11 +650,11 @@ def dispatch(user, action, body, key=None):
             raise HTTPException(
                 409,
                 f"以下页码没有文字（可能是扫描页、图片或纯地图页）：第 {shown} 页{more}。"
-                "请只对这些缺字页看原页图识字，再连同有文字的页用 import_source 提交并保留全部页码到 pages；"
+                "请先查看缺字原页，保留全部页码并用 review_pages 逐字校正；"
                 "若确认全是纯地图/插画无需文字，可传 allow_empty=true（仍保留在 PDF 预览中）。",
             )
         if not pages:
-            raise HTTPException(409, "所选页码均没有可提取的文字，请先看图识字或完成 OCR 后用 import_source 提交。")
+            pages = [f"【第{chosen[0]}页】"]
         doc_title = info["title"]
         doc_pages = chosen
         contiguous = chosen == list(range(chosen[0], chosen[-1] + 1))
@@ -697,6 +705,13 @@ def dispatch(user, action, body, key=None):
             if locate(db, user, Locate(module=body.title))["state"] != "missing":
                 raise HTTPException(409, "已有同名模组，请核对版本。")
             result = dict(title=body.title, system=body.system, entries=[])
+            from . import prep_fidelity
+            if raw_pages:
+                result["fidelity"] = prep_fidelity.manifest(info["page_count"], raw_pages)
+            elif not book_id:
+                result["fidelity"] = prep_fidelity.manifest(0, {})
+            if result.get("fidelity"):
+                prep_fidelity.refresh(result)
             if book_id:
                 import re
 
@@ -846,4 +861,5 @@ def dispatch(user, action, body, key=None):
         from . import prep_direct
 
         out["app_model_configured"] = prep_direct.app_model_configured()
+        out["next"] = "review_pages" if raw_pages else "parse"
     return out

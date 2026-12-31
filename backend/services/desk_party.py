@@ -202,6 +202,8 @@ def scene_library(user, cmd):
         item = media.get(cmd.key)
         if not item or item["kind"] not in ("map", "gallery"):
             raise HTTPException(422, "请选择本模组的地图或画廊素材。")
+        if item.get("originalCrop") and cmd.public:
+            raise HTTPException(403,"原作素材仅供主持私下核对，不能自动公开。")
         if cmd.entry_id is not None and cmd.entry_id not in entries:
             raise HTTPException(422, "关联条目不存在。")
         change_link = "entry_id" in cmd.model_fields_set
@@ -227,6 +229,8 @@ def scene_library(user, cmd):
         return dict(module=mid, revision=result["revision"], saved=[cmd.key], title=item["title"],
                     entryId=item.get("entryId"), public=bool(item.get("public")))
     if isinstance(cmd, SaveEntries):
+        if module.get("fidelity"):
+            raise HTTPException(403,"原作备团仅支持 review_fix 局部修复。")
         if module.get("prepEdition"):
             raise HTTPException(403,"备团副本请通过 arkham_preparation propose 提交局部修改。")
         updates = {e.id:e for e in cmd.entries}

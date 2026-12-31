@@ -1,3 +1,4 @@
+import { normalizeMonsterHeader } from './monsterStats'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActorContext } from '../../components/gmScreen/ActorLinks'
@@ -60,7 +61,7 @@ export function NpcData({ m, e }: Props) {
     : standard(m, e)
   const value =
     !e.useCard && m.system === 'dnd' && e.kind === '怪物' && rawValue
-      ? withFallbackMeta(rawValue, e.text ?? '')
+      ? normalizeMonsterHeader(withFallbackMeta(rawValue, e.text ?? ''))
       : rawValue
   if (!value) return null
   return (

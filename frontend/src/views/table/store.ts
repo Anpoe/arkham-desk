@@ -53,6 +53,7 @@ export type Module = {
   storyId?: string
   editedAt?: number
   pdfRef?: import('./PdfBinding').PdfRef
+  fidelity?: import('./FidelityReport').Fidelity
   prepReport?: string[]
   prepOriginal?: Entry[]
   prep?: import('./prepProgress').Progress

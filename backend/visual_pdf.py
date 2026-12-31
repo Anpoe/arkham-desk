@@ -108,5 +108,27 @@ def render(src, target, numbers):
             (target / f"{n}.json").write_text(json.dumps(meta), encoding="utf8")
 
 
+def survey(src, numbers):
+    rows = {}
+    with fitz.open(src) as pdf:
+        for n in numbers:
+            p = pdf[n-1]
+            r = p.rect
+            boxes = []
+            for im in p.get_image_info():
+                rect = (fitz.Rect(im["bbox"]) * p.rotation_matrix) & r
+                if rect.get_area() > r.get_area() * 0.005:
+                    boxes.append([round(x, 5) for x in (rect.x0/r.width,rect.y0/r.height,
+                                                        rect.width/r.width,rect.height/r.height)])
+            blocks = [fitz.Rect(b[:4])*p.rotation_matrix for b in p.get_text("blocks") if b[6]==0]
+            left = [b for b in blocks if b.x1<r.width*.55 and b.width>r.width*.22]
+            right = [b for b in blocks if b.x0>r.width*.45 and b.width>r.width*.22]
+            rows[n]=dict(regions=boxes[:120],columns=any(min(a.y1,b.y1)>max(a.y0,b.y0) for a in left[:80] for b in right[:80]))
+    return rows
+
+
 if __name__ == "__main__":
-    render(sys.argv[1], Path(sys.argv[2]), json.loads(sys.argv[3]))
+    if sys.argv[2]=="--survey":
+        print(json.dumps(survey(sys.argv[1],json.loads(sys.argv[3]))))
+    else:
+        render(sys.argv[1], Path(sys.argv[2]), json.loads(sys.argv[3]))
